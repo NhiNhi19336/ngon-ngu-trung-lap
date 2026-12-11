@@ -131,7 +131,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 31 nghĩa, không trùng", () => bằng(khóaLõi.size, 31) && bằng(LÕI.length, 31));
+  thử("LÕI có đủ 34 nghĩa, không trùng", () => bằng(khóaLõi.size, 34) && bằng(LÕI.length, 34));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@40\n@11", {}), "không biết từ"));
@@ -175,7 +175,9 @@ console.log("11. Rà soát mã máy và lỗi lúc chạy");
 console.log("12. In ra màn hình (in = @3:1, hàm có sẵn của máy chủ)");
 {
   const { tháoĐủ } = require("./ghep.js");
-  const ghi = (byte, tên, ...đ) => { const ra = []; const kq = chạy(byte, x => ra.push(x))[tên](...đ); return { ra, kq }; };
+  // ra = các dòng đã in; dòng chỉ có một số nguyên thì đổi thành số để so cho gọn
+  const ghi = (byte, tên, ...đ) => { let chữ = ""; const kq = chạy(byte, c => { chữ += c; })[tên](...đ);
+    const ra = chữ === "" ? [] : chữ.replace(/\n$/, "").split("\n").map(d => /^-?\d+$/.test(d) ? Number(d) : d); return { ra, kq }; };
   const bài = fs.readFileSync(path.join(thư, "vi-du/in-ra.vi.cau"), "utf8"), byteBài = biênDịch(bài, vi).byte;
   thử("vi-du/in-ra: in các số nguyên tố nhỏ hơn 30, trả 10", () => bằng(ghi(byteBài, "sốNguyênTố", 30), { ra: [2, 3, 5, 7, 11, 13, 17, 19, 23, 29], kq: 10 }));
   thử("vi-du/in-ra: in 8 số Fibonacci, trả số cuối đã in", () => bằng(ghi(byteBài, "dãyFibonacci", 8), { ra: [0, 1, 1, 2, 3, 5, 8, 13], kq: 13 }));
@@ -205,16 +207,18 @@ console.log("12. In ra màn hình (in = @3:1, hàm có sẵn của máy chủ)")
   { let h = 20261211 >>> 0; const ngẫu = () => (h = (Math.imul(h, 1664525) + 1013904223) >>> 0) | 0;
     const số = [0, 1, -1, 63, 64, -64, -65, 2147483647, -2147483648, ...Array.from({ length: 491 }, ngẫu)];
     thử("500 số i32 nạp rồi in ra đúng số đó", () => bằng(ghi(ghép(["hàm f 0", ...số.flatMap(x => [`nạp ${x}`, "in"]), "nạp 0", "hết"].join("\n"), vi), "f").ra, số)); }
-  thử("trang chạy thử: Worker gom số in ra, giữ 200 số đầu, có lỗi vẫn giữ số đã in", () => {
+  thử("trang chạy thử: Worker gom chữ in ra, giữ 4000 ký tự đầu, có lỗi vẫn giữ chữ đã in", () => {
     const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
+    const GIỮ_CHỮ = Number(html.match(/const GIỮ_CHỮ = (\d+);/)[1]);
     const mãW = eval(html.match(/const mãWorker = (`[^`]*`);/)[1]);
-    const w = (câu, h, a) => { const hộp = { WebAssembly, String }; require("vm").runInNewContext(mãW, hộp); let kq; hộp.postMessage = d => kq = d; hộp.onmessage({ data: { b: biênDịch(câu, vi).byte, h, a } }); return kq; };
-    const nhiều = w("hàm f(n) { biến i = 0; khi (i < n) { in(i); i = i + 1 } }", "f", [1000]);
-    return bằng(w(bài, "sốNguyênTố", [12]), { ok: 5, ra: [2, 3, 5, 7, 11], đếm: 5 }) && bằng([nhiều.ra.length, nhiều.ra[199], nhiều.đếm], [200, 199, 1000])
-      && bằng(w("hàm f(n) { in(5); trả_về 1 / n }", "f", [0]), { lỗi: "divide by zero", ra: [5], đếm: 1 });
+    const w = (câu, h, a) => { const hộp = { WebAssembly, String, TextDecoder, Uint8Array, Error }; require("vm").runInNewContext(mãW, hộp); let kq; hộp.postMessage = d => kq = d; hộp.onmessage({ data: { b: biênDịch(câu, vi).byte, h, a } }); return kq; };
+    const nhiều = w("hàm f(n) { biến i = 0; khi (i < n) { in(\"dòng \", i); i = i + 1 } }", "f", [1000]);
+    return bằng(GIỮ_CHỮ, 4000) && bằng(w(bài, "sốNguyênTố", [12]), { ok: 5, chữ: "2\n3\n5\n7\n11\n", đếm: 11 })
+      && bằng([nhiều.chữ.startsWith("dòng 0\ndòng 1\n"), nhiều.chữ.length >= 4000, nhiều.chữ.length < 4020, nhiều.đếm], [true, true, true, 8890])
+      && bằng(w("hàm f(n) { in(\"chia \", 5); trả_về 1 / n }", "f", [0]), { lỗi: "divide by zero", chữ: "chia 5\n", đếm: 7 });
   });
   thử("báo lỗi: in dùng như một giá trị", () => phảiLỗi(() => biênDịch("hàm f() { trả_về in(1) }", vi), "không cho ra giá trị"));
-  thử("báo lỗi: in hai số một lần", () => phảiLỗi(() => biênDịch("hàm f() { in(1, 2) }", vi), 'cần ")"'));
+  thử("in(1, 2): hai phần ghi liền nhau trên một dòng", () => bằng(ghi(biênDịch("hàm f() { in(1, 2) }", vi).byte, "f"), { ra: [12], kq: 0 }));
   thử("báo lỗi: in thiếu ngoặc", () => phảiLỗi(() => biênDịch("hàm f() { in 1 }", vi), 'cần "("'));
   thử("báo lỗi: in rỗng", () => phảiLỗi(() => biênDịch("hàm f() { in() }", vi), "cần số, tên"));
   thử("báo lỗi: in không làm tên biến được", () => phảiLỗi(() => biênDịch("hàm f() { biến in = 1 }", vi), "cần một tên"));
@@ -222,6 +226,116 @@ console.log("12. In ra màn hình (in = @3:1, hàm có sẵn của máy chủ)")
   thử("báo lỗi: mã máy nhập hàm có sẵn chưa có trong lõi (@ 3:9)", () => {
     const b = [...byteBài], k = b.findIndex((x, i) => x === 0x33 && b[i + 1] === 0x3A && b[i + 2] === 0x31);   // "3:1"
     b[k + 2] = 0x39; return phảiLỗi(() => tháo(new Uint8Array(b)), "không có trong lõi");
+  });
+}
+
+console.log("13. Chuỗi chữ (dữ_liệu = @0:3, ghi_chuỗi = @3:2, ghi_số = @3:3)");
+{
+  const { tháoĐủ, đọcChuỗi, viếtChuỗi, chuẩn } = require("./ghep.js");
+  const ghiChữ = (byte, tên, ...đ) => { let chữ = ""; const kq = chạy(byte, c => { chữ += c; })[tên](...đ); return { chữ, kq }; };
+  const câuChữ = (câu, tên, ...đ) => ghiChữ(biênDịch(câu, vi).byte, tên, ...đ);
+  const chào = fs.readFileSync(path.join(thư, "vi-du/chao.vi.cau"), "utf8"), byteChào = biênDịch(chào, vi).byte;
+  thử("vi-du/chao: bảng nhân 7", () => bằng(ghiChữ(byteChào, "bảngNhân", 7), { chữ: "Bảng nhân 7:\n" + Array.from({ length: 10 }, (_, k) => `7 x ${k + 1} = ${7 * (k + 1)}\n`).join(""), kq: 70 }));
+  thử("vi-du/chao: lời chào hai nhánh, chuỗi có xuống dòng và ngoặc kép", () =>
+    bằng(ghiChữ(byteChào, "lờiChào", 15).chữ, 'Xin chào! Mình viết code bằng tiếng Việt.\nBạn 15 tuổi, còn đi học.\nDòng một\nDòng hai, có "ngoặc kép"\n')
+    && bằng(ghiChữ(byteChào, "lờiChào", 30).chữ.split("\n")[1], "Bạn 30 tuổi."));
+  thử("thoát trong chuỗi: \\\" \\\\ \\n \\t", () => bằng(câuChữ(String.raw`hàm f() { in("a\"b\\c\nd\te") }`, "f").chữ, 'a"b\\c\nd\te\n'));
+  thử("// trong chuỗi không phải chú thích", () => bằng(câuChữ('hàm f() { in("http://a.b") // chú thích thật\n }', "f").chữ, "http://a.b\n"));
+  thử("chữ nhiều thứ tiếng trong chuỗi in ra đúng", () => bằng(câuChữ('hàm f() { in("Tiếng Việt, 中文, العربية, हिन्दी, Русский, 日本語, 한국어, 😀") }', "f").chữ, "Tiếng Việt, 中文, العربية, हिन्दी, Русский, 日本語, 한국어, 😀\n"));
+  thử("chuỗi gõ kiểu tổ hợp (NFD) được chuẩn hóa NFC", () => bằng(câuChữ('hàm f() { in("Việt") }'.normalize("NFD"), "f").chữ, "Việt\n".normalize("NFC")));
+  thử("in(\"\") in một dòng trống; số âm và phép tính giữa các chuỗi", () => bằng(câuChữ('hàm f(a) { in(""); in("[", -a, "|", a * a - 1, "]") }', "f", 4).chữ, "\n[-4|15]\n"));
+  thử("in nhiều số liền nhau: không tự thêm dấu cách", () => bằng(câuChữ("hàm f() { in(1, -2, 3) }", "f").chữ, "1-23\n"));
+  thử("thứ tự đúng khi hàm gọi nhau, gọi lại chính nó", () =>
+    bằng(câuChữ('hàm đ(n) { nếu (n > 0) { in("vào ", n); biến k = đ(n - 1); in("ra ", n) } trả_về n }\nhàm g() { in("bắt đầu"); trả_về đ(2) }', "g"),
+      { chữ: "bắt đầu\nvào 2\nvào 1\nra 1\nra 2\n", kq: 2 }));
+  thử("chuỗi giống nhau chỉ lưu một lần; chuỗi cạnh nhau được gộp", () => {
+    const b = biênDịch('hàm f() { in("ab"); in("a", "b"); in("x ", 1); in("x ", 2) }', vi).byte;
+    return bằng(new TextDecoder().decode(new Uint8Array(tháoĐủ(b).dữLiệu)), "ab\nx ") && bằng(ghiChữ(b, "f").chữ, "ab\nab\nx 1\nx 2\n");
+  });
+  thử("bài không có chuỗi: không có bộ nhớ, không có đoạn dữ liệu", () => {
+    const b = biênDịch("hàm f(a) { in(a) trả_về a }", vi).byte, m = new WebAssembly.Module(b);
+    return bằng(WebAssembly.Module.exports(m), [{ name: "f", kind: "function" }]) && bằng(tháoĐủ(b).dữLiệu, []);
+  });
+  thử("bài có chuỗi: bộ nhớ xuất tên \"@\", chạy() chỉ trả các hàm", () => {
+    const m = new WebAssembly.Module(byteChào);
+    return bằng(WebAssembly.Module.exports(m).map(x => x.name + ":" + x.kind), ["bảngNhân:function", "lờiChào:function", "@:memory"])
+      && bằng(Object.keys(chạy(byteChào, () => {})), ["bảngNhân", "lờiChào"]);
+  });
+  for (const g of ["vi", "en", "ja", "ar"])
+    thử(`đọc ngược vi-du/chao ra chữ ${g} rồi ghép lại đúng byte cũ`, () => giống(ghép(đọcNgược(byteChào, nạpGói(g)), nạpGói(g)), byteChào));
+  thử("đọc ngược bằng @ rồi ghép lại đúng byte; dữ liệu cắt theo từng chuỗi", () => {
+    const d = đọcNgược(byteChào, {});
+    return giống(ghép(d, {}), byteChào) && d.includes('@0:3 "Bảng nhân "') && d.includes('@0:3 ":\\n"');
+  });
+  thử("tầng 3: dữ_liệu có # trong chuỗi, chú thích sau chuỗi, \\u{..} \\x{..}", () => {
+    const b = ghép('dữ_liệu "a#b \\u{1F600}\\x{21}"  # chú thích\nhàm f 0\nnạp 0\nnạp 9\nghi_chuỗi\nnạp 5\nghi_số\nnạp 0\nhết', vi);
+    return bằng(ghiChữ(b, "f").chữ, "a#b 😀!5");
+  });
+  thử("tầng 3: ghi_chuỗi khi không có dữ liệu vẫn có bộ nhớ, ghi chuỗi rỗng", () => bằng(ghiChữ(ghép("hàm f 0\nnạp 0\nnạp 0\nghi_chuỗi\nnạp 1\nhết", vi), "f"), { chữ: "", kq: 1 }));
+  thử("dữ liệu hơn 64 KiB: bộ nhớ đủ trang, đọc đúng byte cuối", () => {
+    const b = ghép(`dữ_liệu "${"a".repeat(70000)}Z"\nhàm f 0\nnạp 70000\nnạp 1\nghi_chuỗi\nnạp 0\nhết`, vi);
+    return bằng(ghiChữ(b, "f").chữ, "Z");
+  });
+  const bẫyChữ = (b, h) => { try { chạy(b, () => {})[h](); } catch (e) { return e.message; } return "không lỗi"; };
+  thử("lỗi chạy: chuỗi nằm ngoài bộ nhớ", () => bẫyChữ(ghép('dữ_liệu "ab"\nhàm f 0\nnạp 65535\nnạp 2\nghi_chuỗi\nnạp 0\nhết', vi), "f").includes("chuỗi nằm ngoài bộ nhớ") || "không báo");
+  thử("lỗi chạy: độ dài âm (đọc như số không dấu, quá lớn)", () => bẫyChữ(ghép('dữ_liệu "ab"\nhàm f 0\nnạp 0\nnạp -1\nghi_chuỗi\nnạp 0\nhết', vi), "f").includes("chuỗi nằm ngoài bộ nhớ") || "không báo");
+  thử("chay.js: bài ghi dở một dòng thì kết quả hàm vẫn ở dòng riêng", () => {
+    const tệp = path.join(require("os").tmpdir(), "ghi-do.vi.lenh");
+    fs.writeFileSync(tệp, 'dữ_liệu "chưa xuống dòng"\nhàm f 0\nnạp 0\nnạp 19\nghi_chuỗi\nnạp 3\nhết');
+    return bằng(node("chay.js", tệp, "f"), "chưa xuống dòng\nf() = 3\n");
+  });
+  thử("chay.js chạy vi-du/chao.vi.cau", () => node("chay.js", "vi-du/chao.vi.cau", "bảngNhân", "3").startsWith("Bảng nhân 3:\n3 x 1 = 3\n") || "sai");
+  // Viết chuỗi tầng 3 rồi đọc lại phải ra đúng byte, kể cả byte không phải UTF-8, dấu tổ hợp, chữ đổi khi chuẩn hóa NFC
+  { let h = 777 >>> 0; const ng = n => (h = (Math.imul(h, 1664525) + 1013904223) >>> 0) % n;
+    const mẫuChữ = ["a", " ", '"', "\\", "\n", "\t", "#", "ệ", "e\u0302", "\u0302", "Å", "\u212B", "\u0344", "中", "😀", "\u0000", "\u007F", "\u200B"];
+    let hỏngCặp = null;
+    for (let k = 0; k < 2000 && !hỏngCặp; k++) {
+      const b = [];
+      for (let j = ng(12); j > 0; j--) ng(3) === 0 ? b.push(ng(256)) : b.push(...new TextEncoder().encode(mẫuChữ[ng(mẫuChữ.length)]));
+      const lại = đọcChuỗi(chuẩn(viếtChuỗi(b)), 0, "thử")[0];
+      if (JSON.stringify(lại) !== JSON.stringify(b)) hỏngCặp = b;
+    }
+    thử("2000 dãy byte ngẫu nhiên: viết thành chuỗi tầng 3 rồi đọc lại đúng từng byte", () => hỏngCặp === null || JSON.stringify(hỏngCặp));
+    let hỏngCâu = null;
+    for (let k = 0; k < 300 && !hỏngCâu; k++) {
+      const chữ = Array.from({ length: ng(10) }, () => mẫuChữ[ng(mẫuChữ.length)]).join("");
+      const nguồn = chữ.replace(/[\\"]/g, c => "\\" + c).replace(/\n/g, "\\n").replace(/\t/g, "\\t");
+      const ra = câuChữ(`hàm f() { in("${nguồn}", ${k}) }`, "f").chữ;
+      if (ra !== chuẩn(chữ) + k + "\n") hỏngCâu = chữ;
+    }
+    thử("300 chuỗi ngẫu nhiên trong câu: in ra đúng chữ (sau chuẩn hóa NFC)", () => hỏngCâu === null || JSON.stringify(hỏngCâu));
+  }
+  thử("báo lỗi: chuỗi chưa đóng", () => phảiLỗi(() => biênDịch('hàm f() { in("abc) }', vi), "chuỗi chưa đóng"));
+  thử("báo lỗi: chuỗi không được xuống dòng thật", () => phảiLỗi(() => biênDịch('hàm f() { in("ab\ncd") }', vi), "chuỗi chưa đóng"));
+  thử("báo lỗi: thoát lạ \\q", () => phảiLỗi(() => biênDịch('hàm f() { in("a\\qb") }', vi), "không dùng được trong chuỗi"));
+  thử("báo lỗi: chuỗi ngoài in", () => phảiLỗi(() => biênDịch('hàm f() { biến x = "a" }', vi), "chỉ dùng được trong in"));
+  thử("báo lỗi: cộng chuỗi với số", () => phảiLỗi(() => biênDịch('hàm f() { in("a" + 1) }', vi), 'cần ")"'));
+  thử("báo lỗi: hai chuỗi thiếu dấu phẩy", () => phảiLỗi(() => biênDịch('hàm f() { in("a" "b") }', vi), 'cần ")"'));
+  thử("báo lỗi tầng 3: dữ_liệu thiếu ngoặc kép", () => phảiLỗi(() => ghép("dữ_liệu abc\nhàm f 0\nnạp 0\nhết", vi), "ngoặc kép"));
+  thử("báo lỗi tầng 3: chữ thừa sau chuỗi", () => phảiLỗi(() => ghép('dữ_liệu "a" b\nhàm f 0\nnạp 0\nhết', vi), "chỉ được có chú thích"));
+  thử("báo lỗi tầng 3: \\x{100} quá một byte, \\u{D800} không hợp lệ", () =>
+    phảiLỗi(() => ghép('dữ_liệu "\\x{100}"\nhàm f 0\nnạp 0\nhết', vi), "quá một byte") && phảiLỗi(() => ghép('dữ_liệu "\\u{D800}"\nhàm f 0\nnạp 0\nhết', vi), "không phải mã chữ"));
+  thử("báo lỗi tầng 3: tên hàm bắt đầu bằng @", () => phảiLỗi(() => ghép("hàm @ 0\nnạp 0\nhết", vi), "không được bắt đầu bằng @"));
+  // Trang chạy thử: đổi tiếng không đụng chữ trong chuỗi
+  thử("trang chạy thử: đổi bài mẫu có chuỗi qua 13 tiếng rồi về vi, chữ trong chuỗi giữ nguyên, chạy ra cùng chữ", () => {
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
+    const hộp = { TextEncoder, TextDecoder, WebAssembly };
+    require("vm").runInNewContext(html.split("<script>")[1].split("</script>")[0] + "\nthis.mod = mod;", hộp);
+    const G = hộp.mod["./ghep.js"], C = hộp.mod["./cau.js"];
+    const đoạn = html.slice(html.indexOf("const TIẾNG = "), html.indexOf("\nconst MẪU"));
+    const hàmTrang = new Function("G", đoạn + "\nreturn { đổiTiếng, MẪU: null };")(G);
+    const mẫu = html.match(/tên: "In chữ ra màn hình"[^`]*`([^`]*)`/)[1];
+    const viết = { tên: "trong \"in\" có hàm khi nếu", mã: `hàm f() { in("hàm biến nếu không_thì trả_về khi in \\"in\\"") }` };
+    let ra = true;
+    for (const [m] of [["en"], ["zh"], ["ar"], ["hi"], ["ru"], ["ja"], ["ko"], ["id"], ["pt"], ["fr"], ["de"], ["es"], ["@"]]) {
+      for (const [mã, h, đ] of [[mẫu, "bảngNhân", [4]], [viết.mã, "f", []]]) {
+        const sang = hàmTrang.đổiTiếng(mã, "vi", m), về = hàmTrang.đổiTiếng(sang, m, "vi");
+        const gói = m === "@" ? {} : G.nạpGói(m);
+        let a = "", b = ""; G.chạy(C.biênDịch(sang, gói).byte, c => a += c)[h](...đ); G.chạy(C.biênDịch(mã, vi).byte, c => b += c)[h](...đ);
+        if (về !== mã || a !== b) ra = `${m}: ${JSON.stringify(sang)}`;
+      }
+    }
+    return ra;
   });
 }
 

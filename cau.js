@@ -9,13 +9,15 @@
 //   hàm       := HÀM tên ( tham_số, ... ) { lệnh* }
 //   lệnh      := BIẾN tên = bt | tên = bt | TRẢ_VỀ bt
 //              | NẾU ( bt ) { lệnh* } [ KHÔNG_THÌ { lệnh* } | KHÔNG_THÌ NẾU ... ]
-//              | KHI ( bt ) { lệnh* } | IN ( bt )    (dấu ; giữa các lệnh là tùy chọn)
+//              | KHI ( bt ) { lệnh* } | IN ( phần, ... )   (dấu ; giữa các lệnh là tùy chọn)
+//   phần      := "chuỗi" | bt      in ghi các phần nối liền nhau trên một dòng (không tự thêm dấu cách) rồi xuống dòng
+//   chuỗi     := "..." với \" \\ \n \t; bản này chuỗi chỉ dùng trong in(...)
 //   bt        := cộng [ so_sánh cộng ]
 //   cộng      := nhân ( (+|-) nhân )*
 //   nhân      := đơn ( (*|/|%) đơn )*
 //   đơn       := số | tên | tên ( bt, ... ) | ( bt ) | - đơn
 //              | NẾU ( bt ) { bt } KHÔNG_THÌ { bt }  (nếu dùng như một giá trị)
-const { ghép, từCủa, chuẩn, tra: traTừ } = require("./ghep.js");
+const { ghép, từCủa, chuẩn, tra: traTừ, viếtChuỗi } = require("./ghep.js");
 
 const VAI = { hàm: [0, 1], biến: [0, 2], nếu: [1, [4, 127]], không_thì: [1, 5], trả_về: [1, 15], khi: [2, 1], in: [3, 1] };
 const giốngMã = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -31,20 +33,33 @@ function câyTừKhóa(gói) {
   return w => { if (w[0] === "@") return vaiTL(w); let n = gốc; for (const ch of Array.from(w)) { n = n[ch]; if (!n) return null; } return n.$ ?? null; };
 }
 
+const THOÁT = { '"': '"', "\\": "\\", n: "\n", t: "\t" };
+
 // ---- Bộ tách chữ ----
+// Văn bản không chuẩn hóa NFC cả khối: tên và từ khóa chuẩn hóa từng chữ, chuỗi chuẩn hóa từng đoạn chữ thường giữa các
+// dấu thoát. Nhờ vậy dấu tổ hợp đứng sau \n hay \t không dính vào chữ n, t (n + dấu ngã sẽ thành ñ nếu chuẩn hóa cả khối).
 function tách(mã, gói) {
-  mã = chuẩn(mã);
   const tra = câyTừKhóa(gói), ra = [];
-  const mẫu = /(\s+)|(\/\/[^\n]*)|([\p{L}_][\p{L}\p{M}\p{N}_]*|@\d+(?:[.:]\d+)*)|(\d+)|(==|!=|<=|>=|[(){},;=+\-*\/%<>])/uy;
+  const mẫu = /(\s+)|(\/\/[^\n]*)|([\p{L}_][\p{L}\p{M}\p{N}_]*|@\d+(?:[.:]\d+)*)|(\d+)|(==|!=|<=|>=|[(){},;=+\-*\/%<>])|("(?:[^"\\\n]|\\.)*")/uy;
   let i = 0, dòng = 1;
   while (i < mã.length) {
     mẫu.lastIndex = i;
     const m = mẫu.exec(mã);
+    if (!m && mã[i] === '"') throw new Error(`Dòng ${dòng}: chuỗi chưa đóng (thiếu dấu " trên cùng dòng)`);
     if (!m) throw new Error(`Dòng ${dòng}: ký tự lạ "${mã[i]}"`);
+    if (m[3]) m[3] = chuẩn(m[3]);
     if (m[3] && m[3][0] === "@" && !tra(m[3])) throw new Error(`Dòng ${dòng}: "${m[3]}" không phải từ khóa câu (tên trung lập trong câu chỉ dùng cho @0:1, @0:2, @4.127, @5, @15, @2:1, @3:1)`);
     if (m[3]) { const vai = tra(m[3]); ra.push(vai ? { k: "khóa", vai, v: m[3], dòng } : { k: "tên", v: m[3], dòng }); }
     else if (m[4]) ra.push({ k: "số", v: Number(m[4]), dòng });
     else if (m[5]) ra.push({ k: "dấu", v: m[5], dòng });
+    else if (m[6]) {
+      const v = m[6].slice(1, -1).split(/(\\.)/u).map((đ, k) => {
+        if (k % 2 === 0) return chuẩn(đ);              // đoạn chữ thường
+        if (đ[1] in THOÁT) return THOÁT[đ[1]];
+        throw new Error(`Dòng ${dòng}: "${đ}" không dùng được trong chuỗi (dùng \\" \\\\ \\n \\t)`);
+      }).join("");
+      ra.push({ k: "chuỗi", v, dòng });
+    }
     dòng += (m[0].match(/\n/g) || []).length; i += m[0].length;
   }
   return ra;
@@ -84,6 +99,7 @@ function phânTích(tk) {
       cần(")"); return { gọi: t.v, đối, dòng: t.dòng };
     }
     if (làKhóa("in")) throw new Error(`${chỗ()}: "${t.v}" là lệnh in ra màn hình, không cho ra giá trị để tính tiếp`);
+    if (t.k === "chuỗi") throw new Error(`${chỗ()}: chuỗi chữ bản này chỉ dùng được trong in(...)`);
     throw new Error(`${chỗ()}: cần số, tên hoặc "(", gặp "${t.v}"`);
   };
   const tầng = (các, dưới) => () => {
@@ -112,7 +128,11 @@ function phânTích(tk) {
       kq = { nếu: đk, có, không };
     }
     else if (làKhóa("khi")) { lấy(); cần("("); const đk = biểuThức(); cần(")"); kq = { khi: đk, thân: khốiLệnh() }; }
-    else if (làKhóa("in")) { lấy(); cần("("); kq = { in: biểuThức() }; cần(")"); }
+    else if (làKhóa("in")) {
+      lấy(); cần("("); const phần = [];
+      do { const t = xem(); phần.push(t && t.k === "chuỗi" ? { chuỗi: lấy().v } : biểuThức()); } while (là(",") && lấy());
+      cần(")"); kq = { in: phần };
+    }
     else if (t.k === "tên" && là("=", tk[i + 1])) { lấy(); lấy(); kq = { gán: t.v, giáTrị: biểuThức(), dòng: d }; }
     else throw new Error(`Dòng ${d}: không hiểu lệnh bắt đầu bằng "${t.v}"`);
     if (là(";")) lấy();
@@ -140,8 +160,15 @@ function sinh(dsHàm, gói) {
     hàm: từ(0, 1), biến: từ(0, 2), lấy: từ(1, 32), gán: từ(1, 33), nạp: từ(1, 65), nếu: từ(1, [4, 127]),
     nếuLàm: từ(1, [4, 64]), khôngThì: từ(1, 5), khối: từ(1, [2, 64]), lặp: từ(1, [3, 64]), thoát: từ(1, 12),
     thoátNếu: từ(1, 13), bằngKhông: từ(1, 69), trảVề: từ(1, 15), gọi: từ(1, 16), hết: từ(1, 11), in: từ(3, 1),
+    ghiChuỗi: từ(3, 2), ghiSố: từ(3, 3), dữLiệu: từ(0, 3),
   };
   const sốThamSố = new Map(dsHàm.map(h => [h.tên, h.thamSố.length]));
+  // Chuỗi của cả bài xếp nối tiếp vào bộ nhớ từ vị trí 0, chuỗi giống nhau dùng chung một chỗ
+  const chỗChuỗi = new Map(), dsChuỗi = []; let đỉnh = 0;
+  const đặtChuỗi = s => {
+    if (!chỗChuỗi.has(s)) { const b = new TextEncoder().encode(s); chỗChuỗi.set(s, [đỉnh, b.length]); dsChuỗi.push(s); đỉnh += b.length; }
+    return chỗChuỗi.get(s);
+  };
   const ra = [];
   for (const h of dsHàm) {
     // Phạm vi theo khối: biến khai báo trong { } chỉ sống trong khối đó, khối khác dùng lại tên được
@@ -181,7 +208,18 @@ function sinh(dsHàm, gói) {
       }
       else if ("gán" in l) { const k = tìm(l.gán, l.dòng); bt(l.giáTrị); viết(`${W.gán} ${k}`); }
       else if ("trảVề" in l) { bt(l.trảVề); viết(W.trảVề); }
-      else if ("in" in l) { bt(l.in); viết(W.in); }
+      else if ("in" in l) {                            // các phần ghi liền nhau; phần cuối kèm xuống dòng
+        const phần = [];
+        for (const p of l.in) {                        // gộp các chuỗi đứng cạnh nhau
+          if ("chuỗi" in p && phần.length && "chuỗi" in phần[phần.length - 1]) phần[phần.length - 1] = { chuỗi: phần[phần.length - 1].chuỗi + p.chuỗi };
+          else phần.push(p);
+        }
+        phần.forEach((p, k) => {
+          const cuối = k === phần.length - 1;
+          if ("chuỗi" in p) { const [vt, dài] = đặtChuỗi(p.chuỗi + (cuối ? "\n" : "")); viết(`${W.nạp} ${vt}`); viết(`${W.nạp} ${dài}`); viết(W.ghiChuỗi); }
+          else { bt(p); viết(cuối ? W.in : W.ghiSố); }
+        });
+      }
       else if ("nếu" in l) {
         bt(l.nếu); mở(W.nếuLàm); trongKhối(l.có);
         if (l.không.length) { thụt--; mở(W.khôngThì); trongKhối(l.không); }
@@ -201,7 +239,7 @@ function sinh(dsHàm, gói) {
     const sốBiến = sốChỗ - h.thamSố.length;
     ra.push(`${W.hàm} ${h.tên} ${h.thamSố.length}`, ...(sốBiến ? [`  ${W.biến} ${sốBiến}`] : []), ...dòng);
   }
-  return ra.join("\n");
+  return [...dsChuỗi.map(s => `${W.dữLiệu} ${viếtChuỗi([...new TextEncoder().encode(s)])}`), ...ra].join("\n");
 }
 
 // Đi trọn: câu -> từ khóa -> AST -> lệnh chữ -> byte

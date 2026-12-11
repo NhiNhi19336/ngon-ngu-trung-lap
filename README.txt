@@ -59,7 +59,7 @@ choi-thu.html   trang chạy thử: mở bằng trình duyệt, gõ câu bằng 
 trang-mau.html  khuôn của trang; tao-trang.js nhúng ghep.js, cau.js, goi/ vào để ra choi-thu.html
                 (sửa bộ ghép hay thêm gói xong thì chạy lại: node tao-trang.js)
 vi-du/        bài mẫu: giai thừa + Fibonacci bằng 13 tiếng, bài tầng 3, bài viết bằng @số lệnh,
-              in-ra.vi.cau (in số nguyên tố, dãy Fibonacci)
+              in-ra.vi.cau (in số nguyên tố, dãy Fibonacci), chao.vi.cau (in câu chữ: bảng nhân, lời chào)
 
 Nhật ký
 - Ngày 0: tầng 4 và 3, ba gói ngôn ngữ, một câu qua đủ tầng.
@@ -83,6 +83,17 @@ Nhật ký
   chay.js in từng số rồi mới in kết quả hàm; trang chạy thử hiện các số đã in (tối đa 200).
   Vì sao chọn "in": ngắn, là cách nói quen "in ra màn hình" trong sách Tin học; không chọn
   "xuất" vì trong mã máy "xuất" đã là việc khác (xuất hàm theo tên); "nhập" để dành cho đọc số vào.
+- Nhánh thuan-viet, bước 2 (11/12/2026): chuỗi chữ. in("Xin chào ", tên, "!") in nhiều phần, chữ
+  và số nối liền (không tự chèn dấu cách), xuống dòng ở cuối. Ba nghĩa mới: @0:3 dữ_liệu (đoạn byte
+  đặt sẵn trong bộ nhớ, tầng 3), @3:2 ghi_chuỗi (ghi chuỗi ở vị trí, độ dài; không xuống dòng),
+  @3:3 ghi_số (ghi số, không xuống dòng). Chuỗi là UTF-8, lưu liền nhau từ vị trí 0, chuỗi trùng
+  chỉ lưu một lần. Bài không dùng chuỗi thì không có bộ nhớ, byte y như bước 1. Đọc ngược mã máy
+  ra lại đúng in(...) và dữ_liệu "...". Chữ trong chuỗi chuẩn hóa NFC từng đoạn, không dính vào
+  dấu thoát (trước đó chuẩn hóa cả bài làm "\t" + dấu tổ hợp thành chữ khác; bài thử ngẫu nhiên
+  tìm ra, đã sửa).
+  Vì sao chọn từ: "chuỗi" là từ sách Tin học và người dạy lập trình hiện nay dùng (sách cũ gọi
+  "xâu"); "ghi" là viết tiếp trên cùng dòng, còn "in" là in trọn một dòng, nên hai từ khác nhau
+  đúng như hai việc khác nhau; "dữ_liệu" là đoạn dữ liệu đặt sẵn, đúng tên phần này trong mã máy.
 
 
 Bốn tầng
@@ -116,8 +127,11 @@ Câu (tầng 1)
   - số 32 bit có dấu, tràn thì quay vòng; / bỏ phần lẻ về phía 0 (-7 / 2 = -3);
     chia cho 0, hay -2147483648 / -1, thì dừng và báo lỗi
   - gọi hàm: tên(đối, ...), gọi được hàm khai báo sau, gọi lại chính nó
-  - in(...)           in một số nguyên ra màn hình, mỗi số một dòng; chỉ là lệnh, không cho ra
-                      giá trị (viết x = in(1) là báo lỗi). Bài mẫu: vi-du/in-ra.vi.cau
+  - in(...)           in ra màn hình một dòng: in(x), in("chữ"), in("Có ", n, " quả"); các phần
+                      nối liền, không tự chèn dấu cách, xuống dòng ở cuối. Chỉ là lệnh, không cho
+                      ra giá trị (viết x = in(1) là báo lỗi). Bài mẫu: vi-du/in-ra.vi.cau, chao.vi.cau
+  - "..."             chuỗi chữ, bản này chỉ dùng trong in(...); trên một dòng; dấu thoát:
+                      \" \\ \n (xuống dòng) \t (tab). Tầng 3 có thêm \u{1F600} và \x{ff}
   - ; giữa các lệnh là tùy chọn; // là chú thích
 
 
@@ -126,7 +140,7 @@ Bảng từ của các gói
 Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu,
 3 = hàm có sẵn của máy chủ (máy chạy bài cung cấp, ví dụ in ra màn hình).
 Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
-tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 31 từ; 12 gói còn lại có 30 từ (chưa có tên cho in).
+tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 34 từ; 12 gói còn lại có 30 từ (chưa có tên cho in, dữ_liệu, ghi_chuỗi, ghi_số).
 
 hàm                         @0:1                        khai báo hàm (tên, số tham số)
 biến                        @0:2                        số biến cục bộ
@@ -149,7 +163,11 @@ gọi                         @16                         call (gọi hàm theo 
 bỏ                          @26                         drop
 hết                         @11                         end
 khi                         @2:1                        vòng lặp, chỉ dùng trong câu
-in                          @3:1                        in một số nguyên (hàm nhập: mô-đun "@", tên "3:1")
+dữ_liệu                     @0:3                        đoạn byte đặt sẵn trong bộ nhớ (data segment)
+in                          @3:1                        in một số nguyên rồi xuống dòng (hàm nhập: mô-đun "@", tên "3:1")
+ghi_chuỗi                   @3:2                        ghi chuỗi UTF-8 (vị trí, độ dài), không xuống dòng
+ghi_số                      @3:3                        ghi một số nguyên, không xuống dòng
+                                                        (bộ nhớ xuất ra dưới tên "@")
 
 6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):
 

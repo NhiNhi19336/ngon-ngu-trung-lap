@@ -1,0 +1,19 @@
+// In chữ ra màn hình. Chạy: node chay.js vi-du/chao.vi.cau bảngNhân 7
+// in(...) ghi các phần nối liền nhau trên một dòng rồi xuống dòng. Phần là chuỗi "..." hoặc một phép tính.
+// Không tự thêm dấu cách giữa các phần: cần cách thì viết dấu cách trong chuỗi.
+
+hàm bảngNhân(n) {
+  in("Bảng nhân ", n, ":")
+  biến i = 1
+  khi (i <= 10) { in(n, " x ", i, " = ", n * i); i = i + 1 }
+  trả_về n * 10
+}
+
+// Chuỗi có thể chứa dấu ngoặc kép \" , gạch chéo ngược \\ , xuống dòng \n và tab \t
+hàm lờiChào(tuổi) {
+  in("Xin chào! Mình viết code bằng tiếng Việt.")
+  nếu (tuổi < 18) { in("Bạn ", tuổi, " tuổi, còn đi học.") }
+  không_thì { in("Bạn ", tuổi, " tuổi.") }
+  in("Dòng một\nDòng hai, có \"ngoặc kép\"")
+  trả_về tuổi
+}

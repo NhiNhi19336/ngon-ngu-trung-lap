@@ -25,10 +25,10 @@ try {
   if (tệp.endsWith(".wasm")) { byte = new Uint8Array(fs.readFileSync(tệp)); tênGói = "mã máy"; }
   else if (tệp.endsWith(".hex") || tệp.endsWith(".bit")) { byte = đọcMãMáy(fs.readFileSync(tệp, "utf8")); tênGói = "mã máy"; }
   else {
-    const vănBản = chuẩn(fs.readFileSync(tệp, "utf8"));
-    const chữĐầu = vănBản.replace(/\/\/[^\n]*|#[^\n]*/g, "").trim().split(/[\s(]/)[0];
-    tênGói = chữĐầu === "@0:1" ? "@" : góiCóSẵn().find(g => { const m = nạpGói(g)[chữĐầu]; return m && m[0] === 0 && m[1] === 1; });
-    if (!tênGói) throw new Error(`Không gói nào có từ khai báo hàm "${chữĐầu}" (có: ${góiCóSẵn().join(", ")}, hoặc @0:1)`);
+    const vănBản = fs.readFileSync(tệp, "utf8");      // không chuẩn hóa cả khối: bộ đọc tự chuẩn hóa từng chữ, chừa dấu thoát trong chuỗi
+    const chữĐầu = chuẩn(vănBản.replace(/\/\/[^\n]*|#[^\n]*/g, "").trim().split(/[\s(]/)[0]);   // từ khai báo hàm hoặc đoạn dữ liệu
+    tênGói = chữĐầu === "@0:1" || chữĐầu === "@0:3" ? "@" : góiCóSẵn().find(g => { const m = nạpGói(g)[chữĐầu]; return m && m[0] === 0 && (m[1] === 1 || m[1] === 3); });
+    if (!tênGói) throw new Error(`Không gói nào có từ khai báo hàm (hay đoạn dữ liệu) "${chữĐầu}" (có: ${góiCóSẵn().join(", ")}, hoặc @0:1, @0:3)`);
     byte = tệp.endsWith(".cau") ? biênDịch(vănBản, lấyGói(tênGói)).byte : ghép(vănBản, lấyGói(tênGói));
   }
   if (!WebAssembly.validate(byte)) throw new Error("Dãy byte không phải mô-đun WebAssembly hợp lệ");
@@ -36,10 +36,12 @@ try {
   if (tệpRa) { fs.writeFileSync(tệpRa, byte); console.log(`Đã ghi ${byte.length} byte vào ${tệpRa}`); }
   if (chỉMãMáy) { console.log(`${byte.length} byte\nhex: ${hex(byte)}\nbit: ${bit(byte)}`); }
   else if (tênHàm) {
-    const f = chạy(byte)[chuẩn(tênHàm)], h = tháo(byte).find(x => x.tên === chuẩn(tênHàm));
+    let cuốiChữ = "\n";                               // bài ghi dở một dòng thì xuống dòng trước khi in kết quả
+    const f = chạy(byte, c => { if (c) { process.stdout.write(c); cuốiChữ = c[c.length - 1]; } })[chuẩn(tênHàm)], h = tháo(byte).find(x => x.tên === chuẩn(tênHàm));
     if (!f || !h) throw new Error(`Không có hàm "${tênHàm}" (có: ${tháo(byte).map(h => h.tên).join(", ")})`);
     const đối = đốiSố(số, h.thamSố, tênHàm);
-    let kq; try { kq = f(...đối); } catch (e) { throw new Error("khi chạy: " + lỗiChạy(e)); }
+    let kq; try { kq = f(...đối); } catch (e) { if (cuốiChữ !== "\n") process.stdout.write("\n"); throw new Error("khi chạy: " + lỗiChạy(e)); }
+    if (cuốiChữ !== "\n") process.stdout.write("\n");
     console.log(`${tênHàm}(${đối.join(", ")}) =`, kq);
   } else if (!tệpRa) {
     const gốc = tênGói === "mã máy" ? "vi" : tênGói;

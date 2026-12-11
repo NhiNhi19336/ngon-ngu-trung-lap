@@ -42,9 +42,12 @@ thử("báo lỗi gọi hàm không có", () => phảiLỗi(() => ghép("hàm x 
 thử("báo lỗi từ câu dùng ở tầng 3", () => phảiLỗi(() => ghép("hàm x 0\nkhi\nhết", vi), "chỉ dùng trong câu"));
 
 console.log("3. Các gói ngôn ngữ");
+// Kho này lấy tiếng Việt làm mẫu chính: gói vi đặt tên cho mọi nghĩa trong LÕI.
+// Gói khác có thể chưa có tên cho nghĩa mới; nghĩa đó hiện bằng tên trung lập @số cho tới khi có người đặt tên.
 const nghĩa = g => Object.values(nạpGói(g)).map(m => JSON.stringify(m)).sort();
+thử("gói vi đặt tên cho mọi nghĩa trong LÕI", () => bằng(nghĩa("vi"), require("./ghep.js").LÕI.map(m => JSON.stringify(m)).sort()));
 for (const g of góiCóSẵn()) {
-  thử(`gói ${g} đủ từ như gói vi`, () => bằng(nghĩa(g), nghĩa("vi")));
+  thử(`gói ${g}: mọi từ đều là nghĩa gói vi cũng có`, () => nghĩa(g).every(m => nghĩa("vi").includes(m)) || nghĩa(g).filter(m => !nghĩa("vi").includes(m)).join(" "));
   thử(`gói ${g} không có hai từ cùng nghĩa`, () => bằng(new Set(nghĩa(g)).size, nghĩa(g).length));
   thử(`gói ${g}: mỗi từ là một chữ liền (gõ được trong câu và trong lệnh)`, () =>
     Object.keys(nạpGói(g)).every(w => /^[\p{L}_][\p{L}\p{M}\p{N}_]*$/u.test(w)) || Object.keys(nạpGói(g)).filter(w => !/^[\p{L}_][\p{L}\p{M}\p{N}_]*$/u.test(w)).join(" "));
@@ -128,7 +131,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 30 nghĩa, không trùng", () => bằng(khóaLõi.size, 30) && bằng(LÕI.length, 30));
+  thử("LÕI có đủ 31 nghĩa, không trùng", () => bằng(khóaLõi.size, 31) && bằng(LÕI.length, 31));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@40\n@11", {}), "không biết từ"));
@@ -167,6 +170,59 @@ console.log("11. Rà soát mã máy và lỗi lúc chạy");
   thử("lỗi chạy: đệ quy không dừng", () => bằng(bẫy("hàm f(a) { trả_về f(a + 1) }", "f", 0), "gọi hàm lồng nhau quá sâu (đệ quy không dừng?)"));
   thử("chay.js báo đối sai bằng tiếng Việt", () => phảiLỗi(() => execFileSync(process.execPath, ["chay.js", "vi-du/lon-nhat.vi.lenh", "lớnNhất", "7"], { cwd: thư, encoding: "utf8", stdio: "pipe" }), 'Hàm "lớnNhất" cần 2 đối, đưa 1'));
   thử("đọc mã máy có nhập hàm từ ngoài: báo rõ, không đọc sai", () => phảiLỗi(() => tháo(đọcMãMáy("00 61 73 6D 01 00 00 00 01 04 01 60 00 00 02 07 01 01 6D 01 66 00 00")), "nhập hàm từ ngoài"));
+}
+
+console.log("12. In ra màn hình (in = @3:1, hàm có sẵn của máy chủ)");
+{
+  const { tháoĐủ } = require("./ghep.js");
+  const ghi = (byte, tên, ...đ) => { const ra = []; const kq = chạy(byte, x => ra.push(x))[tên](...đ); return { ra, kq }; };
+  const bài = fs.readFileSync(path.join(thư, "vi-du/in-ra.vi.cau"), "utf8"), byteBài = biênDịch(bài, vi).byte;
+  thử("vi-du/in-ra: in các số nguyên tố nhỏ hơn 30, trả 10", () => bằng(ghi(byteBài, "sốNguyênTố", 30), { ra: [2, 3, 5, 7, 11, 13, 17, 19, 23, 29], kq: 10 }));
+  thử("vi-du/in-ra: in 8 số Fibonacci, trả số cuối đã in", () => bằng(ghi(byteBài, "dãyFibonacci", 8), { ra: [0, 1, 1, 2, 3, 5, 8, 13], kq: 13 }));
+  thử("vi-du/in-ra: n = 0 thì không in gì, trả 0", () => bằng(ghi(byteBài, "dãyFibonacci", 0), { ra: [], kq: 0 }));
+  thử("in số âm và hai số biên của i32", () => bằng(ghi(biênDịch("hàm f() { in(-1); in(-2147483648); in(2147483647); in(0) }", vi).byte, "f"), { ra: [-1, -2147483648, 2147483647, 0], kq: 0 }));
+  thử("in một biểu thức: tính xong rồi mới in, tràn thì quay vòng", () => bằng(ghi(biênDịch("hàm f(a) { in(a * 2 + 1); in(a + 2147483647) }", vi).byte, "f", 1), { ra: [3, -2147483648], kq: 0 }));
+  thử("thứ tự in đúng khi hàm gọi nhau và gọi lại chính nó", () =>
+    bằng(ghi(biênDịch("hàm ngược(n) { nếu (n > 0) { in(n); biến kq = ngược(n - 1); in(-n) } trả_về n }\nhàm chính() { in(100); trả_về ngược(2) }", vi).byte, "chính"), { ra: [100, 2, 1, -1, -2], kq: 2 }));
+  thử("tầng 3: in lấy số trên đỉnh ngăn xếp", () => bằng(ghi(ghép("hàm f 0\nnạp 7\nin\nnạp 5\nhết", vi), "f"), { ra: [7], kq: 5 }));
+  thử("dùng in thì mô-đun nhập đúng một hàm: \"@\" \"3:1\", nhận i32, không trả gì", () => {
+    const m = new WebAssembly.Module(byteBài);
+    return bằng(WebAssembly.Module.imports(m), [{ module: "@", name: "3:1", kind: "function" }]) && bằng(tháoĐủ(byteBài).nhập, [1]);
+  });
+  thử("không dùng in thì mô-đun không có đoạn nhập (byte như cũ)", () => bằng(WebAssembly.Module.imports(new WebAssembly.Module(ghép("hàm f 0\nnạp 1\nhết", vi))), []));
+  thử("có in, chỉ số hàm của bài dời đúng: xuất đúng tên, gọi đúng hàm", () => {
+    const b = biênDịch("hàm a() { in(1); trả_về b() + 10 }\nhàm b() { in(2); trả_về c() + 20 }\nhàm c() { trả_về 30 }", vi).byte;
+    return bằng(tháo(b).map(h => h.tên), ["a", "b", "c"]) && bằng(ghi(b, "a"), { ra: [1, 2], kq: 60 }) && bằng(ghi(b, "c"), { ra: [], kq: 30 });
+  });
+  for (const g of ["vi", "en", "ja"])
+    thử(`đọc ngược bài có in ra chữ ${g} rồi ghép lại đúng byte cũ`, () => giống(ghép(đọcNgược(byteBài, nạpGói(g)), nạpGói(g)), byteBài));
+  thử("gói chưa đặt tên cho in thì hiện @3:1", () => đọcNgược(byteBài, nạpGói("en")).includes("\n      @3:1") || đọcNgược(byteBài, nạpGói("en")));
+  thử("đọc ngược bằng @ rồi ghép lại ra đúng byte", () => giống(ghép(đọcNgược(byteBài, {}), {}), byteBài));
+  thử("câu tiếng Anh dùng @3:1 ra cùng byte với câu tiếng Việt dùng in", () =>
+    giống(biênDịch("fn f(a) { @3:1(a + 1) return a }", nạpGói("en")).byte, biênDịch("hàm f(a) { in(a + 1) trả_về a }", vi).byte));
+  thử("chay.js in từng số rồi mới in kết quả hàm", () => bằng(node("chay.js", "vi-du/in-ra.vi.cau", "sốNguyênTố", "12").trim().split("\n"), ["2", "3", "5", "7", "11", "sốNguyênTố(12) = 5"]));
+  // 500 số i32 (hạt giống cố định, có cả số biên): nạp rồi in, phải in ra đúng số đó
+  { let h = 20261211 >>> 0; const ngẫu = () => (h = (Math.imul(h, 1664525) + 1013904223) >>> 0) | 0;
+    const số = [0, 1, -1, 63, 64, -64, -65, 2147483647, -2147483648, ...Array.from({ length: 491 }, ngẫu)];
+    thử("500 số i32 nạp rồi in ra đúng số đó", () => bằng(ghi(ghép(["hàm f 0", ...số.flatMap(x => [`nạp ${x}`, "in"]), "nạp 0", "hết"].join("\n"), vi), "f").ra, số)); }
+  thử("trang chạy thử: Worker gom số in ra, giữ 200 số đầu, có lỗi vẫn giữ số đã in", () => {
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
+    const mãW = eval(html.match(/const mãWorker = (`[^`]*`);/)[1]);
+    const w = (câu, h, a) => { const hộp = { WebAssembly, String }; require("vm").runInNewContext(mãW, hộp); let kq; hộp.postMessage = d => kq = d; hộp.onmessage({ data: { b: biênDịch(câu, vi).byte, h, a } }); return kq; };
+    const nhiều = w("hàm f(n) { biến i = 0; khi (i < n) { in(i); i = i + 1 } }", "f", [1000]);
+    return bằng(w(bài, "sốNguyênTố", [12]), { ok: 5, ra: [2, 3, 5, 7, 11], đếm: 5 }) && bằng([nhiều.ra.length, nhiều.ra[199], nhiều.đếm], [200, 199, 1000])
+      && bằng(w("hàm f(n) { in(5); trả_về 1 / n }", "f", [0]), { lỗi: "divide by zero", ra: [5], đếm: 1 });
+  });
+  thử("báo lỗi: in dùng như một giá trị", () => phảiLỗi(() => biênDịch("hàm f() { trả_về in(1) }", vi), "không cho ra giá trị"));
+  thử("báo lỗi: in hai số một lần", () => phảiLỗi(() => biênDịch("hàm f() { in(1, 2) }", vi), 'cần ")"'));
+  thử("báo lỗi: in thiếu ngoặc", () => phảiLỗi(() => biênDịch("hàm f() { in 1 }", vi), 'cần "("'));
+  thử("báo lỗi: in rỗng", () => phảiLỗi(() => biênDịch("hàm f() { in() }", vi), "cần số, tên"));
+  thử("báo lỗi: in không làm tên biến được", () => phảiLỗi(() => biênDịch("hàm f() { biến in = 1 }", vi), "cần một tên"));
+  thử("báo lỗi: tầng 3 viết số sau in", () => phảiLỗi(() => ghép("hàm f 0\nnạp 1\nin 5\nnạp 0\nhết", vi), "không cần số đi kèm"));
+  thử("báo lỗi: mã máy nhập hàm có sẵn chưa có trong lõi (@ 3:9)", () => {
+    const b = [...byteBài], k = b.findIndex((x, i) => x === 0x33 && b[i + 1] === 0x3A && b[i + 2] === 0x31);   // "3:1"
+    b[k + 2] = 0x39; return phảiLỗi(() => tháo(new Uint8Array(b)), "không có trong lõi");
+  });
 }
 
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);

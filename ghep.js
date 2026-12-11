@@ -3,12 +3,15 @@
 //   loại 0 = chỉ thị     (mã 1 = khai báo hàm: tên + số tham số; mã 2 = số biến cục bộ)
 //   loại 1 = lệnh máy    (mã là byte thật, hoặc một dãy byte như [4, 127])
 //   loại 2 = từ khóa câu (chỉ dùng ở tầng 1, không sinh byte; mã 1 = vòng "khi")
+//   loại 3 = hàm có sẵn của máy chủ (mã 1 = in một số nguyên ra màn hình). Mô-đun nhập nó từ ngoài
+//            dưới tên trung lập: mô-đun "@", tên "3:1". Không dùng thì mô-đun không có đoạn nhập.
 // Số đi kèm ghi bằng LEB128: có dấu cho "nạp" (i32.const), không dấu cho mọi chỗ khác.
 //
 // Lõi không thuộc tiếng nào: nó là danh sách nghĩa LÕI bên dưới, mỗi nghĩa là một con số của mã máy.
 // Gói tiếng nào (kể cả tiếng Anh) cũng chỉ đặt tên hiển thị cho các nghĩa đó, ngang hàng nhau.
 // Gói thiếu tên cho nghĩa nào thì nghĩa đó hiện bằng tên trung lập: @ + số lệnh.
 //   @33 = lệnh 33 (gán)   @4.127 = dãy [4, 127] (nếu ra giá trị)   @0:1 = khai báo hàm   @0:2 = số biến   @2:1 = vòng khi
+//   @3:1 = in một số nguyên
 const fs = require("fs");
 
 // [loại, mã, số toán hạng] của mọi nghĩa ngôn ngữ biết
@@ -20,7 +23,11 @@ const LÕI = [
   [1, [4, 127], 0], [1, [4, 64], 0], [1, 5, 0], [1, [2, 64], 0], [1, [3, 64], 0],
   [1, 12, 1], [1, 13, 1], [1, 15, 0], [1, 16, 1], [1, 26, 0], [1, 11, 0],
   [2, 1, 0],
+  [3, 1, 0],
 ];
+// Hàm có sẵn (loại 3): số tham số i32 nhận vào, có trả giá trị hay không
+const HÀM_SẴN = { 1: { thamSố: 1, trả: false } };   // 1 = in số nguyên
+const MÔ_ĐUN_SẴN = "@", tênNhập = mã => `3:${mã}`;
 const tênTrungLập = (loại, mã) => loại === 1 ? "@" + [].concat(mã).join(".") : `@${loại}:${mã}`;
 const THEO_TÊN_TL = new Map(LÕI.map(m => [tênTrungLập(m[0], m[1]), m]));
 // Tra một từ: tên trong gói, hoặc tên trung lập (@...) có trong LÕI
@@ -93,6 +100,10 @@ function ghép(vănBản, gói) {
       if (đối.length !== 1) throw new Error(`${chỗ}: "${từ[0]}" cần 1 số (số biến cục bộ)`);
       hàm.biến = sốNguyên(đối[0], chỗ); return;
     }
+    if (loại === 3) {
+      if (đối.length) throw new Error(`${chỗ}: "${từ[0]}" không cần số đi kèm (nó lấy giá trị trên đỉnh ngăn xếp)`);
+      hàm.thân.push(MÃ_GỌI, { sẵn: mã }); return;
+    }
     if (loại !== 1) throw new Error(`${chỗ}: "${từ[0]}" chỉ dùng trong câu (tầng 1), không phải lệnh tầng 3`);
     if (đối.length !== nHạng) throw new Error(`${chỗ}: "${từ[0]}" cần ${nHạng} số đi kèm`);
     hàm.thân.push(...[].concat(mã));                 // mã có thể là một dãy byte
@@ -101,14 +112,18 @@ function ghép(vănBản, gói) {
   });
   if (dsHàm.length === 0) throw new Error("Chưa có hàm nào (thiếu từ khai báo hàm)");
 
+  // Hàm có sẵn nào được dùng thì nhập vào, xếp theo mã; hàm nhập đứng trước hàm của bài trong bảng chỉ số
+  const sẵn = [...new Set(dsHàm.flatMap(h => h.thân.filter(x => x && x.sẵn !== undefined).map(x => x.sẵn)))].sort((a, b) => a - b);
+  const sốNhập = sẵn.length;
   const chỉSố = new Map();
-  dsHàm.forEach((h, i) => { if (chỉSố.has(h.tên)) throw new Error(`Hàm "${h.tên}" khai báo hai lần`); chỉSố.set(h.tên, i); });
+  dsHàm.forEach((h, i) => { if (chỉSố.has(h.tên)) throw new Error(`Hàm "${h.tên}" khai báo hai lần`); chỉSố.set(h.tên, sốNhập + i); });
   const vec = các => [...uleb(các.length), ...các.flat()];
   const đoạn = (id, nd) => [id, ...uleb(nd.length), ...nd];
   const tên = s => { const b = [...new TextEncoder().encode(s)]; return [...uleb(b.length), ...b]; };
   const thân = h => {
     const lệnh = h.thân.flatMap(x => {
       if (typeof x === "number") return [x];
+      if (x.sẵn !== undefined) return uleb(sẵn.indexOf(x.sẵn));
       if (!chỉSố.has(x.gọi)) throw new Error(`${x.chỗ}: không có hàm "${x.gọi}" để gọi`);
       return uleb(chỉSố.get(x.gọi));
     });
@@ -117,23 +132,34 @@ function ghép(vănBản, gói) {
   };
   return new Uint8Array([
     0x00,0x61,0x73,0x6D, 0x01,0x00,0x00,0x00,                                       // mở đầu + phiên bản
-    ...đoạn(1, vec(dsHàm.map(h => [0x60, ...uleb(h.thamSố), ...Array(h.thamSố).fill(0x7F), 1, 0x7F]))), // kiểu
+    ...đoạn(1, vec([                                                                // kiểu: hàm của bài, rồi hàm nhập
+      ...dsHàm.map(h => [0x60, ...uleb(h.thamSố), ...Array(h.thamSố).fill(0x7F), 1, 0x7F]),
+      ...sẵn.map(m => [0x60, ...uleb(HÀM_SẴN[m].thamSố), ...Array(HÀM_SẴN[m].thamSố).fill(0x7F), ...(HÀM_SẴN[m].trả ? [1, 0x7F] : [0])]),
+    ])),
+    ...(sốNhập ? đoạn(2, vec(sẵn.map((m, k) => [...tên(MÔ_ĐUN_SẴN), ...tên(tênNhập(m)), 0, ...uleb(dsHàm.length + k)]))) : []), // nhập
     ...đoạn(3, vec(dsHàm.map((_, i) => uleb(i)))),                                  // hàm i dùng kiểu i
-    ...đoạn(7, vec(dsHàm.map((h, i) => [...tên(h.tên), 0, ...uleb(i)]))),           // xuất theo tên
+    ...đoạn(7, vec(dsHàm.map((h, i) => [...tên(h.tên), 0, ...uleb(sốNhập + i)]))),  // xuất theo tên
     ...đoạn(10, vec(dsHàm.map(thân))),                                              // thân
   ]);
 }
 
-// ---- Tháo: byte -> các hàm { tên, thamSố, biến, lệnh } (đọc loại mô-đun mà ghép() tạo ra) ----
-function tháo(byte) {
+// ---- Tháo: byte -> { nhập: [mã hàm có sẵn...], hàm: [{ tên, thamSố, biến, lệnh }] } ----
+// Đọc loại mô-đun mà ghép() tạo ra. Trong lệnh "gọi", chỉ số nhỏ hơn số hàm nhập là hàm có sẵn.
+function tháoĐủ(byte) {
   const b = [...byte]; let i = 8;
-  const kiểu = [], kiểuHàm = [], tênHàm = {}, các = [];
+  const kiểu = [], kiểuHàm = [], tênHàm = {}, các = [], nhập = [];
+  const đọcChữ = () => { let d; [d, i] = đọcUleb(b, i); const s = new TextDecoder().decode(new Uint8Array(b.slice(i, i + d))); i += d; return s; };
   while (i < b.length) {
     const id = b[i++]; let cỡ; [cỡ, i] = đọcUleb(b, i); const cuốiĐoạn = i + cỡ;
-    if (id === 2) throw new Error("Mô-đun này nhập hàm từ ngoài (đoạn 2); bản này chưa đọc loại đó");
     let n; [n, i] = đọcUleb(b, i);
     for (let k = 0; k < n; k++) {
-      if (id === 1) { i++; let p, r; [p, i] = đọcUleb(b, i); i += p; [r, i] = đọcUleb(b, i); i += r; kiểu.push(p); }
+      if (id === 2) {
+        const mđ = đọcChữ(), t = đọcChữ(), loại = b[i++];
+        const mã = mđ === MÔ_ĐUN_SẴN && /^3:\d+$/.test(t) ? Number(t.slice(2)) : NaN;
+        if (loại !== 0 || !HÀM_SẴN[mã]) throw new Error(`Mô-đun này nhập hàm từ ngoài không có trong lõi: "${mđ}" "${t}"`);
+        let x; [x, i] = đọcUleb(b, i); nhập.push(mã);
+      }
+      else if (id === 1) { i++; let p, r; [p, i] = đọcUleb(b, i); i += p; [r, i] = đọcUleb(b, i); i += r; kiểu.push(p); }
       else if (id === 3) { let t; [t, i] = đọcUleb(b, i); kiểuHàm.push(t); }
       else if (id === 7) {
         let d, x; [d, i] = đọcUleb(b, i);
@@ -149,15 +175,17 @@ function tháo(byte) {
     }
     i = cuốiĐoạn;
   }
-  return các.map((h, k) => ({ tên: tênHàm[k] ?? `hàm${k}`, thamSố: kiểu[kiểuHàm[k]], ...h }));
+  const sốNhập = nhập.length;
+  return { nhập, hàm: các.map((h, k) => ({ tên: tênHàm[sốNhập + k] ?? `hàm${k}`, thamSố: kiểu[kiểuHàm[k]], ...h })) };
 }
+const tháo = byte => tháoĐủ(byte).hàm;
 
 // ---- Đọc ngược: byte -> chữ tầng 3, bằng từ của gói bất kỳ ----
 function đọcNgược(byte, gói) {
   const theoMã = {};
   for (const m of LÕI) if (m[0] === 1) theoMã[khóa(m[1])] = [tênTrungLập(1, m[1]), m[2]];
   for (const [w, m] of Object.entries(gói)) if (m[0] === 1) theoMã[khóa(m[1])] = [w, m[2]];
-  const dsHàm = tháo(byte), dòng = [];
+  const { nhập, hàm: dsHàm } = tháoĐủ(byte), dòng = [];
   for (const h of dsHàm) {
     dòng.push(`${từCủa(gói, 0, 1)} ${h.tên} ${h.thamSố}`);
     if (h.biến) dòng.push(`  ${từCủa(gói, 0, 2)} ${h.biến}`);
@@ -171,9 +199,10 @@ function đọcNgược(byte, gói) {
       for (let k = 0; k < nHạng; k++) {
         let x;
         if (op === MÃ_NẠP) [x, i] = đọcSleb(b, i);
-        else { [x, i] = đọcUleb(b, i); if (op === MÃ_GỌI) x = dsHàm[x].tên; }
+        else { [x, i] = đọcUleb(b, i); if (op === MÃ_GỌI) x = x < nhập.length ? { sẵn: nhập[x] } : dsHàm[x - nhập.length].tên; }
         đối.push(x);
       }
+      if (đối[0] && đối[0].sẵn !== undefined) { dòng.push("  ".repeat(thụt) + từCủa(gói, 3, đối[0].sẵn)); continue; }
       if (op === 11 || op === 5) thụt--;              // hết, không_thì lùi vào
       dòng.push("  ".repeat(Math.max(thụt, 0)) + [w, ...đối].join(" "));
       if (Array.isArray(op) || op === 5) thụt++;
@@ -220,7 +249,9 @@ function lỗiChạy(e) {
 
 const bit = byte => [...byte].map(x => x.toString(2).padStart(8, "0")).join(" ");
 const hex = byte => [...byte].map(x => x.toString(16).toUpperCase().padStart(2, "0")).join(" ");
-const chạy = byte => new WebAssembly.Instance(new WebAssembly.Module(byte)).exports;
+// Chạy: hàm có sẵn "in" gửi từng số cho ghiRa (mặc định in ra màn hình, mỗi số một dòng)
+const chạy = (byte, ghiRa = x => console.log(x)) =>
+  new WebAssembly.Instance(new WebAssembly.Module(byte), { [MÔ_ĐUN_SẴN]: { [tênNhập(1)]: x => { ghiRa(x); } } }).exports;
 const giống = (a, b) => a.length === b.length && [...a].every((x, i) => x === b[i]);
 
-module.exports = { đốiSố, lỗiChạy, LÕI, tra, tênTrungLập, ghép, nạpGói, góiCóSẵn, tháo, đọcNgược, đổiVỏ, đọcMãMáy, bit, từCủa, uleb, sleb, đọcUleb, đọcSleb, hex, chạy, giống, chuẩn };
+module.exports = { đốiSố, lỗiChạy, LÕI, HÀM_SẴN, tháoĐủ, tra, tênTrungLập, ghép, nạpGói, góiCóSẵn, tháo, đọcNgược, đổiVỏ, đọcMãMáy, bit, từCủa, uleb, sleb, đọcUleb, đọcSleb, hex, chạy, giống, chuẩn };

@@ -1,0 +1,26 @@
+// In ra màn hình bằng lệnh in. Chạy: node chay.js vi-du/in-ra.vi.cau sốNguyênTố 30
+// Mỗi lần in là một số trên một dòng. Hàm vẫn trả về một số như trước.
+
+// In các số nguyên tố nhỏ hơn n, trả về có bao nhiêu số
+hàm sốNguyênTố(n) {
+  biến đếm = 0
+  biến x = 2
+  khi (x < n) {
+    biến chiaHết = 0
+    biến d = 2
+    khi (d * d <= x) {
+      nếu (x % d == 0) { chiaHết = 1 }
+      d = d + 1
+    }
+    nếu (chiaHết == 0) { in(x); đếm = đếm + 1 }
+    x = x + 1
+  }
+  trả_về đếm
+}
+
+// In n số đầu của dãy Fibonacci (0, 1, 1, 2, 3, 5, ...), trả về số cuối cùng đã in (chưa in gì thì 0)
+hàm dãyFibonacci(n) {
+  biến a = 0; biến b = 1; biến i = 0; biến cuối = 0
+  khi (i < n) { in(a); cuối = a; biến t = a + b; a = b; b = t; i = i + 1 }
+  trả_về cuối
+}

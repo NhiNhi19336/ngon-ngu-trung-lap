@@ -1,5 +1,12 @@
 Ngôn ngữ trung lập: lõi là số, tiếng nào cũng chỉ là vỏ nạp vào (goi/*.json).
 
+Nhánh thuan-viet: tiếng Việt làm mẫu chính
+------------------------------------------
+Nhánh này lớn dần với tiếng Việt làm mẫu: mỗi nghĩa mới vào LÕI đều có tên trong gói vi trước,
+kèm bài thử và bài mẫu bằng tiếng Việt. Lõi vẫn là số, tiếng Việt vẫn chỉ là lớp hiển thị.
+Gói khác chưa đặt tên cho nghĩa mới thì nghĩa đó hiện bằng tên trung lập (@3:1...), vẫn ghép
+và chạy đúng như thường, cho tới khi có người đặt tên. Mỗi bước nhỏ, kiểm kỹ rồi mới sang bước sau.
+
 Nguyên tắc
 ----------
 Lõi là quy ước chung của mã máy: mỗi nghĩa (lấy, gán, cộng, nếu...) là một con số của
@@ -51,7 +58,8 @@ choi-thu.html   trang chạy thử: mở bằng trình duyệt, gõ câu bằng 
                 xem tầng 3 và mã máy (hex/bit), dán mã máy để đọc ngược. Không cần mạng.
 trang-mau.html  khuôn của trang; tao-trang.js nhúng ghep.js, cau.js, goi/ vào để ra choi-thu.html
                 (sửa bộ ghép hay thêm gói xong thì chạy lại: node tao-trang.js)
-vi-du/        bài mẫu: giai thừa + Fibonacci bằng 13 tiếng, bài tầng 3, bài viết bằng @số lệnh
+vi-du/        bài mẫu: giai thừa + Fibonacci bằng 13 tiếng, bài tầng 3, bài viết bằng @số lệnh,
+              in-ra.vi.cau (in số nguyên tố, dãy Fibonacci)
 
 Nhật ký
 - Ngày 0: tầng 4 và 3, ba gói ngôn ngữ, một câu qua đủ tầng.
@@ -69,6 +77,12 @@ Nhật ký
   đối số sai (chữ, thiếu, quá lớn) bị lặng lẽ đổi thành 0. Lỗi lúc chạy báo bằng tiếng Việt.
 - Việc kế: chuỗi và mảng (bộ nhớ), số thực (f64), in ra màn hình (nhập hàm từ ngoài),
   thêm gói tiếng khác (ai cũng thêm được, xem bên dưới).
+- Nhánh thuan-viet, bước 1 (11/12/2026): lệnh in. Nghĩa mới @3:1 = hàm có sẵn "in một số
+  nguyên", mô-đun nhập nó dưới tên trung lập ("@", "3:1"); bài không dùng in thì byte y như cũ.
+  Câu: in(bt). Tầng 3: in (lấy số trên đỉnh ngăn xếp). Đọc ngược mã máy có in ra chữ được.
+  chay.js in từng số rồi mới in kết quả hàm; trang chạy thử hiện các số đã in (tối đa 200).
+  Vì sao chọn "in": ngắn, là cách nói quen "in ra màn hình" trong sách Tin học; không chọn
+  "xuất" vì trong mã máy "xuất" đã là việc khác (xuất hàm theo tên); "nhập" để dành cho đọc số vào.
 
 
 Bốn tầng
@@ -102,14 +116,17 @@ Câu (tầng 1)
   - số 32 bit có dấu, tràn thì quay vòng; / bỏ phần lẻ về phía 0 (-7 / 2 = -3);
     chia cho 0, hay -2147483648 / -1, thì dừng và báo lỗi
   - gọi hàm: tên(đối, ...), gọi được hàm khai báo sau, gọi lại chính nó
+  - in(...)           in một số nguyên ra màn hình, mỗi số một dòng; chỉ là lệnh, không cho ra
+                      giá trị (viết x = in(1) là báo lỗi). Bài mẫu: vi-du/in-ra.vi.cau
   - ; giữa các lệnh là tùy chọn; // là chú thích
 
 
 Bảng từ của các gói
 -------------------
-Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu.
+Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu,
+3 = hàm có sẵn của máy chủ (máy chạy bài cung cấp, ví dụ in ra màn hình).
 Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
-tài liệu WebAssembly, chỉ để tra. Đủ 30 từ của mỗi tiếng nằm trong goi/<mã>.json.
+tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 31 từ; 12 gói còn lại có 30 từ (chưa có tên cho in).
 
 hàm                         @0:1                        khai báo hàm (tên, số tham số)
 biến                        @0:2                        số biến cục bộ
@@ -132,6 +149,7 @@ gọi                         @16                         call (gọi hàm theo 
 bỏ                          @26                         drop
 hết                         @11                         end
 khi                         @2:1                        vòng lặp, chỉ dùng trong câu
+in                          @3:1                        in một số nguyên (hàm nhập: mô-đun "@", tên "3:1")
 
 6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):
 
@@ -155,12 +173,12 @@ Người dùng tiếng nào thấy từ chưa tự nhiên thì sửa goi/<mã>.j
 Thêm một tiếng mới
 ------------------
 1. Chép một gói bất kỳ thành goi/<mã-tiếng>.json, đổi từ bên trái, giữ nguyên số bên phải.
-   Không cần đủ 30 từ: nghĩa nào chưa đặt tên thì hiện @số. Để viết câu (tầng 1) chỉ cần 6 từ:
+   Không cần đủ 31 từ: nghĩa nào chưa đặt tên thì hiện @số. Để viết câu (tầng 1) chỉ cần 6 từ:
    [0,1] hàm, [0,2] biến, [4,127] nếu, 5 không_thì, 15 trả_về, [2,1] khi. Thiếu cả 6 thì vẫn
    viết câu được bằng @0:1, @0:2, @4.127, @5, @15, @2:1.
 2. Viết vi-du/giai-thua-fib.<mã-tiếng>.cau theo mẫu các tệp kia (bài thử chạy bài này cho mọi gói).
    Thêm tên tiếng vào danh sách TIẾNG trong trang-mau.html rồi chạy node tao-trang.js.
-3. node chay-tat-ca.js  -> bài thử tự kiểm gói mới đủ từ, không trùng nghĩa,
+3. node chay-tat-ca.js  -> bài thử tự kiểm gói mới chỉ có nghĩa trong lõi, không trùng nghĩa,
    và ra đúng cùng byte với bản tiếng Việt.
 
 

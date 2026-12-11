@@ -261,8 +261,9 @@ function vẽBăng() {
   $("băng").innerHTML = b.map((x, k) => `<span class="ô ${lớp[k]}">${xem === "hex" ? x.toString(16).toUpperCase().padStart(2, "0") : x.toString(2).padStart(8, "0")}</span>`).join("");
 }
 
-// Chạy trong Worker để vòng lặp vô tận không treo trang
-const mãWorker = `onmessage = e => { try { const f = new WebAssembly.Instance(new WebAssembly.Module(e.data.b)).exports[e.data.h]; postMessage({ ok: f(...e.data.a) }); } catch (x) { postMessage({ lỗi: String(x.message || x) }); } };`;
+// Chạy trong Worker để vòng lặp vô tận không treo trang. Lệnh in (@3:1) gom số vào một danh sách, giữ tối đa 200 số đầu.
+const mãWorker = `onmessage = e => { const ra = []; let đếm = 0; try { const f = new WebAssembly.Instance(new WebAssembly.Module(e.data.b), { "@": { "3:1": x => { if (đếm++ < 200) ra.push(x); } } }).exports[e.data.h]; postMessage({ ok: f(...e.data.a), ra, đếm }); } catch (x) { postMessage({ lỗi: String(x.message || x), ra, đếm }); } };`;
+const dòngIn = (ra, đếm) => !đếm ? "" : ` · in ra: ${ra.join(", ")}${đếm > ra.length ? ` … (${đếm} số)` : ""}`;
 const urlWorker = URL.createObjectURL(new Blob([mãWorker], { type: "text/javascript" }));
 function chạy() {
   if (!byte) return;
@@ -270,11 +271,13 @@ function chạy() {
   const kq = $("kq"); let w, a;
   const hiện = (to, nhỏ) => { if (số !== lầnChạy) return; kq.innerHTML = `${esc(to)}<small>${esc(nhỏ)}</small>`; kq.classList.remove("mới"); void kq.offsetWidth; kq.classList.add("mới"); };
   try { a = G.đốiSố(giữĐối(), (dsHàm.find(x => x.tên === h) || { thamSố: 0 }).thamSố, h); } catch (e) { hiện("Lỗi", e.message); return; }
-  try { w = new Worker(urlWorker); } catch { try { hiện(G.chạy(byte)[h](...a), `${h}(${a.join(", ")})`); } catch (e) { hiện("Lỗi khi chạy", G.lỗiChạy(e)); } return; }
+  try { w = new Worker(urlWorker); } catch {
+    const ra = []; let đếm = 0; const gom = x => { if (đếm++ < 200) ra.push(x); };
+    try { hiện(G.chạy(byte, gom)[h](...a), `${h}(${a.join(", ")})` + dòngIn(ra, đếm)); } catch (e) { hiện("Lỗi khi chạy", G.lỗiChạy(e) + dòngIn(ra, đếm)); } return; }
   const hẹn = setTimeout(() => { w.terminate(); hiện("Quá 2 giây", "có thể vòng khi không bao giờ dừng"); }, 2000);
   w.onmessage = e => { clearTimeout(hẹn); w.terminate();
-    if ("ok" in e.data) hiện(e.data.ok, `${h}(${a.join(", ")})`);
-    else hiện("Lỗi khi chạy", G.lỗiChạy(e.data.lỗi)); };
+    if ("ok" in e.data) hiện(e.data.ok, `${h}(${a.join(", ")})` + dòngIn(e.data.ra, e.data.đếm));
+    else hiện("Lỗi khi chạy", G.lỗiChạy(e.data.lỗi) + dòngIn(e.data.ra, e.data.đếm)); };
   w.postMessage({ b: byte, h, a });
 }
 

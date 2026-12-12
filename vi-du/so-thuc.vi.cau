@@ -1,0 +1,36 @@
+// Số thực: viết bằng dấu chấm (2.0, 0.5, -3.25). Biến mang kiểu của giá trị khai báo đầu tiên: biến x = 0.0 là số thực.
+// Phép tính có một vế số thực thì vế kia đổi sang số thực, kết quả là số thực: 7 / 2 = 3 nhưng 7.0 / 2 = 3.5.
+// Số thực không tự đổi sang số nguyên; phần_nguyên(x) là số nguyên lớn nhất không vượt quá x (phần_nguyên(-2.5) = -3).
+//   node chay.js vi-du/so-thuc.vi.cau cănBậcHai 10
+//   echo "4  7 8 10 6" | node chay.js vi-du/so-thuc.vi.cau trungBình
+
+// Căn bậc hai theo cách của Newton: đoán x, rồi thay x bằng trung bình của x và n / x; mỗi lần gần đúng hơn.
+hàm cănBậcHai(n) {
+  nếu (n <= 0) { trả_về 0 }
+  biến x = n * 1.0
+  biến lần = 1
+  khi (lần <= 6) {
+    x = (x + n / x) / 2
+    in("lần ", lần, ": ", x)
+    lần = lần + 1
+  }
+  trả_về phần_nguyên(x)
+}
+
+// Đọc n rồi n điểm (số nguyên), in điểm trung bình (số thực). Trả về phần nguyên của điểm trung bình.
+hàm trungBình() {
+  biến n = nhập()
+  nếu (n < 1) {
+    in("Cần ít nhất một điểm")
+    trả_về 0
+  }
+  biến tổng = 0
+  biến i = 0
+  khi (i < n) {
+    tổng = tổng + nhập()
+    i = i + 1
+  }
+  biến tb = tổng * 1.0 / n
+  in("Tổng: ", tổng, ", trung bình: ", tb)
+  trả_về phần_nguyên(tb)
+}

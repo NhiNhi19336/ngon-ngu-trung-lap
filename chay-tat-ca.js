@@ -15,6 +15,12 @@ function thử(tên, việc) {
 }
 const bằng = (a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`mong ${JSON.stringify(b)}, ra ${JSON.stringify(a)}`); return true; };
 const phảiLỗi = (việc, mẩu) => { try { việc(); } catch (e) { if (e.message.includes(mẩu)) return true; throw new Error(`lỗi khác: ${e.message}`); } throw new Error("không báo lỗi"); };
+// Mã Worker của trang: chuỗi mẫu cần G (hàm nhập của bộ ghép nhúng trong trang), nên dựng bằng chính mã nhúng trong trang
+const mãWorkerTrang = html => {
+  const hộp = { TextEncoder, TextDecoder, WebAssembly };
+  require("vm").runInNewContext(html.split("<script>")[1].split("</script>")[0] + "\nthis.mod = mod;", hộp);
+  return new Function("G", "GIỮ_CHỮ", "return " + html.match(/const mãWorker = (`[^`]*`);/)[1])(hộp.mod["./ghep.js"], Number(html.match(/const GIỮ_CHỮ = (\d+);/)[1]));
+};
 const node = (...đối) => execFileSync(process.execPath, đối, { cwd: thư, encoding: "utf8" });
 
 console.log("1. Các bài mỗi ngày chạy không lỗi");
@@ -131,7 +137,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 41 nghĩa, không trùng", () => bằng(khóaLõi.size, 41) && bằng(LÕI.length, 41));
+  thử("LÕI có đủ 42 nghĩa, không trùng", () => bằng(khóaLõi.size, 42) && bằng(LÕI.length, 42));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@41\n@11", {}), "không biết từ"));
@@ -210,7 +216,7 @@ console.log("12. In ra màn hình (in = @3:1, hàm có sẵn của máy chủ)")
   thử("trang chạy thử: Worker gom chữ in ra, giữ 4000 ký tự đầu, có lỗi vẫn giữ chữ đã in", () => {
     const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
     const GIỮ_CHỮ = Number(html.match(/const GIỮ_CHỮ = (\d+);/)[1]);
-    const mãW = eval(html.match(/const mãWorker = (`[^`]*`);/)[1]);
+    const mãW = mãWorkerTrang(html);
     const w = (câu, h, a) => { const hộp = { WebAssembly, String, TextDecoder, Uint8Array, Error }; require("vm").runInNewContext(mãW, hộp); let kq; hộp.postMessage = d => kq = d; hộp.onmessage({ data: { b: biênDịch(câu, vi).byte, h, a } }); return kq; };
     const nhiều = w("hàm f(n) { biến i = 0; khi (i < n) { in(\"dòng \", i); i = i + 1 } }", "f", [1000]);
     return bằng(GIỮ_CHỮ, 4000) && bằng(w(bài, "sốNguyênTố", [12]), { ok: 5, chữ: "2\n3\n5\n7\n11\n", đếm: 11 })
@@ -457,7 +463,7 @@ console.log("14. Mảng (mảng = @2:2, đọc_ô = @40, lưu_ô = @54, bộ_nh�
   {
     const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
     thử("trang chạy thử: Worker báo ngoài mảng đúng lời như máy chạy", () => {
-      const mãW = eval(html.match(/const mãWorker = (`[^`]*`);/)[1].replace("${GIỮ_CHỮ}", "4000"));
+      const mãW = mãWorkerTrang(html);
       const hộp = { WebAssembly, String, TextDecoder, Uint8Array, Error }; require("vm").runInNewContext(mãW, hộp); let kq; hộp.postMessage = d => kq = d;
       hộp.onmessage({ data: { b: byteMảng, h: "sàng", a: [1001] } });
       return bằng([kq.lỗi, kq.đếm], [lờiNgoàiMảng(1001, 1001), chạyChữ(byteMảng, "sàng", 1001).chữ.length]);
@@ -498,6 +504,146 @@ console.log("14. Mảng (mảng = @2:2, đọc_ô = @40, lưu_ô = @54, bộ_nh�
       else { const b = biênDịch(mã, vi).byte; if (!giống(ghép(đọcNgược(b, {}), {}), b)) sai = "đọc ngược: " + mã; }
     }
     thử("300 bài mảng ngẫu nhiên (có chỉ số cố ý sai): kết quả, lỗi và đọc ngược đều đúng", () => sai === null || sai);
+  }
+}
+
+console.log("15. Nhập số (nhập = @3:5)");
+{
+  const { tạoNhập, lờiHếtNhập, lờiSốNhậpSai, lờiNgoàiMảng } = require("./ghep.js");
+  const crypto = require("crypto");
+  const chạyN = (byte, tên, nhập, ...đ) => { let chữ = ""; try { const kq = chạy(byte, c => { chữ += c; }, nhập)[tên](...đ); return { chữ, kq }; } catch (e) { return { chữ, lỗi: e.message }; } };
+  const câuN = (mã, nhập, tên = "f", ...đ) => chạyN(biênDịch(mã, vi).byte, tên, nhập, ...đ);
+  const mẫu = fs.readFileSync(path.join(thư, "vi-du/nhap.vi.cau"), "utf8"), byteN = biênDịch(mẫu, vi).byte;
+  const sai = t => lờiSốNhậpSai(t);
+  thử("vi-du/nhap: tổng, lớn nhất, đảo ngược", () =>
+    bằng(chạyN(byteN, "xửLý", "5\n3 8 -2 7 4"), { chữ: "Tổng: 20\nLớn nhất: 8\nNgược lại:\n4\n7\n-2\n8\n3\n", kq: 20 }));
+  thử("vi-du/nhap: n = 0 thì báo cần ít nhất một số", () => bằng(chạyN(byteN, "xửLý", "0"), { chữ: "Cần ít nhất một số\n", kq: 0 }));
+  thử("vi-du/nhap: thiếu số thì dừng, báo hết dữ liệu", () => bằng(chạyN(byteN, "xửLý", "3 1 2"), { chữ: "", lỗi: lờiHếtNhập }));
+  thử("lời báo đúng chữ", () => bằng([lờiHếtNhập, sai("x")],
+    ["hết dữ liệu nhập: bài cần thêm một số", '"x" không phải số nguyên (nhập số từ -2147483648 đến 2147483647)']));
+  const đọcHết = (nguồn, n) => { const l = tạoNhập(nguồn), ra = []; try { for (let i = 0; i < n; i++) ra.push(l()); } catch (e) { ra.push(e.message); } return ra; };
+  thử("số âm, dấu +, số 0 đứng đầu, -0, hai biên i32", () =>
+    bằng(đọcHết("-5 +7 007 -0 2147483647 -2147483648", 6), [-5, 7, 7, 0, 2147483647, -2147483648]));
+  thử("cách nhau bởi tab, xuống dòng kiểu Windows, nhiều khoảng trắng", () => bằng(đọcHết("\t1\r\n\r\n  2\t\t3 \n", 4), [1, 2, 3, lờiHếtNhập]));
+  thử("số ngoài i32 thì báo, không cắt bớt", () => bằng([đọcHết("2147483648", 1), đọcHết("-2147483649", 1), đọcHết("99999999999999999999", 1)],
+    [[sai("2147483648")], [sai("-2147483649")], [sai("99999999999999999999")]]));
+  thử("chữ, số thực, dấu lẻ loi thì báo, không cho ra 0", () =>
+    bằng(["abc", "3.5", "1e3", "+", "-", "--1", "1-2", "0x10", "١٢"].map(t => đọcHết(t, 1)[0]), ["abc", "3.5", "1e3", "+", "-", "--1", "1-2", "0x10", "١٢"].map(sai)));
+  thử("dữ liệu rỗng hay chỉ có khoảng trắng: hết dữ liệu ngay", () => bằng([đọcHết("", 1), đọcHết(" \n\t ", 1), đọcHết(undefined, 1)], [[lờiHếtNhập], [lờiHếtNhập], [lờiHếtNhập]]));
+  thử("nguồn từng khúc: số bị cắt giữa hai khúc vẫn đọc đúng, khúc rỗng không làm dừng", () => {
+    const khúc = ks => { let i = 0; return () => i < ks.length ? ks[i++] : null; };
+    return bằng(đọcHết(khúc(["1", "2 -", "", "5", " 7\n", "  ", "21474", "83647"]), 5), [12, -5, 7, 2147483647, lờiHếtNhập])
+      && bằng(đọcHết(khúc(["4", "x"]), 1), [sai("4x")]);
+  });
+  thử("nguồn từng khúc: chỉ đọc khúc mới khi cần", () => {
+    let gọi = 0; const l = tạoNhập(() => { gọi++; return gọi === 1 ? "5 6 " : gọi === 2 ? "7" : null; });
+    const a = l(); const g1 = gọi; const b = l(); const g2 = gọi;
+    return bằng([a, g1, b, g2], [5, 1, 6, 1]);
+  });
+  thử("bài không nhập thì không đọc nguồn lần nào", () => {
+    let gọi = 0; chạy(biênDịch("hàm f() { trả_về 1 }", vi).byte, () => {}, () => { gọi++; return null; }).f(); return bằng(gọi, 0);
+  });
+  thử("tính từ trái sang phải: nhập() - nhập()", () => bằng(câuN("hàm f() { trả_về nhập() - nhập() }", "10 3").kq, 7));
+  thử("nhập trong đối của hàm khác và trong chỉ số mảng", () =>
+    bằng(câuN("mảng a[5]\nhàm hiệu(x, y) { trả_về x - y }\nhàm f() { a[nhập()] = nhập(); trả_về hiệu(nhập(), a[nhập()]) }", "2 40 100 2").kq, 60));
+  thử("nhập chỉ số sai: báo ngoài mảng, chưa đọc số sau", () => {
+    const r = câuN("mảng a[3]\nhàm f() { a[nhập()] = nhập() }", "9 1");
+    return bằng(r, { chữ: "", lỗi: lờiNgoàiMảng(9, 3) });
+  });
+  thử("mỗi lần chạy (mỗi lần gọi chạy) đọc lại từ đầu", () => {
+    const b = biênDịch("hàm f() { trả_về nhập() }", vi).byte;
+    return bằng([chạyN(b, "f", "4 5").kq, chạyN(b, "f", "4 5").kq], [4, 4]);
+  });
+  thử("trong một lần chạy, gọi hàm nhiều lần thì đọc tiếp", () => {
+    const h = chạy(biênDịch("hàm f() { trả_về nhập() }", vi).byte, () => {}, "4 5 6"); return bằng([h.f(), h.f(), h.f()], [4, 5, 6]);
+  });
+  thử("tầng 3: nhập không cần số đi kèm, để lại một số", () => bằng(chạyN(ghép("hàm f 0\nnhập\nnhập\nnhân\nhết", vi), "f", "6 7").kq, 42));
+  thử("tầng 3 viết số sau nhập thì báo", () => phảiLỗi(() => ghép("hàm f 0\nnhập 3\nhết", vi), "không cần số đi kèm"));
+  thử("báo lỗi: nhập có đối", () => phảiLỗi(() => biênDịch("hàm f() { trả_về nhập(1) }", vi), "không nhận đối, viết nhập()"));
+  thử("báo lỗi: nhập thiếu ngoặc", () => phảiLỗi(() => biênDịch("hàm f() { trả_về nhập }", vi), 'cần "("'));
+  thử("báo lỗi: nhập đứng một mình thành lệnh thì gợi ý cất vào biến", () => phảiLỗi(() => biênDịch("hàm f() { nhập() }", vi), "ví dụ: biến n = nhập()"));
+  thử("báo lỗi: nhập không làm tên biến, tên hàm được", () =>
+    phảiLỗi(() => biênDịch("hàm f() { biến nhập = 1 }", vi), "cần một tên") && phảiLỗi(() => biênDịch("hàm nhập() { trả_về 1 }", vi), "cần một tên"));
+  thử("tầng 3 đúng như câu: nhập rồi gán", () => bằng(biênDịch("hàm f() { biến n = nhập()\n trả_về n }", vi).hợpNgữ.split("\n").slice(1, 4), ["  biến 1", "  nhập", "  gán 0"]));
+  thử("câu tiếng Anh viết @3:5() ra cùng byte với câu tiếng Việt", () =>
+    giống(biênDịch("fn f() {\n local n = @3:5()\n return n - @3:5()\n}", nạpGói("en")).byte, biênDịch("hàm f() {\n biến n = nhập()\n trả_về n - nhập()\n}", vi).byte));
+  thử("đọc ngược qua 13 gói và @ rồi ghép lại: cùng byte; gói chưa đặt tên thì hiện @3:5", () => {
+    for (const g of góiCóSẵn()) if (!giống(ghép(đọcNgược(byteN, nạpGói(g)), nạpGói(g)), byteN)) return g;
+    return giống(ghép(đọcNgược(byteN, {}), {}), byteN) && đọcNgược(byteN, nạpGói("en")).includes("\n  @3:5\n") && đọcNgược(byteN, vi).includes("\n  nhập\n");
+  });
+  thử("mô-đun nhập hàm @ \"3:5\" kiểu () -> i32", () => {
+    const m = new WebAssembly.Module(byteN); const x = WebAssembly.Module.imports(m).find(i => i.name === "3:5");
+    return bằng([x && x.module, x && x.kind], ["@", "function"]);
+  });
+  thử("bài không nhập: byte y như trước (giai thừa, in ra, chào, mảng)", () => {
+    const băm = f => crypto.createHash("sha1").update(biênDịch(fs.readFileSync(path.join(thư, "vi-du", f), "utf8"), vi).byte).digest("hex");
+    return bằng(["giai-thua-fib.vi.cau", "in-ra.vi.cau", "chao.vi.cau", "mang.vi.cau"].map(băm),
+      ["740806774719ca0c348df181ed32a1803ef0d64f", "e9e7a20a19e8b0197245b19c02c7ba7da3da5437", "46f0662000a396d9938ecf1e7e54ccfe5b7ef6f5", "b48807438efcd558b954b8abe0f469d78f693e0e"]);
+  });
+  // chay.js: số lấy từ đầu vào chuẩn
+  const chạyTệp = (đầuVào, ...đ) => { try { return execFileSync(process.execPath, ["chay.js", ...đ], { cwd: thư, encoding: "utf8", input: đầuVào, stdio: ["pipe", "pipe", "pipe"] }); } catch (e) { return "LỖI " + e.stderr; } };
+  thử("chay.js đọc số từ đầu vào chuẩn", () => bằng(chạyTệp("5  3 8 -2 7 4\n", "vi-du/nhap.vi.cau", "xửLý"), "Tổng: 20\nLớn nhất: 8\nNgược lại:\n4\n7\n-2\n8\n3\nxửLý() = 20\n"));
+  thử("chay.js: hết số hay số sai thì báo lỗi bằng lời thường", () =>
+    bằng(chạyTệp("2 1", "vi-du/nhap.vi.cau", "xửLý"), "LỖI Lỗi: khi chạy: " + lờiHếtNhập + "\n")
+    && bằng(chạyTệp("2 1 bảy", "vi-du/nhap.vi.cau", "xửLý"), "LỖI Lỗi: khi chạy: " + sai("bảy") + "\n"));
+  thử("chay.js: bài không nhập thì không đợi đầu vào", () => bằng(chạyTệp("", "vi-du/mang.vi.cau", "sàng", "10"), "2\n3\n5\n7\nsàng(10) = 4\n"));
+  thử("chay.js: đầu vào nhiều (20000 số) vẫn đọc đủ, số tiếng Việt có dấu trong chữ báo lỗi không vỡ", () => {
+    const n = 20000, mã = "hàm f() { biến n = nhập()\n biến t = 0\n khi (n > 0) { t = t + nhập(); n = n - 1 }\n trả_về t }";
+    fs.writeFileSync(path.join(require("os").tmpdir(), "ntl-nhap.cau"), mã);
+    const t = path.join(require("os").tmpdir(), "ntl-nhap.cau");
+    return bằng(chạyTệp(n + "\n" + Array.from({ length: n }, (_, i) => i % 7 - 3).join(" "), t, "f"), "f() = " + Array.from({ length: n }, (_, i) => i % 7 - 3).reduce((a, b) => a + b) + "\n")
+      && bằng(chạyTệp("1 mười", t, "f"), "LỖI Lỗi: khi chạy: " + sai("mười") + "\n");
+  });
+  // Trang chạy thử
+  {
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
+    const mãW = mãWorkerTrang(html);
+    const w = (byte, h, a, v) => { const hộp = { WebAssembly, String, TextDecoder, Uint8Array, Error }; require("vm").runInNewContext(mãW, hộp); let kq; hộp.postMessage = d => kq = d; hộp.onmessage({ data: { b: byte, h, a, v } }); return kq; };
+    thử("trang chạy thử: Worker lấy số từ ô dữ liệu nhập, lời báo giống máy chạy", () =>
+      bằng(w(byteN, "xửLý", [], "5\n3 8 -2 7 4"), { ok: 20, chữ: "Tổng: 20\nLớn nhất: 8\nNgược lại:\n4\n7\n-2\n8\n3\n", đếm: 43 })
+      && bằng(w(byteN, "xửLý", [], "2 1").lỗi, lờiHếtNhập) && bằng(w(byteN, "xửLý", [], "2 1 x").lỗi, sai("x")));
+    thử("trang chạy thử: bài mẫu nhập số đổi qua 13 tiếng rồi về vi, chạy ra cùng chữ", () => {
+      const hộp = { TextEncoder, TextDecoder, WebAssembly };
+      require("vm").runInNewContext(html.split("<script>")[1].split("</script>")[0] + "\nthis.mod = mod;", hộp);
+      const G = hộp.mod["./ghep.js"], C = hộp.mod["./cau.js"];
+      const đoạn = html.slice(html.indexOf("const TIẾNG = "), html.indexOf("\nconst MẪU"));
+      const { đổiTiếng } = new Function("G", đoạn + "\nreturn { đổiTiếng };")(G);
+      const [, vào, mẫuT] = html.match(/tên: "Nhập số: tổng, lớn nhất, đảo ngược"[^`]*?nhập: "([^"]*)", mã:\s*`([^`]*)`/);
+      const dữ = JSON.parse(`"${vào}"`);
+      let b = ""; const kq = G.chạy(C.biênDịch(mẫuT, vi).byte, c => b += c, dữ).xửLý();
+      for (const m of ["en", "zh", "ar", "hi", "ru", "ja", "ko", "id", "pt", "fr", "de", "es", "@"]) {
+        const sang = đổiTiếng(mẫuT, "vi", m), về = đổiTiếng(sang, m, "vi"), gói = m === "@" ? {} : G.nạpGói(m);
+        let a = ""; G.chạy(C.biênDịch(sang, gói).byte, c => a += c, dữ).xửLý();
+        if (về !== mẫuT || a !== b) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
+      }
+      return bằng([kq, b], [20, "Tổng: 20\nLớn nhất: 8\n4\n7\n-2\n8\n3\n"]);
+    });
+  }
+  // Ngẫu nhiên: bài đọc vài số rồi tính, dữ liệu có khoảng trắng lộn xộn, đôi khi thiếu số hay có chữ sai
+  { let h = 20261213 >>> 0; const r = n => (h = (Math.imul(h, 1664525) + 1013904223) >>> 0) % n;
+    let lỗiĐầu = null;
+    for (let lần = 0; lần < 200 && !lỗiĐầu; lần++) {
+      const k = 1 + r(6), phép = Array.from({ length: k }, () => ["+", "-", "*"][r(3)]);
+      const sốVào = Array.from({ length: k }, () => r(5) === 0 ? [2147483647, -2147483648, 0, -1][r(4)] : r(2001) - 1000);
+      let tok = sốVào.map(String);
+      const kiểu = r(8);                                       // 0: thiếu số, 1: có chữ sai, 2: số quá biên, còn lại: đúng
+      if (kiểu === 0) tok = tok.slice(0, r(k));
+      if (kiểu === 1) tok[r(k)] = ["x", "1.5", "+-3", "١"][r(4)];
+      if (kiểu === 2) tok[r(k)] = ["2147483648", "-2147483649"][r(2)];
+      const cách = () => [" ", "\n", "\t", "  ", "\r\n", " \n "][r(6)];
+      const vào = (r(2) ? cách() : "") + tok.map(t => t + cách()).join("");
+      let mong = 0, lỗi = null;
+      for (let i = 0; i < k; i++) {
+        const t = tok[i];
+        if (t === undefined) { lỗi = lờiHếtNhập; break; }
+        if (!/^[+-]?\d+$/.test(t) || Number(t) > 2147483647 || Number(t) < -2147483648) { lỗi = sai(t); break; }
+        const x = Number(t) | 0; mong = phép[i] === "+" ? (mong + x) | 0 : phép[i] === "-" ? (mong - x) | 0 : Math.imul(mong, x);
+      }
+      const mã = `hàm f() {\n  biến v = 0\n${phép.map(p => `  v = v ${p} nhập()`).join("\n")}\n  trả_về v\n}`;
+      const kq = câuN(mã, vào), đúng = lỗi ? { chữ: "", lỗi } : { chữ: "", kq: mong };
+      if (JSON.stringify(kq) !== JSON.stringify(đúng)) lỗiĐầu = `${mã}\nvào ${JSON.stringify(vào)} → ${JSON.stringify(kq)} mong ${JSON.stringify(đúng)}`;
+    }
+    thử("200 bài nhập ngẫu nhiên (khoảng trắng lộn xộn, thiếu số, chữ sai, quá biên) so với JavaScript", () => lỗiĐầu === null || lỗiĐầu);
   }
 }
 

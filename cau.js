@@ -2,7 +2,7 @@
 // Từ khóa câu lấy từ gói, nên cùng một bộ đọc hiểu được mọi tiếng:
 //   khai báo hàm = mục [0,1]   biến = [0,2]   nếu = [1,[4,127]]   không_thì = [1,5]
 //   trả_về = [1,15]            khi = [2,1]                    in = [3,1] (hàm có sẵn: in một số nguyên)
-//   mảng = [2,2] (khai báo mảng số nguyên, chỉ dùng trong câu)
+//   mảng = [2,2] (khai báo mảng số nguyên, chỉ dùng trong câu)    nhập = [3,5] (hàm có sẵn: nhập một số nguyên)
 // Dấu phép tính là chung cho mọi tiếng: + - * / %  == != < > <= >=  =  [ ]
 //
 // Ngữ pháp:
@@ -18,11 +18,12 @@
 //   bt        := cộng [ so_sánh cộng ]
 //   cộng      := nhân ( (+|-) nhân )*
 //   nhân      := đơn ( (*|/|%) đơn )*
-//   đơn       := số | tên | tên ( bt, ... ) | tên [ bt ] | ( bt ) | - đơn
+//   đơn       := số | tên | tên ( bt, ... ) | tên [ bt ] | ( bt ) | - đơn | NHẬP ( )
+//                NHẬP() lấy số nguyên kế tiếp trong dữ liệu nhập; hết số hay gặp chữ không phải số thì dừng và báo lỗi
 //              | NẾU ( bt ) { bt } KHÔNG_THÌ { bt }  (nếu dùng như một giá trị)
 const { ghép, từCủa, chuẩn, tra: traTừ, viếtChuỗi, TRANG, TRANG_TỐI_ĐA } = require("./ghep.js");
 
-const VAI = { hàm: [0, 1], biến: [0, 2], nếu: [1, [4, 127]], không_thì: [1, 5], trả_về: [1, 15], khi: [2, 1], in: [3, 1], mảng: [2, 2] };
+const VAI = { hàm: [0, 1], biến: [0, 2], nếu: [1, [4, 127]], không_thì: [1, 5], trả_về: [1, 15], khi: [2, 1], in: [3, 1], mảng: [2, 2], nhập: [3, 5] };
 const giốngMã = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // Cây tiền tố cho từ khóa câu của gói (đọc từng ký tự như trie.js)
@@ -105,6 +106,11 @@ function phânTích(tk) {
     }
     if (làKhóa("in")) throw new Error(`${chỗ()}: "${t.v}" là lệnh in ra màn hình, không cho ra giá trị để tính tiếp`);
     if (làKhóa("mảng")) throw new Error(`${chỗ()}: "${t.v}" khai báo mảng ở ngoài hàm, không dùng làm giá trị được`);
+    if (làKhóa("nhập")) {
+      lấy(); cần("(");
+      if (!là(")")) throw new Error(`${chỗ()}: "${t.v}" không nhận đối, viết ${t.v}()`);
+      lấy(); return { nhập: true };
+    }
     if (t.k === "chuỗi") throw new Error(`${chỗ()}: chuỗi chữ bản này chỉ dùng được trong in(...)`);
     throw new Error(`${chỗ()}: cần số, tên hoặc "(", gặp "${t.v}"`);
   };
@@ -144,6 +150,7 @@ function phânTích(tk) {
       kq = { gánPhầnTử: t.v, chỉSố, giáTrị: biểuThức(), dòng: d };
     }
     else if (làKhóa("mảng")) throw new Error(`Dòng ${d}: mảng khai báo ở ngoài hàm (mọi hàm dùng chung), không khai trong hàm`);
+    else if (làKhóa("nhập")) throw new Error(`Dòng ${d}: "${t.v}" cho ra một số, cần cất vào đâu đó, ví dụ: biến n = ${t.v}()`);
     else if (t.k === "tên" && là("=", tk[i + 1])) { lấy(); lấy(); kq = { gán: t.v, giáTrị: biểuThức(), dòng: d }; }
     else throw new Error(`Dòng ${d}: không hiểu lệnh bắt đầu bằng "${t.v}"`);
     if (là(";")) lấy();
@@ -181,7 +188,7 @@ function sinh(dsHàm, gói) {
     thoátNếu: từ(1, 13), bằngKhông: từ(1, 69), trảVề: từ(1, 15), gọi: từ(1, 16), hết: từ(1, 11), in: từ(3, 1),
     ghiChuỗi: từ(3, 2), ghiSố: từ(3, 3), dữLiệu: từ(0, 3),
     bộNhớ: từ(0, 4), gánGiữ: từ(1, 34), nhân: từ(1, 108), đọcÔ: từ(1, 40), lưuÔ: từ(1, 54),
-    lớnHơnBằngKD: từ(1, 79), dừng: từ(1, 0), báoNgoàiMảng: từ(3, 4),
+    lớnHơnBằngKD: từ(1, 79), dừng: từ(1, 0), báoNgoàiMảng: từ(3, 4), nhập: từ(3, 5),
   };
   const sốThamSố = new Map(dsHàm.map(h => [h.tên, h.thamSố.length]));
   // Mảng: mỗi phần tử 4 byte; nền (vị trí đầu) chỉ biết được sau khi xếp xong chuỗi, nên lệnh đọc/lưu ô ghi trễ
@@ -234,6 +241,7 @@ function sinh(dsHàm, gói) {
         viết(`${W.nạp} ${n.số}`);
       }
       else if ("tên" in n) viết(`${W.lấy} ${tìm(n.tên, n.dòng)}`);
+      else if ("nhập" in n) viết(W.nhập);
       else if ("phầnTử" in n) { địaChỉ(n.phầnTử, n.chỉSố, n.dòng); viết(() => `${W.đọcÔ} ${nền(n.phầnTử)}`); }
       else if ("gọi" in n) {
         if (!sốThamSố.has(n.gọi)) throw new Error(`Dòng ${n.dòng}: không có hàm "${n.gọi}"`);

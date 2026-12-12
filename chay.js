@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Chạy một bài viết bằng bất kỳ gói nào. Gói tự nhận ra từ chữ đầu tiên (hàm / fn / 関数 / 함수 / fonction ...).
 //   node chay.js <tệp> [tên_hàm số...]       chạy một hàm
+//   echo "3 5" | node chay.js <tệp> tên_hàm   số cho nhập() lấy từ đầu vào chuẩn (gõ phím hoặc dẫn ống), cần tới đâu đọc tới đó
 //   node chay.js <tệp>                        in lệnh tầng 3, danh sách hàm và mã máy (hex)
 //   node chay.js <tệp> --may                  chỉ in mã máy: hex và bit
 //   node chay.js <tệp> --doc en               in lệnh tầng 3 bằng gói khác (đọc ngược từ byte)
@@ -9,6 +10,24 @@
 // Loại tệp:  .cau = câu (tầng 1)   .wasm = byte   .hex / .bit = mã máy viết bằng chữ số   còn lại = lệnh chữ (tầng 3)
 // Mã máy đưa vào thì được đọc ngược ra chữ (mặc định gói vi, đổi bằng --doc).
 const fs = require("fs");
+const { StringDecoder } = require("string_decoder");
+// Đọc đầu vào chuẩn từng khúc, chỉ khi bài gọi nhập(). Bài không nhập thì không đọc, không chờ.
+function khúcĐầuVào() {
+  const giải = new StringDecoder("utf8"), đệm = Buffer.alloc(65536); let hết = false;
+  return () => {
+    if (hết) return null;
+    for (;;) {
+      let n;
+      try { n = fs.readSync(0, đệm, 0, đệm.length, null); }
+      catch (e) {
+        if (e.code === "EAGAIN") { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20); continue; }
+        if (e.code === "EOF") n = 0; else throw e;
+      }
+      if (n === 0) { hết = true; return giải.end() || null; }
+      const k = giải.write(đệm.subarray(0, n)); if (k) return k;
+    }
+  };
+}
 const { đốiSố, lỗiChạy, ghép, nạpGói, góiCóSẵn, đọcNgược, đọcMãMáy, tháo, hex, bit, chạy, chuẩn, tra } = require("./ghep.js");
 const { biênDịch } = require("./cau.js");
 const lấyGói = g => g === "@" ? {} : nạpGói(g);       // "@" = không gói nào, mọi nghĩa hiện bằng số lệnh
@@ -39,7 +58,7 @@ try {
   if (chỉMãMáy) { console.log(`${byte.length} byte\nhex: ${hex(byte)}\nbit: ${bit(byte)}`); }
   else if (tênHàm) {
     let cuốiChữ = "\n";                               // bài ghi dở một dòng thì xuống dòng trước khi in kết quả
-    const f = chạy(byte, c => { if (c) { process.stdout.write(c); cuốiChữ = c[c.length - 1]; } })[chuẩn(tênHàm)], h = tháo(byte).find(x => x.tên === chuẩn(tênHàm));
+    const f = chạy(byte, c => { if (c) { process.stdout.write(c); cuốiChữ = c[c.length - 1]; } }, khúcĐầuVào())[chuẩn(tênHàm)], h = tháo(byte).find(x => x.tên === chuẩn(tênHàm));
     if (!f || !h) throw new Error(`Không có hàm "${tênHàm}" (có: ${tháo(byte).map(h => h.tên).join(", ")})`);
     const đối = đốiSố(số, h.thamSố, tênHàm);
     let kq; try { kq = f(...đối); } catch (e) { if (cuốiChữ !== "\n") process.stdout.write("\n"); throw new Error("khi chạy: " + lỗiChạy(e)); }

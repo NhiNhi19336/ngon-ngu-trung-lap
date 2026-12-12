@@ -51,6 +51,8 @@ chay.js       chạy bài của bạn:  node chay.js vi-du/giai-thua-fib.vi.cau 
                 node chay.js vi-du/lon-nhat.vi.lenh --may   (in mã máy: hex và bit)
                 node chay.js vi-du/lon-nhat.vi.lenh --doc @   (in chỉ bằng số lệnh, không tiếng nào)
                 node chay.js bai.hex   (mã máy viết bằng hex hoặc bit, tệp .hex/.bit, đọc ngược ra chữ)
+                echo "5  3 8 -2 7 4" | node chay.js vi-du/nhap.vi.cau xửLý   (số cho nhập() lấy từ
+                đầu vào chuẩn: dẫn ống, hoặc gõ phím rồi Enter, xong thì Ctrl+D; bài không nhập thì không đợi)
 chay-tat-ca.js  chạy mọi bài thử, in đạt / hỏng
 thu-ngau-nhien.js  rà mã máy: hàng nghìn biểu thức và câu lệnh ngẫu nhiên (hạt giống cố định),
                 so kết quả với bản tính lại bằng JavaScript theo phép tính 32 bit
@@ -110,6 +112,20 @@ Nhật ký
   màn hình (ghi_chuỗi, ghi_số). "không_dấu" là cách gọi số không dấu (unsigned) quen trong sách;
   "dừng" là dừng bài ngay (unreachable); "bộ_nhớ" là cỡ bộ nhớ của bài. Lời báo dùng "chỉ số" và
   "phần tử", đúng hai từ sách dùng khi dạy mảng.
+- Nhánh thuan-viet, bước 4 (12/12/2026): nhập số. biến n = nhập() lấy số nguyên kế tiếp trong dữ
+  liệu nhập; các số cách nhau bởi dấu cách, tab hay xuống dòng (cả kiểu Windows). Nhận -5, +7, 007;
+  số từ -2147483648 đến 2147483647. Hết số thì bài dừng và báo "hết dữ liệu nhập: bài cần thêm một
+  số"; gặp chữ, số thực hay số quá biên thì báo ""3.5" không phải số nguyên (...)". Không bao giờ
+  lặng lẽ cho ra 0, không cắt bớt số lớn. Một nghĩa mới: @3:5 nhập (hàm có sẵn, không lấy gì, để
+  lại một số). Câu: nhập() là một giá trị, dùng được ở mọi chỗ cần số (a[i] = nhập(), nhập() - nhập()
+  tính từ trái sang phải). chay.js lấy số từ đầu vào chuẩn, cần tới đâu đọc tới đó; trang chạy thử
+  có ô "Dữ liệu nhập" (chỉ hiện khi bài có nhập) và bài mẫu mới. Bài không nhập thì byte y như bước 3.
+  Vì sao chọn "nhập": sách Tin học dạy "nhập dữ liệu từ bàn phím" và "nhập, xuất"; từ này đã được để
+  dành từ bước 1. Không chọn "đọc" vì "đọc" dễ lẫn với đọc_ô (đọc bộ nhớ) và đọc ngược mã máy. Chỉ
+  một từ "nhập" vì kiểu số mặc định là số nguyên; sau này có số thực thì đặt tên riêng, không đổi
+  nghĩa từ cũ. Trong mã máy, "nhập hàm" (import) là chuyện khác, nhưng ngôn ngữ không có từ khóa nào
+  cho việc đó (hàm có sẵn được nhập tự động), nên hai nghĩa không đụng nhau; tài liệu gọi việc đó là
+  "hàm có sẵn". Lời báo chỉ dùng "số nguyên", "dữ liệu nhập" như sách.
 
 
 Bốn tầng
@@ -150,6 +166,9 @@ Câu (tầng 1)
                       tử phải viết sẵn. a[i] đọc, a[i] = x ghi; chỉ số từ 0 đến 9, ngoài khoảng đó bài
                       dừng và báo lỗi. Gán a[i] = x: tính i trước, x sau. Mảng giữ giá trị giữa các lần
                       gọi hàm trong cùng một lần chạy. Bài mẫu: vi-du/mang.vi.cau
+  - nhập()            lấy số nguyên kế tiếp trong dữ liệu nhập (biến n = nhập()); không nhận đối, viết
+                      nhập() đứng một mình là báo lỗi (số lấy ra phải cất vào đâu đó). Hết số hay gặp
+                      chữ không phải số nguyên thì bài dừng và báo lỗi. Bài mẫu: vi-du/nhap.vi.cau
   - "..."             chuỗi chữ, bản này chỉ dùng trong in(...); trên một dòng; dấu thoát:
                       \" \\ \n (xuống dòng) \t (tab). Tầng 3 có thêm \u{1F600} và \x{ff}
   - ; giữa các lệnh là tùy chọn; // là chú thích
@@ -160,8 +179,9 @@ Bảng từ của các gói
 Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu,
 3 = hàm có sẵn của máy chủ (máy chạy bài cung cấp, ví dụ in ra màn hình).
 Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
-tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 41 từ; 12 gói còn lại có 30 từ (chưa có tên cho 11 từ mới của nhánh này: in, dữ_liệu,
-ghi_chuỗi, ghi_số, mảng, đọc_ô, lưu_ô, lớn_hơn_bằng_không_dấu, dừng, bộ_nhớ, báo_ngoài_mảng).
+tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 42 từ; 12 gói còn lại có 30 từ (chưa có tên cho 12 từ mới của nhánh này: in, dữ_liệu,
+ghi_chuỗi, ghi_số, mảng, đọc_ô, lưu_ô, lớn_hơn_bằng_không_dấu, dừng, bộ_nhớ, báo_ngoài_mảng, nhập).
+Gói chưa có tên cho nghĩa nào thì hiện tên trung lập (@3:5) và viết bằng tên đó cũng được.
 
 hàm                         @0:1                        khai báo hàm (tên, số tham số)
 biến                        @0:2                        số biến cục bộ
@@ -190,10 +210,11 @@ khi                         @2:1                        vòng lặp, chỉ dùng
 mảng                        @2:2                        khai báo mảng, chỉ dùng trong câu
 dữ_liệu                     @0:3                        đoạn byte đặt sẵn trong bộ nhớ (data segment)
 bộ_nhớ                      @0:4                        cỡ bộ nhớ, số trang 64 KiB (0..256); không ghi thì vừa đủ
-in                          @3:1                        in một số nguyên rồi xuống dòng (hàm nhập: mô-đun "@", tên "3:1")
+in                          @3:1                        in một số nguyên rồi xuống dòng (hàm có sẵn: mô-đun "@", tên "3:1")
 ghi_chuỗi                   @3:2                        ghi chuỗi UTF-8 (vị trí, độ dài), không xuống dòng
 ghi_số                      @3:3                        ghi một số nguyên, không xuống dòng
 báo_ngoài_mảng              @3:4                        báo chỉ số nằm ngoài mảng (chỉ số, số phần tử) rồi dừng
+nhập                        @3:5                        lấy số nguyên kế tiếp trong dữ liệu nhập, để lại trên ngăn xếp
                                                         (bộ nhớ xuất ra dưới tên "@")
 
 6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):

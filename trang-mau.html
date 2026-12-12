@@ -97,6 +97,10 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
         <div class="đối"><label for="hàm">Hàm</label><select id="hàm"></select></div>
       </div>
       <div class="đối" id="đối"></div>
+      <div id="khốinhập" hidden>
+        <label for="nhập">Dữ liệu nhập: các số nguyên cách nhau bởi dấu cách hay xuống dòng, mỗi lần gọi lấy một số</label>
+        <textarea id="nhập" dir="ltr" spellcheck="false" style="min-height:76px"></textarea>
+      </div>
       <div><button class="nút" id="nútchạy">Chạy</button></div>
       <div class="kq" id="kq" aria-live="polite">–<small>kết quả</small></div>
       <div class="hàng" style="margin-top:6px">
@@ -141,7 +145,7 @@ const TIẾNG = [["en","English"],["vi","Tiếng Việt"],["zh","中文"],["ar",
   ["ko","한국어"],["id","Bahasa Indonesia"],["pt","Português (Brasil)"],["fr","Français"],["de","Deutsch"],["es","Español"]];
 const gói = Object.fromEntries(TIẾNG.map(([m]) => [m, G.nạpGói(m)]));
 gói["@"] = {};   // không tiếng nào: mọi nghĩa hiện bằng số lệnh (@33, @4.127 ...)
-const VAI = { hàm:[0,1], biến:[0,2], nếu:[1,[4,127]], không_thì:[1,5], trả_về:[1,15], khi:[2,1], in:[3,1], mảng:[2,2] };
+const VAI = { hàm:[0,1], biến:[0,2], nếu:[1,[4,127]], không_thì:[1,5], trả_về:[1,15], khi:[2,1], in:[3,1], mảng:[2,2], nhập:[3,5] };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const vaiCủa = (g, w) => { const m = G.tra(gói[g], w); if (!m) return null; for (const [v, [l, x]] of Object.entries(VAI)) if (m[0] === l && same(m[1], x)) return v; return null; };
 const từVai = (g, v) => G.từCủa(gói[g], ...VAI[v]);
@@ -198,6 +202,32 @@ hàm sàng(n) {
     i = i + 1
   }
   trả_về đếm
+}` },
+  { tên: "Nhập số: tổng, lớn nhất, đảo ngược", chạy: ["xửLý", []], nhập: "5\n3 8 -2 7 4", mã:
+`// nhập() lấy số kế tiếp trong ô Dữ liệu nhập; hết số hay gặp chữ thì bài dừng và báo lỗi
+// số đầu là n (từ 1 đến 100), sau đó là n số
+mảng dãy[100]
+
+hàm xửLý() {
+  biến n = nhập()
+  biến tổng = 0
+  biến i = 0
+  khi (i < n) {
+    dãy[i] = nhập()
+    tổng = tổng + dãy[i]
+    i = i + 1
+  }
+  biến lớnNhất = dãy[0]
+  i = 1
+  khi (i < n) {
+    nếu (dãy[i] > lớnNhất) { lớnNhất = dãy[i] }
+    i = i + 1
+  }
+  in("Tổng: ", tổng)
+  in("Lớn nhất: ", lớnNhất)
+  i = n - 1
+  khi (i >= 0) { in(dãy[i]); i = i - 1 }
+  trả_về tổng
 }` },
   { tên: "Nếu / không_thì", chạy: ["phânLoại", [-7]], mã:
 `hàm phânLoại(x) {
@@ -263,6 +293,7 @@ function dịchLại(chọn) {
     $("hàm").innerHTML = dsHàm.map(h => `<option>${esc(h.tên)}</option>`).join("");
     const muốn = chọn?.[0] ?? (dsHàm.some(h => h.tên === cũ) ? cũ : dsHàm[0].tên);
     $("hàm").value = muốn; hiệnĐối(muốn, chọn?.[1] ?? giữĐối());
+    $("khốinhập").hidden = !G.tháoĐủ(byte).nhập.includes(5);
     $("trạngthái").className = "trạngthái đúng";
     $("trạngthái").textContent = `Hợp lệ: ${byte.length} byte, ${dsHàm.length} hàm.`;
     vẽTầng3(); vẽBăng(); chạy();
@@ -290,11 +321,13 @@ function vẽBăng() {
 
 // Chạy trong Worker để vòng lặp vô tận không treo trang. Chữ bài in ra (@3:1, @3:2, @3:3) gom lại, giữ tối đa 4000 ký tự đầu.
 // @3:4 báo chỉ số nằm ngoài mảng, cùng lời với G.lờiNgoàiMảng (bài thử kiểm hai lời giống nhau).
+// @3:5 lấy số kế tiếp trong ô Dữ liệu nhập: dùng nguyên hàm G.tạoNhập của bộ ghép, không chép tay.
 const GIỮ_CHỮ = 4000;
-const mãWorker = `onmessage = e => { let chữ = "", đếm = 0, nhớ = null; const ghi = s => { đếm += s.length; if (chữ.length < ${GIỮ_CHỮ}) chữ += s; };
+const mãWorker = `const lờiHếtNhập = ${JSON.stringify(G.lờiHếtNhập)}, lờiSốNhậpSai = ${G.lờiSốNhậpSai}, tạoNhập = ${G.tạoNhập};
+onmessage = e => { let chữ = "", đếm = 0, nhớ = null; const nhập = tạoNhập(e.data.v); const ghi = s => { đếm += s.length; if (chữ.length < ${GIỮ_CHỮ}) chữ += s; };
   const chuỗi = (v, d) => { v >>>= 0; d >>>= 0; if (!nhớ) throw new Error("mô-đun không có bộ nhớ để đọc chuỗi"); if (v + d > nhớ.buffer.byteLength) throw new Error("chuỗi nằm ngoài bộ nhớ (vị trí " + v + ", dài " + d + ")"); return new TextDecoder().decode(new Uint8Array(nhớ.buffer, v, d)); };
   try { const x = new WebAssembly.Instance(new WebAssembly.Module(e.data.b), { "@": { "3:1": n => ghi(n + "\\n"), "3:2": (v, d) => ghi(chuỗi(v, d)), "3:3": n => ghi(String(n)),
-    "3:4": (c, n) => { throw new Error("chỉ số " + c + " nằm ngoài mảng (mảng có " + n + " phần tử, chỉ số từ 0 đến " + (n - 1) + ")"); } } }).exports;
+    "3:4": (c, n) => { throw new Error("chỉ số " + c + " nằm ngoài mảng (mảng có " + n + " phần tử, chỉ số từ 0 đến " + (n - 1) + ")"); }, "3:5": () => nhập() } }).exports;
     nhớ = x["@"] instanceof WebAssembly.Memory ? x["@"] : null; postMessage({ ok: x[e.data.h](...e.data.a), chữ, đếm }); }
   catch (x) { postMessage({ lỗi: String(x.message || x), chữ, đếm }); } };`;
 const dòngIn = (chữ, đếm) => !đếm ? "" : `\nin ra:\n${chữ.slice(0, GIỮ_CHỮ).replace(/\n$/, "")}${đếm > GIỮ_CHỮ ? `\n… (còn ${đếm - GIỮ_CHỮ} ký tự)` : ""}`;
@@ -307,21 +340,22 @@ function chạy() {
   try { a = G.đốiSố(giữĐối(), (dsHàm.find(x => x.tên === h) || { thamSố: 0 }).thamSố, h); } catch (e) { hiện("Lỗi", e.message); return; }
   try { w = new Worker(urlWorker); } catch {
     let chữ = "", đếm = 0; const gom = s => { đếm += s.length; if (chữ.length < GIỮ_CHỮ) chữ += s; };
-    try { hiện(G.chạy(byte, gom)[h](...a), `${h}(${a.join(", ")})` + dòngIn(chữ, đếm)); } catch (e) { hiện("Lỗi khi chạy", G.lỗiChạy(e) + dòngIn(chữ, đếm)); } return; }
+    try { hiện(G.chạy(byte, gom, $("nhập").value)[h](...a), `${h}(${a.join(", ")})` + dòngIn(chữ, đếm)); } catch (e) { hiện("Lỗi khi chạy", G.lỗiChạy(e) + dòngIn(chữ, đếm)); } return; }
   const hẹn = setTimeout(() => { w.terminate(); hiện("Quá 2 giây", "có thể vòng khi không bao giờ dừng"); }, 2000);
   w.onmessage = e => { clearTimeout(hẹn); w.terminate();
     if ("ok" in e.data) hiện(e.data.ok, `${h}(${a.join(", ")})` + dòngIn(e.data.chữ, e.data.đếm));
     else hiện("Lỗi khi chạy", G.lỗiChạy(e.data.lỗi) + dòngIn(e.data.chữ, e.data.đếm)); };
-  w.postMessage({ b: byte, h, a });
+  w.postMessage({ b: byte, h, a, v: $("nhập").value });
 }
 
 let hẹnGõ;
 $("mã").addEventListener("input", () => { clearTimeout(hẹnGõ); hẹnGõ = setTimeout(() => dịchLại(), 300); });
 $("mã").addEventListener("keydown", e => { if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); document.execCommand("insertText", false, "  "); } });
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) đặtTiếng(b.dataset.t); });
-$("mẫu").addEventListener("change", () => { const m = MẪU[$("mẫu").value]; $("mã").value = đổiTiếng(m.mã, "vi", tiếng); dịchLại(m.chạy); });
+$("mẫu").addEventListener("change", () => { const m = MẪU[$("mẫu").value]; if (m.nhập != null) { $("nhập").value = m.nhập; lưu("nhập", m.nhập); } $("mã").value = đổiTiếng(m.mã, "vi", tiếng); dịchLại(m.chạy); });
 $("hàm").addEventListener("change", () => { hiệnĐối($("hàm").value); chạy(); });
 $("đối").addEventListener("input", () => { clearTimeout(hẹnGõ); hẹnGõ = setTimeout(chạy, 250); });
+$("nhập").addEventListener("input", () => { lưu("nhập", $("nhập").value); clearTimeout(hẹnGõ); hẹnGõ = setTimeout(chạy, 250); });
 $("nútchạy").addEventListener("click", chạy);
 $("đọcbằng").addEventListener("change", vẽTầng3);
 for (const [id, k] of [["kiểuhex", "hex"], ["kiểubit", "bit"]]) $(id).addEventListener("click", () => {
@@ -343,7 +377,8 @@ $("nútdán").addEventListener("click", () => {
 });
 
 // Mở trang: lấy lại bài đang viết dở, nếu không có thì bài mẫu đầu tiên
-const tiếngCũ = đọc("tiếng"), mãCũ = đọc("mã");
+const tiếngCũ = đọc("tiếng"), mãCũ = đọc("mã"), nhậpCũ = đọc("nhập");
+$("nhập").value = nhậpCũ ?? MẪU.find(m => m.nhập != null).nhập;
 if (tiếngCũ && gói[tiếngCũ]) { tiếng = tiếngCũ; for (const b of $("tabs").children) b.setAttribute("aria-pressed", b.dataset.t === tiếng); $("đọcbằng").value = tiếng; }
 else $("đọcbằng").value = "vi";
 if (mãCũ) { $("mã").value = mãCũ; dịchLại(); }

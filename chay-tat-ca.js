@@ -15,12 +15,19 @@ function thử(tên, việc) {
 }
 const bằng = (a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`mong ${JSON.stringify(b)}, ra ${JSON.stringify(a)}`); return true; };
 const phảiLỗi = (việc, mẩu) => { try { việc(); } catch (e) { if (e.message.includes(mẩu)) return true; throw new Error(`lỗi khác: ${e.message}`); } throw new Error("không báo lỗi"); };
-// Mã Worker của trang: chuỗi mẫu cần G (hàm nhập của bộ ghép nhúng trong trang), nên dựng bằng chính mã nhúng trong trang
-const mãWorkerTrang = html => {
+// Trang chạy thử: chạy đúng mã nhúng trong trang, rồi lấy các đoạn của trang (đổi tiếng, mã Worker) chạy với mã đó,
+// để bài thử luôn thử đúng thứ trang dùng, không chép tay
+const trangThử = html => {
   const hộp = { TextEncoder, TextDecoder, WebAssembly };
-  require("vm").runInNewContext(html.split("<script>")[1].split("</script>")[0] + "\nthis.mod = mod;", hộp);
-  return new Function("G", "GIỮ_CHỮ", "return " + html.match(/const mãWorker = (`[^`]*`);/)[1])(hộp.mod["./ghep.js"], Number(html.match(/const GIỮ_CHỮ = (\d+);/)[1]));
+  require("vm").runInNewContext(html.split("<script>")[1].split("</script>")[0] + "\nthis.mod = mod; this.NGUỒN = NGUỒN_MÔ_ĐUN;", hộp);
+  const G = hộp.mod["./ghep.js"], C = hộp.mod["./cau.js"], đoạn = (đầu, cuối) => html.slice(html.indexOf(đầu), html.indexOf(cuối));
+  const { đổiTiếng } = new Function("G", "C", đoạn("const TIẾNG = ", "\nconst MẪU") + "\nreturn { đổiTiếng };")(G, C);
+  const mãWorker = new Function("NGUỒN_MÔ_ĐUN", đoạn("const GIỮ_CHỮ = ", "\nconst dòngIn") + "\nreturn mãWorker;")(hộp.NGUỒN);
+  return { G, C, đổiTiếng, mãWorker };
 };
+const mãWorkerTrang = html => trangThử(html).mãWorker;
+// Một Worker giả: chạy mã Worker trong hộp riêng, gửi một lời nhắn, trả lời nhắn Worker gửi lại
+const hộpWorker = mãW => { const hộp = { TextEncoder, TextDecoder, WebAssembly }; require("vm").runInNewContext(mãW, hộp); return hộp; };
 const node = (...đối) => execFileSync(process.execPath, đối, { cwd: thư, encoding: "utf8" });
 
 console.log("1. Các bài mỗi ngày chạy không lỗi");
@@ -121,6 +128,18 @@ thử("đọc ngược mã máy ra chữ đúng bài gốc", () => giống(ghép
 
 console.log("9. Trang chạy thử");
 thử("tao-trang.js tạo choi-thu.html", () => node("tao-trang.js").includes("Đã tạo choi-thu.html"));
+thử("tao-trang.js không nhúng mã có </script, <script hay <!-- (trình duyệt sẽ cắt ngang thẻ script)", () => {
+  const os = require("os"), tạm = fs.mkdtempSync(path.join(os.tmpdir(), "trang-"));
+  try {
+    for (const f of ["tao-trang.js", "trang-mau.html", "cau.js"]) fs.copyFileSync(path.join(thư, f), path.join(tạm, f));
+    fs.cpSync(path.join(thư, "goi"), path.join(tạm, "goi"), { recursive: true });
+    return ["</script>", "<script>", "<!--"].every(xấu => {
+      fs.writeFileSync(path.join(tạm, "ghep.js"), fs.readFileSync(path.join(thư, "ghep.js"), "utf8") + `\n// ${xấu}\n`);
+      try { execFileSync(process.execPath, ["tao-trang.js"], { cwd: tạm, stdio: "pipe" }); return false; }
+      catch (e) { return String(e.stderr).includes("mã nhúng có " + xấu.replace(">", "")) && !fs.existsSync(path.join(tạm, "choi-thu.html")); }
+    }) || "vẫn tạo trang";
+  } finally { fs.rmSync(tạm, { recursive: true, force: true }); }
+});
 thử("mã nhúng trong trang chạy được: fib bằng tiếng Hàn", () => {
   const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
   const khúc = html.split("<script>")[1].split("</script>")[0];
@@ -166,8 +185,8 @@ console.log("11. Rà soát mã máy và lỗi lúc chạy");
   thử("số -2147483648 viết thẳng vẫn đúng", () => bằng(tầng1("hàm f() { trả_về -2147483648 }", "f"), -2147483648));
   thử("chia lấy phần nguyên theo dấu (-7 / 2 = -3, -7 % 2 = -1)", () => bằng(tầng1("hàm f(a, b) { trả_về a / b * 10 + a % b }", "f", -7, 2), -31));
   thử("đối số: báo thiếu đối", () => phảiLỗi(() => đốiSố(["7"], 2, "chia"), "cần 2 đối, đưa 1"));
-  thử("đối số: báo chữ không phải số", () => phảiLỗi(() => đốiSố(["7", "abc"], 2, "chia"), 'là "abc"'));
-  thử("đối số: báo số ngoài i32", () => phảiLỗi(() => đốiSố(["2147483648"], 1, "f"), "cần số nguyên"));
+  thử("đối số: báo chữ không phải số", () => phảiLỗi(() => đốiSố(["7", "abc"], 2, "chia"), 'Đối 2 của "chia": "abc" không phải số nguyên'));
+  thử("đối số: báo số ngoài i32", () => phảiLỗi(() => đốiSố(["2147483648"], 1, "f"), '"2147483648" không phải số nguyên (nhập số từ -2147483648 đến 2147483647)'));
   thử("đối số: đọc đúng số âm và số biên", () => bằng(đốiSố([" -2147483648", "2147483647 "], 2, "f"), [-2147483648, 2147483647]));
   const bẫy = (câu, h, ...đ) => { try { tầng1(câu, h, ...đ); } catch (e) { return lỗiChạy(e); } return "không bẫy"; };
   thử("lỗi chạy: chia cho 0", () => bằng(bẫy("hàm f(a) { trả_về 1 / a }", "f", 0), "chia cho 0"));
@@ -217,7 +236,7 @@ console.log("12. In ra màn hình (in = @3:1, hàm có sẵn của máy chủ)")
     const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
     const GIỮ_CHỮ = Number(html.match(/const GIỮ_CHỮ = (\d+);/)[1]);
     const mãW = mãWorkerTrang(html);
-    const w = (câu, h, a) => { const hộp = { WebAssembly, String, TextDecoder, Uint8Array, Error }; require("vm").runInNewContext(mãW, hộp); let kq; hộp.postMessage = d => kq = d; hộp.onmessage({ data: { b: biênDịch(câu, vi).byte, h, a } }); return kq; };
+    const w = (câu, h, a) => { const hộp = hộpWorker(mãW); let kq; hộp.postMessage = d => kq = d; hộp.onmessage({ data: { b: biênDịch(câu, vi).byte, h, a } }); return kq; };
     const nhiều = w("hàm f(n) { biến i = 0; khi (i < n) { in(\"dòng \", i); i = i + 1 } }", "f", [1000]);
     return bằng(GIỮ_CHỮ, 4000) && bằng(w(bài, "sốNguyênTố", [12]), { ok: 5, chữ: "2\n3\n5\n7\n11\n", đếm: 11 })
       && bằng([nhiều.chữ.startsWith("dòng 0\ndòng 1\n"), nhiều.chữ.length >= 4000, nhiều.chữ.length < 4020, nhiều.đếm], [true, true, true, 8890])
@@ -325,11 +344,7 @@ console.log("13. Chuỗi chữ (dữ_liệu = @0:3, ghi_chuỗi = @3:2, ghi_số
   // Trang chạy thử: đổi tiếng không đụng chữ trong chuỗi
   thử("trang chạy thử: đổi bài mẫu có chuỗi qua 13 tiếng rồi về vi, chữ trong chuỗi giữ nguyên, chạy ra cùng chữ", () => {
     const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
-    const hộp = { TextEncoder, TextDecoder, WebAssembly };
-    require("vm").runInNewContext(html.split("<script>")[1].split("</script>")[0] + "\nthis.mod = mod;", hộp);
-    const G = hộp.mod["./ghep.js"], C = hộp.mod["./cau.js"];
-    const đoạn = html.slice(html.indexOf("const TIẾNG = "), html.indexOf("\nconst MẪU"));
-    const hàmTrang = new Function("G", đoạn + "\nreturn { đổiTiếng, MẪU: null };")(G);
+    const hàmTrang = trangThử(html), { G, C } = hàmTrang;
     const mẫu = html.match(/tên: "In chữ ra màn hình"[^`]*`([^`]*)`/)[1];
     const viết = { tên: "trong \"in\" có hàm khi nếu", mã: `hàm f() { in("hàm biến nếu không_thì trả_về khi in \\"in\\"") }` };
     let ra = true;
@@ -464,16 +479,12 @@ console.log("14. Mảng (mảng = @2:2, đọc_ô = @40, lưu_ô = @54, bộ_nh�
     const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
     thử("trang chạy thử: Worker báo ngoài mảng đúng lời như máy chạy", () => {
       const mãW = mãWorkerTrang(html);
-      const hộp = { WebAssembly, String, TextDecoder, Uint8Array, Error }; require("vm").runInNewContext(mãW, hộp); let kq; hộp.postMessage = d => kq = d;
+      const hộp = hộpWorker(mãW); let kq; hộp.postMessage = d => kq = d;
       hộp.onmessage({ data: { b: byteMảng, h: "sàng", a: [1001] } });
       return bằng([kq.lỗi, kq.đếm], [lờiNgoàiMảng(1001, 1001), chạyChữ(byteMảng, "sàng", 1001).chữ.length]);
     });
     thử("trang chạy thử: bài mẫu mảng đổi qua 13 tiếng rồi về vi, chạy ra cùng chữ", () => {
-      const hộp = { TextEncoder, TextDecoder, WebAssembly };
-      require("vm").runInNewContext(html.split("<script>")[1].split("</script>")[0] + "\nthis.mod = mod;", hộp);
-      const G = hộp.mod["./ghep.js"], C = hộp.mod["./cau.js"];
-      const đoạn = html.slice(html.indexOf("const TIẾNG = "), html.indexOf("\nconst MẪU"));
-      const { đổiTiếng } = new Function("G", đoạn + "\nreturn { đổiTiếng };")(G);
+      const { G, C, đổiTiếng } = trangThử(html);
       const mẫu = html.match(/tên: "Mảng: sàng số nguyên tố"[^`]*`([^`]*)`/)[1];
       let b = ""; G.chạy(C.biênDịch(mẫu, vi).byte, c => b += c).sàng(50);
       for (const m of ["en", "zh", "ar", "hi", "ru", "ja", "ko", "id", "pt", "fr", "de", "es", "@"]) {
@@ -598,16 +609,12 @@ console.log("15. Nhập số (nhập = @3:5)");
   {
     const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
     const mãW = mãWorkerTrang(html);
-    const w = (byte, h, a, v) => { const hộp = { WebAssembly, String, TextDecoder, Uint8Array, Error }; require("vm").runInNewContext(mãW, hộp); let kq; hộp.postMessage = d => kq = d; hộp.onmessage({ data: { b: byte, h, a, v } }); return kq; };
+    const w = (byte, h, a, v) => { const hộp = hộpWorker(mãW); let kq; hộp.postMessage = d => kq = d; hộp.onmessage({ data: { b: byte, h, a, v } }); return kq; };
     thử("trang chạy thử: Worker lấy số từ ô dữ liệu nhập, lời báo giống máy chạy", () =>
       bằng(w(byteN, "xửLý", [], "5\n3 8 -2 7 4"), { ok: 20, chữ: "Tổng: 20\nLớn nhất: 8\nNgược lại:\n4\n7\n-2\n8\n3\n", đếm: 43 })
       && bằng(w(byteN, "xửLý", [], "2 1").lỗi, lờiHếtNhập) && bằng(w(byteN, "xửLý", [], "2 1 x").lỗi, sai("x")));
     thử("trang chạy thử: bài mẫu nhập số đổi qua 13 tiếng rồi về vi, chạy ra cùng chữ", () => {
-      const hộp = { TextEncoder, TextDecoder, WebAssembly };
-      require("vm").runInNewContext(html.split("<script>")[1].split("</script>")[0] + "\nthis.mod = mod;", hộp);
-      const G = hộp.mod["./ghep.js"], C = hộp.mod["./cau.js"];
-      const đoạn = html.slice(html.indexOf("const TIẾNG = "), html.indexOf("\nconst MẪU"));
-      const { đổiTiếng } = new Function("G", đoạn + "\nreturn { đổiTiếng };")(G);
+      const { G, C, đổiTiếng } = trangThử(html);
       const [, vào, mẫuT] = html.match(/tên: "Nhập số: tổng, lớn nhất, đảo ngược"[^`]*?nhập: "([^"]*)", mã:\s*`([^`]*)`/);
       const dữ = JSON.parse(`"${vào}"`);
       let b = ""; const kq = G.chạy(C.biênDịch(mẫuT, vi).byte, c => b += c, dữ).xửLý();
@@ -743,16 +750,12 @@ console.log("16. Số thực (biến_thực = @0:5, nạp_thực = @68, phép s�
   {
     const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
     const mãW = mãWorkerTrang(html);
-    const w = (byte, h, a, v) => { const hộp = { WebAssembly, String, TextDecoder, Uint8Array, Error }; require("vm").runInNewContext(mãW, hộp); let kq; hộp.postMessage = d => kq = d; hộp.onmessage({ data: { b: byte, h, a, v } }); return kq; };
+    const w = (byte, h, a, v) => { const hộp = hộpWorker(mãW); let kq; hộp.postMessage = d => kq = d; hộp.onmessage({ data: { b: byte, h, a, v } }); return kq; };
     thử("trang chạy thử: Worker in số thực giống hệt máy chạy", () => {
       const b = biênDịch("hàm f() { in(1.0 / 0.0, \" \", -0.0, \" \", 3 * 1.0, \" \", 0.1 + 0.2)\n trả_về phần_nguyên(2.5) }", vi).byte;
       return bằng(w(b, "f", [], ""), { ok: 2, chữ: "inf -0.0 3.0 0.30000000000000004\n", đếm: 33 }) && bằng(w(b, "f", [], ""), (() => { const r = chạyT(b, "f", ""); return { ok: r.kq, chữ: r.chữ, đếm: r.chữ.length }; })()); });
     thử("trang chạy thử: bài mẫu số thực đổi qua 13 tiếng rồi về vi, chạy ra cùng chữ", () => {
-      const hộp = { TextEncoder, TextDecoder, WebAssembly };
-      require("vm").runInNewContext(html.split("<script>")[1].split("</script>")[0] + "\nthis.mod = mod;", hộp);
-      const GT = hộp.mod["./ghep.js"], C = hộp.mod["./cau.js"];
-      const đoạn = html.slice(html.indexOf("const TIẾNG = "), html.indexOf("\nconst MẪU"));
-      const { đổiTiếng } = new Function("G", đoạn + "\nreturn { đổiTiếng };")(GT);
+      const { G: GT, C, đổiTiếng } = trangThử(html);
       const [, mẫuT] = html.match(/tên: "Số thực: căn bậc hai"[^`]*?mã:\s*`([^`]*)`/);
       let b = ""; const kq = GT.chạy(C.biênDịch(mẫuT, vi).byte, c => b += c).cănBậcHai(10);
       for (const m of ["en", "zh", "ar", "hi", "ru", "ja", "ko", "id", "pt", "fr", "de", "es", "@"]) {
@@ -877,15 +880,11 @@ console.log("17. Truyền mảng vào hàm (tham số dãy[], độ_dài = @2:4,
   {
     const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
     const mãW = mãWorkerTrang(html);
-    const w = (byte, h, a) => { const hộp = { WebAssembly, String, TextDecoder, Uint8Array, Error }; require("vm").runInNewContext(mãW, hộp); let kq; hộp.postMessage = d => kq = d; hộp.onmessage({ data: { b: byte, h, a, v: "" } }); return kq; };
+    const w = (byte, h, a) => { const hộp = hộpWorker(mãW); let kq; hộp.postMessage = d => kq = d; hộp.onmessage({ data: { b: byte, h, a, v: "" } }); return kq; };
     thử("trang chạy thử: Worker báo không có mảng cùng lời với máy chạy, chạy bài mẫu ra cùng chữ", () =>
       bằng(w(byteM, "tổng", [7]).lỗi, lờiKhôngCóMảng(7, 2)) && bằng(w(byteM, "chính", []).chữ, chạyM(byteM, "chính").chữ));
     thử("trang chạy thử: bài mẫu truyền mảng đổi qua 13 tiếng rồi về vi, chạy ra cùng chữ", () => {
-      const hộp = { TextEncoder, TextDecoder, WebAssembly };
-      require("vm").runInNewContext(html.split("<script>")[1].split("</script>")[0] + "\nthis.mod = mod;", hộp);
-      const GT = hộp.mod["./ghep.js"], C = hộp.mod["./cau.js"];
-      const đoạn = html.slice(html.indexOf("const TIẾNG = "), html.indexOf("\nconst MẪU"));
-      const { đổiTiếng } = new Function("G", đoạn + "\nreturn { đổiTiếng };")(GT);
+      const { G: GT, C, đổiTiếng } = trangThử(html);
       const [, mẫuT] = html.match(/tên: "Truyền mảng vào hàm"[^`]*?mã:\s*`([^`]*)`/);
       let b = ""; const kq = GT.chạy(C.biênDịch(mẫuT, vi).byte, c => b += c).chính();
       for (const m of ["en", "zh", "ar", "hi", "ru", "ja", "ko", "id", "pt", "fr", "de", "es", "@"]) {
@@ -1008,10 +1007,10 @@ console.log("18. Hàm dùng số thực (x: số_thực, hàm f(...): số_thự
 
   thử("đối từ ngoài: số thực viết bằng dấu chấm, số nguyên cũng được; sai thì báo kèm cách sửa", () =>
     bằng(đốiSố(["1.5", "2", "-0.0", "7"], 4, "g", [SỐ_THỰC, SỐ_THỰC, SỐ_THỰC]).map(x => Object.is(x, -0) ? "-0" : x), [1.5, 2, "-0", 7])
-      && phảiLỗi(() => đốiSố(["2,5"], 1, "g", [SỐ_THỰC]), `Đối 1 của "g" là "2,5": số thực viết bằng dấu chấm, viết 2.5`)
-      && phảiLỗi(() => đốiSố(["abc"], 1, "g", [SỐ_THỰC]), `Đối 1 của "g" là "abc", cần số thực viết bằng dấu chấm, ví dụ 2.5 hay -0.25`)
-      && phảiLỗi(() => đốiSố(["1" + "0".repeat(400)], 1, "g", [SỐ_THỰC]), `số thực quá lớn, vượt f64`)
-      && phảiLỗi(() => đốiSố(["1.5"], 1, "g"), "cần số nguyên"));
+      && phảiLỗi(() => đốiSố(["2,5"], 1, "g", [SỐ_THỰC]), `Đối 1 của "g": "2,5" không phải số thực: số thực viết bằng dấu chấm, viết 2.5`)
+      && phảiLỗi(() => đốiSố(["abc"], 1, "g", [SỐ_THỰC]), `Đối 1 của "g": "abc" không phải số thực (viết bằng dấu chấm: 3.5, -0.25, 1e+21, inf, -inf, nan)`)
+      && phảiLỗi(() => đốiSố(["1" + "0".repeat(400)], 1, "g", [SỐ_THỰC]), `quá lớn, vượt số thực f64`)
+      && phảiLỗi(() => đốiSố(["1.5"], 1, "g"), '"1.5" không phải số nguyên'));
   thử("viết giá trị: số thực có .0, -0.0, inf, nan; số nguyên như thường", () =>
     bằng([viếtGiáTrị(3, SỐ_THỰC), viếtGiáTrị(-0, SỐ_THỰC), viếtGiáTrị(1 / 0, SỐ_THỰC), viếtGiáTrị(NaN, SỐ_THỰC), viếtGiáTrị(3, 0x7F)], ["3.0", "-0.0", "inf", "nan", "3"]));
   thử("chay.js: đối số thực, kết quả số thực, đối viết sai thì báo", () => {
@@ -1019,21 +1018,17 @@ console.log("18. Hàm dùng số thực (x: số_thực, hàm f(...): số_thự
     return bằng(node("chay.js", "vi-du/ham-so-thuc.vi.cau", "khoảngCách", "1.5", "2", "4.5", "6"), "khoảngCách(1.5, 2.0, 4.5, 6.0) = 5.0\n")
       && bằng(node("chay.js", "vi-du/ham-so-thuc.vi.cau", "lũyThừa", "2", "10"), "lũyThừa(2.0, 10) = 1024.0\n")
       && node("chay.js", "vi-du/ham-so-thuc.vi.cau", "chính").endsWith("chính() = 5\n")
-      && bằng(lỗi, `Lỗi: Đối 1 của "khoảngCách" là "1,5": số thực viết bằng dấu chấm, viết 1.5`); });
+      && bằng(lỗi, `Lỗi: Đối 1 của "khoảngCách": "1,5" không phải số thực: số thực viết bằng dấu chấm, viết 1.5`); });
 
   {
     const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
     const mãW = mãWorkerTrang(html);
-    const w = (byte, h, a) => { const hộp = { WebAssembly, String, TextDecoder, Uint8Array, Error }; require("vm").runInNewContext(mãW, hộp); let kq; hộp.postMessage = d => kq = d; hộp.onmessage({ data: { b: byte, h, a, v: "" } }); return kq; };
+    const w = (byte, h, a) => { const hộp = hộpWorker(mãW); let kq; hộp.postMessage = d => kq = d; hộp.onmessage({ data: { b: byte, h, a, v: "" } }); return kq; };
     thử("trang chạy thử: Worker nhận đối số thực, trả số thực (giữ -0.0, nan)", () => {
       const b = byte7("hàm g(x: số_thực, y: số_thực): số_thực { trả_về x / y }");
       return Object.is(w(b, "g", [1, -1 / 0]).ok, -0) && Number.isNaN(w(b, "g", [0, 0]).ok) && bằng(w(byte7(mẫu), "khoảngCách", [1.5, 2, 4.5, 6]).ok, 5); });
     thử("trang chạy thử: bài mẫu hàm số thực đổi qua 13 tiếng rồi về vi, chạy ra cùng chữ", () => {
-      const hộp = { TextEncoder, TextDecoder, WebAssembly };
-      require("vm").runInNewContext(html.split("<script>")[1].split("</script>")[0] + "\nthis.mod = mod;", hộp);
-      const GT = hộp.mod["./ghep.js"], C = hộp.mod["./cau.js"];
-      const đoạn = html.slice(html.indexOf("const TIẾNG = "), html.indexOf("\nconst MẪU"));
-      const { đổiTiếng } = new Function("G", đoạn + "\nreturn { đổiTiếng };")(GT);
+      const { G: GT, C, đổiTiếng } = trangThử(html);
       const [, mẫuT] = html.match(/tên: "Hàm dùng số thực"[^`]*?mã:\s*`([^`]*)`/);
       const kq = GT.chạy(C.biênDịch(mẫuT, vi).byte).khoảngCách(1.5, 2, 4.5, 6);
       for (const m of ["en", "zh", "ar", "hi", "ru", "ja", "ko", "id", "pt", "fr", "de", "es", "@"]) {
@@ -1168,7 +1163,7 @@ console.log("19. Nhập số thực (nhập_thực = @3:8)");
   {
     const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
     const mãW = mãWorkerTrang(html);
-    const w = (byte, h, a, v) => { const hộp = { WebAssembly, String, TextDecoder, Uint8Array, Error, Number, Infinity, NaN }; require("vm").runInNewContext(mãW, hộp); let kq; hộp.postMessage = d => kq = d; hộp.onmessage({ data: { b: byte, h, a, v } }); return kq; };
+    const w = (byte, h, a, v) => { const hộp = hộpWorker(mãW); let kq; hộp.postMessage = d => kq = d; hộp.onmessage({ data: { b: byte, h, a, v } }); return kq; };
     thử("trang chạy thử: Worker đọc số thực từ ô Dữ liệu nhập, báo lỗi đúng lời của bộ ghép", () => {
       const ok = w(byteM, "điểmTrungBình", [], "5\n7.5 8 9.25 4.5 6");
       return bằng([ok.ok, ok.chữ.split("\n")[1]], [7.05, "Điểm trung bình: 7.05"])
@@ -1176,11 +1171,7 @@ console.log("19. Nhập số thực (nhập_thực = @3:8)");
         && Object.is(w(byte8("hàm f(): số_thực { trả_về nhập_thực() }"), "f", [], "-0").ok, -0); });
     thử("trang chạy thử: hiện ô Dữ liệu nhập khi bài dùng nhập() hay nhập_thực()", () => html.includes('!n.includes(5) && !n.includes(8)'));
     thử("trang chạy thử: bài mẫu nhập số thực đổi qua 13 tiếng rồi về vi, chạy ra cùng chữ", () => {
-      const hộp = { TextEncoder, TextDecoder, WebAssembly };
-      require("vm").runInNewContext(html.split("<script>")[1].split("</script>")[0] + "\nthis.mod = mod;", hộp);
-      const GT = hộp.mod["./ghep.js"], C = hộp.mod["./cau.js"];
-      const đoạn = html.slice(html.indexOf("const TIẾNG = "), html.indexOf("\nconst MẪU"));
-      const { đổiTiếng } = new Function("G", đoạn + "\nreturn { đổiTiếng };")(GT);
+      const { G: GT, C, đổiTiếng } = trangThử(html);
       const [, mẫuT] = html.match(/tên: "Nhập số thực: điểm trung bình"[^`]*?mã:\s*`([^`]*)`/);
       const vào = "5\n7.5 8 9.25 4.5 6", kq = GT.chạy(C.biênDịch(mẫuT, vi).byte, () => {}, vào).điểmTrungBình();
       for (const m of ["en", "zh", "ar", "hi", "ru", "ja", "ko", "id", "pt", "fr", "de", "es", "@"]) {
@@ -1218,6 +1209,28 @@ console.log("19. Nhập số thực (nhập_thực = @3:8)");
     }
     thử("400 dãy số thực ngẫu nhiên (đủ cách viết, xen khoảng trắng) đọc đúng từng bit; 200 chữ sai đều báo đúng lời", () => sai === null || sai);
   }
+}
+
+console.log("20. Một cách đọc số người gõ: đối số và dữ liệu nhập");
+{
+  const { đốiSố, tạoNhập, SỐ_THỰC } = require("./ghep.js");
+  const giá = x => Object.is(x, -0) ? "-0" : Number.isNaN(x) ? "nan" : x;
+  const đọc = (cách, t) => { try { return { v: giá(cách(t)) }; } catch (e) { return { lỗi: e.message }; } };
+  const CHỮ = ["0", "7", "-3", "+5", "-0", "2147483647", "-2147483648", "2147483648", "-2147483649", "1.5", "-0.0", ".5", "1e3",
+    "2.5E-3", "1e400", "inf", "+inf", "-inf", "nan", "-nan", "Inf", "NaN", "1,5", "abc", "1.", "0x10", "1_000", "１", "--1", "constructor", "toString"];
+  for (const [tên, kiểu, lấy] of [["số nguyên", 0, n => n()], ["số thực", SỐ_THỰC, n => n.thực()]])
+    thử(`đối số ${tên} đọc y như nhập: cùng số, cùng chỗ báo sai, cùng lời (${CHỮ.length} cách viết)`, () => {
+      for (const t of CHỮ) {
+        const qua = đọc(c => đốiSố([c], 1, "f", [kiểu])[0], t), vào = đọc(c => lấy(tạoNhập(c)), t);
+        const mong = vào.lỗi ? { lỗi: `Đối 1 của "f": ${vào.lỗi}` } : vào;
+        if (JSON.stringify(qua) !== JSON.stringify(mong)) return `${t}: đối ${JSON.stringify(qua)}, nhập ${JSON.stringify(vào)}`;
+      }
+      return true;
+    });
+  thử("đối số số thực giờ nhận cả mũ, inf, nan, dấu +; tên sẵn của JavaScript (constructor, toString) vẫn là chữ sai", () =>
+    bằng(đốiSố(["1e3", "inf", "-inf", "nan", "+2.5"], 5, "f", Array(5).fill(SỐ_THỰC)).map(giá), [1000, Infinity, -Infinity, "nan", 2.5])
+    && ["constructor", "toString", "__proto__", "hasOwnProperty"].every(t => phảiLỗi(() => đốiSố([t], 1, "f", [SỐ_THỰC]), "không phải số thực")
+      && phảiLỗi(() => tạoNhập(t).thực(), "không phải số thực")));
 }
 
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);

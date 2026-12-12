@@ -115,6 +115,8 @@ function viếtSốThực(x) {
   const s = String(x);
   return /^-?\d+$/.test(s) ? s + ".0" : s;
 }
+// Cách viết số thực (một cách cho mọi chỗ: tầng 3, dữ liệu nhập, đối số): dấu chấm, có thể có mũ; inf, nan viết riêng
+const VIẾT_SỐ_THỰC = /^[+-]?(\d+(\.\d+)?|\.\d+)([eE][+-]?\d+)?$/;
 const NAN_DƯƠNG = "000000000000f87f", NAN_ÂM = "000000000000f8ff";   // nan chuẩn (hex, byte nhỏ trước)
 function byteSốThực(chữ, chỗ) {                      // chữ tầng 3 -> 8 byte
   const b = new Uint8Array(8), v = new DataView(b.buffer);
@@ -122,7 +124,7 @@ function byteSốThực(chữ, chỗ) {                      // chữ tầng 3 -
   let x;
   if (chữ === "inf" || chữ === "+inf") x = Infinity;
   else if (chữ === "-inf") x = -Infinity;
-  else if (/^[+-]?(\d+(\.\d+)?|\.\d+)([eE][+-]?\d+)?$/.test(chữ)) { x = Number(chữ); if (!Number.isFinite(x)) throw new Error(`${chỗ}: "${chữ}" quá lớn, vượt số thực f64 (viết inf nếu muốn vô cực)`); }
+  else if (VIẾT_SỐ_THỰC.test(chữ)) { x = Number(chữ); if (!Number.isFinite(x)) throw new Error(`${chỗ}: "${chữ}" quá lớn, vượt số thực f64 (viết inf nếu muốn vô cực)`); }
   else throw new Error(`${chỗ}: "${chữ}" không phải số thực (viết bằng dấu chấm: 3.5, -0.25, 1e+21, inf, -inf, nan)`);
   v.setFloat64(0, x, true); return [...b];
 }
@@ -424,22 +426,14 @@ function đọcMãMáy(chữ) {
   return new Uint8Array(gọn.match(/../g).map(x => parseInt(x, 16)));
 }
 
-// Đối số khi chạy: phải là số nguyên i32, đủ số lượng
-// Đối đưa từ ngoài (chay.js, trang chạy thử). kiểu[k] === SỐ_THỰC: đối k là số thực, viết như trong câu (2.5, -0.25,
-// hoặc số nguyên như 3); còn lại là số nguyên.
+// Đối số khi chạy, đưa từ ngoài (chay.js, trang chạy thử): đủ số lượng, mỗi đối đọc y như dữ liệu nhập (đọcSốNguyênGõ,
+// đọcSốThựcGõ), sai thì báo cùng lời. kiểu[k] === SỐ_THỰC: đối k là số thực; còn lại là số nguyên i32.
 function đốiSố(dsChữ, cần, tênHàm, kiểu = []) {
   if (dsChữ.length !== cần) throw new Error(`Hàm "${tênHàm}" cần ${cần} đối, đưa ${dsChữ.length}`);
   return dsChữ.map((x, k) => {
-    const c = String(x).trim();
-    if (kiểu[k] === SỐ_THỰC) {
-      if (/^-?\d+,\d+$/.test(c)) throw new Error(`Đối ${k + 1} của "${tênHàm}" là "${c}": số thực viết bằng dấu chấm, viết ${c.replace(",", ".")}`);
-      if (!/^-?\d+(\.\d+)?$/.test(c)) throw new Error(`Đối ${k + 1} của "${tênHàm}" là "${c}", cần số thực viết bằng dấu chấm, ví dụ 2.5 hay -0.25`);
-      if (!Number.isFinite(Number(c))) throw new Error(`Đối ${k + 1} của "${tênHàm}" là số thực quá lớn, vượt f64`);
-      return Number(c);
-    }
-    if (!/^-?\d+$/.test(c) || Number(c) < -2147483648 || Number(c) > 2147483647)
-      throw new Error(`Đối ${k + 1} của "${tênHàm}" là "${c}", cần số nguyên từ -2147483648 đến 2147483647`);
-    return Number(c);
+    const c = String(x).trim(), thực = kiểu[k] === SỐ_THỰC, v = thực ? đọcSốThựcGõ(c) : đọcSốNguyênGõ(c);
+    if (v === undefined) throw new Error(`Đối ${k + 1} của "${tênHàm}": ${(thực ? lờiSốThựcNhậpSai : lờiSốNhậpSai)(c)}`);
+    return v;
   });
 }
 
@@ -469,8 +463,13 @@ const hex = byte => [...byte].map(x => x.toString(16).toUpperCase().padStart(2, 
 const lờiHếtNhập = "hết dữ liệu nhập: bài cần thêm một số";
 const lờiSốNhậpSai = t => `"${t}" không phải số nguyên (nhập số từ -2147483648 đến 2147483647)`;
 const lờiSốThựcNhậpSai = t => /^[+-]?\d+,\d+$/.test(t) ? `"${t}" không phải số thực: số thực viết bằng dấu chấm, viết ${t.replace(",", ".")}`
-  : /^[+-]?(\d+(\.\d+)?|\.\d+)([eE][+-]?\d+)?$/.test(t) ? `"${t}" quá lớn, vượt số thực f64`
+  : VIẾT_SỐ_THỰC.test(t) ? `"${t}" quá lớn, vượt số thực f64`
   : `"${t}" không phải số thực (viết bằng dấu chấm: 3.5, -0.25, 1e+21, inf, -inf, nan)`;
+// Đọc một số người gõ (dữ liệu nhập hay đối số); sai cách viết hay vượt biên thì trả undefined
+const đọcSốNguyênGõ = t => /^[+-]?\d+$/.test(t) && Number(t) >= -2147483648 && Number(t) <= 2147483647 ? Number(t) | 0 : undefined;
+const SỐ_THỰC_RIÊNG = { inf: Infinity, "+inf": Infinity, "-inf": -Infinity, nan: NaN };
+const đọcSốThựcGõ = t => Object.hasOwn(SỐ_THỰC_RIÊNG, t) ? SỐ_THỰC_RIÊNG[t]
+  : VIẾT_SỐ_THỰC.test(t) && Number.isFinite(Number(t)) ? Number(t) : undefined;
 function tạoNhập(nguồn = "") {
   let đệm = typeof nguồn === "string" ? nguồn : "", còn = typeof nguồn === "function";
   const thêm = () => { const k = còn ? nguồn() : null; if (k == null) { còn = false; return false; } đệm += k; return true; };
@@ -480,20 +479,8 @@ function tạoNhập(nguồn = "") {
     let m; while ((m = đệm.match(/^\S+/u))[0].length === đệm.length && thêm()) {}   // số có thể bị cắt giữa hai khúc
     const t = (m = đệm.match(/^\S+/u))[0]; đệm = đệm.slice(t.length); return t;
   };
-  const nhập = () => {
-    const t = lấyChữ();
-    if (!/^[+-]?\d+$/.test(t) || Number(t) < -2147483648 || Number(t) > 2147483647) throw new Error(lờiSốNhậpSai(t));
-    return Number(t) | 0;
-  };
-  nhập.thực = () => {
-    const t = lấyChữ();
-    if (t === "inf" || t === "+inf") return Infinity;
-    if (t === "-inf") return -Infinity;
-    if (t === "nan") return NaN;
-    const x = /^[+-]?(\d+(\.\d+)?|\.\d+)([eE][+-]?\d+)?$/.test(t) ? Number(t) : NaN;
-    if (!Number.isFinite(x)) throw new Error(lờiSốThựcNhậpSai(t));
-    return x;
-  };
+  const nhập = () => { const t = lấyChữ(), x = đọcSốNguyênGõ(t); if (x === undefined) throw new Error(lờiSốNhậpSai(t)); return x; };
+  nhập.thực = () => { const t = lấyChữ(), x = đọcSốThựcGõ(t); if (x === undefined) throw new Error(lờiSốThựcNhậpSai(t)); return x; };
   return nhập;
 }
 const lờiNgoàiMảng = (cs, n) => `chỉ số ${cs} nằm ngoài mảng (mảng có ${n} phần tử, chỉ số từ 0 đến ${n - 1})`;

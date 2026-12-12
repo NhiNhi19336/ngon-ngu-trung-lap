@@ -145,10 +145,10 @@ const TIẾNG = [["en","English"],["vi","Tiếng Việt"],["zh","中文"],["ar",
   ["ko","한국어"],["id","Bahasa Indonesia"],["pt","Português (Brasil)"],["fr","Français"],["de","Deutsch"],["es","Español"]];
 const gói = Object.fromEntries(TIẾNG.map(([m]) => [m, G.nạpGói(m)]));
 gói["@"] = {};   // không tiếng nào: mọi nghĩa hiện bằng số lệnh (@33, @4.127 ...)
-const VAI = { hàm:[0,1], biến:[0,2], nếu:[1,[4,127]], không_thì:[1,5], trả_về:[1,15], khi:[2,1], in:[3,1], mảng:[2,2], nhập:[3,5], phần_nguyên:[2,3], độ_dài:[2,4], số_thực:[2,5], nhập_thực:[3,8] };
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const vaiCủa = (g, w) => { const m = G.tra(gói[g], w); if (!m) return null; for (const [v, [l, x]] of Object.entries(VAI)) if (m[0] === l && same(m[1], x)) return v; return null; };
-const từVai = (g, v) => G.từCủa(gói[g], ...VAI[v]);
+// Từ khóa câu: lấy thẳng bảng VAI và cây tra từ khóa của cau.js, không chép tay
+const traVai = Object.fromEntries(Object.keys(gói).map(g => [g, C.câyTừKhóa(gói[g])]));
+const vaiCủa = (g, w) => traVai[g](w);
+const từVai = (g, v) => G.từCủa(gói[g], ...C.VAI[v]);
 const làCâu = t => t.includes("{");
 const $ = id => document.getElementById(id);
 
@@ -445,20 +445,16 @@ function vẽBăng() {
   $("băng").innerHTML = b.map((x, k) => `<span class="ô ${lớp[k]}">${xem === "hex" ? x.toString(16).toUpperCase().padStart(2, "0") : x.toString(2).padStart(8, "0")}</span>`).join("");
 }
 
-// Chạy trong Worker để vòng lặp vô tận không treo trang. Chữ bài in ra (@3:1, @3:2, @3:3, @3:6) gom lại, giữ tối đa 4000 ký tự đầu.
-// @3:4 báo chỉ số nằm ngoài mảng, cùng lời với G.lờiNgoàiMảng (bài thử kiểm hai lời giống nhau).
-// @3:5 lấy số kế tiếp trong ô Dữ liệu nhập: dùng nguyên hàm G.tạoNhập của bộ ghép, không chép tay.
-// @3:6 in số thực: dùng nguyên hàm G.viếtSốThực, nên trang in giống hệt chay.js (3.0, -0.0, inf, nan).
-// @3:7 báo không có mảng mang số thứ tự đó: dùng nguyên hàm G.lờiKhôngCóMảng.
-// @3:8 lấy số thực kế tiếp trong ô Dữ liệu nhập: nhập.thực() của cùng hàm G.tạoNhập, chung một dòng dữ liệu với @3:5.
+// Chạy trong Worker để vòng lặp vô tận không treo trang. Worker chạy đúng mã nhúng của bộ ghép (NGUỒN_MÔ_ĐUN) và gọi
+// G.chạy như chay.js: mọi hàm có sẵn (in, nhập, báo lỗi mảng...) chỉ viết một lần trong ghep.js. Chữ bài in ra gom lại,
+// giữ tối đa GIỮ_CHỮ ký tự đầu (gomChữ dùng chung cho Worker và khi chạy thẳng).
 const GIỮ_CHỮ = 4000;
-const mãWorker = `const lờiHếtNhập = ${JSON.stringify(G.lờiHếtNhập)}, lờiSốNhậpSai = ${G.lờiSốNhậpSai}, lờiSốThựcNhậpSai = ${G.lờiSốThựcNhậpSai}, tạoNhập = ${G.tạoNhập}, viếtSốThực = ${G.viếtSốThực}, lờiKhôngCóMảng = ${G.lờiKhôngCóMảng};
-onmessage = e => { let chữ = "", đếm = 0, nhớ = null; const nhập = tạoNhập(e.data.v); const ghi = s => { đếm += s.length; if (chữ.length < ${GIỮ_CHỮ}) chữ += s; };
-  const chuỗi = (v, d) => { v >>>= 0; d >>>= 0; if (!nhớ) throw new Error("mô-đun không có bộ nhớ để đọc chuỗi"); if (v + d > nhớ.buffer.byteLength) throw new Error("chuỗi nằm ngoài bộ nhớ (vị trí " + v + ", dài " + d + ")"); return new TextDecoder().decode(new Uint8Array(nhớ.buffer, v, d)); };
-  try { const x = new WebAssembly.Instance(new WebAssembly.Module(e.data.b), { "@": { "3:1": n => ghi(n + "\\n"), "3:2": (v, d) => ghi(chuỗi(v, d)), "3:3": n => ghi(String(n)),
-    "3:4": (c, n) => { throw new Error("chỉ số " + c + " nằm ngoài mảng (mảng có " + n + " phần tử, chỉ số từ 0 đến " + (n - 1) + ")"); }, "3:5": () => nhập(), "3:6": x => ghi(viếtSốThực(x)), "3:7": (st, n) => { throw new Error(lờiKhôngCóMảng(st, n)); }, "3:8": () => nhập.thực() } }).exports;
-    nhớ = x["@"] instanceof WebAssembly.Memory ? x["@"] : null; postMessage({ ok: x[e.data.h](...e.data.a), chữ, đếm }); }
-  catch (x) { postMessage({ lỗi: String(x.message || x), chữ, đếm }); } };`;
+function gomChữ() { let chữ = "", đếm = 0; return { ghi: s => { đếm += s.length; if (chữ.length < GIỮ_CHỮ) chữ += s; }, lấy: () => ({ chữ, đếm }) }; }
+const mãWorker = `const mod = new Function(${JSON.stringify(NGUỒN_MÔ_ĐUN)} + "\\nreturn mod;")(), G = mod["./ghep.js"], GIỮ_CHỮ = ${GIỮ_CHỮ};
+${gomChữ}
+onmessage = e => { const g = gomChữ();
+  try { postMessage({ ok: G.chạy(e.data.b, g.ghi, e.data.v)[e.data.h](...e.data.a), ...g.lấy() }); }
+  catch (x) { postMessage({ lỗi: String(x.message || x), ...g.lấy() }); } };`;
 const dòngIn = (chữ, đếm) => !đếm ? "" : `\nin ra:\n${chữ.slice(0, GIỮ_CHỮ).replace(/\n$/, "")}${đếm > GIỮ_CHỮ ? `\n… (còn ${đếm - GIỮ_CHỮ} ký tự)` : ""}`;
 const urlWorker = URL.createObjectURL(new Blob([mãWorker], { type: "text/javascript" }));
 function chạy() {
@@ -471,8 +467,8 @@ function chạy() {
   const viếtKq = x => G.viếtGiáTrị(x, hh.trảThực ? G.SỐ_THỰC : 0), gọiChữ = () => `${h}(${a.map((x, k) => G.viếtGiáTrị(x, hh.kiểuTham[k])).join(", ")})`;
   try { a = G.đốiSố(giữĐối(), hh.thamSố, h, hh.kiểuTham); } catch (e) { hiện("Lỗi", e.message); return; }
   try { w = new Worker(urlWorker); } catch {
-    let chữ = "", đếm = 0; const gom = s => { đếm += s.length; if (chữ.length < GIỮ_CHỮ) chữ += s; };
-    try { hiện(viếtKq(G.chạy(byte, gom, $("nhập").value)[h](...a)), gọiChữ() + dòngIn(chữ, đếm)); } catch (e) { hiện("Lỗi khi chạy", G.lỗiChạy(e) + dòngIn(chữ, đếm)); } return; }
+    const g = gomChữ(), inRa = () => { const { chữ, đếm } = g.lấy(); return dòngIn(chữ, đếm); };
+    try { hiện(viếtKq(G.chạy(byte, g.ghi, $("nhập").value)[h](...a)), gọiChữ() + inRa()); } catch (e) { hiện("Lỗi khi chạy", G.lỗiChạy(e) + inRa()); } return; }
   const hẹn = setTimeout(() => { w.terminate(); hiện("Quá 2 giây", "có thể vòng khi không bao giờ dừng"); }, 2000);
   w.onmessage = e => { clearTimeout(hẹn); w.terminate();
     if ("ok" in e.data) hiện(viếtKq(e.data.ok), gọiChữ() + dòngIn(e.data.chữ, e.data.đếm));

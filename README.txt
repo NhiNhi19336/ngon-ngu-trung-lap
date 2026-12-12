@@ -56,8 +56,8 @@ chay.js       chạy bài của bạn:  node chay.js vi-du/giai-thua-fib.vi.cau 
                 node chay.js vi-du/so-thuc.vi.cau cănBậcHai 10   (số thực in ra kiểu 3.162277660168379)
                 node chay.js vi-du/truyen-mang.vi.cau tổng 1   (hàm nhận mảng: đưa số thứ tự của mảng,
                 0 là mảng khai đầu tiên)
-                node chay.js vi-du/ham-so-thuc.vi.cau khoảngCách 1.5 2 4.5 6   (đối số thực viết bằng dấu
-                chấm; số nguyên cũng được)
+                node chay.js vi-du/ham-so-thuc.vi.cau khoảngCách 1.5 2 4.5 6   (đối số viết y như dữ liệu
+                nhập: số thực có dấu chấm, mũ, inf, nan; số nguyên cũng được)
                 echo "5  7.5 8 9.25 4.5 6" | node chay.js vi-du/nhap-so-thuc.vi.cau điểmTrungBình
                 (số đầu cho nhập(), các điểm sau cho nhập_thực())
 chay-tat-ca.js  chạy mọi bài thử, in đạt / hỏng
@@ -227,6 +227,16 @@ Nhật ký
   "nhập_số_thực" vì từ số nguyên là "nhập" chứ không phải "nhập_số", ghép cặp phải cân; không chọn
   "đọc_thực" vì "đọc_ô" đã là đọc bộ nhớ, dễ lẫn. Không cho nhập() tự đoán kiểu theo chỗ dùng: một
   từ phải luôn ra một lệnh máy, đọc câu là biết số lấy vào là loại gì.
+- Nhánh thuan-viet, bước 9 (12/12/2026): dọn mã, không thêm từ, byte mọi bài y như bước 8.
+  Trang chạy thử nhúng bộ ghép một lần, dưới dạng một chuỗi; trang và Worker (chỗ chạy bài để vòng
+  lặp vô tận không treo trang) đều chạy đúng chuỗi đó. Trước đây trang chép tay bảng từ khóa câu và
+  các hàm có sẵn (in, nhập, báo lỗi mảng ...) cho Worker, sửa ghep.js là phải nhớ sửa thêm trang; giờ
+  trang lấy thẳng VAI và cây tra từ khóa của cau.js, Worker gọi G.chạy như chay.js. tao-trang.js từ
+  chối nhúng mã có </script, <script hay <!-- (trình duyệt sẽ cắt ngang thẻ).
+  Một cách đọc số người gõ: đối số đưa từ ngoài (chay.js, trang chạy thử) đọc y như dữ liệu nhập, cùng
+  một hàm, cùng lời báo. Đối số thực giờ nhận cả mũ (1e3), inf, -inf, nan và dấu + như nhập_thực();
+  lời báo đối sai đổi thành dạng: Đối 1 của "f": "1,5" không phải số thực: ... viết 1.5.
+  Cách viết số thực (dấu chấm, có thể có mũ) chỉ ghi một chỗ trong ghep.js, tầng 3 cũng dùng nó.
 
 
 Bốn tầng

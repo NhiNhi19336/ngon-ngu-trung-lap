@@ -482,4 +482,4 @@ function biênDịch(câu, gói) {
   return { tk, ast, hợpNgữ, byte };
 }
 
-module.exports = { tách, phânTích, sinh, biênDịch };
+module.exports = { VAI, câyTừKhóa, tách, phânTích, sinh, biênDịch };

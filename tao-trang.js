@@ -14,7 +14,9 @@ const mod = { fs: {
 const yêuCầu = tên => { if (!(tên in mod)) throw new Error("không có " + tên); return mod[tên]; };
 ${bọc("./ghep.js", đọc("ghep.js"))}
 ${bọc("./cau.js", đọc("cau.js"))}`;
-if (môĐun.includes("</script")) throw new Error("mã nhúng có </script>");
-const trang = đọc("trang-mau.html").replace("/*MÔ-ĐUN*/", () => môĐun);
+for (const xấu of ["</script", "<script", "<!--"]) if (môĐun.includes(xấu)) throw new Error(`mã nhúng có ${xấu}`);
+// Nhúng một lần, dưới dạng chuỗi: trang chạy chuỗi này, Worker của trang cũng chạy đúng chuỗi này (không chép tay hàm nào)
+const trang = đọc("trang-mau.html").replace("/*MÔ-ĐUN*/", () =>
+  `const NGUỒN_MÔ_ĐUN = ${JSON.stringify(môĐun)};\nconst mod = new Function(NGUỒN_MÔ_ĐUN + "\\nreturn mod;")();`);
 fs.writeFileSync(path.join(__dirname, "choi-thu.html"), trang);
 console.log(`Đã tạo choi-thu.html (${trang.length} ký tự). Mở bằng trình duyệt là chạy, không cần mạng (trừ phông chữ).`);

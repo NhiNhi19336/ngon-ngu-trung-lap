@@ -6,6 +6,7 @@
 //   phần_nguyên = [2,3] (số nguyên lớn nhất không vượt quá x, chỉ dùng trong câu)
 //   độ_dài = [2,4] (số phần tử của một mảng, chỉ dùng trong câu)
 //   số_thực = [2,5] (ghi sau dấu : để khai tham số hay kết quả của hàm là số thực, chỉ dùng trong câu)
+//   nhập_thực = [3,8] (hàm có sẵn: nhập một số thực)
 // Dấu phép tính là chung cho mọi tiếng: + - * / %  == != < > <= >=  =  [ ]  :
 //
 // Ngữ pháp:
@@ -32,6 +33,8 @@
 //   nhân      := đơn ( (*|/|%) đơn )*
 //   đơn       := số | tên | tên ( bt, ... ) | tên [ bt ] | ( bt ) | - đơn | NHẬP ( )
 //                NHẬP() lấy số nguyên kế tiếp trong dữ liệu nhập; hết số hay gặp chữ không phải số thì dừng và báo lỗi
+//              | NHẬP_THỰC ( )      lấy số kế tiếp trong dữ liệu nhập, là số thực (viết 3.5; số nguyên như 3 cũng nhận, ra 3.0);
+//                                  nhập() và nhập_thực() lấy chung một dòng dữ liệu, theo thứ tự gọi
 //              | PHẦN_NGUYÊN ( bt )   số nguyên lớn nhất không vượt quá bt (phần_nguyên(-2.5) = -3)
 //              | ĐỘ_DÀI ( tên )       số phần tử của mảng tên (mảng khai ngoài hàm, hay tham số mảng)
 //   số        := chữ số, hoặc số thực có chữ số hai bên dấu chấm: 3.5, 0.25, 2.0 (dấu phẩy là dấu ngăn đối, không dùng trong số)
@@ -43,7 +46,7 @@
 //              | NẾU ( bt ) { bt } KHÔNG_THÌ { bt }  (nếu dùng như một giá trị)
 const { ghép, từCủa, chuẩn, tra: traTừ, viếtChuỗi, viếtSốThực, TRANG, TRANG_TỐI_ĐA } = require("./ghep.js");
 
-const VAI = { hàm: [0, 1], biến: [0, 2], nếu: [1, [4, 127]], không_thì: [1, 5], trả_về: [1, 15], khi: [2, 1], in: [3, 1], mảng: [2, 2], nhập: [3, 5], phần_nguyên: [2, 3], độ_dài: [2, 4], số_thực: [2, 5] };
+const VAI = { hàm: [0, 1], biến: [0, 2], nếu: [1, [4, 127]], không_thì: [1, 5], trả_về: [1, 15], khi: [2, 1], in: [3, 1], mảng: [2, 2], nhập: [3, 5], phần_nguyên: [2, 3], độ_dài: [2, 4], số_thực: [2, 5], nhập_thực: [3, 8] };
 const giốngMã = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // Cây tiền tố cho từ khóa câu của gói (đọc từng ký tự như trie.js)
@@ -129,10 +132,10 @@ function phânTích(tk) {
     }
     if (làKhóa("in")) throw new Error(`${chỗ()}: "${t.v}" là lệnh in ra màn hình, không cho ra giá trị để tính tiếp`);
     if (làKhóa("mảng")) throw new Error(`${chỗ()}: "${t.v}" khai báo mảng ở ngoài hàm, không dùng làm giá trị được`);
-    if (làKhóa("nhập")) {
-      lấy(); cần("(");
+    if (làKhóa("nhập") || làKhóa("nhập_thực")) {
+      const thực = làKhóa("nhập_thực"); lấy(); cần("(");
       if (!là(")")) throw new Error(`${chỗ()}: "${t.v}" không nhận đối, viết ${t.v}()`);
-      lấy(); return { nhập: true };
+      lấy(); return { nhập: true, thực };
     }
     if (làKhóa("phần_nguyên")) {
       lấy(); cần("("); const x = biểuThức();
@@ -189,6 +192,7 @@ function phânTích(tk) {
     }
     else if (làKhóa("mảng")) throw new Error(`Dòng ${d}: mảng khai báo ở ngoài hàm (mọi hàm dùng chung), không khai trong hàm`);
     else if (làKhóa("nhập")) throw new Error(`Dòng ${d}: "${t.v}" cho ra một số, cần cất vào đâu đó, ví dụ: biến n = ${t.v}()`);
+    else if (làKhóa("nhập_thực")) throw new Error(`Dòng ${d}: "${t.v}" cho ra một số thực, cần cất vào đâu đó, ví dụ: biến x = ${t.v}()`);
     else if (làKhóa("phần_nguyên")) throw new Error(`Dòng ${d}: "${t.v}" cho ra một số, cần cất vào đâu đó, ví dụ: biến n = ${t.v}(x)`);
     else if (làKhóa("độ_dài")) throw new Error(`Dòng ${d}: "${t.v}" cho ra một số, cần cất vào đâu đó, ví dụ: biến n = ${t.v}(dãy)`);
     else if (làKhóa("số_thực")) throw new Error(`Dòng ${d}: ${lờiSốThực(t.v)}`);
@@ -253,7 +257,7 @@ function sinh(dsHàm, gói) {
     thoátNếu: từ(1, 13), bằngKhông: từ(1, 69), trảVề: từ(1, 15), gọi: từ(1, 16), hết: từ(1, 11), in: từ(3, 1),
     ghiChuỗi: từ(3, 2), ghiSố: từ(3, 3), dữLiệu: từ(0, 3),
     bộNhớ: từ(0, 4), gánGiữ: từ(1, 34), nhân: từ(1, 108), đọcÔ: từ(1, 40), lưuÔ: từ(1, 54),
-    lớnHơnBằngKD: từ(1, 79), dừng: từ(1, 0), báoNgoàiMảng: từ(3, 4), nhập: từ(3, 5),
+    lớnHơnBằngKD: từ(1, 79), dừng: từ(1, 0), báoNgoàiMảng: từ(3, 4), nhập: từ(3, 5), nhậpThực: từ(3, 8),
     biếnThực: từ(0, 5), nạpThực: từ(1, 68), đổiDấuThực: từ(1, 154), làmTrònXuống: từ(1, 156), đổiThực: từ(1, 183),
     đổiNguyên: từ(1, 170), ghiSốThực: từ(3, 6), cộng: từ(1, 106), báoKhôngCóMảng: từ(3, 7), bỏ: từ(1, 26),
     thamSốThực: từ(0, 6), kếtQuảThực: từ(0, 7), sốThực: từ(2, 5),
@@ -325,7 +329,8 @@ function sinh(dsHàm, gói) {
       if ("âm" in n) return kiểu(n.âm);
       if ("op" in n) return !SO_SÁNH.has(n.op) && (kiểu(n.trái) === THỰC || kiểu(n.phải) === THỰC) ? THỰC : NGUYÊN;
       if ("gọi" in n) return kiểuTrả.get(n.gọi) ?? NGUYÊN;
-      return NGUYÊN;                                   // nhập, phần tử mảng, nếu dùng như giá trị, phần_nguyên, độ_dài
+      if ("nhập" in n) return n.thực ? THỰC : NGUYÊN;
+      return NGUYÊN;                                   // phần tử mảng, nếu dùng như giá trị, phần_nguyên, độ_dài
     };
     const cầnNguyên = (n, lời) => { if (kiểu(n) === THỰC) throw new Error(lời); };
     const sốNguyênViết = n => {
@@ -346,7 +351,7 @@ function sinh(dsHàm, gói) {
         else viết(`${W.nạp} ${sốNguyênViết(n)}`);
       }
       else if ("tên" in n) viết(`${W.lấy} ${tìm(n.tên, n.dòng)}`);
-      else if ("nhập" in n) viết(W.nhập);
+      else if ("nhập" in n) viết(n.thực ? W.nhậpThực : W.nhập);
       else if ("âm" in n) {
         if (kiểu(n.âm) === THỰC) { bt(n.âm); viết(W.đổiDấuThực); }
         else { viết(`${W.nạp} 0`); bt(n.âm); viết(từ(1, PHÉP["-"])); }

@@ -1,0 +1,29 @@
+// Nhập số thực: điểm trung bình của cả lớp
+// Dữ liệu nhập: số đầu là số học sinh n (số nguyên), sau đó là n điểm (số thực, viết bằng dấu chấm: 7.5)
+// nhập() lấy số nguyên, nhập_thực() lấy số thực; hai cách lấy chung một dòng dữ liệu, theo thứ tự gọi
+// Chạy: echo "5  7.5 8 9.25 4.5 6" | node chay.js vi-du/nhap-so-thuc.vi.cau điểmTrungBình
+
+hàm điểmTrungBình(): số_thực {
+  biến n = nhập()
+  nếu (n <= 0) { in("Chưa có học sinh nào"); trả_về 0.0 }
+  biến điểm = nhập_thực()
+  biến tổng = 0.0
+  biến caoNhất = điểm
+  biến thấpNhất = điểm
+  biến đạt = 0
+  biến i = 0
+  khi (i < n) {
+    nếu (i > 0) { điểm = nhập_thực() }
+    tổng = tổng + điểm
+    nếu (điểm > caoNhất) { caoNhất = điểm }
+    nếu (điểm < thấpNhất) { thấpNhất = điểm }
+    nếu (điểm >= 5.0) { đạt = đạt + 1 }
+    i = i + 1
+  }
+  biến trungBình = tổng / n
+  in("Số học sinh: ", n)
+  in("Điểm trung bình: ", trungBình)
+  in("Cao nhất: ", caoNhất, ", thấp nhất: ", thấpNhất)
+  in("Đạt (từ 5.0 trở lên): ", đạt, "/", n)
+  trả_về trungBình
+}

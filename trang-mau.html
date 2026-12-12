@@ -98,7 +98,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
       </div>
       <div class="đối" id="đối"></div>
       <div id="khốinhập" hidden>
-        <label for="nhập">Dữ liệu nhập: các số nguyên cách nhau bởi dấu cách hay xuống dòng, mỗi lần gọi lấy một số</label>
+        <label for="nhập">Dữ liệu nhập: các số cách nhau bởi dấu cách hay xuống dòng, mỗi lần gọi lấy một số (số thực viết bằng dấu chấm: 7.5)</label>
         <textarea id="nhập" dir="ltr" spellcheck="false" style="min-height:76px"></textarea>
       </div>
       <div><button class="nút" id="nútchạy">Chạy</button></div>
@@ -145,7 +145,7 @@ const TIẾNG = [["en","English"],["vi","Tiếng Việt"],["zh","中文"],["ar",
   ["ko","한국어"],["id","Bahasa Indonesia"],["pt","Português (Brasil)"],["fr","Français"],["de","Deutsch"],["es","Español"]];
 const gói = Object.fromEntries(TIẾNG.map(([m]) => [m, G.nạpGói(m)]));
 gói["@"] = {};   // không tiếng nào: mọi nghĩa hiện bằng số lệnh (@33, @4.127 ...)
-const VAI = { hàm:[0,1], biến:[0,2], nếu:[1,[4,127]], không_thì:[1,5], trả_về:[1,15], khi:[2,1], in:[3,1], mảng:[2,2], nhập:[3,5], phần_nguyên:[2,3], độ_dài:[2,4], số_thực:[2,5] };
+const VAI = { hàm:[0,1], biến:[0,2], nếu:[1,[4,127]], không_thì:[1,5], trả_về:[1,15], khi:[2,1], in:[3,1], mảng:[2,2], nhập:[3,5], phần_nguyên:[2,3], độ_dài:[2,4], số_thực:[2,5], nhập_thực:[3,8] };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const vaiCủa = (g, w) => { const m = G.tra(gói[g], w); if (!m) return null; for (const [v, [l, x]] of Object.entries(VAI)) if (m[0] === l && same(m[1], x)) return v; return null; };
 const từVai = (g, v) => G.từCủa(gói[g], ...VAI[v]);
@@ -325,6 +325,35 @@ hàm chính() {
   in("98.6 độ F là ", độC(98.6), " độ C; 212 độ F là ", độC(212), " độ C")
   trả_về phần_nguyên(khoảngCách(1, 1, 4, 5))
 }` },
+  { tên: "Nhập số thực: điểm trung bình", chạy: ["điểmTrungBình", []], nhập: "5\n7.5 8 9.25 4.5 6", mã:
+`// Nhập số thực: điểm trung bình của cả lớp
+// Dữ liệu nhập: số đầu là số học sinh n (số nguyên), sau đó là n điểm (số thực, viết bằng dấu chấm: 7.5)
+// nhập() lấy số nguyên, nhập_thực() lấy số thực; hai cách lấy chung một dòng dữ liệu, theo thứ tự gọi
+
+hàm điểmTrungBình(): số_thực {
+  biến n = nhập()
+  nếu (n <= 0) { in("Chưa có học sinh nào"); trả_về 0.0 }
+  biến điểm = nhập_thực()
+  biến tổng = 0.0
+  biến caoNhất = điểm
+  biến thấpNhất = điểm
+  biến đạt = 0
+  biến i = 0
+  khi (i < n) {
+    nếu (i > 0) { điểm = nhập_thực() }
+    tổng = tổng + điểm
+    nếu (điểm > caoNhất) { caoNhất = điểm }
+    nếu (điểm < thấpNhất) { thấpNhất = điểm }
+    nếu (điểm >= 5.0) { đạt = đạt + 1 }
+    i = i + 1
+  }
+  biến trungBình = tổng / n
+  in("Số học sinh: ", n)
+  in("Điểm trung bình: ", trungBình)
+  in("Cao nhất: ", caoNhất, ", thấp nhất: ", thấpNhất)
+  in("Đạt (từ 5.0 trở lên): ", đạt, "/", n)
+  trả_về trungBình
+}` },
   { tên: "Nếu / không_thì", chạy: ["phânLoại", [-7]], mã:
 `hàm phânLoại(x) {
   nếu (x < 0) { trả_về -1 }
@@ -390,7 +419,7 @@ function dịchLại(chọn) {
     $("hàm").innerHTML = dsHàm.map(h => `<option>${esc(h.tên)}</option>`).join("");
     const muốn = chọn?.[0] ?? (dsHàm.some(h => h.tên === cũ) ? cũ : dsHàm[0].tên);
     $("hàm").value = muốn; hiệnĐối(muốn, chọn?.[1] ?? giữĐối());
-    $("khốinhập").hidden = !G.tháoĐủ(byte).nhập.includes(5);
+    { const n = G.tháoĐủ(byte).nhập; $("khốinhập").hidden = !n.includes(5) && !n.includes(8); }
     $("trạngthái").className = "trạngthái đúng";
     $("trạngthái").textContent = `Hợp lệ: ${byte.length} byte, ${dsHàm.length} hàm.`;
     vẽTầng3(); vẽBăng(); chạy();
@@ -421,12 +450,13 @@ function vẽBăng() {
 // @3:5 lấy số kế tiếp trong ô Dữ liệu nhập: dùng nguyên hàm G.tạoNhập của bộ ghép, không chép tay.
 // @3:6 in số thực: dùng nguyên hàm G.viếtSốThực, nên trang in giống hệt chay.js (3.0, -0.0, inf, nan).
 // @3:7 báo không có mảng mang số thứ tự đó: dùng nguyên hàm G.lờiKhôngCóMảng.
+// @3:8 lấy số thực kế tiếp trong ô Dữ liệu nhập: nhập.thực() của cùng hàm G.tạoNhập, chung một dòng dữ liệu với @3:5.
 const GIỮ_CHỮ = 4000;
-const mãWorker = `const lờiHếtNhập = ${JSON.stringify(G.lờiHếtNhập)}, lờiSốNhậpSai = ${G.lờiSốNhậpSai}, tạoNhập = ${G.tạoNhập}, viếtSốThực = ${G.viếtSốThực}, lờiKhôngCóMảng = ${G.lờiKhôngCóMảng};
+const mãWorker = `const lờiHếtNhập = ${JSON.stringify(G.lờiHếtNhập)}, lờiSốNhậpSai = ${G.lờiSốNhậpSai}, lờiSốThựcNhậpSai = ${G.lờiSốThựcNhậpSai}, tạoNhập = ${G.tạoNhập}, viếtSốThực = ${G.viếtSốThực}, lờiKhôngCóMảng = ${G.lờiKhôngCóMảng};
 onmessage = e => { let chữ = "", đếm = 0, nhớ = null; const nhập = tạoNhập(e.data.v); const ghi = s => { đếm += s.length; if (chữ.length < ${GIỮ_CHỮ}) chữ += s; };
   const chuỗi = (v, d) => { v >>>= 0; d >>>= 0; if (!nhớ) throw new Error("mô-đun không có bộ nhớ để đọc chuỗi"); if (v + d > nhớ.buffer.byteLength) throw new Error("chuỗi nằm ngoài bộ nhớ (vị trí " + v + ", dài " + d + ")"); return new TextDecoder().decode(new Uint8Array(nhớ.buffer, v, d)); };
   try { const x = new WebAssembly.Instance(new WebAssembly.Module(e.data.b), { "@": { "3:1": n => ghi(n + "\\n"), "3:2": (v, d) => ghi(chuỗi(v, d)), "3:3": n => ghi(String(n)),
-    "3:4": (c, n) => { throw new Error("chỉ số " + c + " nằm ngoài mảng (mảng có " + n + " phần tử, chỉ số từ 0 đến " + (n - 1) + ")"); }, "3:5": () => nhập(), "3:6": x => ghi(viếtSốThực(x)), "3:7": (st, n) => { throw new Error(lờiKhôngCóMảng(st, n)); } } }).exports;
+    "3:4": (c, n) => { throw new Error("chỉ số " + c + " nằm ngoài mảng (mảng có " + n + " phần tử, chỉ số từ 0 đến " + (n - 1) + ")"); }, "3:5": () => nhập(), "3:6": x => ghi(viếtSốThực(x)), "3:7": (st, n) => { throw new Error(lờiKhôngCóMảng(st, n)); }, "3:8": () => nhập.thực() } }).exports;
     nhớ = x["@"] instanceof WebAssembly.Memory ? x["@"] : null; postMessage({ ok: x[e.data.h](...e.data.a), chữ, đếm }); }
   catch (x) { postMessage({ lỗi: String(x.message || x), chữ, đếm }); } };`;
 const dòngIn = (chữ, đếm) => !đếm ? "" : `\nin ra:\n${chữ.slice(0, GIỮ_CHỮ).replace(/\n$/, "")}${đếm > GIỮ_CHỮ ? `\n… (còn ${đếm - GIỮ_CHỮ} ký tự)` : ""}`;

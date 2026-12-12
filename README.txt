@@ -58,6 +58,8 @@ chay.js       chạy bài của bạn:  node chay.js vi-du/giai-thua-fib.vi.cau 
                 0 là mảng khai đầu tiên)
                 node chay.js vi-du/ham-so-thuc.vi.cau khoảngCách 1.5 2 4.5 6   (đối số thực viết bằng dấu
                 chấm; số nguyên cũng được)
+                echo "5  7.5 8 9.25 4.5 6" | node chay.js vi-du/nhap-so-thuc.vi.cau điểmTrungBình
+                (số đầu cho nhập(), các điểm sau cho nhập_thực())
 chay-tat-ca.js  chạy mọi bài thử, in đạt / hỏng
 thu-ngau-nhien.js  rà mã máy: hàng nghìn biểu thức và câu lệnh ngẫu nhiên (hạt giống cố định),
                 so kết quả với bản tính lại bằng JavaScript theo phép tính 32 bit
@@ -70,7 +72,8 @@ vi-du/        bài mẫu: giai thừa + Fibonacci bằng 13 tiếng, bài tầng
               mang.vi.cau (mảng: sàng số nguyên tố, sắp xếp nổi bọt), nhap.vi.cau (nhập số),
               so-thuc.vi.cau (số thực: căn bậc hai theo Newton, điểm trung bình),
               truyen-mang.vi.cau (hàm nhận mảng: tổng, lớn nhất, sắp xếp chọn, dùng cho hai mảng),
-              ham-so-thuc.vi.cau (hàm dùng số thực: căn bậc hai, khoảng cách, lũy thừa, đổi độ)
+              ham-so-thuc.vi.cau (hàm dùng số thực: căn bậc hai, khoảng cách, lũy thừa, đổi độ),
+              nhap-so-thuc.vi.cau (nhập số thực: điểm trung bình, cao nhất, thấp nhất của cả lớp)
 
 Nhật ký
 - Ngày 0: tầng 4 và 3, ba gói ngôn ngữ, một câu qua đủ tầng.
@@ -207,6 +210,23 @@ Nhật ký
   "trả_về_thực" cho kết quả: ở tầng 3 đuôi "_thực" có nghĩa là cùng một lệnh máy làm trên số thực
   (cộng / cộng_thực), còn lệnh trả_về thì không có bản số thực riêng, nên tên đó sẽ hứa một lệnh không
   có. "kết_quả_thực" nói đúng điều được khai: kết quả của hàm là số thực.
+- Nhánh thuan-viet, bước 8 (12/12/2026): nhập số thực. biến x = nhập_thực() lấy số kế tiếp trong
+  dữ liệu nhập, là số thực. Viết như bài in ra: dấu chấm (7.5, -0.25, +2.5), có thể có mũ (1e+21,
+  2.5E-3), hoặc inf, -inf, nan; số nguyên như 8 cũng nhận, ra 8.0. Viết 7,5 thì bài dừng và báo
+  "số thực viết bằng dấu chấm, viết 7.5"; số vượt f64 (1e999) thì báo quá lớn, không lặng lẽ thành
+  inf; chữ khác thì báo kèm các cách viết đúng. nhập() và nhập_thực() lấy chung một dòng dữ liệu,
+  theo đúng thứ tự gọi: "5  7.5 8 ..." thì nhập() lấy 5, mỗi nhập_thực() lấy một điểm. nhập() vẫn
+  chỉ nhận số nguyên (3.5 là lỗi như trước). Một nghĩa mới: @3:8 nhập_thực (hàm có sẵn, không lấy
+  gì, để lại một số thực f64). Bài không dùng nhập_thực thì byte y như bước 7. Trang chạy thử hiện ô
+  Dữ liệu nhập khi bài có nhập() hay nhập_thực(), và có bài mẫu điểm trung bình.
+  Đọc ngược mã máy giờ kiểm cả kiểu của hàm có sẵn: mô-đun nhập "3:8" (hay hàm nào khác) với kiểu
+  khác lõi thì báo, không đọc ra chữ sai.
+  Vì sao chọn "nhập_thực": bước 4 đã hứa "có số thực thì đặt tên riêng, không đổi nghĩa từ cũ", nên
+  nhập giữ nghĩa số nguyên. Đuôi "_thực" theo đúng quy ước đã có: cùng một việc, làm trên số thực
+  (nạp / nạp_thực, ghi_số / ghi_số_thực); đây cũng là một hàm có sẵn như ghi_số_thực. Không chọn
+  "nhập_số_thực" vì từ số nguyên là "nhập" chứ không phải "nhập_số", ghép cặp phải cân; không chọn
+  "đọc_thực" vì "đọc_ô" đã là đọc bộ nhớ, dễ lẫn. Không cho nhập() tự đoán kiểu theo chỗ dùng: một
+  từ phải luôn ra một lệnh máy, đọc câu là biết số lấy vào là loại gì.
 
 
 Bốn tầng
@@ -243,7 +263,8 @@ Câu (tầng 1)
   - số thực: 3.5, 0.25 (dấu chấm, đủ chữ số hai bên). Một vế số thực thì phép tính ra số thực
                       (7 / 2 = 3, 7.0 / 2 = 3.5); 1.0 / 0.0 = inf, 0.0 / 0.0 = nan theo IEEE 754
   - phần_nguyên(x)    số nguyên lớn nhất không vượt quá x (phần_nguyên(-2.5) = -3); số thực chỉ đổi
-                      sang số nguyên bằng cách này. Mảng, điều kiện, nhập() bản này chỉ là số nguyên.
+                      sang số nguyên bằng cách này. Mảng, điều kiện, nhập() bản này chỉ là số nguyên
+                      (nhập số thực thì dùng nhập_thực()).
                       Bài mẫu: vi-du/so-thuc.vi.cau
   - hàm f(x: số_thực, n): số_thực    tham số x là số thực, n là số nguyên, hàm trả về số thực. Không ghi
                       ": số_thực" thì là số nguyên. Số nguyên đưa vào chỗ số thực thì tự đổi (f(1, 2));
@@ -265,6 +286,9 @@ Câu (tầng 1)
   - nhập()            lấy số nguyên kế tiếp trong dữ liệu nhập (biến n = nhập()); không nhận đối, viết
                       nhập() đứng một mình là báo lỗi (số lấy ra phải cất vào đâu đó). Hết số hay gặp
                       chữ không phải số nguyên thì bài dừng và báo lỗi. Bài mẫu: vi-du/nhap.vi.cau
+  - nhập_thực()       lấy số kế tiếp là số thực (biến x = nhập_thực()): 7.5, -0.25, 1e+21, inf, nan;
+                      số nguyên như 8 ra 8.0. Viết 7,5 thì báo cách sửa. Lấy chung một dòng dữ liệu
+                      với nhập(), theo thứ tự gọi. Bài mẫu: vi-du/nhap-so-thuc.vi.cau
   - "..."             chuỗi chữ, bản này chỉ dùng trong in(...); trên một dòng; dấu thoát:
                       \" \\ \n (xuống dòng) \t (tab). Tầng 3 có thêm \u{1F600} và \x{ff}
   - ; giữa các lệnh là tùy chọn; // là chú thích
@@ -275,9 +299,9 @@ Bảng từ của các gói
 Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu,
 3 = hàm có sẵn của máy chủ (máy chạy bài cung cấp, ví dụ in ra màn hình).
 Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
-tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 65 từ; 12 gói còn lại có 30 từ (chưa có tên cho 35 từ mới của nhánh này: in, dữ_liệu,
+tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 66 từ; 12 gói còn lại có 30 từ (chưa có tên cho 36 từ mới của nhánh này: in, dữ_liệu,
 ghi_chuỗi, ghi_số, mảng, đọc_ô, lưu_ô, lớn_hơn_bằng_không_dấu, dừng, bộ_nhớ, báo_ngoài_mảng, nhập,
-18 từ số thực, độ_dài, báo_không_có_mảng, tham_số_thực, kết_quả_thực và số_thực).
+18 từ số thực, độ_dài, báo_không_có_mảng, tham_số_thực, kết_quả_thực, số_thực và nhập_thực).
 Gói chưa có tên cho nghĩa nào thì hiện tên trung lập (@3:5, @2:3) và viết bằng tên đó cũng được:
 bài tiếng Anh viết @2:3(x) cho phần_nguyên(x), ra cùng byte với bản vi.
 
@@ -332,6 +356,7 @@ phần_nguyên                 @2:3                        phần nguyên [x], c
 ghi_số_thực                 @3:6                        ghi một số thực, không xuống dòng (3.0, 0.1, inf, nan)
 độ_dài                      @2:4                        số phần tử của mảng, chỉ dùng trong câu
 báo_không_có_mảng           @3:7                        báo không có mảng số thứ tự đó (số thứ tự, số mảng) rồi dừng
+nhập_thực                   @3:8                        lấy số thực kế tiếp trong dữ liệu nhập, để lại trên ngăn xếp
                                                         (bộ nhớ xuất ra dưới tên "@")
 
 6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):

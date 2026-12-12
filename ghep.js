@@ -20,6 +20,7 @@
 //            mã 5 = nhập một số nguyên từ dữ liệu nhập       (không lấy gì, để lại 1 số trên ngăn xếp)
 //            mã 6 = ghi một số thực, không xuống dòng       (lấy 1 số thực f64)
 //            mã 7 = báo không có mảng mang số thứ tự đó rồi dừng bài (lấy số thứ tự, số mảng của bài)
+//            mã 8 = nhập một số thực từ dữ liệu nhập         (không lấy gì, để lại 1 số thực f64; số nguyên như 3 cũng nhận, ra 3.0)
 //   Số thực là f64 (IEEE 754, 8 byte). "nạp_thực" (f64.const 68) đi kèm một số thực viết bằng dấu chấm: 3.5, -0.25, 1e+21,
 //   inf, -inf, nan. Ghi ra 8 byte (thứ tự byte nhỏ trước); đọc ngược ra cách viết ngắn nhất mà đọc lại vẫn đúng từng bit.
 //            Không dùng hàm nào thì mô-đun không có đoạn nhập. Có dữ liệu, dùng mã 2, đọc/lưu ô hay ghi cỡ bộ nhớ thì mô-đun có
@@ -38,6 +39,7 @@
 //   @170 = đổi số thực sang số nguyên (bỏ phần lẻ)   @3:6 = ghi số thực   @2:3 = phần nguyên (chỉ trong câu)
 //   Truyền mảng: @2:4 = độ dài mảng (chỉ trong câu)   @3:7 = báo không có mảng
 //   Hàm dùng số thực: @0:6 = tham số số thực   @0:7 = kết quả số thực   @2:5 = chữ số_thực trong câu (x: số_thực)
+//   Nhập số thực: @3:8 = nhập một số thực
 const fs = require("fs");
 
 // [loại, mã, số toán hạng] của mọi nghĩa ngôn ngữ biết
@@ -53,12 +55,13 @@ const LÕI = [
   [1, 97, 0], [1, 98, 0], [1, 99, 0], [1, 100, 0], [1, 101, 0], [1, 102, 0],
   [1, 156, 0], [1, 183, 0], [1, 170, 0],
   [2, 1, 0], [2, 2, 0], [2, 3, 0], [2, 4, 0], [2, 5, 0],
-  [3, 1, 0], [3, 2, 0], [3, 3, 0], [3, 4, 0], [3, 5, 0], [3, 6, 0], [3, 7, 0],
+  [3, 1, 0], [3, 2, 0], [3, 3, 0], [3, 4, 0], [3, 5, 0], [3, 6, 0], [3, 7, 0], [3, 8, 0],
 ];
 const SỐ_NGUYÊN = 0x7F, SỐ_THỰC = 0x7C;              // kiểu i32, f64 trong mã máy
-// Hàm có sẵn (loại 3): số tham số nhận vào (i32, trừ khi kiểu ghi khác), có trả số nguyên hay không
+// Hàm có sẵn (loại 3): số tham số nhận vào (i32, trừ khi kiểu ghi khác), có trả một số hay không (số nguyên, trừ khi kiểuTrả ghi khác)
 const HÀM_SẴN = { 1: { thamSố: 1, trả: false }, 2: { thamSố: 2, trả: false }, 3: { thamSố: 1, trả: false }, 4: { thamSố: 2, trả: false },
-  5: { thamSố: 0, trả: true }, 6: { thamSố: 1, kiểu: [0x7C], trả: false }, 7: { thamSố: 2, trả: false } };
+  5: { thamSố: 0, trả: true }, 6: { thamSố: 1, kiểu: [0x7C], trả: false }, 7: { thamSố: 2, trả: false },
+  8: { thamSố: 0, trả: true, kiểuTrả: 0x7C } };
 const kiểuThamSốSẵn = m => HÀM_SẴN[m].kiểu ?? Array(HÀM_SẴN[m].thamSố).fill(0x7F);
 const MÔ_ĐUN_SẴN = "@", tênNhập = mã => `3:${mã}`;
 const tênTrungLập = (loại, mã) => loại === 1 ? "@" + [].concat(mã).join(".") : `@${loại}:${mã}`;
@@ -281,7 +284,7 @@ function ghép(vănBản, gói) {
     0x00,0x61,0x73,0x6D, 0x01,0x00,0x00,0x00,                                       // mở đầu + phiên bản
     ...đoạn(1, vec([                                                                // kiểu: hàm của bài, rồi hàm nhập
       ...dsHàm.map(h => [0x60, ...uleb(h.thamSố), ...h.kiểuTham, 1, h.trảThực ? SỐ_THỰC : SỐ_NGUYÊN]),
-      ...sẵn.map(m => [0x60, ...vec(kiểuThamSốSẵn(m)), ...(HÀM_SẴN[m].trả ? [1, 0x7F] : [0])]),
+      ...sẵn.map(m => [0x60, ...vec(kiểuThamSốSẵn(m)), ...(HÀM_SẴN[m].trả ? [1, HÀM_SẴN[m].kiểuTrả ?? 0x7F] : [0])]),
     ])),
     ...(sốNhập ? đoạn(2, vec(sẵn.map((m, k) => [...tên(MÔ_ĐUN_SẴN), ...tên(tênNhập(m)), 0, ...uleb(dsHàm.length + k)]))) : []), // nhập
     ...đoạn(3, vec(dsHàm.map((_, i) => uleb(i)))),                                  // hàm i dùng kiểu i
@@ -307,7 +310,10 @@ function tháoĐủ(byte) {
         const mđ = đọcChữ(), t = đọcChữ(), loại = b[i++];
         const mã = mđ === MÔ_ĐUN_SẴN && /^3:\d+$/.test(t) ? Number(t.slice(2)) : NaN;
         if (loại !== 0 || !HÀM_SẴN[mã]) throw new Error(`Mô-đun này nhập hàm từ ngoài không có trong lõi: "${mđ}" "${t}"`);
-        let x; [x, i] = đọcUleb(b, i); nhập.push(mã);
+        let x; [x, i] = đọcUleb(b, i);
+        const kx = kiểu[x], cầnTham = kiểuThamSốSẵn(mã), cầnTrả = HÀM_SẴN[mã].trả ? [HÀM_SẴN[mã].kiểuTrả ?? SỐ_NGUYÊN] : [];
+        if (!kx || !giống(kx.tham, cầnTham) || !giống(kx.trả, cầnTrả)) throw new Error(`Mô-đun này nhập hàm có sẵn "${t}" với kiểu khác lõi; bản này chưa đọc`);
+        nhập.push(mã);
       }
       else if (id === 5) {
         const cờ = b[i++]; if (cờ !== 0 || k > 0) throw new Error("Bản này chỉ đọc một bộ nhớ, không có giới hạn trên");
@@ -456,21 +462,39 @@ const bit = byte => [...byte].map(x => x.toString(2).padStart(8, "0")).join(" ")
 const hex = byte => [...byte].map(x => x.toString(16).toUpperCase().padStart(2, "0")).join(" ");
 // Chạy: các hàm có sẵn gửi chữ cho ghiRa (mặc định ghi thẳng ra màn hình; "in" tự thêm xuống dòng).
 // Trả về các hàm của bài (bộ nhớ "@" không nằm trong đó).
-// Dữ liệu nhập: các số nguyên cách nhau bởi khoảng trắng (dấu cách, tab, xuống dòng). nguồn là cả chuỗi, hoặc một hàm
-// trả từng khúc chữ (null là hết; dùng cho bàn phím, đọc tới đâu lấy tới đó). Mỗi lần gọi lấy ra số kế tiếp.
+// Dữ liệu nhập: các số cách nhau bởi khoảng trắng (dấu cách, tab, xuống dòng). nguồn là cả chuỗi, hoặc một hàm
+// trả từng khúc chữ (null là hết; dùng cho bàn phím, đọc tới đâu lấy tới đó). Gọi nhập() lấy số kế tiếp là số nguyên
+// (@3:5); gọi nhập.thực() lấy số kế tiếp là số thực (@3:8). Hai cách lấy chung một dòng dữ liệu, theo đúng thứ tự gọi.
+// Số thực viết như bài in ra: dấu chấm (3.5, -0.25), có thể có mũ (1e+21), hoặc inf, -inf, nan; số nguyên (3) cũng nhận.
 const lờiHếtNhập = "hết dữ liệu nhập: bài cần thêm một số";
 const lờiSốNhậpSai = t => `"${t}" không phải số nguyên (nhập số từ -2147483648 đến 2147483647)`;
+const lờiSốThựcNhậpSai = t => /^[+-]?\d+,\d+$/.test(t) ? `"${t}" không phải số thực: số thực viết bằng dấu chấm, viết ${t.replace(",", ".")}`
+  : /^[+-]?(\d+(\.\d+)?|\.\d+)([eE][+-]?\d+)?$/.test(t) ? `"${t}" quá lớn, vượt số thực f64`
+  : `"${t}" không phải số thực (viết bằng dấu chấm: 3.5, -0.25, 1e+21, inf, -inf, nan)`;
 function tạoNhập(nguồn = "") {
   let đệm = typeof nguồn === "string" ? nguồn : "", còn = typeof nguồn === "function";
   const thêm = () => { const k = còn ? nguồn() : null; if (k == null) { còn = false; return false; } đệm += k; return true; };
-  return () => {
+  const lấyChữ = () => {                                // chữ kế tiếp (một dãy không có khoảng trắng)
     for (;;) { đệm = đệm.replace(/^\s+/u, ""); if (đệm || !thêm()) break; }
     if (!đệm) throw new Error(lờiHếtNhập);
     let m; while ((m = đệm.match(/^\S+/u))[0].length === đệm.length && thêm()) {}   // số có thể bị cắt giữa hai khúc
-    const t = (m = đệm.match(/^\S+/u))[0]; đệm = đệm.slice(t.length);
+    const t = (m = đệm.match(/^\S+/u))[0]; đệm = đệm.slice(t.length); return t;
+  };
+  const nhập = () => {
+    const t = lấyChữ();
     if (!/^[+-]?\d+$/.test(t) || Number(t) < -2147483648 || Number(t) > 2147483647) throw new Error(lờiSốNhậpSai(t));
     return Number(t) | 0;
   };
+  nhập.thực = () => {
+    const t = lấyChữ();
+    if (t === "inf" || t === "+inf") return Infinity;
+    if (t === "-inf") return -Infinity;
+    if (t === "nan") return NaN;
+    const x = /^[+-]?(\d+(\.\d+)?|\.\d+)([eE][+-]?\d+)?$/.test(t) ? Number(t) : NaN;
+    if (!Number.isFinite(x)) throw new Error(lờiSốThựcNhậpSai(t));
+    return x;
+  };
+  return nhập;
 }
 const lờiNgoàiMảng = (cs, n) => `chỉ số ${cs} nằm ngoài mảng (mảng có ${n} phần tử, chỉ số từ 0 đến ${n - 1})`;
 // Hàm nhận mảng thì nhận số thứ tự của mảng (0 là mảng khai đầu tiên); số không ứng với mảng nào thì dừng bài
@@ -487,7 +511,7 @@ function chạy(byte, ghiRa = ghiMặcĐịnh, nguồnNhập = "") {
   const xuất = new WebAssembly.Instance(new WebAssembly.Module(byte), { [MÔ_ĐUN_SẴN]: {
     [tênNhập(1)]: x => { ghiRa(x + "\n"); }, [tênNhập(2)]: (vt, dài) => { ghiRa(chuỗi(vt, dài)); }, [tênNhập(3)]: x => { ghiRa(String(x)); },
     [tênNhập(4)]: (cs, n) => { throw new Error(lờiNgoàiMảng(cs, n)); }, [tênNhập(5)]: () => nhập(),
-    [tênNhập(6)]: x => { ghiRa(viếtSốThực(x)); }, [tênNhập(7)]: (st, n) => { throw new Error(lờiKhôngCóMảng(st, n)); },
+    [tênNhập(6)]: x => { ghiRa(viếtSốThực(x)); }, [tênNhập(7)]: (st, n) => { throw new Error(lờiKhôngCóMảng(st, n)); }, [tênNhập(8)]: () => nhập.thực(),
   } }).exports;
   bộNhớ = xuất["@"] instanceof WebAssembly.Memory ? xuất["@"] : null;
   const ra = {};
@@ -496,4 +520,4 @@ function chạy(byte, ghiRa = ghiMặcĐịnh, nguồnNhập = "") {
 }
 const giống = (a, b) => a.length === b.length && [...a].every((x, i) => x === b[i]);
 
-module.exports = { viếtGiáTrị, viếtSốThực, byteSốThực, chữSốThực, SỐ_NGUYÊN, SỐ_THỰC, tạoNhập, lờiHếtNhập, lờiSốNhậpSai, lờiNgoàiMảng, lờiKhôngCóMảng, TRANG, TRANG_TỐI_ĐA, đốiSố, lỗiChạy, LÕI, HÀM_SẴN, tháoĐủ, đọcChuỗi, viếtChuỗi, tra, tênTrungLập, ghép, nạpGói, góiCóSẵn, tháo, đọcNgược, đổiVỏ, đọcMãMáy, bit, từCủa, uleb, sleb, đọcUleb, đọcSleb, hex, chạy, giống, chuẩn };
+module.exports = { viếtGiáTrị, viếtSốThực, byteSốThực, chữSốThực, SỐ_NGUYÊN, SỐ_THỰC, tạoNhập, lờiHếtNhập, lờiSốNhậpSai, lờiSốThựcNhậpSai, lờiNgoàiMảng, lờiKhôngCóMảng, TRANG, TRANG_TỐI_ĐA, đốiSố, lỗiChạy, LÕI, HÀM_SẴN, tháoĐủ, đọcChuỗi, viếtChuỗi, tra, tênTrungLập, ghép, nạpGói, góiCóSẵn, tháo, đọcNgược, đổiVỏ, đọcMãMáy, bit, từCủa, uleb, sleb, đọcUleb, đọcSleb, hex, chạy, giống, chuẩn };

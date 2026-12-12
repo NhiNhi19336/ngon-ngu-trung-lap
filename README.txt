@@ -54,6 +54,8 @@ chay.js       chạy bài của bạn:  node chay.js vi-du/giai-thua-fib.vi.cau 
                 echo "5  3 8 -2 7 4" | node chay.js vi-du/nhap.vi.cau xửLý   (số cho nhập() lấy từ
                 đầu vào chuẩn: dẫn ống, hoặc gõ phím rồi Enter, xong thì Ctrl+D; bài không nhập thì không đợi)
                 node chay.js vi-du/so-thuc.vi.cau cănBậcHai 10   (số thực in ra kiểu 3.162277660168379)
+                node chay.js vi-du/truyen-mang.vi.cau tổng 1   (hàm nhận mảng: đưa số thứ tự của mảng,
+                0 là mảng khai đầu tiên)
 chay-tat-ca.js  chạy mọi bài thử, in đạt / hỏng
 thu-ngau-nhien.js  rà mã máy: hàng nghìn biểu thức và câu lệnh ngẫu nhiên (hạt giống cố định),
                 so kết quả với bản tính lại bằng JavaScript theo phép tính 32 bit
@@ -64,7 +66,8 @@ trang-mau.html  khuôn của trang; tao-trang.js nhúng ghep.js, cau.js, goi/ v�
 vi-du/        bài mẫu: giai thừa + Fibonacci bằng 13 tiếng, bài tầng 3, bài viết bằng @số lệnh,
               in-ra.vi.cau (in số nguyên tố, dãy Fibonacci), chao.vi.cau (in câu chữ: bảng nhân, lời chào),
               mang.vi.cau (mảng: sàng số nguyên tố, sắp xếp nổi bọt), nhap.vi.cau (nhập số),
-              so-thuc.vi.cau (số thực: căn bậc hai theo Newton, điểm trung bình)
+              so-thuc.vi.cau (số thực: căn bậc hai theo Newton, điểm trung bình),
+              truyen-mang.vi.cau (hàm nhận mảng: tổng, lớn nhất, sắp xếp chọn, dùng cho hai mảng)
 
 Nhật ký
 - Ngày 0: tầng 4 và 3, ba gói ngôn ngữ, một câu qua đủ tầng.
@@ -154,6 +157,30 @@ Nhật ký
   "_thực" theo cách đuôi "_không_dấu" đã dùng: cùng việc, khác kiểu số (cộng / cộng_thực). "đổi_dấu",
   "làm_tròn_xuống" là lời sách; "đổi_thực", "đổi_nguyên" nói đổi sang kiểu nào; "ghi_số_thực" đi cặp
   với ghi_số. Từ "biến" trong câu dùng chung cho cả hai kiểu, chỉ tầng 3 mới tách biến / biến_thực.
+- Nhánh thuan-viet, bước 6 (12/12/2026): truyền mảng vào hàm. Câu: tham số viết dãy[] là tham số
+  mảng, hàm nhận mảng dài bao nhiêu cũng được: hàm tổng(dãy[]) { ... }, gọi tổng(điểm), tổng(tuổi).
+  độ_dài(dãy) cho số phần tử của mảng (dùng được cho cả mảng khai ngoài hàm). Hàm làm việc thẳng trên
+  mảng được đưa vào, không chép: hàm ghi dãy[i] = x thì mảng gốc đổi theo, nên một hàm sắp xếp được
+  mảng của người gọi. Tham số mảng đưa tiếp sang hàm khác được, hàm gọi lại chính nó được. Chỉ số ngoài
+  mảng thì báo theo độ dài của chính mảng được đưa. Thêm: gọi hàm đứng một mình làm một lệnh, ví dụ
+  sắpXếp(điểm); số hàm trả về bị bỏ (tầng 3 dùng bỏ @26 có sẵn). Lỗi viết sai đều báo kèm cách sửa:
+  đưa số cho tham số mảng, đưa mảng cho tham số số (muốn đưa một phần tử thì viết a[...]), ghi số
+  phần tử trong tham số (x[3]), dùng tham số mảng như một số.
+  Máy đưa mảng thế nào: mỗi mảng có số thứ tự theo thứ tự khai (0 là mảng khai đầu tiên). Gọi hàm thì
+  chỉ đưa số thứ tự đó, một số nguyên 32 bit, nên kiểu hàm ở mã máy vẫn toàn số nguyên như trước. Đầu
+  bộ nhớ có một bảng, mỗi mảng 8 byte: vị trí đầu và số phần tử; chuỗi chữ nằm sau bảng, mảng sau chuỗi.
+  Đầu hàm nhận mảng kiểm số thứ tự (0 <= số < số mảng), sai thì báo rồi dừng, đúng thì tra bảng lấy vị
+  trí đầu và số phần tử. Vì sao đưa số thứ tự mà không đưa thẳng vị trí trong bộ nhớ: hàm còn được gọi
+  từ ngoài (chay.js, trang chạy thử); đưa vị trí thì một số gõ sai sẽ đọc ghi bừa vào bộ nhớ, còn số
+  thứ tự sai thì máy báo rõ "không có mảng số thứ tự 5 (bài có 2 mảng, số thứ tự từ 0 đến 1, theo thứ
+  tự khai)". Bài không có hàm nhận mảng thì không có bảng, byte y như bước 5.
+  2 nghĩa mới: @2:4 độ_dài (chỉ dùng trong câu), @3:7 báo_không_có_mảng (hàm có sẵn: số thứ tự, số
+  mảng, báo rồi dừng).
+  Vì sao chọn từ: "độ_dài" là từ sách Tin học dùng cho số phần tử (độ dài xâu, len() trong sách Tin
+  học); không chọn "số_phần_tử" vì dài và dễ lẫn với tên biến người viết hay đặt. Tham số mảng chỉ dùng dấu ngoặc vuông dãy[], giống cách khai mảng a[10] và cách
+  viết a[i], không thêm từ khóa mới; không ghi số phần tử vì hàm nhận mọi độ dài. "báo_không_có_mảng"
+  đi cặp với báo_ngoài_mảng đã có: cùng việc báo lỗi về mảng, nói rõ lỗi gì. Không đặt từ cho "tham
+  chiếu" hay "con trỏ": câu không có chỗ nào cần gọi tên việc đó.
 
 
 Bốn tầng
@@ -192,7 +219,13 @@ Câu (tầng 1)
   - phần_nguyên(x)    số nguyên lớn nhất không vượt quá x (phần_nguyên(-2.5) = -3); số thực chỉ đổi
                       sang số nguyên bằng cách này. Đối, giá trị trả về của hàm, mảng, điều kiện, nhập()
                       bản này chỉ là số nguyên. Bài mẫu: vi-du/so-thuc.vi.cau
-  - gọi hàm: tên(đối, ...), gọi được hàm khai báo sau, gọi lại chính nó
+  - gọi hàm: tên(đối, ...), gọi được hàm khai báo sau, gọi lại chính nó; đứng một mình làm một lệnh
+                      được (sắpXếp(a)), khi đó số hàm trả về bị bỏ
+  - hàm f(dãy[])      tham số mảng: hàm nhận cả một mảng, dài bao nhiêu cũng được; gọi f(a) với a là
+                      mảng hay tham số mảng. Hàm đọc ghi thẳng mảng được đưa (không chép), dãy[i] ngoài
+                      khoảng thì báo lỗi. Gọi từ ngoài (chay.js, trang) thì đưa số thứ tự mảng, 0 là
+                      mảng khai đầu tiên. Bài mẫu: vi-du/truyen-mang.vi.cau
+  - độ_dài(a)         số phần tử của mảng a (a là mảng hay tham số mảng): biến n = độ_dài(dãy)
   - in(...)           in ra màn hình một dòng: in(x), in("chữ"), in("Có ", n, " quả"); các phần
                       nối liền, không tự chèn dấu cách, xuống dòng ở cuối. Chỉ là lệnh, không cho
                       ra giá trị (viết x = in(1) là báo lỗi). Bài mẫu: vi-du/in-ra.vi.cau, chao.vi.cau
@@ -213,8 +246,9 @@ Bảng từ của các gói
 Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu,
 3 = hàm có sẵn của máy chủ (máy chạy bài cung cấp, ví dụ in ra màn hình).
 Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
-tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 60 từ; 12 gói còn lại có 30 từ (chưa có tên cho 30 từ mới của nhánh này: in, dữ_liệu,
-ghi_chuỗi, ghi_số, mảng, đọc_ô, lưu_ô, lớn_hơn_bằng_không_dấu, dừng, bộ_nhớ, báo_ngoài_mảng, nhập, và 18 từ số thực).
+tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 62 từ; 12 gói còn lại có 30 từ (chưa có tên cho 32 từ mới của nhánh này: in, dữ_liệu,
+ghi_chuỗi, ghi_số, mảng, đọc_ô, lưu_ô, lớn_hơn_bằng_không_dấu, dừng, bộ_nhớ, báo_ngoài_mảng, nhập,
+18 từ số thực, độ_dài và báo_không_có_mảng).
 Gói chưa có tên cho nghĩa nào thì hiện tên trung lập (@3:5, @2:3) và viết bằng tên đó cũng được:
 bài tiếng Anh viết @2:3(x) cho phần_nguyên(x), ra cùng byte với bản vi.
 
@@ -264,6 +298,8 @@ làm_tròn_xuống              @156                        f64.floor
 đổi_nguyên                  @170                        i32.trunc_f64_s (số thực -> số nguyên, bỏ phần lẻ; vượt thì dừng)
 phần_nguyên                 @2:3                        phần nguyên [x], chỉ dùng trong câu (làm_tròn_xuống rồi đổi_nguyên)
 ghi_số_thực                 @3:6                        ghi một số thực, không xuống dòng (3.0, 0.1, inf, nan)
+độ_dài                      @2:4                        số phần tử của mảng, chỉ dùng trong câu
+báo_không_có_mảng           @3:7                        báo không có mảng số thứ tự đó (số thứ tự, số mảng) rồi dừng
                                                         (bộ nhớ xuất ra dưới tên "@")
 
 6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):

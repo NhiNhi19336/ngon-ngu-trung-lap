@@ -1,0 +1,59 @@
+// Truyền mảng vào hàm: tham số viết dãy[] là tham số mảng; hàm nhận mảng dài bao nhiêu cũng được.
+// độ_dài(dãy) cho biết mảng có bao nhiêu phần tử. Hàm đọc, ghi thẳng vào mảng được đưa (không chép ra bản khác),
+// nên sắpXếp(điểm) sắp xếp chính mảng điểm. Gọi hàm làm một lệnh (không cất số trả về) cũng được: sắpXếp(điểm).
+//   node chay.js vi-du/truyen-mang.vi.cau chính
+
+mảng điểm[5]
+mảng tuổi[3]
+
+hàm tổng(dãy[]) {
+  biến t = 0
+  biến i = 0
+  khi (i < độ_dài(dãy)) { t = t + dãy[i]; i = i + 1 }
+  trả_về t
+}
+
+hàm lớnNhất(dãy[]) {
+  biến lớn = dãy[0]
+  biến i = 1
+  khi (i < độ_dài(dãy)) {
+    nếu (dãy[i] > lớn) { lớn = dãy[i] }
+    i = i + 1
+  }
+  trả_về lớn
+}
+
+// Sắp xếp chọn: lần lượt tìm số nhỏ nhất trong phần còn lại, đổi chỗ nó lên đầu phần đó.
+hàm sắpXếp(dãy[]) {
+  biến i = 0
+  khi (i < độ_dài(dãy) - 1) {
+    biến nhỏ = i
+    biến j = i + 1
+    khi (j < độ_dài(dãy)) {
+      nếu (dãy[j] < dãy[nhỏ]) { nhỏ = j }
+      j = j + 1
+    }
+    biến t = dãy[i]; dãy[i] = dãy[nhỏ]; dãy[nhỏ] = t
+    i = i + 1
+  }
+}
+
+// In các phần tử, mỗi phần tử một dòng
+hàm inDãy(dãy[]) {
+  biến i = 0
+  khi (i < độ_dài(dãy)) { in("  [", i, "] = ", dãy[i]); i = i + 1 }
+}
+
+hàm chính() {
+  điểm[0] = 7; điểm[1] = 9; điểm[2] = 4; điểm[3] = 10; điểm[4] = 6
+  tuổi[0] = 15; tuổi[1] = 12; tuổi[2] = 14
+  in("Điểm: ", độ_dài(điểm), " số, tổng ", tổng(điểm), ", lớn nhất ", lớnNhất(điểm))
+  in("Tuổi: ", độ_dài(tuổi), " số, tổng ", tổng(tuổi), ", lớn nhất ", lớnNhất(tuổi))
+  sắpXếp(điểm)
+  sắpXếp(tuổi)
+  in("Điểm sau khi sắp xếp:")
+  inDãy(điểm)
+  in("Tuổi sau khi sắp xếp:")
+  inDãy(tuổi)
+  trả_về tổng(điểm) + tổng(tuổi)
+}

@@ -131,10 +131,10 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 34 nghĩa, không trùng", () => bằng(khóaLõi.size, 34) && bằng(LÕI.length, 34));
+  thử("LÕI có đủ 41 nghĩa, không trùng", () => bằng(khóaLõi.size, 41) && bằng(LÕI.length, 41));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
-  thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@40\n@11", {}), "không biết từ"));
+  thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@41\n@11", {}), "không biết từ"));
   const lớnB = ghép(fs.readFileSync(path.join(thư, "vi-du/lon-nhat.vi.lenh"), "utf8"), vi);
   thử("đọc ngược bằng @ rồi ghép lại ra đúng byte", () => giống(ghép(đọcNgược(lớnB, {}), {}), lớnB));
   thử("trộn @ với từ tiếng Việt trong một bài", () => bằng(chạy(ghép("hàm f 2\n@32 0\nlấy 1\n@108\nhết", vi)).f(6, 7), 42));
@@ -337,6 +337,168 @@ console.log("13. Chuỗi chữ (dữ_liệu = @0:3, ghi_chuỗi = @3:2, ghi_số
     }
     return ra;
   });
+}
+
+console.log("14. Mảng (mảng = @2:2, đọc_ô = @40, lưu_ô = @54, bộ_nhớ = @0:4, báo_ngoài_mảng = @3:4)");
+{
+  const { tháoĐủ, lờiNgoàiMảng } = require("./ghep.js");
+  const crypto = require("crypto");
+  const chạyChữ = (byte, tên, ...đ) => { let chữ = ""; try { const kq = chạy(byte, c => { chữ += c; })[tên](...đ); return { chữ, kq }; } catch (e) { return { chữ, lỗi: e.message }; } };
+  const câu = (mã, tên, ...đ) => chạyChữ(biênDịch(mã, vi).byte, tên, ...đ);
+  const mẫuMảng = fs.readFileSync(path.join(thư, "vi-du/mang.vi.cau"), "utf8"), byteMảng = biênDịch(mẫuMảng, vi).byte;
+  thử("vi-du/mang: sàng 30 in 10 số nguyên tố", () => bằng(chạyChữ(byteMảng, "sàng", 30), { chữ: "2\n3\n5\n7\n11\n13\n17\n19\n23\n29\n", kq: 10 }));
+  thử("vi-du/mang: sàng 1000 đếm đúng 168 số nguyên tố", () => bằng(chạyChữ(byteMảng, "sàng", 1000).kq, 168));
+  thử("vi-du/mang: sắp xếp nổi bọt", () => bằng(chạyChữ(byteMảng, "sắpXếp", 7), { chữ: "Trước: 70 1 48 87 30 21 88 67 90 41\nSau:   1 21 30 41 48 67 70 87 88 90\n", kq: 90 }));
+  thử("chỉ số bằng số phần tử: dừng, báo lỗi, chữ in trước đó vẫn giữ (sàng 1001: gạch bội của 7 tới ô 1001)", () =>
+    bằng(chạyChữ(byteMảng, "sàng", 1001), { chữ: "2\n3\n5\n7\n", lỗi: lờiNgoàiMảng(1001, 1001) }));
+  thử("chỉ số âm bị bắt (so không dấu), đọc và ghi đều kiểm", () =>
+    bằng(câu("mảng a[3]\nhàm f(i) { trả_về a[i] }", "f", -1).lỗi, "chỉ số -1 nằm ngoài mảng (mảng có 3 phần tử, chỉ số từ 0 đến 2)")
+    && bằng(câu("mảng a[3]\nhàm f(i) { a[i] = 1 }", "f", -2147483648).lỗi, lờiNgoàiMảng(-2147483648, 3))
+    && bằng(câu("mảng a[3]\nhàm f(i) { a[i] = 1 }", "f", 3).lỗi, lờiNgoàiMảng(3, 3)));
+  thử("lời báo trong máy chạy đúng chữ", () => bằng(lờiNgoàiMảng(5, 5), "chỉ số 5 nằm ngoài mảng (mảng có 5 phần tử, chỉ số từ 0 đến 4)"));
+  thử("phần tử ban đầu bằng 0, mảng 1 phần tử dùng được", () => bằng(câu("mảng a[4]\nmảng b[1]\nhàm f() { b[0] = 9; trả_về a[0] + a[1] + a[2] + a[3] + b[0] }", "f").kq, 9));
+  thử("hai mảng không đè lên nhau; mọi hàm dùng chung mảng", () =>
+    bằng(câu("mảng a[3]\nmảng b[3]\nhàm đầy() { biến i = 0; khi (i < 3) { a[i] = -1; i = i + 1 } }\nhàm f() { b[0] = 5; b[2] = 6; biến k = đầy(); trả_về b[0] * 10 + b[2] + a[2] }", "f").kq, 55));
+  thử("mảng giữ giá trị giữa các lần gọi trong cùng một lần chạy", () => {
+    const h = chạy(biênDịch("mảng đếm[1]\nhàm tăng() { đếm[0] = đếm[0] + 1; trả_về đếm[0] }", vi).byte, () => {});
+    return bằng([h.tăng(), h.tăng(), h.tăng()], [1, 2, 3]);
+  });
+  thử("chỉ số lồng nhau a[a[i]], số âm, phép tính trong chỉ số", () =>
+    bằng(câu("mảng a[5]\nhàm f() { a[0] = 3; a[3] = 4; a[4] = -7; a[a[a[0]]] = a[4] * 2; trả_về a[4] + a[2 + 2 - 1] }", "f").kq, -14 + 4));
+  thử("gán phần tử: tính chỉ số trước, giá trị sau", () =>
+    bằng(câu('mảng a[3]\nhàm đặt(x) { in("tính ", x); trả_về x }\nhàm f() { a[đặt(1)] = đặt(2); trả_về a[1] }', "f"), { chữ: "tính 1\ntính 2\n", kq: 2 }));
+  thử("chỉ số sai ở vế trái thì không tính vế phải", () =>
+    bằng(câu('mảng a[3]\nhàm đặt(x) { in("tính ", x); trả_về x }\nhàm f() { a[đặt(5)] = đặt(2) }', "f"), { chữ: "tính 5\n", lỗi: lờiNgoàiMảng(5, 3) }));
+  thử("mảng xếp sau chuỗi, vị trí chia hết cho 4; chuỗi vẫn in đúng", () => {
+    const k = biênDịch('mảng a[2]\nhàm f() { in("abcde"); a[1] = 8; trả_về a[1] }', vi);
+    return bằng(k.hợpNgữ.match(/lưu_ô (\d+)/)[1], "8") && bằng(chạyChữ(k.byte, "f"), { chữ: "abcde\n", kq: 8 });
+  });
+  thử("bài không có mảng: byte y như bước 2 (giai thừa, in ra, chào)", () => {
+    const băm = f => crypto.createHash("sha1").update(biênDịch(fs.readFileSync(path.join(thư, "vi-du", f), "utf8"), vi).byte).digest("hex");
+    return bằng([băm("giai-thua-fib.vi.cau"), băm("in-ra.vi.cau"), băm("chao.vi.cau")],
+      ["740806774719ca0c348df181ed32a1803ef0d64f", "e9e7a20a19e8b0197245b19c02c7ba7da3da5437", "46f0662000a396d9938ecf1e7e54ccfe5b7ef6f5"]);
+  });
+  thử("khai mảng mà không dùng thì không có bộ nhớ", () => bằng(tháoĐủ(biênDịch("mảng a[10]\nhàm f() { trả_về 1 }", vi).byte).trang, null));
+  thử("mảng hơn 64 KiB: ghi cỡ bộ nhớ, đọc ghi được phần tử cuối", () => {
+    const k = biênDịch('mảng a[40000]\nhàm f(i) { in("x"); a[39999] = i; trả_về a[39999] + a[0] }', vi);
+    return bằng(k.hợpNgữ.split("\n")[0], "bộ_nhớ 3") && bằng(tháoĐủ(k.byte).trang, 3) && bằng(chạyChữ(k.byte, "f", 77), { chữ: "x\n", kq: 77 });
+  });
+  thử("mảng vừa đúng 64 KiB thì 1 trang là đủ, không ghi cỡ", () => {
+    const k = biênDịch("mảng a[16384]\nhàm f() { a[16383] = 2; trả_về a[16383] }", vi);
+    return bằng(k.hợpNgữ.includes("bộ_nhớ"), false) && bằng(tháoĐủ(k.byte).trang, 1) && bằng(chạyChữ(k.byte, "f").kq, 2);
+  });
+  for (const [tên, mã, mẩu] of [
+    ["mảng 0 phần tử", "mảng a[0]\nhàm f() { trả_về 1 }", "cần ít nhất 1 phần tử"],
+    ["số phần tử không viết sẵn", "mảng a[n]\nhàm f() { trả_về 1 }", "số viết sẵn"],
+    ["số phần tử âm", "mảng a[-3]\nhàm f() { trả_về 1 }", "số viết sẵn"],
+    ["thiếu ]", "mảng a[3\nhàm f() { trả_về 1 }", 'cần "]"'],
+    ["mảng khai hai lần", "mảng a[3]\nmảng a[4]\nhàm f() { trả_về 1 }", "đã khai báo rồi"],
+    ["mảng trùng tên hàm", "mảng f[3]\nhàm f() { trả_về 1 }", "vừa là tên hàm vừa là tên mảng"],
+    ["biến trùng tên mảng", "mảng a[3]\nhàm f() { biến a = 1; trả_về a }", "trùng tên một mảng"],
+    ["tham số trùng tên mảng", "mảng a[3]\nhàm f(a) { trả_về 1 }", "trùng tên một mảng"],
+    ["dùng mảng không có chỉ số", "mảng a[3]\nhàm f() { trả_về a }", "là mảng, viết kèm chỉ số"],
+    ["gán cả mảng", "mảng a[3]\nhàm f() { a = 1 }", "là mảng, viết kèm chỉ số"],
+    ["mảng chưa khai", "hàm f() { trả_về b[0] }", 'không có mảng "b"'],
+    ["gán vào mảng chưa khai", "hàm f() { b[0] = 1 }", 'không có mảng "b"'],
+    ["khai mảng trong hàm", "hàm f() { mảng a[3] }", "không khai trong hàm"],
+    ["mảng dùng làm giá trị", "hàm f() { trả_về mảng }", "không dùng làm giá trị"],
+    ["mảng quá 16 MiB", "mảng a[4194305]\nhàm f() { trả_về 1 }", "quá bộ nhớ tối đa 16 MiB"],
+    ["chuỗi và mảng cộng lại quá 16 MiB", 'mảng a[4194304]\nhàm f() { in("x") }', "quá bộ nhớ tối đa 16 MiB"],
+  ]) thử(`báo lỗi: ${tên}`, () => phảiLỗi(() => biênDịch(mã, vi), mẩu));
+  thử("mảng 4194304 phần tử (đúng 16 MiB) vẫn ghép được", () => bằng(tháoĐủ(biênDịch("mảng a[4194304]\nhàm f() { a[4194303] = 1; trả_về a[4194303] }", vi).byte).trang, 256));
+  // Tầng 3
+  thử("tầng 3: lưu_ô / đọc_ô viết tay, độ lệch cộng vào địa chỉ", () =>
+    bằng(chạy(ghép("hàm f 1\nnạp 4\nlấy 0\nlưu_ô 8\nnạp 0\nđọc_ô 12\nhết", vi)).f(31), 31));
+  thử("tầng 3: bộ_nhớ 0 thì đọc ô nào cũng là ra ngoài bộ nhớ", () => {
+    try { chạy(ghép("bộ_nhớ 0\nhàm f 0\nnạp 0\nđọc_ô 0\nhết", vi)).f(); } catch (e) { return bằng(require("./ghep.js").lỗiChạy(e), "đọc hay ghi ra ngoài bộ nhớ"); } return "không lỗi";
+  });
+  thử("tầng 3: bộ_nhớ ghi trước hay sau hàm đều được", () => giống(ghép("hàm f 0\nnạp 0\nhết\nbộ_nhớ 2", vi), ghép("bộ_nhớ 2\nhàm f 0\nnạp 0\nhết", vi)));
+  for (const [tên, mã, mẩu] of [
+    ["bộ_nhớ hai lần", "bộ_nhớ 1\nbộ_nhớ 2\nhàm f 0\nnạp 0\nhết", "chỉ ghi một lần"],
+    ["bộ_nhớ quá 256 trang", "bộ_nhớ 257\nhàm f 0\nnạp 0\nhết", "tối đa 256 trang"],
+    ["bộ_nhớ không đủ chứa dữ liệu", `bộ_nhớ 1\ndữ_liệu "${"a".repeat(70000)}"\nhàm f 0\nnạp 0\nhết`, "không đủ chứa 70000 byte"],
+    ["bộ_nhớ thiếu số", "bộ_nhớ\nhàm f 0\nnạp 0\nhết", "cần 1 số"],
+    ["đọc_ô thiếu độ lệch", "hàm f 0\nnạp 0\nđọc_ô\nhết", "cần 1 số đi kèm"],
+    ["độ lệch âm", "hàm f 0\nnạp 0\nđọc_ô -4\nhết", "không phải số nguyên hợp lệ"],
+  ]) thử(`báo lỗi tầng 3: ${tên}`, () => phảiLỗi(() => ghép(mã, vi), mẩu));
+  // Đọc ngược
+  const tầng3Mẫu = ["bộ_nhớ 3\nhàm f 0\nnạp 0\nhết", "bộ_nhớ 1\nhàm f 0\nnạp 0\nhết", "bộ_nhớ 0\nhàm f 0\nnạp 0\nđọc_ô 0\nhết",
+    'bộ_nhớ 5\ndữ_liệu "ab"\nhàm f 0\nnạp 0\nnạp 2\nghi_chuỗi\nnạp 9\nlưu_ô 4294967295\nnạp 0\nhết', "hàm f 0\nnạp 0\nđọc_ô 100\nhết"];
+  thử("tầng 3 có bộ nhớ: đọc ngược bằng vi và @ rồi ghép lại đúng byte (cỡ bộ nhớ chỉ ghi khi cần)", () => {
+    for (const t of tầng3Mẫu) { const b = ghép(t, vi);
+      if (!giống(ghép(đọcNgược(b, vi), vi), b) || !giống(ghép(đọcNgược(b, {}), {}), b)) return t; }
+    return bằng(đọcNgược(ghép(tầng3Mẫu[4], vi), vi).includes("bộ_nhớ"), false);
+  });
+  thử("đọc ngược bài mảng bằng cả 13 gói và @, ghép lại ra đúng byte", () => {
+    for (const g of [...góiCóSẵn(), "@"]) { const p = g === "@" ? {} : nạpGói(g); if (!giống(ghép(đọcNgược(byteMảng, p), p), byteMảng)) return g; }
+    return true;
+  });
+  thử("gói chưa đặt tên thì hiện @40, @54, @79, @0, @3:4", () => { const t = đọcNgược(byteMảng, nạpGói("en")); return ["@40 ", "@54 ", "@79", "@0\n", "@3:4"].every(w => t.includes(w)) || t; });
+  thử("đọc ngược: canh lề khác 4 byte thì báo, không đoán", () => {
+    const b = [...ghép("hàm f 0\nnạp 0\nđọc_ô 0\nhết", vi)], k = b.findIndex((x, i) => x === 0x28 && b[i + 1] === 2);
+    b[k + 1] = 0; return phảiLỗi(() => đọcNgược(new Uint8Array(b), vi), "chỉ đọc canh lề 4 byte");
+  });
+  thử("đọc ngược: bộ nhớ có giới hạn trên thì báo", () => {
+    const b = [...ghép("bộ_nhớ 1\nhàm f 0\nnạp 0\nhết", vi)], k = b.findIndex((x, i) => x === 5 && b[i + 1] === 3 && b[i + 2] === 1 && b[i + 3] === 0);
+    return bằng(b.slice(k, k + 5), [5, 3, 1, 0, 1]) && phảiLỗi(() => đọcNgược(new Uint8Array([...b.slice(0, k), 5, 4, 1, 1, 1, 1, ...b.slice(k + 5)]), vi), "không có giới hạn trên");
+  });
+  thử("câu tiếng Anh viết @2:2 cho mảng ra cùng byte với câu tiếng Việt", () =>
+    giống(biênDịch("@2:2 a[3]\nfn f(i) { a[i] = 2 return a[i] }", nạpGói("en")).byte, biênDịch("mảng a[3]\nhàm f(i) { a[i] = 2 trả_về a[i] }", vi).byte));
+  thử("chay.js chạy được bài mở đầu bằng mảng, và bài tầng 3 mở đầu bằng bộ_nhớ", () => {
+    const tệp = path.join(require("os").tmpdir(), "bo-nho.vi.lenh");
+    fs.writeFileSync(tệp, "bộ_nhớ 1\nhàm f 0\nnạp 0\nnạp 42\nlưu_ô 0\nnạp 0\nđọc_ô 0\nhết");
+    return bằng(node("chay.js", "vi-du/mang.vi.cau", "sàng", "10"), "2\n3\n5\n7\nsàng(10) = 4\n") && bằng(node("chay.js", tệp, "f"), "f() = 42\n");
+  });
+  thử("chay.js báo lỗi ngoài mảng bằng lời thường", () => {
+    try { execFileSync(process.execPath, ["chay.js", "vi-du/mang.vi.cau", "sàng", "1001"], { cwd: thư, encoding: "utf8", stdio: "pipe" }); } catch (e) { return bằng(e.stderr.trim(), "Lỗi: khi chạy: " + lờiNgoàiMảng(1001, 1001)); }
+    return "không lỗi";
+  });
+  // Trang chạy thử
+  {
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
+    thử("trang chạy thử: Worker báo ngoài mảng đúng lời như máy chạy", () => {
+      const mãW = eval(html.match(/const mãWorker = (`[^`]*`);/)[1].replace("${GIỮ_CHỮ}", "4000"));
+      const hộp = { WebAssembly, String, TextDecoder, Uint8Array, Error }; require("vm").runInNewContext(mãW, hộp); let kq; hộp.postMessage = d => kq = d;
+      hộp.onmessage({ data: { b: byteMảng, h: "sàng", a: [1001] } });
+      return bằng([kq.lỗi, kq.đếm], [lờiNgoàiMảng(1001, 1001), chạyChữ(byteMảng, "sàng", 1001).chữ.length]);
+    });
+    thử("trang chạy thử: bài mẫu mảng đổi qua 13 tiếng rồi về vi, chạy ra cùng chữ", () => {
+      const hộp = { TextEncoder, TextDecoder, WebAssembly };
+      require("vm").runInNewContext(html.split("<script>")[1].split("</script>")[0] + "\nthis.mod = mod;", hộp);
+      const G = hộp.mod["./ghep.js"], C = hộp.mod["./cau.js"];
+      const đoạn = html.slice(html.indexOf("const TIẾNG = "), html.indexOf("\nconst MẪU"));
+      const { đổiTiếng } = new Function("G", đoạn + "\nreturn { đổiTiếng };")(G);
+      const mẫu = html.match(/tên: "Mảng: sàng số nguyên tố"[^`]*`([^`]*)`/)[1];
+      let b = ""; G.chạy(C.biênDịch(mẫu, vi).byte, c => b += c).sàng(50);
+      for (const m of ["en", "zh", "ar", "hi", "ru", "ja", "ko", "id", "pt", "fr", "de", "es", "@"]) {
+        const sang = đổiTiếng(mẫu, "vi", m), về = đổiTiếng(sang, m, "vi"), gói = m === "@" ? {} : G.nạpGói(m);
+        let a = ""; G.chạy(C.biênDịch(sang, gói).byte, c => a += c).sàng(50);
+        if (về !== mẫu || a !== b) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
+      }
+      return b.startsWith("2\n3\n5\n") || b;
+    });
+  }
+  // Ngẫu nhiên: bài có mảng, so với bản tính lại bằng JavaScript (kể cả chỉ số sai)
+  { let h = 20261212 >>> 0; const r = n => (h = (Math.imul(h, 1664525) + 1013904223) >>> 0) % n;
+    let sai = null;
+    for (let lần = 0; lần < 300 && !sai; lần++) {
+      const dsM = Array.from({ length: 1 + r(3) }, (_, k) => ({ tên: ["a", "bé", "mảngC"][k], dài: 1 + r(6) }));
+      const mảng = Object.fromEntries(dsM.map(m => [m.tên, new Int32Array(m.dài)]));
+      const chỉ = (m) => r(10) === 0 ? [-1, m.dài, m.dài + 3, -100][r(4)] : r(m.dài);   // đôi khi cố ý sai
+      const lệnh = [], vết = []; let v = 0, x = r(200) - 100, lỗi = null;
+      const n = 3 + r(12);
+      for (let k = 0; k < n; k++) {
+        const m = dsM[r(dsM.length)], i = chỉ(m);
+        if (r(2)) { const val = r(2000) - 1000; lệnh.push(`${m.tên}[${i}] = ${val} + x`); if (!lỗi) { if (i < 0 || i >= m.dài) lỗi = lờiNgoàiMảng(i, m.dài); else mảng[m.tên][i] = (val + x) | 0; } }
+        else { lệnh.push(`v = v * 3 + ${m.tên}[${i}]`); if (!lỗi) { if (i < 0 || i >= m.dài) lỗi = lờiNgoàiMảng(i, m.dài); else v = (Math.imul(v, 3) + mảng[m.tên][i]) | 0; } }
+      }
+      const mã = dsM.map(m => `mảng ${m.tên}[${m.dài}]`).join("\n") + `\nhàm f(x) {\n  biến v = 0\n  ${lệnh.join("\n  ")}\n  trả_về v\n}`;
+      const kq = chạyChữ(biênDịch(mã, vi).byte, "f", x), mong = lỗi ? { chữ: "", lỗi } : { chữ: "", kq: v };
+      if (JSON.stringify(kq) !== JSON.stringify(mong)) sai = `${mã}\n→ ${JSON.stringify(kq)} mong ${JSON.stringify(mong)}`;
+      else { const b = biênDịch(mã, vi).byte; if (!giống(ghép(đọcNgược(b, {}), {}), b)) sai = "đọc ngược: " + mã; }
+    }
+    thử("300 bài mảng ngẫu nhiên (có chỉ số cố ý sai): kết quả, lỗi và đọc ngược đều đúng", () => sai === null || sai);
+  }
 }
 
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);

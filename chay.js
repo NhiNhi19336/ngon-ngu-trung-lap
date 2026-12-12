@@ -9,7 +9,7 @@
 // Loại tệp:  .cau = câu (tầng 1)   .wasm = byte   .hex / .bit = mã máy viết bằng chữ số   còn lại = lệnh chữ (tầng 3)
 // Mã máy đưa vào thì được đọc ngược ra chữ (mặc định gói vi, đổi bằng --doc).
 const fs = require("fs");
-const { đốiSố, lỗiChạy, ghép, nạpGói, góiCóSẵn, đọcNgược, đọcMãMáy, tháo, hex, bit, chạy, chuẩn } = require("./ghep.js");
+const { đốiSố, lỗiChạy, ghép, nạpGói, góiCóSẵn, đọcNgược, đọcMãMáy, tháo, hex, bit, chạy, chuẩn, tra } = require("./ghep.js");
 const { biênDịch } = require("./cau.js");
 const lấyGói = g => g === "@" ? {} : nạpGói(g);       // "@" = không gói nào, mọi nghĩa hiện bằng số lệnh
 
@@ -26,9 +26,11 @@ try {
   else if (tệp.endsWith(".hex") || tệp.endsWith(".bit")) { byte = đọcMãMáy(fs.readFileSync(tệp, "utf8")); tênGói = "mã máy"; }
   else {
     const vănBản = fs.readFileSync(tệp, "utf8");      // không chuẩn hóa cả khối: bộ đọc tự chuẩn hóa từng chữ, chừa dấu thoát trong chuỗi
-    const chữĐầu = chuẩn(vănBản.replace(/\/\/[^\n]*|#[^\n]*/g, "").trim().split(/[\s(]/)[0]);   // từ khai báo hàm hoặc đoạn dữ liệu
-    tênGói = chữĐầu === "@0:1" || chữĐầu === "@0:3" ? "@" : góiCóSẵn().find(g => { const m = nạpGói(g)[chữĐầu]; return m && m[0] === 0 && (m[1] === 1 || m[1] === 3); });
-    if (!tênGói) throw new Error(`Không gói nào có từ khai báo hàm (hay đoạn dữ liệu) "${chữĐầu}" (có: ${góiCóSẵn().join(", ")}, hoặc @0:1, @0:3)`);
+    // Chữ đầu bài là một từ mở đầu: khai báo hàm, đoạn dữ liệu, cỡ bộ nhớ (tầng 3) hay khai báo mảng (câu)
+    const chữĐầu = chuẩn(vănBản.replace(/\/\/[^\n]*|#[^\n]*/g, "").trim().split(/[\s(\[]/)[0]);
+    const mởĐầu = m => !!m && ((m[0] === 0 && m[1] !== 2) || (m[0] === 2 && m[1] === 2));
+    tênGói = chữĐầu[0] === "@" ? (mởĐầu(tra({}, chữĐầu)) ? "@" : null) : góiCóSẵn().find(g => mởĐầu(nạpGói(g)[chữĐầu]));
+    if (!tênGói) throw new Error(`Không gói nào có "${chữĐầu}" là từ mở đầu bài (khai báo hàm, mảng, dữ liệu, cỡ bộ nhớ). Gói có: ${góiCóSẵn().join(", ")}, hoặc tên trung lập @0:1, @0:3, @0:4, @2:2`);
     byte = tệp.endsWith(".cau") ? biênDịch(vănBản, lấyGói(tênGói)).byte : ghép(vănBản, lấyGói(tênGói));
   }
   if (!WebAssembly.validate(byte)) throw new Error("Dãy byte không phải mô-đun WebAssembly hợp lệ");

@@ -1,0 +1,41 @@
+// Mảng: khai ở ngoài hàm, mọi hàm dùng chung. Mỗi phần tử là một số nguyên, ban đầu bằng 0.
+// Chỉ số từ 0 đến số phần tử - 1; ngoài khoảng đó bài dừng và báo lỗi, không đọc ghi lung tung.
+//   node chay.js vi-du/mang.vi.cau sàng 30
+//   node chay.js vi-du/mang.vi.cau sắpXếp 7
+
+mảng bịGạch[1001]
+mảng số[10]
+
+// Sàng Ơ-ra-tô-xten: gạch bội của từng số; số nào không bị gạch là số nguyên tố. n tối đa 1000.
+hàm sàng(n) {
+  biến đếm = 0
+  biến i = 2
+  khi (i <= n) {
+    nếu (bịGạch[i] == 0) {
+      in(i)
+      đếm = đếm + 1
+      biến j = i * i
+      khi (j <= n) { bịGạch[j] = 1; j = j + i }
+    }
+    i = i + 1
+  }
+  trả_về đếm
+}
+
+// Điền 10 số giả ngẫu nhiên từ hạt giống, rồi sắp xếp nổi bọt: số trước lớn hơn số sau thì đổi chỗ.
+hàm sắpXếp(hạtGiống) {
+  biến i = 0
+  khi (i < 10) { hạtGiống = (hạtGiống * 37 + 11) % 100; số[i] = hạtGiống; i = i + 1 }
+  in("Trước: ", số[0], " ", số[1], " ", số[2], " ", số[3], " ", số[4], " ", số[5], " ", số[6], " ", số[7], " ", số[8], " ", số[9])
+  i = 0
+  khi (i < 9) {
+    biến j = 0
+    khi (j < 9 - i) {
+      nếu (số[j] > số[j + 1]) { biến tạm = số[j]; số[j] = số[j + 1]; số[j + 1] = tạm }
+      j = j + 1
+    }
+    i = i + 1
+  }
+  in("Sau:   ", số[0], " ", số[1], " ", số[2], " ", số[3], " ", số[4], " ", số[5], " ", số[6], " ", số[7], " ", số[8], " ", số[9])
+  trả_về số[9]
+}

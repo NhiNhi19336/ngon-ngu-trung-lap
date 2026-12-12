@@ -59,7 +59,8 @@ choi-thu.html   trang chạy thử: mở bằng trình duyệt, gõ câu bằng 
 trang-mau.html  khuôn của trang; tao-trang.js nhúng ghep.js, cau.js, goi/ vào để ra choi-thu.html
                 (sửa bộ ghép hay thêm gói xong thì chạy lại: node tao-trang.js)
 vi-du/        bài mẫu: giai thừa + Fibonacci bằng 13 tiếng, bài tầng 3, bài viết bằng @số lệnh,
-              in-ra.vi.cau (in số nguyên tố, dãy Fibonacci), chao.vi.cau (in câu chữ: bảng nhân, lời chào)
+              in-ra.vi.cau (in số nguyên tố, dãy Fibonacci), chao.vi.cau (in câu chữ: bảng nhân, lời chào),
+              mang.vi.cau (mảng: sàng số nguyên tố, sắp xếp nổi bọt)
 
 Nhật ký
 - Ngày 0: tầng 4 và 3, ba gói ngôn ngữ, một câu qua đủ tầng.
@@ -94,6 +95,21 @@ Nhật ký
   Vì sao chọn từ: "chuỗi" là từ sách Tin học và người dạy lập trình hiện nay dùng (sách cũ gọi
   "xâu"); "ghi" là viết tiếp trên cùng dòng, còn "in" là in trọn một dòng, nên hai từ khác nhau
   đúng như hai việc khác nhau; "dữ_liệu" là đoạn dữ liệu đặt sẵn, đúng tên phần này trong mã máy.
+- Nhánh thuan-viet, bước 3 (12/12/2026): mảng. mảng a[10] khai ở ngoài hàm (mọi hàm dùng chung),
+  a[i] đọc, a[i] = x ghi; phần tử là số nguyên 32 bit, ban đầu bằng 0. Mỗi lần đọc hay ghi đều kiểm
+  0 <= i < số phần tử (so không dấu nên số âm cũng bị bắt); sai thì bài dừng và báo "chỉ số 7 nằm
+  ngoài mảng (mảng có 5 phần tử, chỉ số từ 0 đến 4)", không bao giờ đọc ghi nhầm sang mảng khác hay
+  sang chuỗi. Mảng xếp trong bộ nhớ sau chuỗi, vị trí chia hết cho 4; cần hơn 64 KiB thì bộ nhớ tự
+  lớn thêm (tối đa 16 MiB). Bài không có mảng thì byte y như bước 2 (bài thử ghim mã băm).
+  Bảy nghĩa mới: @2:2 mảng (chỉ trong câu); tầng 3: @40 đọc_ô, @54 lưu_ô (đọc, ghi 4 byte; số đi kèm
+  là độ lệch cộng vào địa chỉ, chính là vị trí đầu mảng), @79 lớn_hơn_bằng_không_dấu, @0 dừng,
+  @0:4 bộ_nhớ (cỡ bộ nhớ, tính bằng trang 64 KiB), @3:4 báo_ngoài_mảng (hàm có sẵn).
+  Vì sao chọn từ: "mảng" là từ sách Tin học dùng cho dãy phần tử có số lượng cố định (mảng một
+  chiều); không chọn "danh sách" vì danh sách (list của Python) thêm bớt phần tử được, còn mảng ở
+  đây thì không. "ô" theo "ô nhớ" trong sách Tin học; "lưu" chứ không "ghi" vì "ghi" đã là ghi ra
+  màn hình (ghi_chuỗi, ghi_số). "không_dấu" là cách gọi số không dấu (unsigned) quen trong sách;
+  "dừng" là dừng bài ngay (unreachable); "bộ_nhớ" là cỡ bộ nhớ của bài. Lời báo dùng "chỉ số" và
+  "phần tử", đúng hai từ sách dùng khi dạy mảng.
 
 
 Bốn tầng
@@ -130,6 +146,10 @@ Câu (tầng 1)
   - in(...)           in ra màn hình một dòng: in(x), in("chữ"), in("Có ", n, " quả"); các phần
                       nối liền, không tự chèn dấu cách, xuống dòng ở cuối. Chỉ là lệnh, không cho
                       ra giá trị (viết x = in(1) là báo lỗi). Bài mẫu: vi-du/in-ra.vi.cau, chao.vi.cau
+  - mảng a[10]        khai mảng 10 số nguyên (ban đầu toàn 0) ở ngoài hàm, mọi hàm dùng chung; số phần
+                      tử phải viết sẵn. a[i] đọc, a[i] = x ghi; chỉ số từ 0 đến 9, ngoài khoảng đó bài
+                      dừng và báo lỗi. Gán a[i] = x: tính i trước, x sau. Mảng giữ giá trị giữa các lần
+                      gọi hàm trong cùng một lần chạy. Bài mẫu: vi-du/mang.vi.cau
   - "..."             chuỗi chữ, bản này chỉ dùng trong in(...); trên một dòng; dấu thoát:
                       \" \\ \n (xuống dòng) \t (tab). Tầng 3 có thêm \u{1F600} và \x{ff}
   - ; giữa các lệnh là tùy chọn; // là chú thích
@@ -140,7 +160,8 @@ Bảng từ của các gói
 Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu,
 3 = hàm có sẵn của máy chủ (máy chạy bài cung cấp, ví dụ in ra màn hình).
 Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
-tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 34 từ; 12 gói còn lại có 30 từ (chưa có tên cho in, dữ_liệu, ghi_chuỗi, ghi_số).
+tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 41 từ; 12 gói còn lại có 30 từ (chưa có tên cho 11 từ mới của nhánh này: in, dữ_liệu,
+ghi_chuỗi, ghi_số, mảng, đọc_ô, lưu_ô, lớn_hơn_bằng_không_dấu, dừng, bộ_nhớ, báo_ngoài_mảng).
 
 hàm                         @0:1                        khai báo hàm (tên, số tham số)
 biến                        @0:2                        số biến cục bộ
@@ -161,12 +182,18 @@ thoát thoát_nếu             @12 @13                     br br_if
 trả_về                      @15                         return
 gọi                         @16                         call (gọi hàm theo tên)
 bỏ                          @26                         drop
+đọc_ô  lưu_ô                @40 @54                     i32.load i32.store (canh 4 byte; số kèm = độ lệch)
+lớn_hơn_bằng_không_dấu      @79                         i32.ge_u
+dừng                        @0                          unreachable
 hết                         @11                         end
 khi                         @2:1                        vòng lặp, chỉ dùng trong câu
+mảng                        @2:2                        khai báo mảng, chỉ dùng trong câu
 dữ_liệu                     @0:3                        đoạn byte đặt sẵn trong bộ nhớ (data segment)
+bộ_nhớ                      @0:4                        cỡ bộ nhớ, số trang 64 KiB (0..256); không ghi thì vừa đủ
 in                          @3:1                        in một số nguyên rồi xuống dòng (hàm nhập: mô-đun "@", tên "3:1")
 ghi_chuỗi                   @3:2                        ghi chuỗi UTF-8 (vị trí, độ dài), không xuống dòng
 ghi_số                      @3:3                        ghi một số nguyên, không xuống dòng
+báo_ngoài_mảng              @3:4                        báo chỉ số nằm ngoài mảng (chỉ số, số phần tử) rồi dừng
                                                         (bộ nhớ xuất ra dưới tên "@")
 
 6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):

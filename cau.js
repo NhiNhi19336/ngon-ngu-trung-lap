@@ -2,12 +2,15 @@
 // Từ khóa câu lấy từ gói, nên cùng một bộ đọc hiểu được mọi tiếng:
 //   khai báo hàm = mục [0,1]   biến = [0,2]   nếu = [1,[4,127]]   không_thì = [1,5]
 //   trả_về = [1,15]            khi = [2,1]                    in = [3,1] (hàm có sẵn: in một số nguyên)
-// Dấu phép tính là chung cho mọi tiếng: + - * / %  == != < > <= >=  =
+//   mảng = [2,2] (khai báo mảng số nguyên, chỉ dùng trong câu)
+// Dấu phép tính là chung cho mọi tiếng: + - * / %  == != < > <= >=  =  [ ]
 //
 // Ngữ pháp:
-//   bài       := hàm*
+//   bài       := ( hàm | khai_mảng )*
+//   khai_mảng := MẢNG tên [ số ]   mảng số nguyên 32 bit, đủ số phần tử, ban đầu toàn 0; khai ở ngoài hàm,
+//                                  mọi hàm dùng chung; chỉ số từ 0 đến số phần tử - 1, ngoài khoảng đó thì dừng và báo lỗi
 //   hàm       := HÀM tên ( tham_số, ... ) { lệnh* }
-//   lệnh      := BIẾN tên = bt | tên = bt | TRẢ_VỀ bt
+//   lệnh      := BIẾN tên = bt | tên = bt | tên [ bt ] = bt | TRẢ_VỀ bt   (gán phần tử: tính chỉ số trước, giá trị sau)
 //              | NẾU ( bt ) { lệnh* } [ KHÔNG_THÌ { lệnh* } | KHÔNG_THÌ NẾU ... ]
 //              | KHI ( bt ) { lệnh* } | IN ( phần, ... )   (dấu ; giữa các lệnh là tùy chọn)
 //   phần      := "chuỗi" | bt      in ghi các phần nối liền nhau trên một dòng (không tự thêm dấu cách) rồi xuống dòng
@@ -15,11 +18,11 @@
 //   bt        := cộng [ so_sánh cộng ]
 //   cộng      := nhân ( (+|-) nhân )*
 //   nhân      := đơn ( (*|/|%) đơn )*
-//   đơn       := số | tên | tên ( bt, ... ) | ( bt ) | - đơn
+//   đơn       := số | tên | tên ( bt, ... ) | tên [ bt ] | ( bt ) | - đơn
 //              | NẾU ( bt ) { bt } KHÔNG_THÌ { bt }  (nếu dùng như một giá trị)
-const { ghép, từCủa, chuẩn, tra: traTừ, viếtChuỗi } = require("./ghep.js");
+const { ghép, từCủa, chuẩn, tra: traTừ, viếtChuỗi, TRANG, TRANG_TỐI_ĐA } = require("./ghep.js");
 
-const VAI = { hàm: [0, 1], biến: [0, 2], nếu: [1, [4, 127]], không_thì: [1, 5], trả_về: [1, 15], khi: [2, 1], in: [3, 1] };
+const VAI = { hàm: [0, 1], biến: [0, 2], nếu: [1, [4, 127]], không_thì: [1, 5], trả_về: [1, 15], khi: [2, 1], in: [3, 1], mảng: [2, 2] };
 const giốngMã = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // Cây tiền tố cho từ khóa câu của gói (đọc từng ký tự như trie.js)
@@ -40,7 +43,8 @@ const THOÁT = { '"': '"', "\\": "\\", n: "\n", t: "\t" };
 // dấu thoát. Nhờ vậy dấu tổ hợp đứng sau \n hay \t không dính vào chữ n, t (n + dấu ngã sẽ thành ñ nếu chuẩn hóa cả khối).
 function tách(mã, gói) {
   const tra = câyTừKhóa(gói), ra = [];
-  const mẫu = /(\s+)|(\/\/[^\n]*)|([\p{L}_][\p{L}\p{M}\p{N}_]*|@\d+(?:[.:]\d+)*)|(\d+)|(==|!=|<=|>=|[(){},;=+\-*\/%<>])|("(?:[^"\\\n]|\\.)*")/uy;
+  const tênTL = Object.values(VAI).map(([l, m]) => l === 1 ? "@" + [].concat(m).join(".") : `@${l}:${m}`).join(", ");
+  const mẫu = /(\s+)|(\/\/[^\n]*)|([\p{L}_][\p{L}\p{M}\p{N}_]*|@\d+(?:[.:]\d+)*)|(\d+)|(==|!=|<=|>=|[(){}\[\],;=+\-*\/%<>])|("(?:[^"\\\n]|\\.)*")/uy;
   let i = 0, dòng = 1;
   while (i < mã.length) {
     mẫu.lastIndex = i;
@@ -48,7 +52,7 @@ function tách(mã, gói) {
     if (!m && mã[i] === '"') throw new Error(`Dòng ${dòng}: chuỗi chưa đóng (thiếu dấu " trên cùng dòng)`);
     if (!m) throw new Error(`Dòng ${dòng}: ký tự lạ "${mã[i]}"`);
     if (m[3]) m[3] = chuẩn(m[3]);
-    if (m[3] && m[3][0] === "@" && !tra(m[3])) throw new Error(`Dòng ${dòng}: "${m[3]}" không phải từ khóa câu (tên trung lập trong câu chỉ dùng cho @0:1, @0:2, @4.127, @5, @15, @2:1, @3:1)`);
+    if (m[3] && m[3][0] === "@" && !tra(m[3])) throw new Error(`Dòng ${dòng}: "${m[3]}" không phải từ khóa câu (tên trung lập trong câu chỉ dùng cho ${tênTL})`);
     if (m[3]) { const vai = tra(m[3]); ra.push(vai ? { k: "khóa", vai, v: m[3], dòng } : { k: "tên", v: m[3], dòng }); }
     else if (m[4]) ra.push({ k: "số", v: Number(m[4]), dòng });
     else if (m[5]) ra.push({ k: "dấu", v: m[5], dòng });
@@ -93,12 +97,14 @@ function phânTích(tk) {
     }
     if (t.k === "tên") {
       lấy();
+      if (là("[")) { lấy(); const chỉSố = biểuThức(); cần("]"); return { phầnTử: t.v, chỉSố, dòng: t.dòng }; }
       if (!là("(")) return { tên: t.v, dòng: t.dòng };
       lấy(); const đối = [];
       while (!là(")")) { đối.push(biểuThức()); if (là(",")) lấy(); else break; }
       cần(")"); return { gọi: t.v, đối, dòng: t.dòng };
     }
     if (làKhóa("in")) throw new Error(`${chỗ()}: "${t.v}" là lệnh in ra màn hình, không cho ra giá trị để tính tiếp`);
+    if (làKhóa("mảng")) throw new Error(`${chỗ()}: "${t.v}" khai báo mảng ở ngoài hàm, không dùng làm giá trị được`);
     if (t.k === "chuỗi") throw new Error(`${chỗ()}: chuỗi chữ bản này chỉ dùng được trong in(...)`);
     throw new Error(`${chỗ()}: cần số, tên hoặc "(", gặp "${t.v}"`);
   };
@@ -133,21 +139,34 @@ function phânTích(tk) {
       do { const t = xem(); phần.push(t && t.k === "chuỗi" ? { chuỗi: lấy().v } : biểuThức()); } while (là(",") && lấy());
       cần(")"); kq = { in: phần };
     }
+    else if (t.k === "tên" && là("[", tk[i + 1])) {
+      lấy(); lấy(); const chỉSố = biểuThức(); cần("]"); cần("=");
+      kq = { gánPhầnTử: t.v, chỉSố, giáTrị: biểuThức(), dòng: d };
+    }
+    else if (làKhóa("mảng")) throw new Error(`Dòng ${d}: mảng khai báo ở ngoài hàm (mọi hàm dùng chung), không khai trong hàm`);
     else if (t.k === "tên" && là("=", tk[i + 1])) { lấy(); lấy(); kq = { gán: t.v, giáTrị: biểuThức(), dòng: d }; }
     else throw new Error(`Dòng ${d}: không hiểu lệnh bắt đầu bằng "${t.v}"`);
     if (là(";")) lấy();
     return kq;
   };
 
-  const dsHàm = [];
+  const dsHàm = [], dsMảng = [];
   while (xem()) {
-    if (!làKhóa("hàm")) throw new Error(`${chỗ()}: phải bắt đầu bằng từ khai báo hàm, gặp "${xem().v}"`);
+    if (làKhóa("mảng")) {
+      const d = lấy().dòng, tên = cầnTên(); cần("[");
+      const t = lấy();
+      if (!t || t.k !== "số") throw new Error(`Dòng ${d}: mảng "${tên}" cần số phần tử là một số viết sẵn, ví dụ ${tên}[10]`);
+      cần("]"); if (là(";")) lấy();
+      dsMảng.push({ tên, dài: t.v, dòng: d }); continue;
+    }
+    if (!làKhóa("hàm")) throw new Error(`${chỗ()}: phải bắt đầu bằng từ khai báo hàm (hoặc mảng), gặp "${xem().v}"`);
     lấy(); const tên = cầnTên(), thamSố = []; cần("(");
     while (!là(")")) { thamSố.push(cầnTên()); if (là(",")) lấy(); else break; }
     cần(")");
     dsHàm.push({ tên, thamSố, thân: khốiLệnh() });
   }
   if (dsHàm.length === 0) throw new Error("Câu rỗng: chưa có hàm nào");
+  dsHàm.mảng = dsMảng;                               // mảng của cả bài đi kèm danh sách hàm
   return dsHàm;
 }
 
@@ -161,8 +180,20 @@ function sinh(dsHàm, gói) {
     nếuLàm: từ(1, [4, 64]), khôngThì: từ(1, 5), khối: từ(1, [2, 64]), lặp: từ(1, [3, 64]), thoát: từ(1, 12),
     thoátNếu: từ(1, 13), bằngKhông: từ(1, 69), trảVề: từ(1, 15), gọi: từ(1, 16), hết: từ(1, 11), in: từ(3, 1),
     ghiChuỗi: từ(3, 2), ghiSố: từ(3, 3), dữLiệu: từ(0, 3),
+    bộNhớ: từ(0, 4), gánGiữ: từ(1, 34), nhân: từ(1, 108), đọcÔ: từ(1, 40), lưuÔ: từ(1, 54),
+    lớnHơnBằngKD: từ(1, 79), dừng: từ(1, 0), báoNgoàiMảng: từ(3, 4),
   };
   const sốThamSố = new Map(dsHàm.map(h => [h.tên, h.thamSố.length]));
+  // Mảng: mỗi phần tử 4 byte; nền (vị trí đầu) chỉ biết được sau khi xếp xong chuỗi, nên lệnh đọc/lưu ô ghi trễ
+  const mảng = new Map();
+  for (const m of dsHàm.mảng ?? []) {
+    if (mảng.has(m.tên)) throw new Error(`Dòng ${m.dòng}: mảng "${m.tên}" đã khai báo rồi`);
+    if (sốThamSố.has(m.tên)) throw new Error(`Dòng ${m.dòng}: "${m.tên}" vừa là tên hàm vừa là tên mảng`);
+    if (!Number.isInteger(m.dài) || m.dài < 1) throw new Error(`Dòng ${m.dòng}: mảng "${m.tên}" cần ít nhất 1 phần tử`);
+    if (m.dài > TRANG * TRANG_TỐI_ĐA / 4) throw new Error(`Dòng ${m.dòng}: mảng "${m.tên}" có ${m.dài} phần tử, quá bộ nhớ tối đa 16 MiB`);
+    mảng.set(m.tên, { dài: m.dài, nền: null });
+  }
+  const nền = tên => mảng.get(tên).nền;
   // Chuỗi của cả bài xếp nối tiếp vào bộ nhớ từ vị trí 0, chuỗi giống nhau dùng chung một chỗ
   const chỗChuỗi = new Map(), dsChuỗi = []; let đỉnh = 0;
   const đặtChuỗi = s => {
@@ -172,17 +203,28 @@ function sinh(dsHàm, gói) {
   const ra = [];
   for (const h of dsHàm) {
     // Phạm vi theo khối: biến khai báo trong { } chỉ sống trong khối đó, khối khác dùng lại tên được
-    const phạmVi = [new Map()]; let sốChỗ = 0;
+    const phạmVi = [new Map()]; let sốChỗ = 0, tạm = null;   // tạm: biến giữ chỉ số mảng đang kiểm
     h.thamSố.forEach(t => {
       if (phạmVi[0].has(t)) throw new Error(`Hàm "${h.tên}": tham số "${t}" bị lặp`);
+      if (mảng.has(t)) throw new Error(`Hàm "${h.tên}": tham số "${t}" trùng tên một mảng`);
       phạmVi[0].set(t, sốChỗ++);
     });
     const dòng = []; let thụt = 1;
-    const viết = s => dòng.push("  ".repeat(thụt) + s);
+    const viết = s => { const lề = "  ".repeat(thụt); dòng.push(typeof s === "function" ? () => lề + s() : lề + s); };
     const mở = s => { viết(s); thụt++; }, đóng = () => { thụt--; viết(W.hết); };
     const tìm = (tên, d) => {
       for (let k = phạmVi.length - 1; k >= 0; k--) if (phạmVi[k].has(tên)) return phạmVi[k].get(tên);
+      if (mảng.has(tên)) throw new Error(`Dòng ${d ?? "?"}: "${tên}" là mảng, viết kèm chỉ số: ${tên}[...]`);
       throw new Error(`Dòng ${d ?? "?"}: hàm "${h.tên}" chưa có biến "${tên}"`);
+    };
+    // Tính địa chỉ phần tử tên[chỉ số] (chưa cộng nền): kiểm 0 <= chỉ số < số phần tử (so không dấu nên số âm cũng bị bắt),
+    // sai thì báo rồi dừng; đúng thì để chỉ số * 4 trên ngăn xếp. Nền là độ lệch của lệnh đọc/lưu ô.
+    const địaChỉ = (tên, chỉSố, d) => {
+      if (!mảng.has(tên)) throw new Error(`Dòng ${d ?? "?"}: không có mảng "${tên}"`);
+      const { dài } = mảng.get(tên); tạm ??= sốChỗ++;
+      bt(chỉSố); viết(`${W.gánGiữ} ${tạm}`); viết(`${W.nạp} ${dài}`); viết(W.lớnHơnBằngKD);
+      mở(W.nếuLàm); viết(`${W.lấy} ${tạm}`); viết(`${W.nạp} ${dài}`); viết(W.báoNgoàiMảng); viết(W.dừng); đóng();
+      viết(`${W.lấy} ${tạm}`); viết(`${W.nạp} 4`); viết(W.nhân);
     };
     const trongKhối = ds => { phạmVi.push(new Map()); ds.forEach(lệnh); phạmVi.pop(); };
 
@@ -192,6 +234,7 @@ function sinh(dsHàm, gói) {
         viết(`${W.nạp} ${n.số}`);
       }
       else if ("tên" in n) viết(`${W.lấy} ${tìm(n.tên, n.dòng)}`);
+      else if ("phầnTử" in n) { địaChỉ(n.phầnTử, n.chỉSố, n.dòng); viết(() => `${W.đọcÔ} ${nền(n.phầnTử)}`); }
       else if ("gọi" in n) {
         if (!sốThamSố.has(n.gọi)) throw new Error(`Dòng ${n.dòng}: không có hàm "${n.gọi}"`);
         if (sốThamSố.get(n.gọi) !== n.đối.length) throw new Error(`Dòng ${n.dòng}: hàm "${n.gọi}" cần ${sốThamSố.get(n.gọi)} đối, đưa ${n.đối.length}`);
@@ -204,9 +247,11 @@ function sinh(dsHàm, gói) {
       if ("khaiBáo" in l) {
         const đây = phạmVi[phạmVi.length - 1];
         if (đây.has(l.khaiBáo)) throw new Error(`Dòng ${l.dòng}: biến "${l.khaiBáo}" đã có trong khối này rồi`);
+        if (mảng.has(l.khaiBáo)) throw new Error(`Dòng ${l.dòng}: biến "${l.khaiBáo}" trùng tên một mảng`);
         bt(l.giáTrị); đây.set(l.khaiBáo, sốChỗ++); viết(`${W.gán} ${đây.get(l.khaiBáo)}`);
       }
       else if ("gán" in l) { const k = tìm(l.gán, l.dòng); bt(l.giáTrị); viết(`${W.gán} ${k}`); }
+      else if ("gánPhầnTử" in l) { địaChỉ(l.gánPhầnTử, l.chỉSố, l.dòng); bt(l.giáTrị); viết(() => `${W.lưuÔ} ${nền(l.gánPhầnTử)}`); }
       else if ("trảVề" in l) { bt(l.trảVề); viết(W.trảVề); }
       else if ("in" in l) {                            // các phần ghi liền nhau; phần cuối kèm xuống dòng
         const phần = [];
@@ -239,7 +284,14 @@ function sinh(dsHàm, gói) {
     const sốBiến = sốChỗ - h.thamSố.length;
     ra.push(`${W.hàm} ${h.tên} ${h.thamSố.length}`, ...(sốBiến ? [`  ${W.biến} ${sốBiến}`] : []), ...dòng);
   }
-  return [...dsChuỗi.map(s => `${W.dữLiệu} ${viếtChuỗi([...new TextEncoder().encode(s)])}`), ...ra].join("\n");
+  // Mảng xếp sau chuỗi, nền chia hết cho 4; bộ nhớ chưa đủ chỗ thì ghi cỡ bộ nhớ (bài không có mảng: không đổi gì)
+  let cuối = Math.ceil(đỉnh / 4) * 4;
+  for (const m of mảng.values()) { m.nền = cuối; cuối += 4 * m.dài; }
+  if (cuối > TRANG * TRANG_TỐI_ĐA) throw new Error(`Chuỗi và mảng cần ${cuối} byte, quá bộ nhớ tối đa 16 MiB`);
+  const cầnTrang = Math.ceil(cuối / TRANG), tựTrang = Math.max(1, Math.ceil(đỉnh / TRANG));
+  return [...(mảng.size && cầnTrang > tựTrang ? [`${W.bộNhớ} ${cầnTrang}`] : []),
+    ...dsChuỗi.map(s => `${W.dữLiệu} ${viếtChuỗi([...new TextEncoder().encode(s)])}`),
+    ...ra.map(x => typeof x === "function" ? x() : x)].join("\n");
 }
 
 // Đi trọn: câu -> từ khóa -> AST -> lệnh chữ -> byte

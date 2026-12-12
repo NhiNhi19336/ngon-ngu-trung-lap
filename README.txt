@@ -56,6 +56,8 @@ chay.js       chạy bài của bạn:  node chay.js vi-du/giai-thua-fib.vi.cau 
                 node chay.js vi-du/so-thuc.vi.cau cănBậcHai 10   (số thực in ra kiểu 3.162277660168379)
                 node chay.js vi-du/truyen-mang.vi.cau tổng 1   (hàm nhận mảng: đưa số thứ tự của mảng,
                 0 là mảng khai đầu tiên)
+                node chay.js vi-du/ham-so-thuc.vi.cau khoảngCách 1.5 2 4.5 6   (đối số thực viết bằng dấu
+                chấm; số nguyên cũng được)
 chay-tat-ca.js  chạy mọi bài thử, in đạt / hỏng
 thu-ngau-nhien.js  rà mã máy: hàng nghìn biểu thức và câu lệnh ngẫu nhiên (hạt giống cố định),
                 so kết quả với bản tính lại bằng JavaScript theo phép tính 32 bit
@@ -67,7 +69,8 @@ vi-du/        bài mẫu: giai thừa + Fibonacci bằng 13 tiếng, bài tầng
               in-ra.vi.cau (in số nguyên tố, dãy Fibonacci), chao.vi.cau (in câu chữ: bảng nhân, lời chào),
               mang.vi.cau (mảng: sàng số nguyên tố, sắp xếp nổi bọt), nhap.vi.cau (nhập số),
               so-thuc.vi.cau (số thực: căn bậc hai theo Newton, điểm trung bình),
-              truyen-mang.vi.cau (hàm nhận mảng: tổng, lớn nhất, sắp xếp chọn, dùng cho hai mảng)
+              truyen-mang.vi.cau (hàm nhận mảng: tổng, lớn nhất, sắp xếp chọn, dùng cho hai mảng),
+              ham-so-thuc.vi.cau (hàm dùng số thực: căn bậc hai, khoảng cách, lũy thừa, đổi độ)
 
 Nhật ký
 - Ngày 0: tầng 4 và 3, ba gói ngôn ngữ, một câu qua đủ tầng.
@@ -181,6 +184,29 @@ Nhật ký
   viết a[i], không thêm từ khóa mới; không ghi số phần tử vì hàm nhận mọi độ dài. "báo_không_có_mảng"
   đi cặp với báo_ngoài_mảng đã có: cùng việc báo lỗi về mảng, nói rõ lỗi gì. Không đặt từ cho "tham
   chiếu" hay "con trỏ": câu không có chỗ nào cần gọi tên việc đó.
+- Nhánh thuan-viet, bước 7 (12/12/2026): hàm dùng số thực. Câu: ghi ": số_thực" sau một tham số thì
+  tham số đó là số thực, ghi sau ngoặc đóng thì hàm trả về số thực:
+    hàm khoảngCách(x1: số_thực, y1: số_thực, x2: số_thực, y2: số_thực): số_thực { ... }
+  Không ghi gì thì là số nguyên như trước, nên bài cũ không phải sửa và byte y như bước 6. Gọi hàm
+  bằng số nguyên thì số nguyên đổi sang số thực (khoảngCách(0, 0, 3, 4)); trả_về số nguyên trong hàm
+  số thực cũng đổi; hàm số thực chưa trả về gì thì trả 0.0. Chiều ngược lại không tự đổi: đưa số thực
+  cho tham số số nguyên, hay trả_về số thực trong hàm số nguyên, thì báo lỗi kèm cách sửa (dùng
+  phần_nguyên(...) hay ghi : số_thực). Kết quả của hàm số thực dùng như mọi số thực: tính tiếp, so
+  sánh, in, phần_nguyên. Gọi từ ngoài (chay.js, trang chạy thử) thì đối số thực viết bằng dấu chấm
+  (1.5, -0.25; viết 1,5 thì báo cách sửa), kết quả số thực in như in(...): 5.0, -0.0, inf, nan.
+  Vẫn chưa có: mảng số thực, nhập số thực, "nếu" dùng như giá trị cho ra số thực.
+  Trong máy: mỗi hàm có kiểu riêng trong mã máy, tham số và kết quả là i32 hay f64. Tầng 3 ghi bằng hai
+  chỉ thị ngay sau dòng khai báo hàm: "tham_số_thực k" (tham số số k, đếm từ 0, là số thực) và
+  "kết_quả_thực" (hàm trả số thực). 3 nghĩa mới: @0:6 tham_số_thực, @0:7 kết_quả_thực, @2:5 số_thực
+  (chỉ dùng trong câu). Dấu ":" là dấu chung của mọi tiếng, như + - ( ).
+  Vì sao chọn từ và cách viết: "tên: kiểu" là cách sách Tin học dạy khai báo trong Pascal
+  (var x: real; function f(x: real): real), nên x: số_thực đọc lên là "x là số thực". Chữ "số_thực"
+  là tên kiểu mà bước 5 đã dùng trong mọi lời báo; không dùng "thực" trơn vì "thực" một mình còn nghĩa
+  là "có thật". Không thêm từ "số_nguyên" vì số nguyên là mặc định: thêm thì có hai cách viết cho một
+  nghĩa. Ở tầng 3, "tham_số" là tiếng sách gọi tham số của hàm, đuôi "_thực" như biến_thực. Không đặt
+  "trả_về_thực" cho kết quả: ở tầng 3 đuôi "_thực" có nghĩa là cùng một lệnh máy làm trên số thực
+  (cộng / cộng_thực), còn lệnh trả_về thì không có bản số thực riêng, nên tên đó sẽ hứa một lệnh không
+  có. "kết_quả_thực" nói đúng điều được khai: kết quả của hàm là số thực.
 
 
 Bốn tầng
@@ -217,8 +243,11 @@ Câu (tầng 1)
   - số thực: 3.5, 0.25 (dấu chấm, đủ chữ số hai bên). Một vế số thực thì phép tính ra số thực
                       (7 / 2 = 3, 7.0 / 2 = 3.5); 1.0 / 0.0 = inf, 0.0 / 0.0 = nan theo IEEE 754
   - phần_nguyên(x)    số nguyên lớn nhất không vượt quá x (phần_nguyên(-2.5) = -3); số thực chỉ đổi
-                      sang số nguyên bằng cách này. Đối, giá trị trả về của hàm, mảng, điều kiện, nhập()
-                      bản này chỉ là số nguyên. Bài mẫu: vi-du/so-thuc.vi.cau
+                      sang số nguyên bằng cách này. Mảng, điều kiện, nhập() bản này chỉ là số nguyên.
+                      Bài mẫu: vi-du/so-thuc.vi.cau
+  - hàm f(x: số_thực, n): số_thực    tham số x là số thực, n là số nguyên, hàm trả về số thực. Không ghi
+                      ": số_thực" thì là số nguyên. Số nguyên đưa vào chỗ số thực thì tự đổi (f(1, 2));
+                      số thực vào chỗ số nguyên thì báo lỗi. Bài mẫu: vi-du/ham-so-thuc.vi.cau
   - gọi hàm: tên(đối, ...), gọi được hàm khai báo sau, gọi lại chính nó; đứng một mình làm một lệnh
                       được (sắpXếp(a)), khi đó số hàm trả về bị bỏ
   - hàm f(dãy[])      tham số mảng: hàm nhận cả một mảng, dài bao nhiêu cũng được; gọi f(a) với a là
@@ -246,9 +275,9 @@ Bảng từ của các gói
 Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu,
 3 = hàm có sẵn của máy chủ (máy chạy bài cung cấp, ví dụ in ra màn hình).
 Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
-tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 62 từ; 12 gói còn lại có 30 từ (chưa có tên cho 32 từ mới của nhánh này: in, dữ_liệu,
+tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 65 từ; 12 gói còn lại có 30 từ (chưa có tên cho 35 từ mới của nhánh này: in, dữ_liệu,
 ghi_chuỗi, ghi_số, mảng, đọc_ô, lưu_ô, lớn_hơn_bằng_không_dấu, dừng, bộ_nhớ, báo_ngoài_mảng, nhập,
-18 từ số thực, độ_dài và báo_không_có_mảng).
+18 từ số thực, độ_dài, báo_không_có_mảng, tham_số_thực, kết_quả_thực và số_thực).
 Gói chưa có tên cho nghĩa nào thì hiện tên trung lập (@3:5, @2:3) và viết bằng tên đó cũng được:
 bài tiếng Anh viết @2:3(x) cho phần_nguyên(x), ra cùng byte với bản vi.
 
@@ -285,6 +314,9 @@ ghi_số                      @3:3                        ghi một số nguyên
 báo_ngoài_mảng              @3:4                        báo chỉ số nằm ngoài mảng (chỉ số, số phần tử) rồi dừng
 nhập                        @3:5                        lấy số nguyên kế tiếp trong dữ liệu nhập, để lại trên ngăn xếp
 biến_thực                   @0:5                        số biến cục bộ kiểu số thực (nhóm biến giữ đúng thứ tự)
+tham_số_thực                @0:6                        tham số số k (đếm từ 0) là số thực; ghi ngay sau dòng hàm
+kết_quả_thực                @0:7                        hàm trả về số thực; ghi ngay sau dòng hàm
+số_thực                     @2:5                        chỉ dùng trong câu: x: số_thực, hàm f(...): số_thực
 nạp_thực                    @68                         f64.const (8 byte; viết 2.5, -0.0, 1e+21, inf, -inf, nan)
 cộng_thực trừ_thực          @160 @161                   f64.add sub
 nhân_thực chia_thực         @162 @163                   f64.mul div

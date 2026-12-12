@@ -137,7 +137,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 62 nghĩa, không trùng", () => bằng(khóaLõi.size, 62) && bằng(LÕI.length, 62));
+  thử("LÕI có đủ 65 nghĩa, không trùng", () => bằng(khóaLõi.size, 65) && bằng(LÕI.length, 65));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@41\n@11", {}), "không biết từ"));
@@ -695,8 +695,8 @@ console.log("16. Số thực (biến_thực = @0:5, nạp_thực = @68, phép s�
   thử("lỗi: thiếu chữ số một bên dấu chấm (3. hay .5)", () => lỗiCâu("biến x = 3.", "Dòng 4: số thực viết đủ chữ số hai bên dấu chấm, ví dụ 3.0 hay 0.5") && lỗiCâu("biến x = .5", "Dòng 4: số thực viết đủ chữ số hai bên dấu chấm"));
   thử("đối của hàm vẫn tách bằng dấu phẩy: g(3, 5) không bị nhầm là số thực", () => bằng(chạyT(biênDịch("hàm h(x, y) { trả_về x * 10 + y }\nhàm f() { trả_về h(3, 5) }", vi).byte, "f", "").kq, 35));
   thử("lỗi: % với số thực", () => lỗiCâu("biến x = 2.5 % 2", "Dòng 4: phép % (chia lấy dư) chỉ dùng cho số nguyên"));
-  thử("lỗi: số thực làm đối của hàm", () => lỗiCâu("biến n = g(1.5)", `Dòng 4: đối 1 của hàm "g" là số thực; hàm bản này chỉ nhận số nguyên (dùng phần_nguyên(...))`));
-  thử("lỗi: hàm trả về số thực", () => lỗiCâu("trả_về 0.5", "hàm bản này chỉ trả về số nguyên; giá trị này là số thực (dùng phần_nguyên(...))"));
+  thử("lỗi: số thực làm đối số nguyên của hàm", () => lỗiCâu("biến n = g(1.5)", `Dòng 4: đối 1 của hàm "g" (tham số "x") là số nguyên, còn giá trị đưa vào là số thực (dùng phần_nguyên(...), hay khai x: số_thực)`));
+  thử("lỗi: hàm trả số nguyên mà trả_về số thực", () => lỗiCâu("trả_về 0.5", `Dòng 4: hàm "f" trả về số nguyên, còn giá trị này là số thực (dùng phần_nguyên(...), hay khai hàm trả số thực: hàm f(...): số_thực)`));
   thử("lỗi: gán số thực vào phần tử mảng, chỉ số là số thực", () => lỗiCâu("m[0] = 1.5", `Dòng 4: mảng "m" chứa số nguyên, không gán số thực được (dùng phần_nguyên(...))`)
     && lỗiCâu("biến n = m[1.0]", `chỉ số của mảng "m" là số thực; chỉ số phải là số nguyên (dùng phần_nguyên(...))`));
   thử("lỗi: điều kiện là số thực (nếu, khi)", () => lỗiCâu("nếu (0.5) { a = 1 }", "Dòng 4: điều kiện là số thực; điều kiện phải là phép so sánh hay số nguyên, ví dụ x > 0.0")
@@ -723,9 +723,9 @@ console.log("16. Số thực (biến_thực = @0:5, nạp_thực = @68, phép s�
     for (const g of [...góiCóSẵn(), "@"]) { const gói = g === "@" ? {} : nạpGói(g), d = đọcNgược(b, gói); if (!giống(ghép(d, gói), b)) return g;
       if (g !== "vi" && !(d.includes("@0:5") && d.includes("@68") && d.includes("@3:6"))) return g + " thiếu @"; }
     return true; });
-  thử("rà soát: hàm nhận hay trả số thực thì báo (bản này chưa đọc)", () => {
-    const b = [...ghép("hàm f 1\nlấy 0\nhết", vi)]; const i = b.findIndex((x, k) => x === 0x60 && b[k + 1] === 1 && b[k + 2] === 0x7F); b[i + 2] = 0x7C;
-    return phảiLỗi(() => tháoĐủ(b), "nhận hay trả kiểu khác số nguyên"); });
+  thử("rà soát: hàm nhận kiểu khác số nguyên, số thực (i64) thì báo (bản này chưa đọc)", () => {
+    const b = [...ghép("hàm f 1\nlấy 0\nhết", vi)]; const i = b.findIndex((x, k) => x === 0x60 && b[k + 1] === 1 && b[k + 2] === 0x7F); b[i + 2] = 0x7E;
+    return phảiLỗi(() => tháoĐủ(b), "nhận hay trả kiểu khác số nguyên, số thực"); });
   thử("rà soát: nan loại riêng thì báo, không đọc sai", () => {
     const b = [...ghép("hàm f 0\nnạp_thực nan\nđổi_nguyên\nhết", vi)]; const i = b.findIndex((x, k) => x === 0x44 && b[k + 7] === 0xf8 && b[k + 8] === 0x7f); b[i + 1] = 1;
     return phảiLỗi(() => đọcNgược(b, vi), "nan loại riêng"); });
@@ -923,6 +923,159 @@ console.log("17. Truyền mảng vào hàm (tham số dãy[], độ_dài = @2:4,
       if (JSON.stringify(kq) !== JSON.stringify(mong)) lỗiĐầu = `${mã}\n→ ${JSON.stringify(kq)} mong ${JSON.stringify(mong)}`;
     }
     thử(`200 bài mảng ngẫu nhiên (${đếmLỗi} bài dừng vì chỉ số ngoài mảng) qua hàm nhận mảng, so với JavaScript`, () => lỗiĐầu === null ? (đếmLỗi > 10 && đếmLỗi < 190 || đếmLỗi) : lỗiĐầu);
+  }
+}
+
+console.log("18. Hàm dùng số thực (x: số_thực, hàm f(...): số_thực; tham_số_thực = @0:6, kết_quả_thực = @0:7, số_thực = @2:5)");
+{
+  const G = require("./ghep.js");
+  const { viếtGiáTrị, đốiSố, SỐ_THỰC, lỗiChạy, tháoĐủ } = G;
+  const crypto = require("crypto");
+  const hợp7 = mã => biênDịch(mã, vi).hợpNgữ, byte7 = mã => biênDịch(mã, vi).byte;
+  // chạy: chữ in ra và kết quả viết như chay.js (số thực có .0, -0.0, nan)
+  const chạy7 = (mã, tên = "f", ...đ) => { let chữ = ""; const b = byte7(mã), h = tháoĐủ(b).hàm.find(x => x.tên === tên);
+    try { const kq = chạy(b, c => { chữ += c; })[tên](...đ); return { chữ, kq: viếtGiáTrị(kq, h.trảThực ? SỐ_THỰC : 0) }; } catch (e) { return { chữ, lỗi: lỗiChạy(e) }; } };
+  const mẫu = fs.readFileSync(path.join(thư, "vi-du/ham-so-thuc.vi.cau"), "utf8");
+
+  thử("vi-du/ham-so-thuc: căn bậc hai, khoảng cách, lũy thừa, đổi độ", () => bằng(chạy7(mẫu, "chính"), { chữ:
+    "Căn bậc hai của 2: 1.414213562373095\nCăn bậc hai của 144: 12.0\nKhoảng cách từ (0, 0) tới (3, 4): 5.0\n1.5 mũ 3: 3.375, 2 mũ 10: 1024.0\n98.6 độ F là 37.0 độ C; 212 độ F là 100.0 độ C\n", kq: "5" }));
+  thử("căn bậc hai trong bài mẫu đúng tới chữ số cuối, cả số rất lớn, rất nhỏ", () => {
+    const f = chạy(byte7(mẫu)).cănBậcHai;
+    return [2, 3, 0.5, 1e-10, 1e12, 1e300, 1e-300, 5e-324, 1.7976931348623157e308].every(x => Math.abs(f(x) - Math.sqrt(x)) <= 2 * Number.EPSILON * Math.sqrt(x))
+      && bằng([f(0), f(-4)], [0, 0]); });
+  thử("gọi bằng số nguyên thì đổi sang số thực; trả_về số nguyên trong hàm số thực cũng vậy", () =>
+    bằng(chạy7("hàm g(x: số_thực): số_thực { trả_về x / 2 }\nhàm h(): số_thực { trả_về 7 }\nhàm f(): số_thực { in(g(7), \" \", h(), \" \", g(-0)) trả_về g(3) + g(0.25) }"),
+      { chữ: "3.5 7.0 0.0\n", kq: "1.625" }));
+  thử("số thực -0.0 qua hàm vẫn là -0.0; số nguyên -0 đổi ra 0.0", () => bằng([chạy7("hàm g(x: số_thực): số_thực { trả_về x }\nhàm f(): số_thực { trả_về g(-0.0) }").kq,
+    chạy7("hàm g(x: số_thực): số_thực { trả_về x }\nhàm f(): số_thực { trả_về g(-0) }").kq], ["-0.0", "0.0"]));
+  thử("hàm số thực chưa trả về gì thì trả 0.0", () => bằng(chạy7("hàm f(): số_thực { biến a = 1 }"), { chữ: "", kq: "0.0" }) && hợp7("hàm f(): số_thực { biến a = 1 }").includes("nạp_thực 0.0"));
+  thử("tham số số thực gán lại được, trộn với tham số số nguyên, kết quả số nguyên", () =>
+    bằng(chạy7("hàm g(a, b: số_thực, c) { b = b * c + a\n trả_về phần_nguyên(b) }\nhàm f() { trả_về g(1, 0.5, 5) + g(0, -2.5, 1) }").kq, "0"));
+  thử("gọi lại chính nó, hai hàm gọi lẫn nhau", () => bằng([
+    chạy7("hàm g(n): số_thực { nếu (n == 0) { trả_về 1 } trả_về n * g(n - 1) }\nhàm f(): số_thực { trả_về g(20) }").kq,
+    chạy7("hàm chẵn(n): số_thực { nếu (n == 0) { trả_về 1.0 } trả_về lẻ(n - 1) }\nhàm lẻ(n): số_thực { nếu (n == 0) { trả_về 0.0 } trả_về chẵn(n - 1) }\nhàm f(): số_thực { trả_về chẵn(10) + lẻ(9) * 10.0 }").kq],
+    ["2432902008176640000.0", "11.0"]));
+  thử("kết quả số thực: so sánh được, in được (tính lần lượt từ trái), phần_nguyên được, gọi làm lệnh thì bỏ", () =>
+    bằng(chạy7("hàm g(): số_thực { in(\"g\") trả_về 2.5 }\nhàm f() { g()\n in(g() * 2, \" \", g() > 2, \" \", phần_nguyên(g()))\n trả_về 7 }"), { chữ: "g\ng\n5.0 g\n1 g\n2\n", kq: "7" }));
+  thử("theo IEEE 754 qua hàm: inf, -inf, nan", () => bằng(chạy7("hàm g(x: số_thực): số_thực { trả_về x / 0.0 }\nhàm f() { in(g(1), \" \", g(-1), \" \", g(0)) }").chữ, "inf -inf nan\n"));
+  thử("kiểu hàm trong mã máy: (f64, i32) -> f64, hàm số nguyên vẫn (i32) -> i32", () => {
+    const b = [...byte7("hàm g(x: số_thực, n): số_thực { trả_về x }\nhàm f(n) { trả_về n }")], s = b.join(",");
+    return s.includes([0x60, 2, 0x7C, 0x7F, 1, 0x7C].join(",")) && s.includes([0x60, 1, 0x7F, 1, 0x7F].join(","))
+      && bằng(tháoĐủ(b).hàm.map(h => [h.tên, h.kiểuTham, h.trảThực]), [["g", [0x7C, 0x7F], true], ["f", [0x7F], false]]); });
+  thử("tầng 3: tham_số_thực, kết_quả_thực ngay sau dòng khai báo hàm", () =>
+    bằng(hợp7("hàm g(a, x: số_thực, y: số_thực): số_thực { biến t = a\n trả_về x * y }").split("\n").slice(0, 6),
+      ["hàm g 3", "  tham_số_thực 1", "  tham_số_thực 2", "  kết_quả_thực", "  biến 1", "  lấy 0"]));
+
+  const lỗi7 = (mã, mẩu) => phảiLỗi(() => hợp7(mã), mẩu);
+  thử("lỗi: đưa số thực cho tham số số nguyên", () => lỗi7("hàm g(n) { trả_về n }\nhàm f() { trả_về g(1.5) }", `Dòng 2: đối 1 của hàm "g" (tham số "n") là số nguyên, còn giá trị đưa vào là số thực (dùng phần_nguyên(...), hay khai n: số_thực)`));
+  thử("lỗi: hàm số nguyên trả_về số thực, kể cả kết quả của hàm số thực", () => lỗi7("hàm g(): số_thực { trả_về 1 }\nhàm f() { trả_về g() }", `Dòng 2: hàm "f" trả về số nguyên, còn giá trị này là số thực (dùng phần_nguyên(...), hay khai hàm trả số thực: hàm f(...): số_thực)`));
+  thử("lỗi: kết quả số thực làm điều kiện, gán vào biến số nguyên, vào mảng", () => lỗi7("hàm g(): số_thực { trả_về 1 }\nhàm f() { nếu (g()) { trả_về 1 } }", "Dòng 2: điều kiện là số thực")
+    && lỗi7("hàm g(): số_thực { trả_về 1 }\nhàm f() { biến n = 0\n n = g() }", `biến "n" là số nguyên, không gán số thực được`)
+    && lỗi7("mảng a[2]\nhàm g(): số_thực { trả_về 1 }\nhàm f() { a[0] = g() }", `mảng "a" chứa số nguyên, không gán số thực được`));
+  thử("lỗi: sau dấu : chỉ có số_thực", () => lỗi7("hàm f(x: số_nguyên) { trả_về 1 }", `Dòng 1: sau dấu ":" của tham số "x" chỉ viết số_thực (số nguyên thì không ghi gì), gặp "số_nguyên"`)
+    && lỗi7("hàm f(x:) { trả_về 1 }", `gặp ")"`) && lỗi7("hàm f(): { trả_về 1 }", `Dòng 1: sau dấu ":" của hàm "f" chỉ viết số_thực (số nguyên thì không ghi gì), gặp "{"`));
+  thử("lỗi: tham số mảng ghi kiểu, biến ghi kiểu", () => lỗi7("hàm f(d[]: số_thực) { trả_về 1 }", "Dòng 1: mảng bản này chỉ chứa số nguyên; tham số mảng viết d[], không ghi kiểu")
+    && lỗi7("hàm f() { biến x: số_thực = 1 }", "Dòng 1: biến mang kiểu của giá trị đầu, không ghi kiểu: viết biến x = 0.0 cho số thực, biến x = 0 cho số nguyên"));
+  thử("lỗi: số_thực đứng ở chỗ khác", () => lỗi7("hàm f() { số_thực }", `Dòng 1: "số_thực" chỉ dùng để khai tham số hay kết quả của hàm là số thực, ví dụ hàm f(x: số_thực): số_thực { ... }`)
+    && lỗi7("hàm f() { biến a = số_thực + 1 }", `"số_thực" chỉ dùng để khai tham số hay kết quả`));
+  thử("lỗi tầng 3: tham_số_thực ngoài khoảng, lặp, sau biến; kết_quả_thực ghi hai lần, kèm số", () => {
+    const L = (s, m) => phảiLỗi(() => ghép(s, vi), m);
+    return L("hàm f 1\ntham_số_thực 1\nlấy 0\nhết", `Dòng 2: hàm "f" có 1 tham số (số thứ tự từ 0 đến 0), không có tham số 1`)
+      && L("hàm f 0\ntham_số_thực 0\nnạp 1\nhết", `Dòng 2: hàm "f" có 0 tham số, không có tham số 0`)
+      && L("hàm f 1\ntham_số_thực 0\ntham_số_thực 0\nnạp 1\nhết", "Dòng 3: tham số 0 đã ghi là số thực rồi")
+      && L("hàm f 1\nbiến 1\ntham_số_thực 0\nnạp 1\nhết", `Dòng 3: "tham_số_thực" ghi ngay sau dòng khai báo hàm, trước biến và lệnh`)
+      && L("hàm f 1\nnạp 1\nkết_quả_thực\nhết", `Dòng 3: "kết_quả_thực" ghi ngay sau dòng khai báo hàm`)
+      && L("hàm f 1\nkết_quả_thực\nkết_quả_thực\nnạp_thực 1.0\nhết", `Dòng 3: "kết_quả_thực" chỉ ghi một lần cho mỗi hàm`)
+      && L("hàm f 1\nkết_quả_thực 1\nhết", `Dòng 2: "kết_quả_thực" không cần số đi kèm`)
+      && L("hàm f 1\ntham_số_thực\nhết", `Dòng 2: "tham_số_thực" cần 1 số (số thứ tự tham số, đếm từ 0)`); });
+  thử("tầng 3 viết tay: thứ tự hai chỉ thị tùy ý, ra cùng byte, chạy đúng", () =>
+    giống(ghép("hàm f 2\nkết_quả_thực\ntham_số_thực 1\nlấy 1\nhết", vi), ghép("hàm f 2\ntham_số_thực 1\nkết_quả_thực\nlấy 1\nhết", vi))
+      && bằng(chạy(ghép("hàm f 2\nkết_quả_thực\ntham_số_thực 1\nlấy 1\nhết", vi)).f(1, 2.5), 2.5));
+
+  thử("tầng 3: đọc ngược qua 13 tiếng và @ rồi ghép lại ra đúng byte (gói khác hiện @0:6, @0:7)", () => {
+    const b = byte7(mẫu);
+    for (const g of [...góiCóSẵn(), "@"]) { const gói = g === "@" ? {} : nạpGói(g), d = đọcNgược(b, gói); if (!giống(ghép(d, gói), b)) return g;
+      if (g !== "vi" && !(d.includes("@0:6 0") && /\n  @0:7\n/.test(d))) return g + " thiếu @0:6 / @0:7"; }
+    return đọcNgược(b, vi).includes("\n  tham_số_thực 0\n  kết_quả_thực\n"); });
+  thử("bài tiếng Anh viết x: @2:5 và ): @2:5 ra cùng byte với bản vi", () => {
+    const en = nạpGói("en"), w = (l, m) => G.từCủa(en, l, m);
+    const mãEn = `${w(0, 1)} g(x: @2:5, n): @2:5 { ${w(1, 15)} x * n }`;
+    return giống(biênDịch(mãEn, en).byte, byte7("hàm g(x: số_thực, n): số_thực { trả_về x * n }")) && bằng(chạy(biênDịch(mãEn, en).byte).g(1.5, 3), 4.5); });
+  thử("bài cũ: byte y như trước (giai thừa, in ra, chào, mảng, nhập, số thực, truyền mảng)", () => {
+    const băm = f => crypto.createHash("sha1").update(byte7(fs.readFileSync(path.join(thư, "vi-du", f), "utf8"))).digest("hex");
+    return bằng(["giai-thua-fib.vi.cau", "in-ra.vi.cau", "chao.vi.cau", "mang.vi.cau", "nhap.vi.cau", "so-thuc.vi.cau", "truyen-mang.vi.cau"].map(băm),
+      ["740806774719ca0c348df181ed32a1803ef0d64f", "e9e7a20a19e8b0197245b19c02c7ba7da3da5437", "46f0662000a396d9938ecf1e7e54ccfe5b7ef6f5", "b48807438efcd558b954b8abe0f469d78f693e0e", "2f4963ed7bed55a22d14035e83976acb913c2e5e", "1908ca3352d5a7d5d05367c36cd6167021e215b5", "90e333274b4b87c528bd335d4561b87ff55ba014"]); });
+
+  thử("đối từ ngoài: số thực viết bằng dấu chấm, số nguyên cũng được; sai thì báo kèm cách sửa", () =>
+    bằng(đốiSố(["1.5", "2", "-0.0", "7"], 4, "g", [SỐ_THỰC, SỐ_THỰC, SỐ_THỰC]).map(x => Object.is(x, -0) ? "-0" : x), [1.5, 2, "-0", 7])
+      && phảiLỗi(() => đốiSố(["2,5"], 1, "g", [SỐ_THỰC]), `Đối 1 của "g" là "2,5": số thực viết bằng dấu chấm, viết 2.5`)
+      && phảiLỗi(() => đốiSố(["abc"], 1, "g", [SỐ_THỰC]), `Đối 1 của "g" là "abc", cần số thực viết bằng dấu chấm, ví dụ 2.5 hay -0.25`)
+      && phảiLỗi(() => đốiSố(["1" + "0".repeat(400)], 1, "g", [SỐ_THỰC]), `số thực quá lớn, vượt f64`)
+      && phảiLỗi(() => đốiSố(["1.5"], 1, "g"), "cần số nguyên"));
+  thử("viết giá trị: số thực có .0, -0.0, inf, nan; số nguyên như thường", () =>
+    bằng([viếtGiáTrị(3, SỐ_THỰC), viếtGiáTrị(-0, SỐ_THỰC), viếtGiáTrị(1 / 0, SỐ_THỰC), viếtGiáTrị(NaN, SỐ_THỰC), viếtGiáTrị(3, 0x7F)], ["3.0", "-0.0", "inf", "nan", "3"]));
+  thử("chay.js: đối số thực, kết quả số thực, đối viết sai thì báo", () => {
+    let lỗi = ""; try { execFileSync(process.execPath, ["chay.js", "vi-du/ham-so-thuc.vi.cau", "khoảngCách", "1,5", "2", "3", "4"], { cwd: thư, encoding: "utf8", stdio: "pipe" }); } catch (e) { lỗi = e.stderr.trim(); }
+    return bằng(node("chay.js", "vi-du/ham-so-thuc.vi.cau", "khoảngCách", "1.5", "2", "4.5", "6"), "khoảngCách(1.5, 2.0, 4.5, 6.0) = 5.0\n")
+      && bằng(node("chay.js", "vi-du/ham-so-thuc.vi.cau", "lũyThừa", "2", "10"), "lũyThừa(2.0, 10) = 1024.0\n")
+      && node("chay.js", "vi-du/ham-so-thuc.vi.cau", "chính").endsWith("chính() = 5\n")
+      && bằng(lỗi, `Lỗi: Đối 1 của "khoảngCách" là "1,5": số thực viết bằng dấu chấm, viết 1.5`); });
+
+  {
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
+    const mãW = mãWorkerTrang(html);
+    const w = (byte, h, a) => { const hộp = { WebAssembly, String, TextDecoder, Uint8Array, Error }; require("vm").runInNewContext(mãW, hộp); let kq; hộp.postMessage = d => kq = d; hộp.onmessage({ data: { b: byte, h, a, v: "" } }); return kq; };
+    thử("trang chạy thử: Worker nhận đối số thực, trả số thực (giữ -0.0, nan)", () => {
+      const b = byte7("hàm g(x: số_thực, y: số_thực): số_thực { trả_về x / y }");
+      return Object.is(w(b, "g", [1, -1 / 0]).ok, -0) && Number.isNaN(w(b, "g", [0, 0]).ok) && bằng(w(byte7(mẫu), "khoảngCách", [1.5, 2, 4.5, 6]).ok, 5); });
+    thử("trang chạy thử: bài mẫu hàm số thực đổi qua 13 tiếng rồi về vi, chạy ra cùng chữ", () => {
+      const hộp = { TextEncoder, TextDecoder, WebAssembly };
+      require("vm").runInNewContext(html.split("<script>")[1].split("</script>")[0] + "\nthis.mod = mod;", hộp);
+      const GT = hộp.mod["./ghep.js"], C = hộp.mod["./cau.js"];
+      const đoạn = html.slice(html.indexOf("const TIẾNG = "), html.indexOf("\nconst MẪU"));
+      const { đổiTiếng } = new Function("G", đoạn + "\nreturn { đổiTiếng };")(GT);
+      const [, mẫuT] = html.match(/tên: "Hàm dùng số thực"[^`]*?mã:\s*`([^`]*)`/);
+      const kq = GT.chạy(C.biênDịch(mẫuT, vi).byte).khoảngCách(1.5, 2, 4.5, 6);
+      for (const m of ["en", "zh", "ar", "hi", "ru", "ja", "ko", "id", "pt", "fr", "de", "es", "@"]) {
+        const sang = đổiTiếng(mẫuT, "vi", m), về = đổiTiếng(sang, m, "vi"), gói = m === "@" ? {} : GT.nạpGói(m);
+        if (về !== mẫuT || !sang.includes(": @2:5") || GT.chạy(C.biênDịch(sang, gói).byte).khoảngCách(1.5, 2, 4.5, 6) !== kq) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
+      }
+      return bằng(kq, 5);
+    });
+  }
+
+  // Ngẫu nhiên: hàm f(x: số_thực, n): số_thực gọi g(a: số_thực, b): số_thực, biểu thức trộn số nguyên, số thực; so từng bit với JavaScript
+  { let h = 20261207 >>> 0; const r = k => (h = (Math.imul(h, 1664525) + 1013904223) >>> 0) % k;
+    const THỰC_VIẾT = ["0.5", "2.0", "-1.25", "0.0", "-0.0", "3.75", "1000000.5"], NGUYÊN_VIẾT = ["0", "1", "-3", "7", "2147483647", "-2147483648", "-0"];
+    const g = (a, b) => a * b - 0.5;                 // hàm g(a: số_thực, b): số_thực { trả_về a * b - 0.5 }
+    const sinhBT = (sâu, chỉNguyên) => {           // trả [chữ, kiểu, hàm tính(x, n)]
+      const k = sâu <= 0 ? r(4) : r(chỉNguyên ? 6 : 9);
+      if (k === 0) { const s = NGUYÊN_VIẾT[r(NGUYÊN_VIẾT.length)]; const v = Number(s) | 0; return [s, "n", () => v]; }
+      if (k === 1) return ["n", "n", (x, n) => n];
+      if (k === 2 && !chỉNguyên) { const s = THỰC_VIẾT[r(THỰC_VIẾT.length)]; const v = Number(s); return [s, "t", () => v]; }
+      if (k === 3 && !chỉNguyên) return ["x", "t", x => x];
+      if (k <= 3) return ["n", "n", (x, n) => n];
+      if (k === 4 || k === 5 || k >= 8) {
+        const [a, ka, fa] = sinhBT(sâu - 1, chỉNguyên), [b, kb, fb] = sinhBT(sâu - 1, chỉNguyên);
+        const ops = ka === "t" || kb === "t" ? ["+", "-", "*", "/"] : ["+", "-", "*"], op = ops[r(ops.length)];
+        if (ka === "t" || kb === "t") return [`(${a} ${op} ${b})`, "t", (x, n) => { const u = fa(x, n), v = fb(x, n); return op === "+" ? u + v : op === "-" ? u - v : op === "*" ? u * v : u / v; }];
+        return [`(${a} ${op} ${b})`, "n", (x, n) => { const u = fa(x, n), v = fb(x, n); return op === "+" ? (u + v) | 0 : op === "-" ? (u - v) | 0 : Math.imul(u, v); }];
+      }
+      if (k === 6) { const [a, ka, fa] = sinhBT(sâu - 1, chỉNguyên); return [`-(${a})`, ka, ka === "t" ? (x, n) => -fa(x, n) : (x, n) => (0 - fa(x, n)) | 0]; }
+      const [a, , fa] = sinhBT(sâu - 1, false), [b, , fb] = sinhBT(sâu - 1, true);   // k === 7: gọi g, đối thứ hai là số nguyên
+      return [`g(${a}, ${b})`, "t", (x, n) => g(fa(x, n), fb(x, n))];
+    };
+    let lỗiĐầu = null, đếmThực = 0;
+    for (let lần = 0; lần < 300 && !lỗiĐầu; lần++) {
+      const [chữ, k, tính] = sinhBT(4, false); if (k === "t") đếmThực++;
+      const mã = `hàm g(a: số_thực, b): số_thực { trả_về a * b - 0.5 }\nhàm f(x: số_thực, n): số_thực { trả_về ${chữ} }`;
+      let f; try { f = chạy(byte7(mã)).f; } catch (e) { lỗiĐầu = `${mã}\n→ ${e.message}`; break; }
+      for (const [x, n] of [[1.5, 3], [-0.0, -7], [1e300, 2147483647], [NaN, 0], [0.1, -2147483648]]) {
+        const a = f(x, n), b = tính(x, n);
+        if (!Object.is(a, b)) { lỗiĐầu = `${mã}\nf(${x}, ${n}) = ${a}, JavaScript ra ${b}`; break; }
+      }
+    }
+    thử(`300 hàm số thực ngẫu nhiên (${đếmThực} biểu thức ra số thực, còn lại số nguyên đổi khi trả về), so từng bit với JavaScript`, () => lỗiĐầu === null ? (đếmThực > 100 && đếmThực < 300 || đếmThực) : lỗiĐầu);
   }
 }
 

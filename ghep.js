@@ -4,7 +4,10 @@
 //                          mã 5 = thêm một nhóm biến cục bộ số thực (f64). Các nhóm xếp theo thứ tự viết, số thứ tự biến
 //                          đếm tiếp sau tham số: "biến 2 / biến_thực 1" là biến 2, 3 số nguyên rồi biến 4 số thực (khi có 2 tham số);
 //                          mã 3 = một đoạn dữ liệu: chuỗi trong ngoặc kép, đặt nối tiếp vào bộ nhớ từ vị trí 0;
-//                          mã 4 = cỡ bộ nhớ tính bằng trang 64 KiB, 0..256; không ghi thì vừa đủ cho dữ liệu, ít nhất 1 trang)
+//                          mã 4 = cỡ bộ nhớ tính bằng trang 64 KiB, 0..256; không ghi thì vừa đủ cho dữ liệu, ít nhất 1 trang;
+//                          mã 6 = tham số số k (đếm từ 0) của hàm là số thực (f64); mã 7 = hàm trả về số thực (f64).
+//                          Hai chỉ thị này ghi ngay sau dòng khai báo hàm, trước biến và lệnh; không ghi thì tham số
+//                          và kết quả là số nguyên (i32), như mọi bài trước đó)
 //   lệnh đọc ô / lưu ô (i32.load 40 / i32.store 54) đọc, ghi 4 byte; số đi kèm là độ lệch cộng vào địa chỉ;
 //            canh lề luôn là 4 byte (byte canh = 2), nên tầng 3 không cần ghi
 //   loại 1 = lệnh máy    (mã là byte thật, hoặc một dãy byte như [4, 127])
@@ -34,11 +37,12 @@
 //   @97 @98 @99 @100 @101 @102 = so sánh == != < > <= >=   @156 = làm tròn xuống   @183 = đổi số nguyên sang số thực
 //   @170 = đổi số thực sang số nguyên (bỏ phần lẻ)   @3:6 = ghi số thực   @2:3 = phần nguyên (chỉ trong câu)
 //   Truyền mảng: @2:4 = độ dài mảng (chỉ trong câu)   @3:7 = báo không có mảng
+//   Hàm dùng số thực: @0:6 = tham số số thực   @0:7 = kết quả số thực   @2:5 = chữ số_thực trong câu (x: số_thực)
 const fs = require("fs");
 
 // [loại, mã, số toán hạng] của mọi nghĩa ngôn ngữ biết
 const LÕI = [
-  [0, 1, 0], [0, 2, 0], [0, 3, 0], [0, 4, 0], [0, 5, 0],
+  [0, 1, 0], [0, 2, 0], [0, 3, 0], [0, 4, 0], [0, 5, 0], [0, 6, 1], [0, 7, 0],
   [1, 32, 1], [1, 33, 1], [1, 34, 1], [1, 65, 1],
   [1, 106, 0], [1, 107, 0], [1, 108, 0], [1, 109, 0], [1, 111, 0],
   [1, 74, 0], [1, 72, 0], [1, 70, 0], [1, 71, 0], [1, 78, 0], [1, 76, 0], [1, 69, 0],
@@ -48,7 +52,7 @@ const LÕI = [
   [1, 68, 1], [1, 160, 0], [1, 161, 0], [1, 162, 0], [1, 163, 0], [1, 154, 0],
   [1, 97, 0], [1, 98, 0], [1, 99, 0], [1, 100, 0], [1, 101, 0], [1, 102, 0],
   [1, 156, 0], [1, 183, 0], [1, 170, 0],
-  [2, 1, 0], [2, 2, 0], [2, 3, 0], [2, 4, 0],
+  [2, 1, 0], [2, 2, 0], [2, 3, 0], [2, 4, 0], [2, 5, 0],
   [3, 1, 0], [3, 2, 0], [3, 3, 0], [3, 4, 0], [3, 5, 0], [3, 6, 0], [3, 7, 0],
 ];
 const SỐ_NGUYÊN = 0x7F, SỐ_THỰC = 0x7C;              // kiểu i32, f64 trong mã máy
@@ -208,7 +212,8 @@ function ghép(vănBản, gói) {
     if (loại === 0 && mã === 1) {
       if (đối.length !== 2) throw new Error(`${chỗ}: "${từ[0]}" cần tên hàm và số tham số`);
       if (đối[0][0] === "@") throw new Error(`${chỗ}: tên hàm không được bắt đầu bằng @ (dành cho tên trung lập)`);
-      hàm = { tên: đối[0], thamSố: sốNguyên(đối[1], chỗ), nhómBiến: [], thân: [] };
+      hàm = { tên: đối[0], thamSố: sốNguyên(đối[1], chỗ), nhómBiến: [], thân: [], trảThực: false };
+      hàm.kiểuTham = Array(hàm.thamSố).fill(SỐ_NGUYÊN);
       dsHàm.push(hàm); return;
     }
     if (loại === 0 && mã === 4) {                   // cỡ bộ nhớ, ghi một lần, ở đâu cũng được
@@ -219,6 +224,19 @@ function ghép(vănBản, gói) {
       return;
     }
     if (!hàm) throw new Error(`${chỗ}: phải khai báo hàm trước "${từ[0]}"`);
+    if (loại === 0 && (mã === 6 || mã === 7)) {     // kiểu tham số, kiểu kết quả: chỉ ngay sau dòng khai báo hàm
+      if (hàm.nhómBiến.length || hàm.thân.length) throw new Error(`${chỗ}: "${từ[0]}" ghi ngay sau dòng khai báo hàm, trước biến và lệnh`);
+      if (mã === 7) {
+        if (đối.length) throw new Error(`${chỗ}: "${từ[0]}" không cần số đi kèm`);
+        if (hàm.trảThực) throw new Error(`${chỗ}: "${từ[0]}" chỉ ghi một lần cho mỗi hàm`);
+        hàm.trảThực = true; return;
+      }
+      if (đối.length !== 1) throw new Error(`${chỗ}: "${từ[0]}" cần 1 số (số thứ tự tham số, đếm từ 0)`);
+      const k = sốNguyên(đối[0], chỗ);
+      if (k >= hàm.thamSố) throw new Error(`${chỗ}: hàm "${hàm.tên}" có ${hàm.thamSố} tham số${hàm.thamSố ? ` (số thứ tự từ 0 đến ${hàm.thamSố - 1})` : ""}, không có tham số ${k}`);
+      if (hàm.kiểuTham[k] === SỐ_THỰC) throw new Error(`${chỗ}: tham số ${k} đã ghi là số thực rồi`);
+      hàm.kiểuTham[k] = SỐ_THỰC; return;
+    }
     if (loại === 0 && (mã === 2 || mã === 5)) {     // một nhóm biến cục bộ, xếp tiếp sau các nhóm trước
       if (đối.length !== 1) throw new Error(`${chỗ}: "${từ[0]}" cần 1 số (số biến cục bộ)`);
       hàm.nhómBiến.push([sốNguyên(đối[0], chỗ), mã === 2 ? SỐ_NGUYÊN : SỐ_THỰC]); return;
@@ -262,7 +280,7 @@ function ghép(vănBản, gói) {
   return new Uint8Array([
     0x00,0x61,0x73,0x6D, 0x01,0x00,0x00,0x00,                                       // mở đầu + phiên bản
     ...đoạn(1, vec([                                                                // kiểu: hàm của bài, rồi hàm nhập
-      ...dsHàm.map(h => [0x60, ...uleb(h.thamSố), ...Array(h.thamSố).fill(0x7F), 1, 0x7F]),
+      ...dsHàm.map(h => [0x60, ...uleb(h.thamSố), ...h.kiểuTham, 1, h.trảThực ? SỐ_THỰC : SỐ_NGUYÊN]),
       ...sẵn.map(m => [0x60, ...vec(kiểuThamSốSẵn(m)), ...(HÀM_SẴN[m].trả ? [1, 0x7F] : [0])]),
     ])),
     ...(sốNhập ? đoạn(2, vec(sẵn.map((m, k) => [...tên(MÔ_ĐUN_SẴN), ...tên(tênNhập(m)), 0, ...uleb(dsHàm.length + k)]))) : []), // nhập
@@ -302,9 +320,10 @@ function tháoĐủ(byte) {
         if (b[i++] !== 0x0B || vt !== dữLiệu.length) throw new Error("Bản này chỉ đọc dữ liệu đặt liền nhau từ vị trí 0");
         [d, i] = đọcUleb(b, i); dữLiệu.push(...b.slice(i, i + d)); i += d;
       }
-      else if (id === 1) {                           // kiểu hàm: chỉ đọc hàm nhận và trả số nguyên (i32)
+      else if (id === 1) {                           // kiểu hàm: hàm của bài nhận số nguyên / số thực, trả đúng một số
         i++; let p, r; [p, i] = đọcUleb(b, i); const tham = b.slice(i, i + p); i += p; [r, i] = đọcUleb(b, i); const trả = b.slice(i, i + r); i += r;
-        kiểu.push({ p, nguyên: tham.every(x => x === 0x7F) && r === 1 && trả[0] === 0x7F, tham, trả });
+        const sốĐọcĐược = x => x === SỐ_NGUYÊN || x === SỐ_THỰC;
+        kiểu.push({ p, đọcĐược: tham.every(sốĐọcĐược) && r === 1 && sốĐọcĐược(trả[0]), tham, trả });
       }
       else if (id === 3) { let t; [t, i] = đọcUleb(b, i); kiểuHàm.push(t); }
       else if (id === 7) {
@@ -328,8 +347,8 @@ function tháoĐủ(byte) {
   const sốNhập = nhập.length;
   return { nhập, dữLiệu, trang, hàm: các.map((h, k) => {
     const tên = tênHàm[sốNhập + k] ?? `hàm${k}`, kh = kiểu[kiểuHàm[k]];
-    if (!kh.nguyên) throw new Error(`Hàm "${tên}" nhận hay trả kiểu khác số nguyên; bản này chỉ đọc hàm nhận và trả số nguyên`);
-    return { tên, thamSố: kh.p, ...h };
+    if (!kh.đọcĐược) throw new Error(`Hàm "${tên}" nhận hay trả kiểu khác số nguyên, số thực (hoặc không trả đúng một số); bản này chưa đọc`);
+    return { tên, thamSố: kh.p, kiểuTham: [...kh.tham], trảThực: kh.trả[0] === SỐ_THỰC, ...h };
   }) };
 }
 const tháo = byte => tháoĐủ(byte).hàm;
@@ -343,6 +362,8 @@ function đọcNgược(byte, gói) {
   const cắt = new Set([0, dữLiệu.length]);           // chỗ cắt dữ liệu: đầu/cuối mỗi chuỗi mà mã dùng (nạp vị trí, nạp độ dài, ghi chuỗi)
   for (const h of dsHàm) {
     sauDữLiệu.push(`${từCủa(gói, 0, 1)} ${h.tên} ${h.thamSố}`);
+    h.kiểuTham.forEach((k, n) => { if (k === SỐ_THỰC) sauDữLiệu.push(`  ${từCủa(gói, 0, 6)} ${n}`); });
+    if (h.trảThực) sauDữLiệu.push(`  ${từCủa(gói, 0, 7)}`);
     for (const [n, k] of h.nhómBiến) sauDữLiệu.push(`  ${từCủa(gói, 0, k === SỐ_NGUYÊN ? 2 : 5)} ${n}`);
     const b = h.lệnh, vừaNạp = []; let i = 0, thụt = 1;
     while (i < b.length) {
@@ -398,15 +419,26 @@ function đọcMãMáy(chữ) {
 }
 
 // Đối số khi chạy: phải là số nguyên i32, đủ số lượng
-function đốiSố(dsChữ, cần, tênHàm) {
+// Đối đưa từ ngoài (chay.js, trang chạy thử). kiểu[k] === SỐ_THỰC: đối k là số thực, viết như trong câu (2.5, -0.25,
+// hoặc số nguyên như 3); còn lại là số nguyên.
+function đốiSố(dsChữ, cần, tênHàm, kiểu = []) {
   if (dsChữ.length !== cần) throw new Error(`Hàm "${tênHàm}" cần ${cần} đối, đưa ${dsChữ.length}`);
   return dsChữ.map((x, k) => {
     const c = String(x).trim();
+    if (kiểu[k] === SỐ_THỰC) {
+      if (/^-?\d+,\d+$/.test(c)) throw new Error(`Đối ${k + 1} của "${tênHàm}" là "${c}": số thực viết bằng dấu chấm, viết ${c.replace(",", ".")}`);
+      if (!/^-?\d+(\.\d+)?$/.test(c)) throw new Error(`Đối ${k + 1} của "${tênHàm}" là "${c}", cần số thực viết bằng dấu chấm, ví dụ 2.5 hay -0.25`);
+      if (!Number.isFinite(Number(c))) throw new Error(`Đối ${k + 1} của "${tênHàm}" là số thực quá lớn, vượt f64`);
+      return Number(c);
+    }
     if (!/^-?\d+$/.test(c) || Number(c) < -2147483648 || Number(c) > 2147483647)
       throw new Error(`Đối ${k + 1} của "${tênHàm}" là "${c}", cần số nguyên từ -2147483648 đến 2147483647`);
     return Number(c);
   });
 }
+
+// Viết một giá trị để người đọc: số thực theo cách ngắn nhất có .0 (3.0, -0.0, inf, nan), số nguyên như thường
+const viếtGiáTrị = (x, kiểu) => kiểu === SỐ_THỰC ? viếtSốThực(x) : String(x);
 
 // Lỗi lúc chạy (bẫy của WebAssembly) nói bằng lời thường
 function lỗiChạy(e) {
@@ -464,4 +496,4 @@ function chạy(byte, ghiRa = ghiMặcĐịnh, nguồnNhập = "") {
 }
 const giống = (a, b) => a.length === b.length && [...a].every((x, i) => x === b[i]);
 
-module.exports = { viếtSốThực, byteSốThực, chữSốThực, SỐ_NGUYÊN, SỐ_THỰC, tạoNhập, lờiHếtNhập, lờiSốNhậpSai, lờiNgoàiMảng, lờiKhôngCóMảng, TRANG, TRANG_TỐI_ĐA, đốiSố, lỗiChạy, LÕI, HÀM_SẴN, tháoĐủ, đọcChuỗi, viếtChuỗi, tra, tênTrungLập, ghép, nạpGói, góiCóSẵn, tháo, đọcNgược, đổiVỏ, đọcMãMáy, bit, từCủa, uleb, sleb, đọcUleb, đọcSleb, hex, chạy, giống, chuẩn };
+module.exports = { viếtGiáTrị, viếtSốThực, byteSốThực, chữSốThực, SỐ_NGUYÊN, SỐ_THỰC, tạoNhập, lờiHếtNhập, lờiSốNhậpSai, lờiNgoàiMảng, lờiKhôngCóMảng, TRANG, TRANG_TỐI_ĐA, đốiSố, lỗiChạy, LÕI, HÀM_SẴN, tháoĐủ, đọcChuỗi, viếtChuỗi, tra, tênTrungLập, ghép, nạpGói, góiCóSẵn, tháo, đọcNgược, đổiVỏ, đọcMãMáy, bit, từCủa, uleb, sleb, đọcUleb, đọcSleb, hex, chạy, giống, chuẩn };

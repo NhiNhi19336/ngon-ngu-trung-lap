@@ -145,7 +145,7 @@ const TIẾNG = [["en","English"],["vi","Tiếng Việt"],["zh","中文"],["ar",
   ["ko","한국어"],["id","Bahasa Indonesia"],["pt","Português (Brasil)"],["fr","Français"],["de","Deutsch"],["es","Español"]];
 const gói = Object.fromEntries(TIẾNG.map(([m]) => [m, G.nạpGói(m)]));
 gói["@"] = {};   // không tiếng nào: mọi nghĩa hiện bằng số lệnh (@33, @4.127 ...)
-const VAI = { hàm:[0,1], biến:[0,2], nếu:[1,[4,127]], không_thì:[1,5], trả_về:[1,15], khi:[2,1], in:[3,1], mảng:[2,2], nhập:[3,5], phần_nguyên:[2,3], độ_dài:[2,4] };
+const VAI = { hàm:[0,1], biến:[0,2], nếu:[1,[4,127]], không_thì:[1,5], trả_về:[1,15], khi:[2,1], in:[3,1], mảng:[2,2], nhập:[3,5], phần_nguyên:[2,3], độ_dài:[2,4], số_thực:[2,5] };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const vaiCủa = (g, w) => { const m = G.tra(gói[g], w); if (!m) return null; for (const [v, [l, x]] of Object.entries(VAI)) if (m[0] === l && same(m[1], x)) return v; return null; };
 const từVai = (g, v) => G.từCủa(gói[g], ...VAI[v]);
@@ -281,6 +281,50 @@ hàm chính() {
   in("Tuổi: ", tuổi[0], " ", tuổi[1], " ", tuổi[2])
   trả_về độ_dài(điểm) + độ_dài(tuổi)
 }` },
+  { tên: "Hàm dùng số thực", chạy: ["khoảngCách", [1.5, 2, 4.5, 6]], mã:
+`// ": số_thực" sau tham số: tham số là số thực; sau ngoặc đóng: hàm trả về số thực. Không ghi gì là số nguyên
+// gọi bằng số nguyên thì số nguyên được đổi sang số thực: khoảngCách(0, 0, 3, 4)
+// Căn bậc hai theo cách của Newton: đoán g, rồi thay g bằng trung bình của g và x / g, tới khi g không đổi nữa
+// (sai lệch nhiều nhất ở chữ số cuối; 1100 lần là đủ cho mọi số thực, kể cả rất lớn hay rất nhỏ).
+hàm cănBậcHai(x: số_thực): số_thực {
+  nếu (x <= 0.0) { trả_về 0 }
+  biến g = x
+  biến lần = 0
+  khi (lần < 1100) {
+    biến mới = (g + x / g) / 2.0
+    nếu (mới == g) { lần = 1100 }
+    g = mới
+    lần = lần + 1
+  }
+  trả_về g
+}
+
+// Khoảng cách giữa hai điểm (x1, y1) và (x2, y2) trên mặt phẳng
+hàm khoảngCách(x1: số_thực, y1: số_thực, x2: số_thực, y2: số_thực): số_thực {
+  biến dx = x2 - x1
+  biến dy = y2 - y1
+  trả_về cănBậcHai(dx * dx + dy * dy)
+}
+
+// x mũ n (n là số nguyên, không âm), gọi lại chính nó
+hàm lũyThừa(x: số_thực, n): số_thực {
+  nếu (n <= 0) { trả_về 1 }
+  trả_về x * lũyThừa(x, n - 1)
+}
+
+// Đổi độ F sang độ C
+hàm độC(độF: số_thực): số_thực {
+  trả_về (độF - 32) * 5 / 9.0
+}
+
+hàm chính() {
+  in("Căn bậc hai của 2: ", cănBậcHai(2))
+  in("Căn bậc hai của 144: ", cănBậcHai(144))
+  in("Khoảng cách từ (0, 0) tới (3, 4): ", khoảngCách(0, 0, 3, 4))
+  in("1.5 mũ 3: ", lũyThừa(1.5, 3), ", 2 mũ 10: ", lũyThừa(2, 10))
+  in("98.6 độ F là ", độC(98.6), " độ C; 212 độ F là ", độC(212), " độ C")
+  trả_về phần_nguyên(khoảngCách(1, 1, 4, 5))
+}` },
   { tên: "Nếu / không_thì", chạy: ["phânLoại", [-7]], mã:
 `hàm phânLoại(x) {
   nếu (x < 0) { trả_về -1 }
@@ -331,8 +375,9 @@ function đặtTiếng(t) {
 
 function hiệnĐối(tênHàm, mặcĐịnh = []) {
   const h = dsHàm.find(x => x.tên === tênHàm); if (!h) { $("đối").innerHTML = ""; return; }
+  // tham số số thực: ô nhận số có phần lẻ (step any); số nguyên: step 1
   $("đối").innerHTML = Array.from({ length: h.thamSố }, (_, i) =>
-    `<label for="đ${i}">đối ${i + 1}</label><input id="đ${i}" type="number" step="1" value="${mặcĐịnh[i] ?? 10}">`).join("");
+    `<label for="đ${i}">đối ${i + 1}${h.kiểuTham[i] === G.SỐ_THỰC ? " (số thực)" : ""}</label><input id="đ${i}" type="number" step="${h.kiểuTham[i] === G.SỐ_THỰC ? "any" : "1"}" value="${mặcĐịnh[i] ?? 10}">`).join("");
 }
 
 function dịchLại(chọn) {
@@ -391,13 +436,16 @@ function chạy() {
   const h = $("hàm").value, số = ++lầnChạy;
   const kq = $("kq"); let w, a;
   const hiện = (to, nhỏ) => { if (số !== lầnChạy) return; kq.innerHTML = `${esc(to)}<small>${esc(nhỏ)}</small>`; kq.classList.remove("mới"); void kq.offsetWidth; kq.classList.add("mới"); };
-  try { a = G.đốiSố(giữĐối(), (dsHàm.find(x => x.tên === h) || { thamSố: 0 }).thamSố, h); } catch (e) { hiện("Lỗi", e.message); return; }
+  const hh = dsHàm.find(x => x.tên === h) || { thamSố: 0, kiểuTham: [], trảThực: false };
+  // số thực viết như chay.js: 3.0, -0.0, inf, nan
+  const viếtKq = x => G.viếtGiáTrị(x, hh.trảThực ? G.SỐ_THỰC : 0), gọiChữ = () => `${h}(${a.map((x, k) => G.viếtGiáTrị(x, hh.kiểuTham[k])).join(", ")})`;
+  try { a = G.đốiSố(giữĐối(), hh.thamSố, h, hh.kiểuTham); } catch (e) { hiện("Lỗi", e.message); return; }
   try { w = new Worker(urlWorker); } catch {
     let chữ = "", đếm = 0; const gom = s => { đếm += s.length; if (chữ.length < GIỮ_CHỮ) chữ += s; };
-    try { hiện(G.chạy(byte, gom, $("nhập").value)[h](...a), `${h}(${a.join(", ")})` + dòngIn(chữ, đếm)); } catch (e) { hiện("Lỗi khi chạy", G.lỗiChạy(e) + dòngIn(chữ, đếm)); } return; }
+    try { hiện(viếtKq(G.chạy(byte, gom, $("nhập").value)[h](...a)), gọiChữ() + dòngIn(chữ, đếm)); } catch (e) { hiện("Lỗi khi chạy", G.lỗiChạy(e) + dòngIn(chữ, đếm)); } return; }
   const hẹn = setTimeout(() => { w.terminate(); hiện("Quá 2 giây", "có thể vòng khi không bao giờ dừng"); }, 2000);
   w.onmessage = e => { clearTimeout(hẹn); w.terminate();
-    if ("ok" in e.data) hiện(e.data.ok, `${h}(${a.join(", ")})` + dòngIn(e.data.chữ, e.data.đếm));
+    if ("ok" in e.data) hiện(viếtKq(e.data.ok), gọiChữ() + dòngIn(e.data.chữ, e.data.đếm));
     else hiện("Lỗi khi chạy", G.lỗiChạy(e.data.lỗi) + dòngIn(e.data.chữ, e.data.đếm)); };
   w.postMessage({ b: byte, h, a, v: $("nhập").value });
 }

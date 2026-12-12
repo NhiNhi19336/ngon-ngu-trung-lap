@@ -28,7 +28,7 @@ function khúcĐầuVào() {
     }
   };
 }
-const { đốiSố, lỗiChạy, ghép, nạpGói, góiCóSẵn, đọcNgược, đọcMãMáy, tháo, hex, bit, chạy, chuẩn, tra } = require("./ghep.js");
+const { đốiSố, viếtGiáTrị, SỐ_THỰC, lỗiChạy, ghép, nạpGói, góiCóSẵn, đọcNgược, đọcMãMáy, tháo, hex, bit, chạy, chuẩn, tra } = require("./ghep.js");
 const { biênDịch } = require("./cau.js");
 const lấyGói = g => g === "@" ? {} : nạpGói(g);       // "@" = không gói nào, mọi nghĩa hiện bằng số lệnh
 
@@ -60,10 +60,10 @@ try {
     let cuốiChữ = "\n";                               // bài ghi dở một dòng thì xuống dòng trước khi in kết quả
     const f = chạy(byte, c => { if (c) { process.stdout.write(c); cuốiChữ = c[c.length - 1]; } }, khúcĐầuVào())[chuẩn(tênHàm)], h = tháo(byte).find(x => x.tên === chuẩn(tênHàm));
     if (!f || !h) throw new Error(`Không có hàm "${tênHàm}" (có: ${tháo(byte).map(h => h.tên).join(", ")})`);
-    const đối = đốiSố(số, h.thamSố, tênHàm);
+    const đối = đốiSố(số, h.thamSố, tênHàm, h.kiểuTham);
     let kq; try { kq = f(...đối); } catch (e) { if (cuốiChữ !== "\n") process.stdout.write("\n"); throw new Error("khi chạy: " + lỗiChạy(e)); }
     if (cuốiChữ !== "\n") process.stdout.write("\n");
-    console.log(`${tênHàm}(${đối.join(", ")}) =`, kq);
+    console.log(`${tênHàm}(${đối.map((x, k) => viếtGiáTrị(x, h.kiểuTham[k])).join(", ")}) = ${viếtGiáTrị(kq, h.trảThực ? SỐ_THỰC : 0)}`);
   } else if (!tệpRa) {
     const gốc = tênGói === "mã máy" ? "vi" : tênGói;
     console.log(`gói: ${tênGói} | ${byte.length} byte | hàm: ${tháo(byte).map(h => `${h.tên}(${h.thamSố})`).join(", ")}`);

@@ -1,0 +1,47 @@
+// Hàm dùng số thực: viết ": số_thực" sau tham số để tham số là số thực, sau ngoặc đóng để hàm trả về số thực.
+// Không ghi gì thì là số nguyên, như trước. Gọi hàm bằng số nguyên thì số nguyên được đổi sang số thực.
+//   node chay.js vi-du/ham-so-thuc.vi.cau chính
+//   node chay.js vi-du/ham-so-thuc.vi.cau khoảngCách 1.5 2 4.5 6
+//   node chay.js vi-du/ham-so-thuc.vi.cau cănBậcHai 2
+
+// Căn bậc hai theo cách của Newton: đoán g, rồi thay g bằng trung bình của g và x / g, tới khi g không đổi nữa
+// (sai lệch nhiều nhất ở chữ số cuối; 1100 lần là đủ cho mọi số thực, kể cả rất lớn hay rất nhỏ).
+hàm cănBậcHai(x: số_thực): số_thực {
+  nếu (x <= 0.0) { trả_về 0 }
+  biến g = x
+  biến lần = 0
+  khi (lần < 1100) {
+    biến mới = (g + x / g) / 2.0
+    nếu (mới == g) { lần = 1100 }
+    g = mới
+    lần = lần + 1
+  }
+  trả_về g
+}
+
+// Khoảng cách giữa hai điểm (x1, y1) và (x2, y2) trên mặt phẳng
+hàm khoảngCách(x1: số_thực, y1: số_thực, x2: số_thực, y2: số_thực): số_thực {
+  biến dx = x2 - x1
+  biến dy = y2 - y1
+  trả_về cănBậcHai(dx * dx + dy * dy)
+}
+
+// x mũ n (n là số nguyên, không âm), gọi lại chính nó
+hàm lũyThừa(x: số_thực, n): số_thực {
+  nếu (n <= 0) { trả_về 1 }
+  trả_về x * lũyThừa(x, n - 1)
+}
+
+// Đổi độ F sang độ C
+hàm độC(độF: số_thực): số_thực {
+  trả_về (độF - 32) * 5 / 9.0
+}
+
+hàm chính() {
+  in("Căn bậc hai của 2: ", cănBậcHai(2))
+  in("Căn bậc hai của 144: ", cănBậcHai(144))
+  in("Khoảng cách từ (0, 0) tới (3, 4): ", khoảngCách(0, 0, 3, 4))
+  in("1.5 mũ 3: ", lũyThừa(1.5, 3), ", 2 mũ 10: ", lũyThừa(2, 10))
+  in("98.6 độ F là ", độC(98.6), " độ C; 212 độ F là ", độC(212), " độ C")
+  trả_về phần_nguyên(khoảngCách(1, 1, 4, 5))
+}

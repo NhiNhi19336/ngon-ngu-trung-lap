@@ -73,7 +73,7 @@ function phẳng() {                                       // không ngoặc: * 
   return { t, f };
 }
 const đổiCâu = (câu, g) => { let s = câu;
-  for (const [l, m] of [[0, 1], [0, 2], [1, [4, 127]], [1, 5], [1, 15], [2, 1], [2, 6], [2, 7], [2, 8], [1, 159], [2, 9], [2, 10], [2, 11], [2, 5], [2, 2], [2, 4], [2, 12], [2, 13], [1, 12]])
+  for (const [l, m] of [[0, 1], [0, 2], [1, [4, 127]], [1, 5], [1, 15], [2, 1], [2, 6], [2, 7], [2, 8], [1, 159], [2, 9], [2, 10], [2, 11], [2, 5], [2, 2], [2, 4], [2, 12], [2, 13], [1, 12], [1, 155], [1, 156], [2, 14]])  // từ dài trước: làm_tròn_lên trước làm_tròn
     s = s.split(G.từCủa(vi, l, m)).join(G.từCủa(gói[g], l, m));
   return s; };
 function kiểm(câu, mẫu, sinhĐối, lần, tên = "f") {
@@ -256,6 +256,35 @@ for (let k = 0; k < 300; k++) {
   const ds = Array.from({ length: ri(1, 3) }, () => vòngNN(ri(1, 4), [], false));
   kiểm(`hàm f(a, b, c) {\n  biến s = c\n  ${ds.map(l => l.t).join("\n  ")}\n  trả_về s\n}`,
     (a, b, c) => { const e = { a, b, s: c }; ds.forEach(l => l.f(e)); return e.s; }, () => [ri(-5, 5), ri(-5, 5), ri(-20, 20)], 4);
+}
+
+// 10. Làm tròn ngẫu nhiên: làm_tròn, làm_tròn_lên, làm_tròn_xuống lồng nhau và lồng với hàm toán, phép tính (cây của mục 7);
+//     đối có nhiều số đúng nửa (2.5, -0.5) và số sát nửa. Làm tròn kiểu sách đối chiếu với dấu * Math.round(|x|).
+const sách = v => (v < 0 || Object.is(v, -0) ? -1 : 1) * Math.round(Math.abs(v));
+const LÀM_TRÒN = { làm_tròn: sách, làm_tròn_lên: Math.ceil, làm_tròn_xuống: Math.floor };
+function câyTròn(sâu) {
+  if (sâu <= 0 || r() < 0.3) return câyThực(ri(0, 2));
+  const k = ri(0, 3);
+  if (k === 3) { const op = "+-*"[ri(0, 2)], x = câyTròn(sâu - 1), y = câyTròn(sâu - 1), thực = x.thực || y.thực;
+    const phép = { "+": (a, b) => a + b, "-": (a, b) => a - b, "*": (a, b) => a * b }[op];
+    return { t: `(${x.t} ${op} ${y.t})`, thực, f: e => { const a = x.f(e); if (a === BẪY) return BẪY; const b = y.f(e); return b === BẪY ? BẪY : thực ? phép(a, b) : tính[op](a, b); } }; }
+  const tên = Object.keys(LÀM_TRÒN)[k], x = câyTròn(sâu - 1);
+  return { t: `${tên}(${x.t})`, thực: x.thực, f: e => { const a = x.f(e); return a === BẪY ? BẪY : x.thực ? LÀM_TRÒN[tên](a) : a; } };
+}
+const nửa = () => [2.5, -2.5, 0.5, -0.5, 1.5, 0.49999999999999994, -0.49999999999999994, 4503599627370495.5, -0.0, 7.0][ri(0, 9)];
+for (let k = 0; k < 400; k++) {
+  const x = câyTròn(ri(1, 4)), câu = `hàm f(a: số_thực, b: số_thực, c: số_thực): số_thực {\n  trả_về ${x.t}\n}`;
+  let byte; try { byte = C.biênDịch(câu, vi).byte; } catch (e) { báo("không biên dịch được", câu, e.message); continue; }
+  if (r() < 0.1) for (const g of Object.keys(gói)) if (!G.giống(C.biênDịch(đổiCâu(câu, g), gói[g]).byte, byte)) báo("khác byte ở gói", g, câu);
+  const f = G.chạy(byte).f;
+  for (let q = 0; q < 6; q++) {
+    đếm++;
+    const đối = [nửa(), r() < 0.5 ? nửa() : sốThựcNN(), Math.round((r() - 0.5) * 2 ** ri(1, 12)) / 2 + (r() < 0.3 ? (r() - 0.5) * 1e-9 : 0)];
+    const mong = x.f({ a: đối[0], b: đối[1], c: đối[2] });
+    let được; try { được = f(...đối); } catch { được = BẪY; }
+    if (mong === BẪY && được === BẪY) bẫyKhớp++;
+    else if (!Object.is(được, mong)) báo(câu.replace(/\s+/g, " "), JSON.stringify(đối), "mong", String(mong), "được", String(được));
+  }
 }
 
 console.log(`${đếm} phép thử, ${bẫyKhớp} lần bẫy (chia 0, tràn) báo đúng, ${hỏng} hỏng`);

@@ -11,6 +11,8 @@
 //   căn_bậc_hai = [1,159] (lệnh máy căn bậc hai số thực, dùng được cả trong câu)
 //   giá_trị_tuyệt_đối = [2,9]   nhỏ_nhất = [2,10]   lớn_nhất = [2,11] (hàm toán, chỉ dùng trong câu)
 //   cho = [2,12]   đến = [2,13] (vòng đếm, chỉ dùng trong câu)   thoát = [1,12] (ra khỏi vòng lặp; ở tầng 3 là lệnh br)
+//   làm_tròn = [2,14] (làm tròn kiểu sách, chỉ dùng trong câu)   làm_tròn_lên = [1,155]   làm_tròn_xuống = [1,156]
+//   (hai lệnh máy làm tròn số thực, dùng được cả trong câu)
 // Dấu phép tính là chung cho mọi tiếng: + - * / %  == != < > <= >=  =  [ ]  :
 //
 // Ngữ pháp:
@@ -59,6 +61,11 @@
 //              | GIÁ_TRỊ_TUYỆT_ĐỐI ( bt )   bỏ dấu âm; cùng kiểu với bt (số nguyên nhỏ nhất -2147483648 giữ nguyên, như i32)
 //              | NHỎ_NHẤT ( bt, bt, ... ) | LỚN_NHẤT ( bt, bt, ... )   từ hai đối trở lên; có một đối số thực thì
 //                                  tính bằng số thực và ra số thực, không thì ra số nguyên. Mọi đối đều được tính, từ trái sang
+//              | LÀM_TRÒN ( bt )      làm tròn kiểu sách: phần lẻ từ 0.5 trở lên thì làm tròn ra xa số 0 (2.5 -> 3.0,
+//                                  -2.5 -> -3.0, 2.4999 -> 2.0); số thực ra số thực (giữ dấu: -0.3 -> -0.0), số nguyên giữ nguyên
+//              | LÀM_TRÒN_LÊN ( bt ) | LÀM_TRÒN_XUỐNG ( bt )   số nguyên nhỏ nhất không nhỏ hơn bt / lớn nhất không lớn
+//                                  hơn bt, viết bằng số thực (làm_tròn_lên(2.1) = 3.0); số nguyên giữ nguyên.
+//                                  Muốn ra kiểu số nguyên thì bọc phần_nguyên(...): phần_nguyên(làm_tròn(x))
 //   số        := chữ số, hoặc số thực có chữ số hai bên dấu chấm: 3.5, 0.25, 2.0 (dấu phẩy là dấu ngăn đối, không dùng trong số)
 // Hai kiểu số: số nguyên (i32) và số thực (f64). Biến mang kiểu của giá trị khai báo đầu tiên (biến x = 0.0 là số thực).
 // Phép tính có một vế số thực thì vế kia đổi sang số thực (đổi chính xác, không mất gì) và kết quả là số thực;
@@ -70,8 +77,9 @@
 const { ghép, từCủa, chuẩn, tra: traTừ, viếtChuỗi, viếtSốThực, TRANG, TRANG_TỐI_ĐA } = require("./ghep.js");
 
 const VAI = { hàm: [0, 1], biến: [0, 2], nếu: [1, [4, 127]], không_thì: [1, 5], trả_về: [1, 15], khi: [2, 1], in: [3, 1], mảng: [2, 2], nhập: [3, 5], phần_nguyên: [2, 3], độ_dài: [2, 4], số_thực: [2, 5], nhập_thực: [3, 8], và: [2, 6], hoặc: [2, 7], không: [2, 8],
-  căn_bậc_hai: [1, 159], giá_trị_tuyệt_đối: [2, 9], nhỏ_nhất: [2, 10], lớn_nhất: [2, 11], cho: [2, 12], đến: [2, 13], thoát: [1, 12] };
-const HÀM_TOÁN = ["căn_bậc_hai", "giá_trị_tuyệt_đối", "nhỏ_nhất", "lớn_nhất"];   // hàm toán có sẵn, cho ra một số
+  căn_bậc_hai: [1, 159], giá_trị_tuyệt_đối: [2, 9], nhỏ_nhất: [2, 10], lớn_nhất: [2, 11], cho: [2, 12], đến: [2, 13], thoát: [1, 12],
+  làm_tròn: [2, 14], làm_tròn_lên: [1, 155], làm_tròn_xuống: [1, 156] };
+const HÀM_TOÁN = ["căn_bậc_hai", "giá_trị_tuyệt_đối", "nhỏ_nhất", "lớn_nhất", "làm_tròn", "làm_tròn_lên", "làm_tròn_xuống"];   // hàm toán có sẵn, cho ra một số
 const giốngMã = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // Cây tiền tố cho từ khóa câu của gói (đọc từng ký tự như trie.js)
@@ -322,6 +330,7 @@ function sinh(dsHàm, gói) {
     thamSốThực: từ(0, 6), kếtQuảThực: từ(0, 7), sốThực: từ(2, 5),
     đọcÔThực: từ(1, 43), lưuÔThực: từ(1, 57), báoKhôngCóMảngThực: từ(3, 9), mảng: từ(2, 2),
     cănBậcHai: từ(1, 159), giáTrịTuyệtĐốiThực: từ(1, 153), nhỏNhấtThực: từ(1, 164), lớnNhấtThực: từ(1, 165),
+    làmTrònLên: từ(1, 155), chépDấu: từ(1, 166),
   };
   const kiểuTrả = new Map(dsHàm.map(h => [h.tên, h.trảThực ? THỰC : NGUYÊN]));      // hàm trả số thực hay số nguyên
   const thamCủa = new Map(dsHàm.map(h => [h.tên, h.thamSố]));
@@ -443,6 +452,19 @@ function sinh(dsHàm, gói) {
             const t = cấpChỗ(NGUYÊN);
             bt(x); viết(`${W.gánGiữ} ${t}`); viết(`${W.nạp} 0`); viết(từ(1, PHÉP["<"]));
             mở(W.nếu); viết(`${W.nạp} 0`); viết(`${W.lấy} ${t}`); viết(từ(1, PHÉP["-"])); thụt--; mở(W.khôngThì); viết(`${W.lấy} ${t}`); đóng();
+          }
+        }
+        else if (n.toán === "làm_tròn_lên" || n.toán === "làm_tròn_xuống") {   // số nguyên đã tròn: giữ nguyên
+          bt(x); if (kiểu(x) === THỰC) viết(n.toán === "làm_tròn_lên" ? W.làmTrònLên : W.làmTrònXuống);
+        }
+        else if (n.toán === "làm_tròn") {              // kiểu sách: a = |x|, f = làm tròn xuống a; a - f >= 0.5 thì f + 1;
+          bt(x);                                       // rồi lấy lại dấu của x. a - f tính đúng không sai số (a < 2^52
+          if (kiểu(x) === THỰC) {                      // thì f cùng bậc với a; a >= 2^52 thì a đã tròn, a - f = 0)
+            const xs = cấpChỗ(THỰC), a = cấpChỗ(THỰC), f = cấpChỗ(THỰC);
+            viết(`${W.gán} ${xs}`); viết(`${W.lấy} ${xs}`); viết(W.giáTrịTuyệtĐốiThực); viết(`${W.gánGiữ} ${a}`);
+            viết(W.làmTrònXuống); viết(`${W.gánGiữ} ${f}`); viết(`${W.lấy} ${a}`); viết(`${W.lấy} ${f}`);
+            viết(từ(1, PHÉP_THỰC["-"])); viết(`${W.nạpThực} 0.5`); viết(từ(1, PHÉP_THỰC[">="])); viết(W.đổiThực);
+            viết(từ(1, PHÉP_THỰC["+"])); viết(`${W.lấy} ${xs}`); viết(W.chépDấu);
           }
         }
         else if (kiểu(n) === THỰC) {                   // nhỏ_nhất, lớn_nhất có một đối số thực: mọi đối tính bằng số thực

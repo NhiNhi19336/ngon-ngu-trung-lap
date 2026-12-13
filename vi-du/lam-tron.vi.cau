@@ -1,0 +1,32 @@
+// Làm tròn: làm_tròn(x) theo kiểu sách: phần lẻ từ 0.5 trở lên thì làm tròn ra xa số 0
+// (2.5 thành 3.0, -2.5 thành -3.0). làm_tròn_lên(x), làm_tròn_xuống(x): lên, xuống số nguyên gần nhất.
+// Cả ba nhận số thực thì ra số thực; muốn số nguyên thì bọc phần_nguyên(...). Số nguyên đưa vào giữ nguyên.
+mảng mẫu[6]: số_thực
+
+// Làm tròn đến k chữ số sau dấu chấm (k = 1: hàng phần mười)
+hàm làmTrònĐến(x: số_thực, k): số_thực {
+  biến bậc = 1.0
+  cho i = 1 đến k { bậc = bậc * 10 }
+  trả_về làm_tròn(x * bậc) / bậc
+}
+
+// Cần bao nhiêu xe, mỗi xe chở được sứcChở người
+hàm sốXe(người, sứcChở) {
+  trả_về phần_nguyên(làm_tròn_lên(người / (sứcChở * 1.0)))
+}
+
+hàm chính() {
+  mẫu[0] = 2.5
+  mẫu[1] = -2.5
+  mẫu[2] = 2.4
+  mẫu[3] = -1.5
+  mẫu[4] = 3.7
+  mẫu[5] = -3.7
+  cho i = 0 đến độ_dài(mẫu) - 1 {
+    biến x = mẫu[i]
+    in(x, ": làm tròn ", làm_tròn(x), ", lên ", làm_tròn_lên(x), ", xuống ", làm_tròn_xuống(x))
+  }
+  in("Điểm trung bình (7, 8, 9.5): ", làmTrònĐến((7 + 8 + 9.5) / 3, 1))
+  in("45 học sinh, xe 16 chỗ: cần ", sốXe(45, 16), " xe")
+  trả_về sốXe(45, 16)
+}

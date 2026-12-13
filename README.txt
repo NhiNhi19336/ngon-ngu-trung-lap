@@ -319,6 +319,25 @@ Nhật ký
   tên của lệnh br ở tầng 3 (ra khỏi khối); trong câu nó cũng làm đúng việc đó, "thoát khỏi vòng", nên
   không đặt từ thứ hai như "dừng_vòng" cho cùng một nghĩa. Không ghi số sau thoát trong câu: trình dịch
   tự tính, người viết khỏi đếm tầng.
+- Nhánh thuan-viet, bước 14 (13/12/2026): làm tròn. làm_tròn(x) làm tròn kiểu sách: phần lẻ từ 0.5 trở lên
+  thì làm tròn ra xa số 0 (2.5 thành 3.0, -2.5 thành -3.0, 2.4 thành 2.0). làm_tròn_lên(x), làm_tròn_xuống(x)
+  cho số nguyên gần nhất phía trên, phía dưới (làm_tròn_lên(2.1) = 3.0, làm_tròn_xuống(-2.1) = -3.0). Cả ba
+  giữ kiểu như giá_trị_tuyệt_đối: số thực vào thì ra số thực, số nguyên vào thì giữ nguyên. Muốn kết quả là
+  số nguyên thì bọc phần_nguyên(...): phần_nguyên(làm_tròn(x)); số thực vẫn chỉ đổi sang số nguyên bằng một
+  cách đó. Dấu được giữ theo IEEE 754: làm_tròn(-0.3) và làm_tròn_lên(-0.5) ra -0.0 (in ra "-0.0"), như hàm
+  round của C. Bài mẫu: vi-du/lam-tron.vi.cau (bảng so sánh, điểm trung bình đến hàng phần mười, số xe cần).
+  Trong máy: làm_tròn_lên, làm_tròn_xuống là lệnh f64.ceil, f64.floor. làm_tròn ghép từ lệnh có sẵn:
+  a = |x|, f = làm tròn xuống a, a - f >= 0.5 thì f + 1, rồi lấy lại dấu của x (f64.copysign). a - f luôn
+  tính đúng, không sai số, nên 0.49999999999999994 vẫn ra 0.0 (cách cộng 0.5 rồi làm tròn xuống sẽ ra 1.0).
+  Không dùng lệnh f64.nearest: lệnh đó làm tròn số đúng nửa về số chẵn (2.5 thành 2.0), khác cách sách dạy.
+  3 nghĩa mới: @2:14 làm_tròn (chỉ dùng trong câu), @155 làm_tròn_lên (lệnh máy, dùng được cả trong câu như
+  căn_bậc_hai), @166 chép_dấu (lệnh máy tầng 3: độ lớn của số trước, dấu của số sau). làm_tròn_xuống (@156)
+  đã có ở tầng 3, nay dùng được cả trong câu.
+  Vì sao chọn từ: "làm tròn" là từ sách toán dùng cho đúng quy tắc này ("làm tròn số"), nên làm_tròn không
+  kèm chữ nào. làm_tròn_lên đi đôi với làm_tròn_xuống có sẵn, cùng một lối đặt tên; không dùng "trần",
+  "sàn" vì sách phổ thông Việt Nam không dạy hai tên đó. Ba tên chung chữ "làm_tròn" nên nhìn là biết cùng
+  một họ, khác nhau ở hướng. chép_dấu: lệnh chép dấu của số này sang số kia; chỉ có cho số thực và không có
+  bản trong câu, nên không cần đuôi _thực (như làm_tròn_xuống, căn_bậc_hai). Lũy thừa dời sang bước 15.
 
 
 Bốn tầng
@@ -359,6 +378,10 @@ Câu (tầng 1)
   - căn_bậc_hai(x)  giá_trị_tuyệt_đối(x)  nhỏ_nhất(a, b, ...)  lớn_nhất(a, b, ...)
                       hàm toán có sẵn. căn_bậc_hai luôn ra số thực (số âm ra nan); ba hàm kia toàn số
                       nguyên thì ra số nguyên, có số thực thì ra số thực. Bài mẫu: vi-du/ham-toan.vi.cau
+  - làm_tròn(x)  làm_tròn_lên(x)  làm_tròn_xuống(x)
+                      làm tròn kiểu sách (2.5 -> 3.0, -2.5 -> -3.0), lên, xuống số nguyên gần nhất; số thực
+                      ra số thực, số nguyên giữ nguyên. Cần số nguyên: phần_nguyên(làm_tròn(x)).
+                      Bài mẫu: vi-du/lam-tron.vi.cau
   - số 32 bit có dấu, tràn thì quay vòng; / bỏ phần lẻ về phía 0 (-7 / 2 = -3);
     chia cho 0, hay -2147483648 / -1, thì dừng và báo lỗi
   - số thực: 3.5, 0.25 (dấu chấm, đủ chữ số hai bên). Một vế số thực thì phép tính ra số thực
@@ -403,10 +426,10 @@ Bảng từ của các gói
 Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu,
 3 = hàm có sẵn của máy chủ (máy chạy bài cung cấp, ví dụ in ra màn hình).
 Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
-tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 81 từ; 12 gói còn lại có 30 từ (chưa có tên cho 51 từ mới của nhánh này: in, dữ_liệu,
+tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 84 từ; 12 gói còn lại có 30 từ (chưa có tên cho 54 từ mới của nhánh này: in, dữ_liệu,
 ghi_chuỗi, ghi_số, mảng, đọc_ô, lưu_ô, lớn_hơn_bằng_không_dấu, dừng, bộ_nhớ, báo_ngoài_mảng, nhập,
 18 từ số thực, độ_dài, báo_không_có_mảng, tham_số_thực, kết_quả_thực, số_thực, nhập_thực, và, hoặc, không, căn_bậc_hai, giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất và ba lệnh _thực của chúng, đọc_ô_thực, lưu_ô_thực,
-báo_không_có_mảng_thực, cho, đến).
+báo_không_có_mảng_thực, cho, đến, làm_tròn, làm_tròn_lên, chép_dấu).
 Gói chưa có tên cho nghĩa nào thì hiện tên trung lập (@3:5, @2:3) và viết bằng tên đó cũng được:
 bài tiếng Anh viết @2:3(x) cho phần_nguyên(x), ra cùng byte với bản vi.
 
@@ -455,7 +478,7 @@ bằng_thực khác_thực         @97 @98                     f64.eq ne
 nhỏ_hơn_thực lớn_hơn_thực   @99 @100                    f64.lt gt
 nhỏ_hơn_bằng_thực           @101                        f64.le
 lớn_hơn_bằng_thực           @102                        f64.ge
-làm_tròn_xuống              @156                        f64.floor
+làm_tròn_xuống              @156                        f64.floor (dùng được cả trong câu từ bước 14)
 đổi_thực                    @183                        f64.convert_i32_s (số nguyên -> số thực)
 đổi_nguyên                  @170                        i32.trunc_f64_s (số thực -> số nguyên, bỏ phần lẻ; vượt thì dừng)
 phần_nguyên                 @2:3                        phần nguyên [x], chỉ dùng trong câu (làm_tròn_xuống rồi đổi_nguyên)
@@ -472,6 +495,9 @@ nhỏ_nhất lớn_nhất           @2:10 @2:11                 chỉ dùng tron
 đọc_ô_thực  lưu_ô_thực      @43 @57                     f64.load f64.store (canh 8 byte; số kèm = độ lệch)
 báo_không_có_mảng_thực      @3:9                        báo không có mảng số thực số thứ tự đó (số thứ tự, số mảng số thực) rồi dừng
 cho đến                     @2:12 @2:13                 chỉ dùng trong câu: vòng đếm cho i = 1 đến n { } (sinh khối / lặp)
+làm_tròn_lên                @155                        f64.ceil (dùng cả trong câu, như làm_tròn_xuống @156)
+chép_dấu                    @166                        f64.copysign
+làm_tròn                    @2:14                       chỉ dùng trong câu: làm tròn kiểu sách (sinh lệnh có sẵn và chép_dấu)
 
 6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):
 

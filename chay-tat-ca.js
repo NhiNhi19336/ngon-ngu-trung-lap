@@ -156,7 +156,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 81 nghĩa, không trùng", () => bằng(khóaLõi.size, 81) && bằng(LÕI.length, 81));
+  thử("LÕI có đủ 84 nghĩa, không trùng", () => bằng(khóaLõi.size, 84) && bằng(LÕI.length, 84));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@41\n@11", {}), "không biết từ"));
@@ -1622,6 +1622,94 @@ console.log("24. Vòng đếm: cho i = đầu đến cuối { } (@2:12, @2:13), 
         if (về !== mẫuT || a !== b) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
         const mã = sang.split("\n").filter(d => !d.trim().startsWith("//")).join("\n");
         if (!mã.includes("@2:12 ") || !mã.includes(" @2:13 ") || /\bcho |đến|thoát/.test(mã)) return `${m}: chưa đổi vòng đếm`;
+      }
+      return true;
+    });
+  }
+}
+
+console.log("25. Làm tròn: làm_tròn (@2:14, kiểu sách), làm_tròn_lên (@155), làm_tròn_xuống (@156); tầng 3: chép_dấu (@166)");
+{
+  const G = require("./ghep.js"), crypto = require("crypto");
+  const b14 = mã => biênDịch(mã, vi).byte, hợp14 = mã => biênDịch(mã, vi).hợpNgữ.split("\n").map(d => d.trim());
+  const ra14 = (mã, tên, ...đ) => { let chữ = ""; try { return { kq: G.chạy(b14(mã), c => { chữ += c; })[tên](...đ), chữ }; } catch (e) { return { lỗi: G.lỗiChạy(e), chữ }; } };
+  const sách = v => (v < 0 || Object.is(v, -0) ? -1 : 1) * Math.round(Math.abs(v));   // Math.round(a) với a >= 0 là a + 0.5 rồi bỏ phần lẻ, tính đúng
+  const bàiThực = "hàm r(x: số_thực): số_thực { trả_về làm_tròn(x) }\nhàm l(x: số_thực): số_thực { trả_về làm_tròn_lên(x) }\nhàm x(x: số_thực): số_thực { trả_về làm_tròn_xuống(x) }";
+  thử("làm_tròn kiểu sách: từ 0.5 trở lên thì ra xa số 0, giữ dấu; làm_tròn_lên, làm_tròn_xuống đúng từng bit như Math.ceil, Math.floor", () => {
+    const m = G.chạy(b14(bàiThực));
+    const đủ = [0, -0, 0.5, -0.5, 1.5, -1.5, 2.5, -2.5, 2.4, -2.6, 0.49999999999999994, -0.49999999999999994, 2.4999999999999996,
+      4503599627370495.5, -4503599627370495.5, 4503599627370496, 9007199254740993, 1e300, -1e-300, 5e-324, Infinity, -Infinity, NaN];
+    let h = 7; const ngẫu = () => (h = (Math.imul(h, 1103515245) + 12345) >>> 0) / 4294967296;
+    for (let k = 0; k < 4000; k++) đủ.push((ngẫu() - 0.5) * 2 ** (ngẫu() * 60), Math.round(ngẫu() * 400 - 200) / 2, Math.round(ngẫu() * 4000 - 2000) / 8);
+    for (const v of đủ) if (!Object.is(m.r(v), sách(v)) || !Object.is(m.l(v), Math.ceil(v)) || !Object.is(m.x(v), Math.floor(v))) return `x = ${v}`;
+    return bằng([m.r(2.5), m.r(-2.5), m.r(2.4999999999999996), m.r(0.5)], [3, -3, 2, 1]);
+  });
+  thử("số nguyên đưa vào thì giữ nguyên và vẫn là số nguyên (không sinh lệnh nào); số thực ra số thực, gán vào biến số nguyên thì báo", () =>
+    bằng(ra14("hàm f(k) { biến n = làm_tròn(k) + làm_tròn_lên(k) * 10 + làm_tròn_xuống(k) * 100\ntrả_về n }", "f", 7).kq, 777)
+    && bằng(ra14("hàm f(k) { trả_về làm_tròn(k) }", "f", -2147483648).kq, -2147483648)
+    && bằng(hợp14("hàm f(k) { trả_về làm_tròn_lên(làm_tròn(k)) }"), ["hàm f 1", "lấy 0", "trả_về", "hết"])
+    && bằng(ra14("hàm f(): số_thực { biến x = 0.0\nx = làm_tròn(7)\ntrả_về x + làm_tròn(2.5) }", "f").kq, 10)
+    && phảiLỗi(() => b14("hàm f() { biến n = 0\nn = làm_tròn(2.5) }"), `Dòng 2: biến "n" là số nguyên, không gán số thực được`)
+    && bằng(ra14("hàm f() { trả_về phần_nguyên(làm_tròn(-2.5)) + phần_nguyên(làm_tròn_lên(2.1)) * 10 }", "f").kq, 27));
+  thử("đối được tính đúng một lần (làm_tròn cất vào chỗ tạm), lồng nhau, trong phép tính, trong in", () => {
+    const bài = "hàm p(x: số_thực): số_thực { in(\"p\")\ntrả_về x }\nhàm f(): số_thực { trả_về làm_tròn(p(2.5)) + làm_tròn(làm_tròn_xuống(-0.5) - 0.5) * 10 }\nhàm g() { in(làm_tròn(3.45 * 10) / 10, \" \", làm_tròn_lên(0.1)) }";
+    return bằng(ra14(bài, "f"), { kq: -17, chữ: "p\n" }) && bằng(ra14(bài, "g").chữ, "3.5 1.0\n");
+  });
+  thử("tầng 3: làm_tròn sinh lệnh có sẵn (giá trị tuyệt đối, làm tròn xuống, so với 0.5, chép dấu); hai lệnh làm tròn dùng thẳng", () =>
+    bằng(hợp14("hàm f(x: số_thực): số_thực { trả_về làm_tròn(x) }"), ["hàm f 1", "tham_số_thực 0", "kết_quả_thực", "biến_thực 3", "lấy 0", "gán 1", "lấy 1",
+      "giá_trị_tuyệt_đối_thực", "gán_giữ 2", "làm_tròn_xuống", "gán_giữ 3", "lấy 2", "lấy 3", "trừ_thực", "nạp_thực 0.5", "lớn_hơn_bằng_thực", "đổi_thực",
+      "cộng_thực", "lấy 1", "chép_dấu", "trả_về", "hết"])
+    && bằng(hợp14("hàm f(x: số_thực): số_thực { trả_về làm_tròn_lên(x) + làm_tròn_xuống(x) }").slice(3, 8), ["lấy 0", "làm_tròn_lên", "lấy 0", "làm_tròn_xuống", "cộng_thực"])
+    && bằng(hex(b14("hàm f(x: số_thực): số_thực { trả_về làm_tròn_lên(x) }")).split(" ").slice(-5).join(" "), "20 00 9B 0F 0B")
+    && Object.is(G.chạy(ghép("hàm f 0\nkết_quả_thực\nnạp_thực 3.5\nnạp_thực -0.0\nchép_dấu\nhết", vi)).f(), -3.5)
+    && Object.is(G.chạy(ghép("hàm f 0\nkết_quả_thực\nnạp_thực -3.5\nnạp_thực 1.0\nchép_dấu\nlàm_tròn_lên\nhết", vi)).f(), 4));
+  thử("lỗi: số đối, đứng một mình, dùng làm tên, thiếu ngoặc; làm_tròn ở tầng 3 thì báo chỉ dùng trong câu", () =>
+    phảiLỗi(() => b14("hàm f() { trả_về làm_tròn(1.5, 2) }"), `Dòng 1: "làm_tròn" nhận đúng một đối`)
+    && phảiLỗi(() => b14("hàm f() { trả_về làm_tròn_lên(1.5, 2) }"), `Dòng 1: "làm_tròn_lên" nhận đúng một đối`)
+    && phảiLỗi(() => b14("hàm f() { trả_về làm_tròn() }"), `Dòng 1: cần số, tên hoặc "(", gặp ")"`)
+    && phảiLỗi(() => b14("hàm f() { làm_tròn_xuống(1.5) }"), `Dòng 1: "làm_tròn_xuống" cho ra một số, cần cất vào đâu đó, ví dụ: biến y = làm_tròn_xuống(x)`)
+    && phảiLỗi(() => b14("hàm f() { biến làm_tròn = 1 }"), `cần một tên, gặp "làm_tròn"`)
+    && phảiLỗi(() => b14("hàm f() { trả_về làm_tròn_lên }"), `cần "(", gặp "}"`)
+    && phảiLỗi(() => b14("hàm f() { trả_về làm_tròn(2.5) }"), `hàm "f" trả về số nguyên, còn giá trị này là số thực`)
+    && phảiLỗi(() => ghép("hàm f 0\nlàm_tròn\nhết", vi), `Dòng 2: "làm_tròn" chỉ dùng trong câu (tầng 1), không phải lệnh tầng 3`));
+  thử("câu tiếng Anh viết @2:14, @155, @156 ra cùng byte với bản vi; đọc ngược bằng gói en hiện @166", () => {
+    const en = nạpGói("en"), w = (l, m) => G.từCủa(en, l, m);
+    const b = b14(bàiThực);
+    return giống(biênDịch(bàiThực.replace(/làm_tròn_lên/g, "@155").replace(/làm_tròn_xuống/g, "@156").replace(/làm_tròn/g, "@2:14")
+      .replace(/hàm/g, w(0, 1)).replace(/số_thực/g, "@2:5").replace(/trả_về/g, w(1, 15)), en).byte, b)
+      && đọcNgược(b, en).includes("@166") && !đọcNgược(b, en).includes("@2:14");
+  });
+  const mẫu = fs.readFileSync(path.join(thư, "vi-du/lam-tron.vi.cau"), "utf8");
+  thử("bài mẫu làm tròn: bảng so sánh ba cách, điểm trung bình đến hàng phần mười, số xe cần", () =>
+    bằng(ra14(mẫu, "chính"), { kq: 3, chữ: "2.5: làm tròn 3.0, lên 3.0, xuống 2.0\n-2.5: làm tròn -3.0, lên -2.0, xuống -3.0\n2.4: làm tròn 2.0, lên 3.0, xuống 2.0\n" +
+      "-1.5: làm tròn -2.0, lên -1.0, xuống -2.0\n3.7: làm tròn 4.0, lên 4.0, xuống 3.0\n-3.7: làm tròn -4.0, lên -3.0, xuống -4.0\n" +
+      "Điểm trung bình (7, 8, 9.5): 8.2\n45 học sinh, xe 16 chỗ: cần 3 xe\n" })
+    && [[45, 16, 3], [48, 16, 3], [49, 16, 4], [0, 5, 0], [1, 40, 1]].every(([n, c, k]) => ra14(mẫu, "sốXe", n, c).kq === k)
+    && bằng(ra14(mẫu, "làmTrònĐến", 3.14159, 3).kq, 3.142) && bằng(ra14(mẫu, "làmTrònĐến", -2.5, 0).kq, -3)
+    && bằng(node("chay.js", "vi-du/lam-tron.vi.cau", "sốXe", "100", "30").trim().split("\n").pop(), "sốXe(100, 30) = 4"));
+  thử("đọc ngược bài mẫu làm tròn qua 13 gói và @ rồi ghép lại ra đúng byte", () => {
+    const b = b14(mẫu);
+    return [...góiCóSẵn(), "@"].every(g => { const gg = g === "@" ? {} : nạpGói(g); return giống(ghép(đọcNgược(b, gg), gg), b) || (() => { throw new Error(g); })(); });
+  });
+  thử("bài cũ: byte y như trước (mọi bài mẫu trước bước 14)", () => {
+    const băm = f => crypto.createHash("sha1").update(b14(fs.readFileSync(path.join(thư, "vi-du", f), "utf8"))).digest("hex");
+    return bằng(["giai-thua-fib.vi.cau", "mang.vi.cau", "truyen-mang.vi.cau", "logic.vi.cau", "ham-toan.vi.cau", "nhap.vi.cau", "vecto.vi.cau", "vong-dem.vi.cau", "so-thuc.vi.cau"].map(băm),
+      ["740806774719ca0c348df181ed32a1803ef0d64f", "b48807438efcd558b954b8abe0f469d78f693e0e", "90e333274b4b87c528bd335d4561b87ff55ba014", "4dbe9c1fe54d1c85657c1b45a2a8a4fb6fccdac5",
+       "588c91ed7c275878c05e8d8c185acb06baec4fb9", "2f4963ed7bed55a22d14035e83976acb913c2e5e", "29c300734b605eca03906b1dc0f705b926a3dfa7", "480b4725ae2f047fa6995347d5b895e773c2ad1a",
+       "1908ca3352d5a7d5d05367c36cd6167021e215b5"]); });
+  {
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
+    thử("trang chạy thử: bài mẫu làm tròn đổi qua 13 tiếng rồi về vi, chạy ra cùng chữ; ba từ làm tròn đều được đổi", () => {
+      const { G: GT, C, đổiTiếng } = trangThử(html);
+      const mẫuT = html.match(/tên: "Làm tròn: làm_tròn, làm_tròn_lên, làm_tròn_xuống"[^`]*`([^`]*)`/)[1];
+      if (mẫuT !== mẫu.replace(/\n$/, "")) return "bài trên trang khác vi-du/lam-tron.vi.cau";
+      let b = ""; GT.chạy(C.biênDịch(mẫuT, vi).byte, c => b += c).chính();
+      for (const m of ["en", "zh", "ar", "hi", "ru", "ja", "ko", "id", "pt", "fr", "de", "es", "@"]) {
+        const sang = đổiTiếng(mẫuT, "vi", m), về = đổiTiếng(sang, m, "vi"), gói = m === "@" ? {} : GT.nạpGói(m);
+        let a = ""; GT.chạy(C.biênDịch(sang, gói).byte, c => a += c).chính();
+        if (về !== mẫuT || a !== b) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
+        const mã = sang.split("\n").filter(d => !d.trim().startsWith("//")).join("\n");
+        if (!mã.includes("@2:14(") || !mã.includes("@155(") || !mã.includes("@156(") || /làm_tròn/.test(mã)) return `${m}: chưa đổi từ làm tròn`;
       }
       return true;
     });

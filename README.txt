@@ -61,9 +61,10 @@ chay.js       chạy bài của bạn:  node chay.js vi-du/giai-thua-fib.vi.cau 
                 echo "5  7.5 8 9.25 4.5 6" | node chay.js vi-du/nhap-so-thuc.vi.cau điểmTrungBình
                 (số đầu cho nhập(), các điểm sau cho nhập_thực())
                 node chay.js vi-du/logic.vi.cau nămNhuận 2024   (và, hoặc, không)
+                node chay.js vi-du/ham-toan.vi.cau giảiBậcHai 1 -3 2   (hàm toán có sẵn)
 chay-tat-ca.js  chạy mọi bài thử, in đạt / hỏng
 thu-ngau-nhien.js  rà mã máy: hàng nghìn biểu thức và câu lệnh ngẫu nhiên (hạt giống cố định),
-                so kết quả với bản tính lại bằng JavaScript theo phép tính 32 bit
+                so kết quả với bản tính lại bằng JavaScript theo phép tính 32 bit (số thực: so từng bit)
 choi-thu.html   trang chạy thử: mở bằng trình duyệt, gõ câu bằng 13 tiếng, chạy ngay,
                 xem tầng 3 và mã máy (hex/bit), dán mã máy để đọc ngược. Không cần mạng.
 trang-mau.html  khuôn của trang; tao-trang.js nhúng ghep.js, cau.js, goi/ vào để ra choi-thu.html
@@ -75,7 +76,8 @@ vi-du/        bài mẫu: giai thừa + Fibonacci bằng 13 tiếng, bài tầng
               truyen-mang.vi.cau (hàm nhận mảng: tổng, lớn nhất, sắp xếp chọn, dùng cho hai mảng),
               ham-so-thuc.vi.cau (hàm dùng số thực: căn bậc hai, khoảng cách, lũy thừa, đổi độ),
               nhap-so-thuc.vi.cau (nhập số thực: điểm trung bình, cao nhất, thấp nhất của cả lớp),
-              logic.vi.cau (và, hoặc, không: năm nhuận, tìm trong mảng)
+              logic.vi.cau (và, hoặc, không: năm nhuận, tìm trong mảng),
+              ham-toan.vi.cau (hàm toán: giải phương trình bậc hai, cạnh huyền, nhiệt độ thấp nhất, cao nhất)
 
 Nhật ký
 - Ngày 0: tầng 4 và 3, ba gói ngôn ngữ, một câu qua đủ tầng.
@@ -260,6 +262,25 @@ Nhật ký
   bằng_không có sẵn ở tầng 3: tầng 3 đã có tên đó cho lệnh máy ấy, gán thêm là hai từ một nghĩa, và
   "không" trong câu còn là phép logic chứ không chỉ một lệnh. "không" và "không_thì" là hai từ riêng
   (bộ đọc lấy trọn chữ có gạch dưới), nên nếu (không x) { } không_thì { } đọc đúng.
+- Nhánh thuan-viet, bước 11 (13/12/2026): hàm toán có sẵn. căn_bậc_hai(x), giá_trị_tuyệt_đối(x),
+  nhỏ_nhất(a, b, ...), lớn_nhất(a, b, ...). căn_bậc_hai luôn ra số thực (căn_bậc_hai(9) = 3.0; số âm ra
+  nan, như máy tính bỏ túi báo lỗi). Ba hàm kia giữ kiểu: toàn số nguyên thì ra số nguyên, có một đối
+  số thực thì tính bằng số thực và ra số thực. nhỏ_nhất, lớn_nhất nhận từ hai đối trở lên; mọi đối đều
+  được tính đúng một lần, từ trái sang phải. giá_trị_tuyệt_đối(-2147483648) giữ nguyên -2147483648
+  (số nguyên 32 bit không có +2147483648, tràn quay vòng như mọi phép tính số nguyên).
+  Trong máy: số thực dùng thẳng lệnh máy f64.sqrt, f64.abs, f64.min, f64.max (giống từng bit chuẩn
+  IEEE 754: -0.0 nhỏ hơn 0.0, có nan thì ra nan). Số nguyên không có lệnh máy riêng, nên sinh
+  "nếu ... không_thì" với chỗ giữ tạm riêng cho mỗi lần gọi (lồng nhau không giẫm lên nhau).
+  7 nghĩa mới: 4 lệnh máy @159 căn_bậc_hai, @153 giá_trị_tuyệt_đối_thực, @164 nhỏ_nhất_thực,
+  @165 lớn_nhất_thực (dùng được ở tầng 3), và 3 từ chỉ dùng trong câu @2:9 giá_trị_tuyệt_đối,
+  @2:10 nhỏ_nhất, @2:11 lớn_nhất. Bài không dùng chúng thì byte y như bước 10.
+  Vì sao chọn từ: đúng tên sách Toán dùng (căn bậc hai của x, giá trị tuyệt đối của x, giá trị nhỏ
+  nhất, lớn nhất), viết liền bằng gạch dưới như mọi từ khóa nhiều chữ. Không viết tắt (căn, tuyệt,
+  min, max): "căn" còn là căn bậc ba, min / max là chữ Latinh người chưa học không đọc ra. Lệnh máy
+  căn bậc hai chỉ có cho số thực nên dùng chung một từ ở câu và tầng 3, như làm_tròn_xuống. Ba lệnh
+  kia ở tầng 3 chỉ cho số thực nên mang đuôi _thực như cộng_thực; trong câu thì một từ cho cả hai
+  kiểu, như dấu + dùng cho cả số nguyên lẫn số thực. Không viết |x|: dấu | không có trên bàn phím
+  của nhiều người và trông như chữ l, số 1.
 
 
 Bốn tầng
@@ -294,6 +315,9 @@ Câu (tầng 1)
   - và, hoặc, không   nối và đảo điều kiện (ra 1 hoặc 0): i < n và a[i] != x, a hoặc b, không xong.
                       Vế sau chỉ tính khi cần. Thứ tự: so sánh, không, và, hoặc. Chỉ nhận số nguyên.
                       Bài mẫu: vi-du/logic.vi.cau
+  - căn_bậc_hai(x)  giá_trị_tuyệt_đối(x)  nhỏ_nhất(a, b, ...)  lớn_nhất(a, b, ...)
+                      hàm toán có sẵn. căn_bậc_hai luôn ra số thực (số âm ra nan); ba hàm kia toàn số
+                      nguyên thì ra số nguyên, có số thực thì ra số thực. Bài mẫu: vi-du/ham-toan.vi.cau
   - số 32 bit có dấu, tràn thì quay vòng; / bỏ phần lẻ về phía 0 (-7 / 2 = -3);
     chia cho 0, hay -2147483648 / -1, thì dừng và báo lỗi
   - số thực: 3.5, 0.25 (dấu chấm, đủ chữ số hai bên). Một vế số thực thì phép tính ra số thực
@@ -335,9 +359,9 @@ Bảng từ của các gói
 Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu,
 3 = hàm có sẵn của máy chủ (máy chạy bài cung cấp, ví dụ in ra màn hình).
 Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
-tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 69 từ; 12 gói còn lại có 30 từ (chưa có tên cho 39 từ mới của nhánh này: in, dữ_liệu,
+tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 76 từ; 12 gói còn lại có 30 từ (chưa có tên cho 46 từ mới của nhánh này: in, dữ_liệu,
 ghi_chuỗi, ghi_số, mảng, đọc_ô, lưu_ô, lớn_hơn_bằng_không_dấu, dừng, bộ_nhớ, báo_ngoài_mảng, nhập,
-18 từ số thực, độ_dài, báo_không_có_mảng, tham_số_thực, kết_quả_thực, số_thực, nhập_thực, và, hoặc, không).
+18 từ số thực, độ_dài, báo_không_có_mảng, tham_số_thực, kết_quả_thực, số_thực, nhập_thực, và, hoặc, không, căn_bậc_hai, giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất và ba lệnh _thực của chúng).
 Gói chưa có tên cho nghĩa nào thì hiện tên trung lập (@3:5, @2:3) và viết bằng tên đó cũng được:
 bài tiếng Anh viết @2:3(x) cho phần_nguyên(x), ra cùng byte với bản vi.
 
@@ -394,6 +418,11 @@ ghi_số_thực                 @3:6                        ghi một số thự
 báo_không_có_mảng           @3:7                        báo không có mảng số thứ tự đó (số thứ tự, số mảng) rồi dừng
 nhập_thực                   @3:8                        lấy số thực kế tiếp trong dữ liệu nhập, để lại trên ngăn xếp
 và hoặc không               @2:6 @2:7 @2:8              chỉ dùng trong câu: nối, đảo điều kiện (sinh ra nếu / bằng_không)
+căn_bậc_hai                 @159                        f64.sqrt (dùng cả trong câu: căn_bậc_hai(x), số nguyên thì đổi_thực trước)
+giá_trị_tuyệt_đối_thực      @153                        f64.abs
+nhỏ_nhất_thực lớn_nhất_thực @164 @165                   f64.min max
+giá_trị_tuyệt_đối           @2:9                        chỉ dùng trong câu: số thực ra @153, số nguyên sinh nếu ... không_thì
+nhỏ_nhất lớn_nhất           @2:10 @2:11                 chỉ dùng trong câu, từ hai đối: số thực ra @164 @165, số nguyên sinh nếu
                                                         (bộ nhớ xuất ra dưới tên "@")
 
 6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):

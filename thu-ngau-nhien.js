@@ -39,20 +39,26 @@ const tính = {
   "<=": (a, b) => +(a <= b), ">=": (a, b) => +(a >= b),
 };
 const sốNN = () => [0, 1, -1, 2, 7, -3, 2147483647, -2147483648, ri(-1000, 1000), ri(-2147483648, 2147483647)][ri(0, 9)];
-function cây(sâu, logic = false) {                    // logic: có cả và, hoặc, không (mục 5)
-  const k = sâu <= 0 ? ri(0, 1) : ri(0, logic ? 8 : 5);
+function cây(sâu, logic = false, toán = false) {      // logic: có cả và, hoặc, không (mục 5); toán: có cả hàm toán (mục 6)
+  const k = sâu <= 0 ? ri(0, 1) : ri(0, toán ? 11 : logic ? 8 : 5);
   if (k === 0) { const n = sốNN(); return { t: n < 0 ? `(${n})` : `${n}`, f: () => n }; }
   if (k === 1) { const v = "abc"[ri(0, 2)]; return { t: v, f: e => e[v] }; }
-  if (k === 2) { const x = cây(sâu - 1, logic); return { t: `-(${x.t})`, f: e => { const a = x.f(e); return a === BẪY ? BẪY : I(-a); } }; }
-  if (k === 3) { const c = cây(sâu - 1, logic), x = cây(sâu - 1, logic), y = cây(sâu - 1, logic);
+  if (k === 2) { const x = cây(sâu - 1, logic, toán); return { t: `-(${x.t})`, f: e => { const a = x.f(e); return a === BẪY ? BẪY : I(-a); } }; }
+  if (k === 3) { const c = cây(sâu - 1, logic, toán), x = cây(sâu - 1, logic, toán), y = cây(sâu - 1, logic, toán);
     return { t: `nếu (${c.t}) { ${x.t} } không_thì { ${y.t} }`, f: e => { const q = c.f(e); return q === BẪY ? BẪY : q ? x.f(e) : y.f(e); } }; }
   if (k === 6 || k === 7) {                               // vế sau chỉ tính khi cần: bẫy ở vế bị bỏ thì không bẫy
-    const và = k === 6, x = cây(sâu - 1, logic), y = cây(sâu - 1, logic);
+    const và = k === 6, x = cây(sâu - 1, logic, toán), y = cây(sâu - 1, logic, toán);
     return { t: `(${x.t} ${và ? "và" : "hoặc"} ${y.t})`, f: e => { const a = x.f(e); if (a === BẪY) return BẪY;
       if (và ? !a : a) return và ? 0 : 1; const b = y.f(e); return b === BẪY ? BẪY : +!!b; } };
   }
-  if (k === 8) { const x = cây(sâu - 1, logic); return { t: `(không ${x.t})`, f: e => { const a = x.f(e); return a === BẪY ? BẪY : +!a; } }; }
-  const ds = Object.keys(tính), op = ds[ri(0, ds.length - 1)], x = cây(sâu - 1, logic), y = cây(sâu - 1, logic);
+  if (k === 8) { const x = cây(sâu - 1, logic, toán); return { t: `(không ${x.t})`, f: e => { const a = x.f(e); return a === BẪY ? BẪY : +!a; } }; }
+  if (k === 9) { const x = cây(sâu - 1, logic, toán); return { t: `giá_trị_tuyệt_đối(${x.t})`, f: e => { const a = x.f(e); return a === BẪY ? BẪY : I(Math.abs(a)); } }; }
+  if (k === 10 || k === 11) {                             // mọi đối đều được tính, từ trái sang phải
+    const ds = Array.from({ length: ri(2, 3) }, () => cây(sâu - 1, logic, toán)), hàm = k === 10 ? Math.min : Math.max;
+    return { t: `${k === 10 ? "nhỏ_nhất" : "lớn_nhất"}(${ds.map(x => x.t).join(", ")})`,
+      f: e => { const v = []; for (const x of ds) { const a = x.f(e); if (a === BẪY) return BẪY; v.push(a); } return hàm(...v); } };
+  }
+  const ds = Object.keys(tính), op = ds[ri(0, ds.length - 1)], x = cây(sâu - 1, logic, toán), y = cây(sâu - 1, logic, toán);
   return { t: `(${x.t} ${op} ${y.t})`, f: e => { const a = x.f(e); if (a === BẪY) return BẪY; const b = y.f(e); return b === BẪY ? BẪY : tính[op](a, b); } };
 }
 function phẳng() {                                       // không ngoặc: * / % phải làm trước + -
@@ -67,7 +73,8 @@ function phẳng() {                                       // không ngoặc: * 
   return { t, f };
 }
 const đổiCâu = (câu, g) => { let s = câu;
-  for (const [l, m] of [[0, 1], [0, 2], [1, [4, 127]], [1, 5], [1, 15], [2, 1], [2, 6], [2, 7], [2, 8]]) s = s.split(G.từCủa(vi, l, m)).join(G.từCủa(gói[g], l, m));
+  for (const [l, m] of [[0, 1], [0, 2], [1, [4, 127]], [1, 5], [1, 15], [2, 1], [2, 6], [2, 7], [2, 8], [1, 159], [2, 9], [2, 10], [2, 11], [2, 5]])
+    s = s.split(G.từCủa(vi, l, m)).join(G.từCủa(gói[g], l, m));
   return s; };
 function kiểm(câu, mẫu, sinhĐối, lần, tên = "f") {
   let byte;
@@ -130,6 +137,46 @@ for (const tệp of fs.readdirSync(thưMục).filter(t => t.startsWith("giai-thu
 for (let k = 0; k < 400; k++) {
   const x = cây(ri(1, 4), true);
   kiểm(`hàm f(a, b, c) {\n  trả_về ${x.t}\n}`, (a, b, c) => x.f({ a, b, c }), () => [sốNN(), sốNN(), sốNN()], 6);
+}
+
+// 6. Hàm toán số nguyên: giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất lồng nhau, lồng với logic và phép tính
+for (let k = 0; k < 400; k++) {
+  const x = cây(ri(1, 4), true, true);
+  kiểm(`hàm f(a, b, c) {\n  trả_về ${x.t}\n}`, (a, b, c) => x.f({ a, b, c }), () => [sốNN(), sốNN(), sốNN()], 6);
+}
+
+// 7. Hàm toán số thực: căn_bậc_hai, giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất trộn số nguyên viết sẵn; so từng bit với Math
+//    (Object.is: -0.0 khác 0.0, nan bằng nan). Hai số nguyên với nhau thì tính như số nguyên (7 / 2 = 3).
+const sốThựcNN = () => [0.0, -0.0, 1.5, -2.25, 4.0, 0.1, 1000000.5, -3.0][ri(0, 7)];
+function câyThực(sâu) {
+  const k = sâu <= 0 ? ri(0, 2) : ri(0, 7);
+  if (k === 0) { const v = sốThựcNN(), t = (Object.is(v, -0) ? "-0" : String(v)) + (Number.isInteger(v) ? ".0" : ""); return { t: v < 0 || Object.is(v, -0) ? `(${t})` : t, f: () => v, thực: true }; }
+  if (k === 1) { const n = [0, 1, 2, 3, -4, 7][ri(0, 5)]; return { t: n < 0 ? `(${n})` : `${n}`, f: () => n, thực: false }; }
+  if (k === 2) { const v = "abc"[ri(0, 2)]; return { t: v, f: e => e[v], thực: true }; }
+  if (k === 3) { const x = câyThực(sâu - 1); return { t: `-(${x.t})`, f: e => { const a = x.f(e); return a === BẪY ? BẪY : x.thực ? -a : I(-a); }, thực: x.thực }; }
+  if (k === 4) { const x = câyThực(sâu - 1); return { t: `căn_bậc_hai(${x.t})`, f: e => { const a = x.f(e); return a === BẪY ? BẪY : Math.sqrt(a); }, thực: true }; }
+  if (k === 5) { const x = câyThực(sâu - 1); return { t: `giá_trị_tuyệt_đối(${x.t})`, f: e => { const a = x.f(e); return a === BẪY ? BẪY : x.thực ? Math.abs(a) : I(Math.abs(a)); }, thực: x.thực }; }
+  if (k === 6) {
+    const ds = Array.from({ length: ri(2, 3) }, () => câyThực(sâu - 1)), nhỏ = r() < 0.5;
+    return { t: `${nhỏ ? "nhỏ_nhất" : "lớn_nhất"}(${ds.map(x => x.t).join(", ")})`, thực: ds.some(x => x.thực),
+      f: e => { const v = []; for (const x of ds) { const a = x.f(e); if (a === BẪY) return BẪY; v.push(a); } return nhỏ ? Math.min(...v) : Math.max(...v); } };
+  }
+  const op = "+-*/"[ri(0, 3)], x = câyThực(sâu - 1), y = câyThực(sâu - 1), thực = x.thực || y.thực;
+  const phép = { "+": (a, b) => a + b, "-": (a, b) => a - b, "*": (a, b) => a * b, "/": (a, b) => a / b }[op];
+  return { t: `(${x.t} ${op} ${y.t})`, thực, f: e => { const a = x.f(e); if (a === BẪY) return BẪY; const b = y.f(e); return b === BẪY ? BẪY : thực ? phép(a, b) : tính[op](a, b); } };
+}
+for (let k = 0; k < 400; k++) {
+  const x = câyThực(ri(1, 4)), câu = `hàm f(a: số_thực, b: số_thực, c: số_thực): số_thực {\n  trả_về ${x.t}\n}`;
+  let byte; try { byte = C.biênDịch(câu, vi).byte; } catch (e) { báo("không biên dịch được", câu, e.message); continue; }
+  if (r() < 0.1) for (const g of Object.keys(gói)) if (!G.giống(C.biênDịch(đổiCâu(câu, g), gói[g]).byte, byte)) báo("khác byte ở gói", g, câu);
+  const f = G.chạy(byte).f;
+  for (let q = 0; q < 6; q++) {
+    đếm++;
+    const đối = [sốThựcNN(), sốThựcNN(), (r() - 0.5) * 2 ** ri(0, 40)], mong = x.f({ a: đối[0], b: đối[1], c: đối[2] });
+    let được; try { được = f(...đối); } catch { được = BẪY; }
+    if (mong === BẪY && được === BẪY) bẫyKhớp++;
+    else if (!Object.is(được, mong)) báo(câu.replace(/\s+/g, " "), JSON.stringify(đối), "mong", String(mong), "được", String(được));
+  }
 }
 
 console.log(`${đếm} phép thử, ${bẫyKhớp} lần bẫy (chia 0, tràn) báo đúng, ${hỏng} hỏng`);

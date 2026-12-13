@@ -8,6 +8,8 @@
 //   số_thực = [2,5] (ghi sau dấu : để khai tham số hay kết quả của hàm là số thực, chỉ dùng trong câu)
 //   nhập_thực = [3,8] (hàm có sẵn: nhập một số thực)
 //   và = [2,6]   hoặc = [2,7]   không = [2,8] (nối và đảo điều kiện, chỉ dùng trong câu)
+//   căn_bậc_hai = [1,159] (lệnh máy căn bậc hai số thực, dùng được cả trong câu)
+//   giá_trị_tuyệt_đối = [2,9]   nhỏ_nhất = [2,10]   lớn_nhất = [2,11] (hàm toán, chỉ dùng trong câu)
 // Dấu phép tính là chung cho mọi tiếng: + - * / %  == != < > <= >=  =  [ ]  :
 //
 // Ngữ pháp:
@@ -43,6 +45,10 @@
 //                                  nhập() và nhập_thực() lấy chung một dòng dữ liệu, theo thứ tự gọi
 //              | PHẦN_NGUYÊN ( bt )   số nguyên lớn nhất không vượt quá bt (phần_nguyên(-2.5) = -3)
 //              | ĐỘ_DÀI ( tên )       số phần tử của mảng tên (mảng khai ngoài hàm, hay tham số mảng)
+//              | CĂN_BẬC_HAI ( bt )   căn bậc hai, luôn ra số thực (căn_bậc_hai(9) = 3.0; số âm ra nan, như máy tính bỏ túi báo lỗi)
+//              | GIÁ_TRỊ_TUYỆT_ĐỐI ( bt )   bỏ dấu âm; cùng kiểu với bt (số nguyên nhỏ nhất -2147483648 giữ nguyên, như i32)
+//              | NHỎ_NHẤT ( bt, bt, ... ) | LỚN_NHẤT ( bt, bt, ... )   từ hai đối trở lên; có một đối số thực thì
+//                                  tính bằng số thực và ra số thực, không thì ra số nguyên. Mọi đối đều được tính, từ trái sang
 //   số        := chữ số, hoặc số thực có chữ số hai bên dấu chấm: 3.5, 0.25, 2.0 (dấu phẩy là dấu ngăn đối, không dùng trong số)
 // Hai kiểu số: số nguyên (i32) và số thực (f64). Biến mang kiểu của giá trị khai báo đầu tiên (biến x = 0.0 là số thực).
 // Phép tính có một vế số thực thì vế kia đổi sang số thực (đổi chính xác, không mất gì) và kết quả là số thực;
@@ -52,7 +58,9 @@
 //              | NẾU ( bt ) { bt } KHÔNG_THÌ { bt }  (nếu dùng như một giá trị)
 const { ghép, từCủa, chuẩn, tra: traTừ, viếtChuỗi, viếtSốThực, TRANG, TRANG_TỐI_ĐA } = require("./ghep.js");
 
-const VAI = { hàm: [0, 1], biến: [0, 2], nếu: [1, [4, 127]], không_thì: [1, 5], trả_về: [1, 15], khi: [2, 1], in: [3, 1], mảng: [2, 2], nhập: [3, 5], phần_nguyên: [2, 3], độ_dài: [2, 4], số_thực: [2, 5], nhập_thực: [3, 8], và: [2, 6], hoặc: [2, 7], không: [2, 8] };
+const VAI = { hàm: [0, 1], biến: [0, 2], nếu: [1, [4, 127]], không_thì: [1, 5], trả_về: [1, 15], khi: [2, 1], in: [3, 1], mảng: [2, 2], nhập: [3, 5], phần_nguyên: [2, 3], độ_dài: [2, 4], số_thực: [2, 5], nhập_thực: [3, 8], và: [2, 6], hoặc: [2, 7], không: [2, 8],
+  căn_bậc_hai: [1, 159], giá_trị_tuyệt_đối: [2, 9], nhỏ_nhất: [2, 10], lớn_nhất: [2, 11] };
+const HÀM_TOÁN = ["căn_bậc_hai", "giá_trị_tuyệt_đối", "nhỏ_nhất", "lớn_nhất"];   // hàm toán có sẵn, cho ra một số
 const giốngMã = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // Cây tiền tố cho từ khóa câu của gói (đọc từng ký tự như trie.js)
@@ -112,6 +120,16 @@ function phânTích(tk) {
   const cần = v => { if (!là(v)) throw new Error(`${chỗ()}: cần "${v}"${xem() ? `, gặp "${xem().v}"` : ""}`); lấy(); };
   const cầnTên = () => { const t = lấy(); if (!t || t.k !== "tên") throw new Error(`${chỗ()}: cần một tên${t ? `, gặp "${t.v}"` : ""}`); return t.v; };
 
+  // Đối của hàm toán có sẵn (phần_nguyên, căn_bậc_hai, ...): ít = 1 là đúng một đối, ít = 2 là từ hai đối trở lên
+  const đốiHàmToán = ít => {
+    const t = lấy(); cần("("); const đối = [biểuThức()];
+    while (là(",")) {
+      if (ít === 1) throw new Error(`${chỗ()}: "${t.v}" nhận đúng một đối`);
+      lấy(); đối.push(biểuThức());
+    }
+    if (đối.length < ít) throw new Error(`${chỗ()}: "${t.v}" cần ít nhất ${ít} đối, ví dụ ${t.v}(a, b)`);
+    cần(")"); return đối;
+  };
   const đơn = () => {
     const t = xem();
     if (!t) throw new Error(`${chỗ()}: câu kết thúc giữa chừng`);
@@ -143,11 +161,9 @@ function phânTích(tk) {
       if (!là(")")) throw new Error(`${chỗ()}: "${t.v}" không nhận đối, viết ${t.v}()`);
       lấy(); return { nhập: true, thực };
     }
-    if (làKhóa("phần_nguyên")) {
-      lấy(); cần("("); const x = biểuThức();
-      if (là(",")) throw new Error(`${chỗ()}: "${t.v}" nhận đúng một đối`);
-      cần(")"); return { phầnNguyên: x, dòng: t.dòng };
-    }
+    if (làKhóa("phần_nguyên")) return { phầnNguyên: đốiHàmToán(1)[0], dòng: t.dòng };
+    const toán = HÀM_TOÁN.find(v => làKhóa(v));
+    if (toán) return { toán, từ: t.v, đối: đốiHàmToán(toán === "nhỏ_nhất" || toán === "lớn_nhất" ? 2 : 1), dòng: t.dòng };
     if (làKhóa("độ_dài")) {
       lấy(); cần("(");
       const u = xem();
@@ -209,6 +225,7 @@ function phânTích(tk) {
     else if (làKhóa("nhập")) throw new Error(`Dòng ${d}: "${t.v}" cho ra một số, cần cất vào đâu đó, ví dụ: biến n = ${t.v}()`);
     else if (làKhóa("nhập_thực")) throw new Error(`Dòng ${d}: "${t.v}" cho ra một số thực, cần cất vào đâu đó, ví dụ: biến x = ${t.v}()`);
     else if (làKhóa("phần_nguyên")) throw new Error(`Dòng ${d}: "${t.v}" cho ra một số, cần cất vào đâu đó, ví dụ: biến n = ${t.v}(x)`);
+    else if (HÀM_TOÁN.some(v => làKhóa(v))) throw new Error(`Dòng ${d}: "${t.v}" cho ra một số, cần cất vào đâu đó, ví dụ: biến y = ${t.v}(${làKhóa("nhỏ_nhất") || làKhóa("lớn_nhất") ? "a, b" : "x"})`);
     else if (làKhóa("độ_dài")) throw new Error(`Dòng ${d}: "${t.v}" cho ra một số, cần cất vào đâu đó, ví dụ: biến n = ${t.v}(dãy)`);
     else if (làKhóa("số_thực")) throw new Error(`Dòng ${d}: ${lờiSốThực(t.v)}`);
     else if (t.k === "tên" && là("=", tk[i + 1])) { lấy(); lấy(); kq = { gán: t.v, giáTrị: biểuThức(), dòng: d }; }
@@ -276,6 +293,7 @@ function sinh(dsHàm, gói) {
     biếnThực: từ(0, 5), nạpThực: từ(1, 68), đổiDấuThực: từ(1, 154), làmTrònXuống: từ(1, 156), đổiThực: từ(1, 183),
     đổiNguyên: từ(1, 170), ghiSốThực: từ(3, 6), cộng: từ(1, 106), báoKhôngCóMảng: từ(3, 7), bỏ: từ(1, 26),
     thamSốThực: từ(0, 6), kếtQuảThực: từ(0, 7), sốThực: từ(2, 5),
+    cănBậcHai: từ(1, 159), giáTrịTuyệtĐốiThực: từ(1, 153), nhỏNhấtThực: từ(1, 164), lớnNhấtThực: từ(1, 165),
   };
   const kiểuTrả = new Map(dsHàm.map(h => [h.tên, h.trảThực ? THỰC : NGUYÊN]));      // hàm trả số thực hay số nguyên
   const thamCủa = new Map(dsHàm.map(h => [h.tên, h.thamSố]));
@@ -345,6 +363,7 @@ function sinh(dsHàm, gói) {
       if ("op" in n) return !SO_SÁNH.has(n.op) && (kiểu(n.trái) === THỰC || kiểu(n.phải) === THỰC) ? THỰC : NGUYÊN;
       if ("gọi" in n) return kiểuTrả.get(n.gọi) ?? NGUYÊN;
       if ("nhập" in n) return n.thực ? THỰC : NGUYÊN;
+      if ("toán" in n) return n.toán === "căn_bậc_hai" || n.đối.some(x => kiểu(x) === THỰC) ? THỰC : NGUYÊN;
       return NGUYÊN;                                   // phần tử mảng, nếu dùng như giá trị, phần_nguyên, độ_dài
     };
     const cầnNguyên = (n, lời) => { if (kiểu(n) === THỰC) throw new Error(lời); };
@@ -374,6 +393,31 @@ function sinh(dsHàm, gói) {
       else if ("phầnNguyên" in n) {                    // số nguyên thì giữ nguyên; số thực: làm tròn xuống rồi đổi sang số nguyên
         bt(n.phầnNguyên);
         if (kiểu(n.phầnNguyên) === THỰC) { viết(W.làmTrònXuống); viết(W.đổiNguyên); }
+      }
+      else if ("toán" in n) {
+        const [x] = n.đối;
+        if (n.toán === "căn_bậc_hai") { btThực(x); viết(W.cănBậcHai); }
+        else if (n.toán === "giá_trị_tuyệt_đối") {
+          if (kiểu(x) === THỰC) { bt(x); viết(W.giáTrịTuyệtĐốiThực); }
+          else {                                       // số nguyên: x < 0 thì 0 - x (tràn thì quay vòng như i32), không thì x
+            const t = cấpChỗ(NGUYÊN);
+            bt(x); viết(`${W.gánGiữ} ${t}`); viết(`${W.nạp} 0`); viết(từ(1, PHÉP["<"]));
+            mở(W.nếu); viết(`${W.nạp} 0`); viết(`${W.lấy} ${t}`); viết(từ(1, PHÉP["-"])); thụt--; mở(W.khôngThì); viết(`${W.lấy} ${t}`); đóng();
+          }
+        }
+        else if (kiểu(n) === THỰC) {                   // nhỏ_nhất, lớn_nhất có một đối số thực: mọi đối tính bằng số thực
+          const phép = n.toán === "nhỏ_nhất" ? W.nhỏNhấtThực : W.lớnNhấtThực;
+          n.đối.forEach((y, k) => { btThực(y); if (k) viết(phép); });
+        }
+        else {                                         // số nguyên: giữ số đang chọn ở chỗ tạm, so với từng đối kế tiếp
+          const chọn = cấpChỗ(NGUYÊN), kế = cấpChỗ(NGUYÊN), so = từ(1, PHÉP[n.toán === "nhỏ_nhất" ? "<=" : ">="]);
+          bt(x); viết(`${W.gán} ${chọn}`);
+          n.đối.slice(1).forEach((y, k) => {
+            viết(`${W.lấy} ${chọn}`); bt(y); viết(`${W.gánGiữ} ${kế}`); viết(so);
+            mở(W.nếu); viết(`${W.lấy} ${chọn}`); thụt--; mở(W.khôngThì); viết(`${W.lấy} ${kế}`); đóng();
+            if (k < n.đối.length - 2) viết(`${W.gán} ${chọn}`);
+          });
+        }
       }
       else if ("phầnTử" in n) { const lệch = địaChỉ(n.phầnTử, n.chỉSố, n.dòng); viết(() => `${W.đọcÔ} ${lệch()}`); }
       else if ("độDài" in n) {

@@ -156,7 +156,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 69 nghĩa, không trùng", () => bằng(khóaLõi.size, 69) && bằng(LÕI.length, 69));
+  thử("LÕI có đủ 76 nghĩa, không trùng", () => bằng(khóaLõi.size, 76) && bằng(LÕI.length, 76));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@41\n@11", {}), "không biết từ"));
@@ -1325,6 +1325,105 @@ console.log("21. Logic: và (@2:6), hoặc (@2:7), không (@2:8)");
       const t = "// hàm \"in\" khi nếu và không\nhàm f(x) { trả_về không x // biến \" và\n}";
       const en = đổiTiếng(t, "vi", "en");
       return bằng(en.split("\n")[0], "// hàm \"in\" khi nếu và không") && en.includes("// biến \" và") && bằng(đổiTiếng(en, "en", "vi"), t) && !en.includes("trả_về");
+    });
+  }
+}
+
+console.log("22. Hàm toán: căn_bậc_hai (@159), giá_trị_tuyệt_đối (@2:9), nhỏ_nhất (@2:10), lớn_nhất (@2:11); tầng 3: @153 @164 @165");
+{
+  const G = require("./ghep.js"), crypto = require("crypto");
+  const b11 = mã => biênDịch(mã, vi).byte, hợp11 = mã => biênDịch(mã, vi).hợpNgữ.split("\n").map(d => d.trim());
+  const ra11 = (mã, tên, ...đ) => { let chữ = ""; try { return { kq: G.chạy(b11(mã), c => { chữ += c; })[tên](...đ), chữ }; } catch (e) { return { lỗi: G.lỗiChạy(e), chữ }; } };
+  const SỐ = [0, 1, -1, 5, -7, 2147483647, -2147483648];
+  const THỰC = [0, -0, 1.5, -2.25, 9, 0.1, -1, Infinity, -Infinity, NaN, 1e-310, 2 ** 53 + 2];
+  thử("số nguyên: giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất đúng với mọi cặp (kể cả -2147483648 giữ nguyên như i32), ra số nguyên", () => {
+    const m = G.chạy(b11("hàm t(a) { trả_về giá_trị_tuyệt_đối(a) }\nhàm n(a, b) { trả_về nhỏ_nhất(a, b) }\nhàm l(a, b) { trả_về lớn_nhất(a, b) }\nhàm n3(a, b, c) { trả_về nhỏ_nhất(a, b, c) }\nhàm l3(a, b, c) { trả_về lớn_nhất(a, b, c) }"));
+    for (const a of SỐ) { if (m.t(a) !== (Math.abs(a) | 0)) return `|${a}|`;
+      for (const b of SỐ) { if (m.n(a, b) !== Math.min(a, b) || m.l(a, b) !== Math.max(a, b)) return `${a}, ${b}`;
+        for (const c of SỐ) if (m.n3(a, b, c) !== Math.min(a, b, c) || m.l3(a, b, c) !== Math.max(a, b, c)) return `${a}, ${b}, ${c}`; } }
+    return true;
+  });
+  thử("số thực: từng bit giống Math.sqrt, Math.abs, Math.min, Math.max (căn số âm ra nan, -0.0 nhỏ hơn 0.0, có nan thì ra nan)", () => {
+    const m = G.chạy(b11("hàm c(x: số_thực): số_thực { trả_về căn_bậc_hai(x) }\nhàm t(x: số_thực): số_thực { trả_về giá_trị_tuyệt_đối(x) }\nhàm n(x: số_thực, y: số_thực): số_thực { trả_về nhỏ_nhất(x, y) }\nhàm l(x: số_thực, y: số_thực): số_thực { trả_về lớn_nhất(x, y) }"));
+    for (const x of THỰC) { if (!Object.is(m.c(x), Math.sqrt(x)) || !Object.is(m.t(x), Math.abs(x))) return `${x}`;
+      for (const y of THỰC) if (!Object.is(m.n(x, y), Math.min(x, y)) || !Object.is(m.l(x, y), Math.max(x, y))) return `${x}, ${y}`; }
+    return true;
+  });
+  thử("kiểu: căn_bậc_hai luôn ra số thực; ba hàm kia có một đối số thực thì ra số thực, toàn số nguyên thì ra số nguyên", () =>
+    bằng(ra11("hàm f() { in(căn_bậc_hai(9), \" \", căn_bậc_hai(2), \" \", căn_bậc_hai(-1), \" \", căn_bậc_hai(-0.0))\nin(giá_trị_tuyệt_đối(-5), \" \", giá_trị_tuyệt_đối(-2.5), \" \", nhỏ_nhất(3, 1.5), \" \", lớn_nhất(2, 1), \" \", lớn_nhất(2, 1, 0.5), \" \", nhỏ_nhất(7 / 2, 4))\ntrả_về 0 }", "f").chữ,
+      "3.0 1.4142135623730951 nan -0.0\n5 2.5 1.5 2 2.0 3\n")
+    && phảiLỗi(() => b11("hàm f() { biến n = 1\nn = căn_bậc_hai(4)\ntrả_về n }"), `Dòng 2: biến "n" là số nguyên, không gán số thực được`)
+    && phảiLỗi(() => b11("hàm f() { trả_về lớn_nhất(1, 2.0) }"), `hàm "f" trả về số nguyên, còn giá trị này là số thực`)
+    && bằng(ra11("hàm f() { biến n = 0\nn = lớn_nhất(n, giá_trị_tuyệt_đối(-3))\ntrả_về n }", "f").kq, 3));
+  thử("mọi đối đều được tính đúng một lần, từ trái sang phải (cả khi đã biết kết quả)", () => {
+    const bài = "hàm p(x) { in(\"p\", x) trả_về x }\nhàm q(x: số_thực): số_thực { in(\"q\", x) trả_về x }\nhàm f() { trả_về nhỏ_nhất(p(3), p(1), p(2)) + lớn_nhất(p(-5), p(4)) + giá_trị_tuyệt_đối(p(-6)) }\nhàm g(): số_thực { trả_về nhỏ_nhất(q(2.5), p(1), q(0.5)) + căn_bậc_hai(p(16)) }";
+    return bằng(ra11(bài, "f"), { kq: 11, chữ: "p3\np1\np2\np-5\np4\np-6\n" }) && bằng(ra11(bài, "g"), { kq: 4.5, chữ: "q2.5\np1\nq0.5\np16\n" });
+  });
+  thử("lồng nhau, trong vòng lặp, đối của hàm, nếu dùng như giá trị: chỗ giữ tạm của mỗi lần gọi không giẫm lên nhau", () => {
+    const bài = "hàm g(a, b) { trả_về a * 10 + b }\nhàm f(a, b, c) { biến s = 0\nbiến i = 0\nkhi (i < 3) { s = s + nhỏ_nhất(lớn_nhất(a, i), nhỏ_nhất(b, lớn_nhất(c, i), 9), giá_trị_tuyệt_đối(a - b))\ni = i + 1 }\ntrả_về g(lớn_nhất(s, nhỏ_nhất(a, b)), nếu (a > b) { giá_trị_tuyệt_đối(c) } không_thì { nhỏ_nhất(a, b, c) }) }";
+    const mẫu = (a, b, c) => { let s = 0; for (let i = 0; i < 3; i++) s += Math.min(Math.max(a, i), Math.min(b, Math.max(c, i), 9), Math.abs(a - b)); return Math.max(s, Math.min(a, b)) * 10 + (a > b ? Math.abs(c) : Math.min(a, b, c)); };
+    const m = G.chạy(b11(bài));
+    for (const a of [-3, 0, 2, 5]) for (const b of [-1, 1, 4, 8]) for (const c of [-6, 0, 3]) if (m.f(a, b, c) !== mẫu(a, b, c)) return `${a} ${b} ${c}`;
+    return true;
+  });
+  thử("tầng 3: căn số nguyên thì đổi_thực rồi căn_bậc_hai; số thực dùng thẳng lệnh máy; số nguyên sinh nếu ... không_thì", () =>
+    bằng(hợp11("hàm f(n): số_thực { trả_về căn_bậc_hai(n) }").slice(2, 5), ["lấy 0", "đổi_thực", "căn_bậc_hai"])
+    && bằng(hợp11("hàm f(x: số_thực): số_thực { trả_về lớn_nhất(giá_trị_tuyệt_đối(x), 2) }").slice(3, 7), ["lấy 0", "giá_trị_tuyệt_đối_thực", "nạp_thực 2.0", "lớn_nhất_thực"])
+    && bằng(hợp11("hàm f(a) { trả_về giá_trị_tuyệt_đối(a) }"), ["hàm f 1", "biến 1", "lấy 0", "gán_giữ 1", "nạp 0", "nhỏ_hơn", "nếu", "nạp 0", "lấy 1", "trừ", "không_thì", "lấy 1", "hết", "trả_về", "hết"])
+    && bằng(hợp11("hàm f(a, b) { trả_về nhỏ_nhất(a, b) }"), ["hàm f 2", "biến 2", "lấy 0", "gán 2", "lấy 2", "lấy 1", "gán_giữ 3", "nhỏ_hơn_bằng", "nếu", "lấy 2", "không_thì", "lấy 3", "hết", "trả_về", "hết"])
+    && bằng(hex(b11("hàm f(x: số_thực): số_thực { trả_về căn_bậc_hai(x) }")).split(" ").slice(-5).join(" "), "20 00 9F 0F 0B")
+    && bằng(hex(b11("hàm f(x: số_thực, y: số_thực): số_thực { trả_về nhỏ_nhất(giá_trị_tuyệt_đối(x), y) }")).split(" ").slice(-8).join(" "), "20 00 99 20 01 A4 0F 0B"));
+  thử("tầng 3 viết tay: căn_bậc_hai, giá_trị_tuyệt_đối_thực, nhỏ_nhất_thực, lớn_nhất_thực là lệnh máy, đọc ngược ra đúng tên", () => {
+    const b = ghép("hàm f 0\n  kết_quả_thực\n  nạp_thực -16.0\n  giá_trị_tuyệt_đối_thực\n  căn_bậc_hai\n  nạp_thực 3.5\n  nhỏ_nhất_thực\n  nạp_thực 1.0\n  lớn_nhất_thực\n  hết", vi);
+    const ngược = đọcNgược(b, vi);
+    return bằng(G.chạy(b).f(), 3.5) && ["giá_trị_tuyệt_đối_thực", "căn_bậc_hai", "nhỏ_nhất_thực", "lớn_nhất_thực"].every(w => ngược.includes(w)) && giống(ghép(ngược, vi), b);
+  });
+  thử("giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất chỉ dùng trong câu; ở tầng 3 thì báo", () =>
+    ["giá_trị_tuyệt_đối", "nhỏ_nhất", "lớn_nhất"].every(w => phảiLỗi(() => ghép(`hàm f 0\nnạp 1\n${w}\nhết`, vi), `"${w}" chỉ dùng trong câu`)));
+  thử("lỗi: số đối sai, đứng một mình làm lệnh, đưa cả mảng", () =>
+    phảiLỗi(() => b11("hàm f() { trả_về giá_trị_tuyệt_đối(1, 2) }"), `Dòng 1: "giá_trị_tuyệt_đối" nhận đúng một đối`)
+    && phảiLỗi(() => b11("hàm f(): số_thực { trả_về căn_bậc_hai(4, 9) }"), `"căn_bậc_hai" nhận đúng một đối`)
+    && phảiLỗi(() => b11("hàm f() { trả_về nhỏ_nhất(1) }"), `Dòng 1: "nhỏ_nhất" cần ít nhất 2 đối, ví dụ nhỏ_nhất(a, b)`)
+    && phảiLỗi(() => b11("hàm f() { trả_về lớn_nhất() }"), `cần số, tên hoặc "(", gặp ")"`)
+    && phảiLỗi(() => b11("hàm f() { trả_về căn_bậc_hai }"), `cần "("`)
+    && phảiLỗi(() => b11("hàm f() {\nlớn_nhất(1, 2)\ntrả_về 0 }"), `Dòng 2: "lớn_nhất" cho ra một số, cần cất vào đâu đó, ví dụ: biến y = lớn_nhất(a, b)`)
+    && phảiLỗi(() => b11("hàm f() {\ncăn_bậc_hai(2)\ntrả_về 0 }"), `Dòng 2: "căn_bậc_hai" cho ra một số, cần cất vào đâu đó, ví dụ: biến y = căn_bậc_hai(x)`)
+    && phảiLỗi(() => b11("mảng d[3]\nhàm f() { trả_về nhỏ_nhất(d, 1) }"), `"d" là mảng, viết kèm chỉ số`)
+    && phảiLỗi(() => b11("hàm f() { trả_về phần_nguyên(1, 2) }"), `"phần_nguyên" nhận đúng một đối`));
+  const mẫu = fs.readFileSync(path.join(thư, "vi-du/ham-toan.vi.cau"), "utf8");
+  thử("bài mẫu hàm toán: giải phương trình bậc hai, cạnh huyền, nhiệt độ thấp nhất, cao nhất", () =>
+    bằng(ra11(mẫu, "chính"), { kq: 5, chữ: "x1 = 1.0, x2 = 2.0\nNghiệm kép x = -1.0\nVô nghiệm\nCạnh huyền của tam giác vuông có hai cạnh 3 và 4: 5.0\nNhiệt độ thấp nhất 29, cao nhất 35\n" })
+    && bằng(ra11(mẫu, "giảiBậcHai", 2, -7, 3), { kq: 2, chữ: "x1 = 0.5, x2 = 3.0\n" })
+    && bằng(node("chay.js", "vi-du/ham-toan.vi.cau", "giảiBậcHai", "1", "0", "-2").trim(), "x1 = -1.4142135623730951, x2 = 1.4142135623730951\ngiảiBậcHai(1.0, 0.0, -2.0) = 2"));
+  thử("câu tiếng Anh viết @159, @2:9, @2:10, @2:11 ra cùng byte với bản vi", () => {
+    const en = nạpGói("en"), w = (l, m) => G.từCủa(en, l, m);
+    return giống(biênDịch(`${w(0, 1)} f(a, x: @2:5): @2:5 { ${w(1, 15)} @2:10(@159(x), @2:9(a), @2:11(a, 2)) }`, en).byte,
+      b11("hàm f(a, x: số_thực): số_thực { trả_về nhỏ_nhất(căn_bậc_hai(x), giá_trị_tuyệt_đối(a), lớn_nhất(a, 2)) }"));
+  });
+  thử("đọc ngược bài mẫu hàm toán qua 13 gói và @ rồi ghép lại ra đúng byte", () => {
+    const b = b11(mẫu);
+    return [...góiCóSẵn(), "@"].every(g => { const gg = g === "@" ? {} : nạpGói(g); return giống(ghép(đọcNgược(b, gg), gg), b) || (() => { throw new Error(g); })(); });
+  });
+  thử("bài cũ: byte y như trước (mọi bài mẫu trước bước 11)", () => {
+    const băm = f => crypto.createHash("sha1").update(b11(fs.readFileSync(path.join(thư, "vi-du", f), "utf8"))).digest("hex");
+    return bằng(["giai-thua-fib.vi.cau", "mang.vi.cau", "so-thuc.vi.cau", "truyen-mang.vi.cau", "ham-so-thuc.vi.cau", "nhap-so-thuc.vi.cau", "logic.vi.cau"].map(băm),
+      ["740806774719ca0c348df181ed32a1803ef0d64f", "b48807438efcd558b954b8abe0f469d78f693e0e", "1908ca3352d5a7d5d05367c36cd6167021e215b5", "90e333274b4b87c528bd335d4561b87ff55ba014",
+       "6768ee6c4aba0db3153109958c25864785a3e320", "3ab6014e3132d94c477264f89a17db2db1caa880", "4dbe9c1fe54d1c85657c1b45a2a8a4fb6fccdac5"]); });
+  {
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
+    thử("trang chạy thử: bài mẫu hàm toán đổi qua 13 tiếng rồi về vi, chạy ra cùng chữ", () => {
+      const { G: GT, C, đổiTiếng } = trangThử(html);
+      const mẫuT = html.match(/tên: "Hàm toán: căn bậc hai, giá trị tuyệt đối, nhỏ nhất, lớn nhất"[^`]*`([^`]*)`/)[1];
+      if (mẫuT !== mẫu.replace(/\n$/, "")) return "bài trên trang khác vi-du/ham-toan.vi.cau";
+      let b = ""; GT.chạy(C.biênDịch(mẫuT, vi).byte, c => b += c).chính();
+      for (const m of ["en", "zh", "ar", "hi", "ru", "ja", "ko", "id", "pt", "fr", "de", "es", "@"]) {
+        const sang = đổiTiếng(mẫuT, "vi", m), về = đổiTiếng(sang, m, "vi"), gói = m === "@" ? {} : GT.nạpGói(m);
+        let a = ""; GT.chạy(C.biênDịch(sang, gói).byte, c => a += c).chính();
+        if (về !== mẫuT || a !== b) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
+        const mã = sang.split("\n").filter(d => !d.trim().startsWith("//")).join("\n");
+        if (!mã.includes("@159(") || !mã.includes("@2:9(") || /căn_bậc_hai|giá_trị_tuyệt_đối|nhỏ_nhất|lớn_nhất/.test(mã)) return `${m}: chưa đổi hàm toán`;
+      }
+      return true;
     });
   }
 }

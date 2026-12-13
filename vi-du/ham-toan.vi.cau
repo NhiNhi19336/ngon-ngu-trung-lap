@@ -1,0 +1,55 @@
+// Hàm toán có sẵn: căn_bậc_hai, giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất.
+// căn_bậc_hai luôn cho ra số thực. Ba hàm kia giữ kiểu: toàn số nguyên thì ra số nguyên,
+// có một số thực thì ra số thực. nhỏ_nhất, lớn_nhất nhận từ hai đối trở lên.
+mảng nhiệtĐộ[7]
+
+// Giải phương trình a x² + b x + c = 0 (a khác 0): in các nghiệm, trả về số nghiệm
+hàm giảiBậcHai(a: số_thực, b: số_thực, c: số_thực) {
+  biến delta = b * b - 4 * a * c
+  nếu (delta < 0.0) {
+    in("Vô nghiệm")
+    trả_về 0
+  }
+  nếu (delta == 0.0) {
+    in("Nghiệm kép x = ", -b / (2 * a))
+    trả_về 1
+  }
+  biến cănDelta = căn_bậc_hai(delta)
+  in("x1 = ", (-b - cănDelta) / (2 * a), ", x2 = ", (-b + cănDelta) / (2 * a))
+  trả_về 2
+}
+
+// Độ chênh lớn nhất giữa hai ngày liền nhau
+hàm chênhLớnNhất(d[]) {
+  biến lớn = 0
+  biến i = 1
+  khi (i < độ_dài(d)) {
+    lớn = lớn_nhất(lớn, giá_trị_tuyệt_đối(d[i] - d[i - 1]))
+    i = i + 1
+  }
+  trả_về lớn
+}
+
+hàm chính() {
+  giảiBậcHai(1, -3, 2)
+  giảiBậcHai(1, 2, 1)
+  giảiBậcHai(1, 0, 1)
+  in("Cạnh huyền của tam giác vuông có hai cạnh 3 và 4: ", căn_bậc_hai(3 * 3 + 4 * 4))
+  nhiệtĐộ[0] = 31
+  nhiệtĐộ[1] = 33
+  nhiệtĐộ[2] = 29
+  nhiệtĐộ[3] = 34
+  nhiệtĐộ[4] = 35
+  nhiệtĐộ[5] = 30
+  nhiệtĐộ[6] = 32
+  biến thấp = nhiệtĐộ[0]
+  biến cao = nhiệtĐộ[0]
+  biến i = 1
+  khi (i < 7) {
+    thấp = nhỏ_nhất(thấp, nhiệtĐộ[i])
+    cao = lớn_nhất(cao, nhiệtĐộ[i])
+    i = i + 1
+  }
+  in("Nhiệt độ thấp nhất ", thấp, ", cao nhất ", cao)
+  trả_về chênhLớnNhất(nhiệtĐộ)
+}

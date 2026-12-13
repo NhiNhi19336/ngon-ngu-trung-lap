@@ -73,7 +73,7 @@ function phẳng() {                                       // không ngoặc: * 
   return { t, f };
 }
 const đổiCâu = (câu, g) => { let s = câu;
-  for (const [l, m] of [[0, 1], [0, 2], [1, [4, 127]], [1, 5], [1, 15], [2, 1], [2, 6], [2, 7], [2, 8], [1, 159], [2, 9], [2, 10], [2, 11], [2, 5], [2, 2], [2, 4]])
+  for (const [l, m] of [[0, 1], [0, 2], [1, [4, 127]], [1, 5], [1, 15], [2, 1], [2, 6], [2, 7], [2, 8], [1, 159], [2, 9], [2, 10], [2, 11], [2, 5], [2, 2], [2, 4], [2, 12], [2, 13], [1, 12]])
     s = s.split(G.từCủa(vi, l, m)).join(G.từCủa(gói[g], l, m));
   return s; };
 function kiểm(câu, mẫu, sinhĐối, lần, tên = "f") {
@@ -220,6 +220,42 @@ for (let k = 0; k < 300; k++) {
   let được; try { được = G.chạy(byte).f(); } catch { được = BẪY; }
   if (mong === BẪY && được === BẪY) bẫyKhớp++;
   else if (!Object.is(được, mong)) báo(câu, "mong", String(mong), "được", String(được));
+}
+
+// 9. Vòng lặp ngẫu nhiên: cho ... đến lồng với khi, thoát từ trong nếu / không_thì ở mọi tầng, biến đếm cùng tên ở hai vòng
+//    kề nhau, số cuối đọc biến bị thân vòng đổi (chỉ tính một lần). Bản tính lại bằng JavaScript: thoát là giá trị THOÁT trả ngược lên.
+const THOÁT = Symbol("thoát");
+function vòngNN(sâu, đếmVòng, trongVòng) {                // đếmVòng: tên biến đếm đang sống; trongVòng: có vòng bao ngoài không
+  const sốVòng = () => { if (r() < 0.3) { const v = ri(-3, 6); return { t: v < 0 ? `(${v})` : String(v), f: () => v }; }
+    const ds = ["a", "b", ...đếmVòng], n = ds[ri(0, ds.length - 1)]; return { t: n, f: e => e[n] }; };
+  const bt = () => { const x = sốVòng(), y = sốVòng(), op = "+-*"[ri(0, 2)]; return { t: `${x.t} ${op} ${y.t}`, f: e => tính[op](x.f(e), y.f(e)) }; };
+  const đk = () => { const x = bt(), y = sốVòng(), op = ["<", ">", "==", "!=", "<=", ">="][ri(0, 5)]; return { t: `${x.t} ${op} ${y.t}`, f: e => tính[op](x.f(e), y.f(e)) }; };
+  const khối = (sâu2, ds2, tv) => { const l = Array.from({ length: ri(1, 3) }, () => vòngNN(sâu2, ds2, tv));
+    return { t: l.map(x => x.t).join("; "), f: e => { for (const x of l) if (x.f(e) === THOÁT) return THOÁT; } }; };
+  const k = ri(0, sâu <= 0 ? (trongVòng ? 1 : 0) : 4);
+  if (k === 0) { const x = bt(), op = "+-*"[ri(0, 1)]; return { t: `s = s ${op} (${x.t})`, f: e => { e.s = tính[op](e.s, x.f(e)); } }; }
+  if (k === 1 && trongVòng) { const c = đk(); return { t: `nếu (${c.t}) { thoát }`, f: e => c.f(e) ? THOÁT : undefined }; }
+  if (k <= 2) {
+    const c = đk(), A = khối(sâu - 1, đếmVòng, trongVòng), B = khối(sâu - 1, đếmVòng, trongVòng);
+    return { t: `nếu (${c.t}) { ${A.t} } không_thì { ${B.t} }`, f: e => c.f(e) ? A.f(e) : B.f(e) };
+  }
+  if (k === 3) {                                          // vòng đếm: số đầu, số cuối nhỏ, có khi đọc biến s (thân đổi s, số cuối vẫn giữ)
+    const tên = `i${đếmVòng.length}`, đầu = ri(-2, 3), dùngS = r() < 0.3, cuối = ri(-1, 5);
+    const tCuối = dùngS ? `s % 5 + ${cuối}` : String(cuối);
+    const thân = khối(sâu - 1, [...đếmVòng, tên], true);
+    return { t: `cho ${tên} = ${đầu < 0 ? `(${đầu})` : đầu} đến ${tCuối} { ${thân.t} }`, f: e => {
+      const hết = dùngS ? I(tính["%"](e.s, 5) + cuối) : cuối, cũ = e[tên];
+      for (let i = đầu; i <= hết; i++) { e[tên] = i; if (thân.f(e) === THOÁT) break; }
+      e[tên] = cũ; } };
+  }
+  const n = ri(0, 4), tên = `j${sâu}${ri(0, 9)}`, thân = khối(sâu - 1, đếmVòng, true);
+  return { t: `nếu (1) { biến ${tên} = 0; khi (${tên} < ${n}) { ${tên} = ${tên} + 1; ${thân.t} } }`,
+    f: e => { for (let j = 0; j < n; j++) if (thân.f(e) === THOÁT) break; } };
+}
+for (let k = 0; k < 300; k++) {
+  const ds = Array.from({ length: ri(1, 3) }, () => vòngNN(ri(1, 4), [], false));
+  kiểm(`hàm f(a, b, c) {\n  biến s = c\n  ${ds.map(l => l.t).join("\n  ")}\n  trả_về s\n}`,
+    (a, b, c) => { const e = { a, b, s: c }; ds.forEach(l => l.f(e)); return e.s; }, () => [ri(-5, 5), ri(-5, 5), ri(-20, 20)], 4);
 }
 
 console.log(`${đếm} phép thử, ${bẫyKhớp} lần bẫy (chia 0, tràn) báo đúng, ${hỏng} hỏng`);

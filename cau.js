@@ -10,6 +10,7 @@
 //   và = [2,6]   hoặc = [2,7]   không = [2,8] (nối và đảo điều kiện, chỉ dùng trong câu)
 //   căn_bậc_hai = [1,159] (lệnh máy căn bậc hai số thực, dùng được cả trong câu)
 //   giá_trị_tuyệt_đối = [2,9]   nhỏ_nhất = [2,10]   lớn_nhất = [2,11] (hàm toán, chỉ dùng trong câu)
+//   cho = [2,12]   đến = [2,13] (vòng đếm, chỉ dùng trong câu)   thoát = [1,12] (ra khỏi vòng lặp; ở tầng 3 là lệnh br)
 // Dấu phép tính là chung cho mọi tiếng: + - * / %  == != < > <= >=  =  [ ]  :
 //
 // Ngữ pháp:
@@ -32,6 +33,11 @@
 //   lệnh      := BIẾN tên = bt | tên = bt | tên [ bt ] = bt | TRẢ_VỀ bt   (gán phần tử: tính chỉ số trước, giá trị sau)
 //              | NẾU ( bt ) { lệnh* } [ KHÔNG_THÌ { lệnh* } | KHÔNG_THÌ NẾU ... ]
 //              | KHI ( bt ) { lệnh* } | IN ( phần, ... )   (dấu ; giữa các lệnh là tùy chọn)
+//              | CHO tên = bt ĐẾN bt { lệnh* }   vòng đếm: tên chạy từ số đầu tới số cuối, mỗi lần thêm 1, tính cả số cuối;
+//                                  số đầu tính trước, số cuối tính một lần trước khi vào vòng; đầu > cuối thì không chạy lần
+//                                  nào. tên là biến đếm số nguyên mới, chỉ sống trong thân vòng, không gán được. Số cuối là
+//                                  2147483647 vẫn dừng đúng (vòng so i == cuối trước khi tăng, không tràn số)
+//              | THOÁT                ra khỏi vòng lặp gần nhất (khi hay cho); ngoài vòng lặp thì báo lỗi
 //              | tên ( bt, ... )      gọi hàm làm một lệnh (như sắpXếp(dãy)): số hàm trả về được bỏ đi
 //   phần      := "chuỗi" | bt      in ghi các phần nối liền nhau trên một dòng (không tự thêm dấu cách) rồi xuống dòng
 //   chuỗi     := "..." với \" \\ \n \t; bản này chuỗi chỉ dùng trong in(...)
@@ -64,7 +70,7 @@
 const { ghép, từCủa, chuẩn, tra: traTừ, viếtChuỗi, viếtSốThực, TRANG, TRANG_TỐI_ĐA } = require("./ghep.js");
 
 const VAI = { hàm: [0, 1], biến: [0, 2], nếu: [1, [4, 127]], không_thì: [1, 5], trả_về: [1, 15], khi: [2, 1], in: [3, 1], mảng: [2, 2], nhập: [3, 5], phần_nguyên: [2, 3], độ_dài: [2, 4], số_thực: [2, 5], nhập_thực: [3, 8], và: [2, 6], hoặc: [2, 7], không: [2, 8],
-  căn_bậc_hai: [1, 159], giá_trị_tuyệt_đối: [2, 9], nhỏ_nhất: [2, 10], lớn_nhất: [2, 11] };
+  căn_bậc_hai: [1, 159], giá_trị_tuyệt_đối: [2, 9], nhỏ_nhất: [2, 10], lớn_nhất: [2, 11], cho: [2, 12], đến: [2, 13], thoát: [1, 12] };
 const HÀM_TOÁN = ["căn_bậc_hai", "giá_trị_tuyệt_đối", "nhỏ_nhất", "lớn_nhất"];   // hàm toán có sẵn, cho ra một số
 const giốngMã = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -114,13 +120,14 @@ function tách(mã, gói) {
 }
 
 // ---- Bộ phân tích: ra cây AST ----
-function phânTích(tk) {
+function phânTích(tk, gói = {}) {
   let i = 0;
   const xem = () => tk[i], lấy = () => tk[i++];
   const chỗ = () => `Dòng ${(tk[i] ?? tk[tk.length - 1] ?? { dòng: 1 }).dòng}`;
   const là = (v, t = xem()) => t && t.k === "dấu" && t.v === v;
   const làKhóa = (vai, t = xem()) => t && t.k === "khóa" && t.vai === vai;
   const từSốThực = tk.find(t => t.k === "khóa" && t.vai === "số_thực")?.v ?? "số_thực";
+  const từCho = từCủa(gói, ...VAI.cho), từĐến = từCủa(gói, ...VAI.đến);   // tên trong gói, dùng trong lời báo lỗi
   const lờiSốThực = w => `"${w}" chỉ dùng để khai tham số hay kết quả của hàm là số thực, ví dụ hàm f(x: ${w}): ${w} { ... }`;
   const cần = v => { if (!là(v)) throw new Error(`${chỗ()}: cần "${v}"${xem() ? `, gặp "${xem().v}"` : ""}`); lấy(); };
   const cầnTên = () => { const t = lấy(); if (!t || t.k !== "tên") throw new Error(`${chỗ()}: cần một tên${t ? `, gặp "${t.v}"` : ""}`); return t.v; };
@@ -217,6 +224,22 @@ function phânTích(tk) {
       kq = { nếu: đk, có, không, dòng: d };
     }
     else if (làKhóa("khi")) { lấy(); cần("("); const đk = biểuThức(); cần(")"); kq = { khi: đk, thân: khốiLệnh(), dòng: d }; }
+    else if (làKhóa("cho")) {                        // cho i = đầu đến cuối { thân }
+      lấy(); const v = xem();
+      if (!v || v.k !== "tên") throw new Error(`${chỗ()}: sau "${t.v}" cần tên biến đếm, ví dụ: ${t.v} i = 1 ${từĐến} 10 { ... }${v ? `, gặp "${v.v}"` : ""}`);
+      lấy();
+      if (!là("=")) throw new Error(`${chỗ()}: sau "${t.v} ${v.v}" cần "=" rồi số đầu, ví dụ: ${t.v} ${v.v} = 1 ${từĐến} 10 { ... }${xem() ? `, gặp "${xem().v}"` : ""}`);
+      lấy(); const đầu = biểuThức();
+      if (!làKhóa("đến")) throw new Error(`${chỗ()}: vòng "${t.v}" cần "${từĐến}" rồi số cuối, ví dụ: ${t.v} ${v.v} = 1 ${từĐến} 10 { ... }${xem() ? `, gặp "${xem().v}"` : ""}`);
+      lấy(); const cuối = biểuThức();
+      kq = { cho: v.v, từ: t.v, đầu, cuối, thân: khốiLệnh(), dòng: d };
+    }
+    else if (làKhóa("thoát")) {
+      lấy(); const sau = xem();
+      if (sau && sau.k === "số" && sau.dòng === d) throw new Error(`Dòng ${d}: "${t.v}" trong câu không ghi số đi kèm; nó ra khỏi vòng lặp gần nhất`);
+      kq = { thoátVòng: t.v, dòng: d };
+    }
+    else if (làKhóa("đến")) throw new Error(`Dòng ${d}: "${t.v}" chỉ dùng trong vòng đếm: ${từCho} i = 1 ${t.v} 10 { ... }`);
     else if (làKhóa("in")) {
       lấy(); cần("("); const phần = [];
       do { const t = xem(); phần.push(t && t.k === "chuỗi" ? { chuỗi: lấy().v } : biểuThức()); } while (là(",") && lấy());
@@ -293,7 +316,7 @@ function sinh(dsHàm, gói) {
     thoátNếu: từ(1, 13), bằngKhông: từ(1, 69), trảVề: từ(1, 15), gọi: từ(1, 16), hết: từ(1, 11), in: từ(3, 1),
     ghiChuỗi: từ(3, 2), ghiSố: từ(3, 3), dữLiệu: từ(0, 3),
     bộNhớ: từ(0, 4), gánGiữ: từ(1, 34), nhân: từ(1, 108), đọcÔ: từ(1, 40), lưuÔ: từ(1, 54),
-    lớnHơnBằngKD: từ(1, 79), dừng: từ(1, 0), báoNgoàiMảng: từ(3, 4), nhập: từ(3, 5), nhậpThực: từ(3, 8),
+    lớnHơn: từ(1, 74), bằng: từ(1, 70), cho: từ(...VAI.cho), khiCâu: từ(...VAI.khi), lớnHơnBằngKD: từ(1, 79), dừng: từ(1, 0), báoNgoàiMảng: từ(3, 4), nhập: từ(3, 5), nhậpThực: từ(3, 8),
     biếnThực: từ(0, 5), nạpThực: từ(1, 68), đổiDấuThực: từ(1, 154), làmTrònXuống: từ(1, 156), đổiThực: từ(1, 183),
     đổiNguyên: từ(1, 170), ghiSốThực: từ(3, 6), cộng: từ(1, 106), báoKhôngCóMảng: từ(3, 7), bỏ: từ(1, 26),
     thamSốThực: từ(0, 6), kếtQuảThực: từ(0, 7), sốThực: từ(2, 5),
@@ -345,6 +368,8 @@ function sinh(dsHàm, gói) {
     const dòng = []; let thụt = 1;
     const viết = s => { const lề = "  ".repeat(thụt); dòng.push(typeof s === "function" ? () => lề + s() : lề + s); };
     const mở = s => { viết(s); thụt++; }, đóng = () => { thụt--; viết(W.hết); };
+    const vòng = [];                                   // độ sâu (thụt) của khối ngoài mỗi vòng lặp đang mở, để thoát ra đúng tầng
+    const chỉĐọc = new Set();                          // chỗ của biến đếm vòng cho: không gán được
     const tìm = (tên, d) => {
       for (let k = phạmVi.length - 1; k >= 0; k--) if (phạmVi[k].has(tên)) return phạmVi[k].get(tên);
       if (mảng.has(tên) || thamMảng.has(tên)) throw new Error(`Dòng ${d ?? "?"}: "${tên}" là mảng, viết kèm chỉ số: ${tên}[...]`);
@@ -496,6 +521,7 @@ function sinh(dsHàm, gói) {
       }
       else if ("gán" in l) {
         const k = tìm(l.gán, l.dòng);
+        if (chỉĐọc.has(k)) throw new Error(`Dòng ${l.dòng}: "${l.gán}" là biến đếm của vòng ${W.cho}, không gán được (mỗi vòng tự tăng thêm 1; muốn dừng sớm thì dùng ${W.thoát})`);
         if (kiểuChỗ[k] === THỰC) btThực(l.giáTrị);
         else { cầnNguyên(l.giáTrị, `Dòng ${l.dòng}: biến "${l.gán}" là số nguyên, không gán số thực được (dùng phần_nguyên(...), hoặc khai báo bằng số thực: biến ${l.gán} = 0.0)`); bt(l.giáTrị); }
         viết(`${W.gán} ${k}`);
@@ -538,8 +564,25 @@ function sinh(dsHàm, gói) {
       else if ("khi" in l) {                           // khối { lặp { nếu sai thì thoát; thân; quay lại } }
         mở(W.khối); mở(W.lặp);
         cầnĐiềuKiện(l.khi, l.dòng); bt(l.khi); viết(W.bằngKhông); viết(`${W.thoátNếu} 1`);
-        trongKhối(l.thân); viết(`${W.thoát} 0`);
+        vòng.push(thụt - 2); trongKhối(l.thân); vòng.pop(); viết(`${W.thoát} 0`);
         đóng(); đóng();
+      }
+      else if ("cho" in l) {                           // i = đầu; cuối tính một lần; khối { lặp { i > cuối thì thoát; thân;
+        const lờiThực = vế => `Dòng ${l.dòng}: vòng ${l.từ} đếm bằng số nguyên; số ${vế} là số thực (dùng phần_nguyên(...))`;
+        cầnNguyên(l.đầu, lờiThực("đầu")); cầnNguyên(l.cuối, lờiThực("cuối"));
+        if (mảng.has(l.cho) || thamMảng.has(l.cho)) throw new Error(`Dòng ${l.dòng}: biến đếm "${l.cho}" trùng tên một mảng`);
+        const i = cấpChỗ(NGUYÊN), cuối = cấpChỗ(NGUYÊN);  //   i == cuối thì thoát (nên không tràn khi cuối là số lớn nhất); i = i + 1 } }
+        bt(l.đầu); viết(`${W.gán} ${i}`); bt(l.cuối); viết(`${W.gán} ${cuối}`);
+        mở(W.khối); vòng.push(thụt - 1); mở(W.lặp);
+        viết(`${W.lấy} ${i}`); viết(`${W.lấy} ${cuối}`); viết(W.lớnHơn); viết(`${W.thoátNếu} 1`);
+        phạmVi.push(new Map([[l.cho, i]])); chỉĐọc.add(i); l.thân.forEach(lệnh); chỉĐọc.delete(i); phạmVi.pop();
+        viết(`${W.lấy} ${i}`); viết(`${W.lấy} ${cuối}`); viết(W.bằng); viết(`${W.thoátNếu} 1`);
+        viết(`${W.lấy} ${i}`); viết(`${W.nạp} 1`); viết(W.cộng); viết(`${W.gán} ${i}`); viết(`${W.thoát} 0`);
+        đóng(); vòng.pop(); đóng();
+      }
+      else if ("thoátVòng" in l) {                     // ra khỏi vòng lặp gần nhất: thoát tới khối ngoài của vòng đó
+        if (!vòng.length) throw new Error(`Dòng ${l.dòng}: "${l.thoátVòng}" chỉ dùng trong vòng lặp (${W.khiCâu}, ${W.cho}), để ra khỏi vòng`);
+        viết(`${W.thoát} ${thụt - 1 - vòng[vòng.length - 1]}`);
       }
     };
     // Đầu hàm nhận mảng: kiểm số thứ tự (0 <= st < số mảng loại đó, sai thì báo rồi dừng), rồi tra bảng lấy vị trí đầu,
@@ -575,7 +618,7 @@ function sinh(dsHàm, gói) {
 
 // Đi trọn: câu -> từ khóa -> AST -> lệnh chữ -> byte
 function biênDịch(câu, gói) {
-  const tk = tách(câu, gói), ast = phânTích(tk), hợpNgữ = sinh(ast, gói), byte = ghép(hợpNgữ, gói);
+  const tk = tách(câu, gói), ast = phânTích(tk, gói), hợpNgữ = sinh(ast, gói), byte = ghép(hợpNgữ, gói);
   return { tk, ast, hợpNgữ, byte };
 }
 

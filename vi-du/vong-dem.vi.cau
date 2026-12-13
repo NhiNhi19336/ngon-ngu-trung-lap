@@ -1,0 +1,58 @@
+// Vòng đếm: cho i = đầu đến cuối { ... } chạy i = đầu, đầu + 1, ..., cuối (tính cả số cuối).
+// Số cuối được tính một lần trước khi vào vòng. Đầu lớn hơn cuối thì thân không chạy lần nào.
+// i chỉ sống trong thân vòng và không gán được. thoát ra khỏi vòng lặp gần nhất (cho hay khi).
+mảng dãy[8]
+
+// Sắp xếp nổi bọt: mỗi lượt đẩy số lớn nhất còn lại về cuối
+hàm sắpXếp(d[]) {
+  biến n = độ_dài(d)
+  cho lượt = 1 đến n - 1 {
+    biến đổiChỗ = 0
+    cho j = 0 đến n - 1 - lượt {
+      nếu (d[j] > d[j + 1]) {
+        biến t = d[j]
+        d[j] = d[j + 1]
+        d[j + 1] = t
+        đổiChỗ = 1
+      }
+    }
+    nếu (đổiChỗ == 0) { thoát }
+  }
+}
+
+// Số nguyên tố nhỏ nhất lớn hơn n
+hàm nguyênTốSau(n) {
+  biến x = n + 1
+  khi (1) {
+    biến là = 1
+    cho k = 2 đến x - 1 {
+      nếu (k * k > x) { thoát }
+      nếu (x % k == 0) {
+        là = 0
+        thoát
+      }
+    }
+    nếu (là == 1 và x > 1) { trả_về x }
+    x = x + 1
+  }
+  trả_về 0
+}
+
+hàm chính() {
+  biến tổng = 0
+  cho i = 1 đến 100 { tổng = tổng + i }
+  in("1 + 2 + ... + 100 = ", tổng)
+  cho i = 1 đến 5 { in("7 x ", i, " = ", 7 * i) }
+  dãy[0] = 5
+  dãy[1] = -2
+  dãy[2] = 9
+  dãy[3] = 0
+  dãy[4] = 9
+  dãy[5] = 3
+  dãy[6] = -7
+  dãy[7] = 1
+  sắpXếp(dãy)
+  in("Sau khi sắp xếp: ", dãy[0], " ", dãy[1], " ", dãy[2], " ", dãy[3], " ", dãy[4], " ", dãy[5], " ", dãy[6], " ", dãy[7])
+  in("Số nguyên tố sau 100: ", nguyênTốSau(100))
+  trả_về nguyênTốSau(1)
+}

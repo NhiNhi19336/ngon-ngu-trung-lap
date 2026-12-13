@@ -156,7 +156,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 79 nghĩa, không trùng", () => bằng(khóaLõi.size, 79) && bằng(LÕI.length, 79));
+  thử("LÕI có đủ 81 nghĩa, không trùng", () => bằng(khóaLõi.size, 81) && bằng(LÕI.length, 81));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@41\n@11", {}), "không biết từ"));
@@ -1529,6 +1529,99 @@ console.log("23. Mảng số thực (vectơ): mảng a[n]: số_thực, tham s�
         const sang = đổiTiếng(mẫuT, "vi", m), về = đổiTiếng(sang, m, "vi"), gói = m === "@" ? {} : GT.nạpGói(m);
         let a = ""; GT.chạy(C.biênDịch(sang, gói).byte, c => a += c).chính();
         if (về !== mẫuT || a !== b) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
+      }
+      return true;
+    });
+  }
+}
+
+console.log("24. Vòng đếm: cho i = đầu đến cuối { } (@2:12, @2:13), thoát ra khỏi vòng (@12)");
+{
+  const G = require("./ghep.js"), crypto = require("crypto");
+  const b13 = mã => biênDịch(mã, vi).byte, hợp13 = mã => biênDịch(mã, vi).hợpNgữ.split("\n").map(d => d.trim());
+  const ra13 = (mã, tên, ...đ) => { let chữ = ""; try { return { kq: G.chạy(b13(mã), c => { chữ += c; })[tên](...đ), chữ }; } catch (e) { return { lỗi: G.lỗiChạy(e), chữ }; } };
+  thử("đếm từ đầu tới cuối, tính cả số cuối; đầu lớn hơn cuối thì không chạy lần nào; biên số nguyên 32 bit không tràn", () => {
+    const m = G.chạy(b13("hàm đếm(a, b) { biến n = 0\ncho i = a đến b { n = n + 1 }\ntrả_về n }\nhàm tổng(a, b) { biến s = 0\ncho i = a đến b { s = s + i }\ntrả_về s }"));
+    for (const [a, b] of [[1, 10], [0, 0], [5, 4], [3, -3], [-5, 5], [2147483646, 2147483647], [2147483647, 2147483647], [-2147483648, -2147483647], [-2147483648, -2147483648], [2147483647, -2147483648]]) {
+      const n = Math.max(0, b - a + 1); let s = 0; for (let i = a; i <= b; i++) s = (s + i) | 0;
+      if (m.đếm(a, b) !== n || m.tổng(a, b) !== s) return `${a} ${b}`;
+    }
+    return true;
+  });
+  thử("số đầu tính trước, số cuối tính đúng một lần trước khi vào vòng; thân đổi biến dùng ở số cuối cũng không đổi số lần", () => {
+    const bài = "hàm p(x) { in(\"p\", x) trả_về x }\nhàm f() { cho i = p(1) đến p(3) { in(i) }\ntrả_về 0 }\nhàm g() { biến n = 3\nbiến lần = 0\ncho i = 1 đến n { n = n + 1; lần = lần + 1 }\ntrả_về lần * 100 + n }";
+    return bằng(ra13(bài, "f"), { kq: 0, chữ: "p1\np3\n1\n2\n3\n" }) && bằng(ra13(bài, "g").kq, 306);
+  });
+  thử("biến đếm: số nguyên mới, chỉ sống trong thân vòng, không gán được; số đầu đọc biến cùng tên ở ngoài trước khi có biến đếm", () =>
+    bằng(ra13("hàm f() { biến i = 5\nbiến s = 0\ncho i = i đến 7 { s = s * 10 + i }\ntrả_về s * 10 + i }", "f").kq, 5675)
+    && bằng(ra13("hàm f() { biến s = 0\ncho i = 1 đến 2 { s = s + i }\ncho i = 10 đến 11 { s = s + i }\ntrả_về s }", "f").kq, 24)
+    && phảiLỗi(() => b13("hàm f() { cho i = 1 đến 3 { }\ntrả_về i }"), `Dòng 2: hàm "f" chưa có biến "i"`)
+    && phảiLỗi(() => b13("hàm f() { cho i = 1 đến 3 { i = 2 } }"), `Dòng 1: "i" là biến đếm của vòng cho, không gán được (mỗi vòng tự tăng thêm 1; muốn dừng sớm thì dùng thoát)`)
+    && phảiLỗi(() => b13("hàm f() { cho i = 1 đến 3 { nếu (i > 1) { i = 0 } } }"), `"i" là biến đếm của vòng cho, không gán được`)
+    && phảiLỗi(() => b13("hàm f() { cho i = 1 đến 3 { biến i = 2 } }"), `Dòng 1: biến "i" đã có trong khối này rồi`)
+    && bằng(ra13("hàm f(): số_thực { biến x = 0.5\ncho i = 1 đến 3 { x = i }\ntrả_về x }", "f").kq, 3) && bằng(ra13("hàm f(): số_thực { biến x = 0.5\ncho i = 1 đến 3 { x = x + i }\ntrả_về x }", "f").kq, 6.5));
+  thử("thoát: ra khỏi vòng gần nhất (khi hay cho), từ trong nếu / không_thì; vòng ngoài chạy tiếp", () => {
+    const bài = "hàm f() { biến k = 0\nkhi (1) { k = k + 1\nnếu (k < 7) { } không_thì { thoát } }\ntrả_về k }\n" +
+      "hàm g() { biến s = 0\ncho i = 1 đến 4 { cho j = 1 đến 4 { nếu (j > i) { thoát }\ns = s * 10 + j }\ns = s * 10 }\ntrả_về s }\n" +
+      "hàm h() { biến s = 0\ncho i = 1 đến 3 { biến j = 0\nkhi (1) { j = j + 1\nnếu (j == i) { nếu (1) { thoát } } }\ns = s + j }\ntrả_về s }";
+    return bằng(ra13(bài, "f").kq, 7) && bằng(ra13(bài, "g").kq, 1180062964) && bằng(ra13(bài, "h").kq, 6);
+  });
+  thử("tầng 3: vòng cho sinh khối / lặp, lớn_hơn rồi thoát_nếu 1, bằng rồi thoát_nếu 1, tăng 1; thoát đếm đúng số tầng khối", () =>
+    bằng(hợp13("hàm f(n) { biến s = 0\ncho i = 1 đến n { s = s + i }\ntrả_về s }"), ["hàm f 1", "biến 3", "nạp 0", "gán 1", "nạp 1", "gán 2", "lấy 0", "gán 3", "khối", "lặp", "lấy 2", "lấy 3", "lớn_hơn", "thoát_nếu 1",
+      "lấy 1", "lấy 2", "cộng", "gán 1", "lấy 2", "lấy 3", "bằng", "thoát_nếu 1", "lấy 2", "nạp 1", "cộng", "gán 2", "thoát 0", "hết", "hết", "lấy 1", "trả_về", "hết"])
+    && bằng(hợp13("hàm f() { khi (1) { nếu (1) { thoát } }\ntrả_về 0 }"), ["hàm f 0", "khối", "lặp", "nạp 1", "bằng_không", "thoát_nếu 1", "nạp 1", "nếu_làm", "thoát 2", "hết", "thoát 0", "hết", "hết", "nạp 0", "trả_về", "hết"])
+    && bằng(hex(b13("hàm f() { khi (1) { nếu (1) { thoát } }\ntrả_về 0 }")).split(" ").slice(-22).join(" "), "03 40 41 01 45 0D 01 41 01 04 40 0C 02 0B 0C 00 0B 0B 41 00 0F 0B")
+    && hợp13("hàm f() { cho i = 1 đến 3 { khi (1) { thoát }\nnếu (i == 2) { thoát } }\ntrả_về 0 }").filter(d => /^thoát \d/.test(d)).join(",") === "thoát 1,thoát 0,thoát 2,thoát 0");
+  thử("lỗi: thiếu tên, thiếu =, thiếu đến, số thực, trùng tên mảng, đến đứng riêng, thoát ngoài vòng hay kèm số", () =>
+    phảiLỗi(() => b13("hàm f() { cho i = 1.0 đến 3 { } }"), "Dòng 1: vòng cho đếm bằng số nguyên; số đầu là số thực (dùng phần_nguyên(...))")
+    && phảiLỗi(() => b13("hàm f() { cho i = 1 đến 3.5 { } }"), "số cuối là số thực")
+    && phảiLỗi(() => b13("hàm f() { cho i 1 đến 3 { } }"), `Dòng 1: sau "cho i" cần "=" rồi số đầu, ví dụ: cho i = 1 đến 10 { ... }, gặp "1"`)
+    && phảiLỗi(() => b13("hàm f() { cho i = 1 tới 3 { } }"), `Dòng 1: vòng "cho" cần "đến" rồi số cuối, ví dụ: cho i = 1 đến 10 { ... }, gặp "tới"`)
+    && phảiLỗi(() => b13("hàm f() { cho = 1 đến 3 { } }"), `Dòng 1: sau "cho" cần tên biến đếm, ví dụ: cho i = 1 đến 10 { ... }, gặp "="`)
+    && phảiLỗi(() => b13("hàm f() { cho i = 1 đến 3 }"), `cần "{"`)
+    && phảiLỗi(() => b13("mảng a[2]\nhàm f() { cho a = 1 đến 3 { } }"), `Dòng 2: biến đếm "a" trùng tên một mảng`)
+    && phảiLỗi(() => b13("hàm f() { đến }"), `Dòng 1: "đến" chỉ dùng trong vòng đếm: cho i = 1 đến 10 { ... }`)
+    && phảiLỗi(() => b13("hàm f() { thoát }"), `Dòng 1: "thoát" chỉ dùng trong vòng lặp (khi, cho), để ra khỏi vòng`)
+    && phảiLỗi(() => b13("hàm f() { cho i = 1 đến 3 { }\nthoát }"), `Dòng 2: "thoát" chỉ dùng trong vòng lặp`)
+    && phảiLỗi(() => b13("hàm f() { cho i = 1 đến 3 { thoát 1 } }"), `Dòng 1: "thoát" trong câu không ghi số đi kèm; nó ra khỏi vòng lặp gần nhất`)
+    && phảiLỗi(() => b13("hàm f() { biến cho = 1 }"), `cần một tên, gặp "cho"`)
+    && phảiLỗi(() => b13("hàm f() { trả_về thoát }"), `cần số, tên hoặc "(", gặp "thoát"`));
+  thử("cho, đến chỉ dùng trong câu; ở tầng 3 thì báo; thoát ở tầng 3 vẫn là lệnh br kèm số", () =>
+    ["cho", "đến"].every(w => phảiLỗi(() => ghép(`hàm f 0\n${w}\nnạp 0\nhết`, vi), `"${w}" chỉ dùng trong câu`))
+    && bằng(G.chạy(ghép("hàm f 0\nkhối\nthoát 0\nhết\nnạp 7\nhết", vi)).f(), 7));
+  thử("câu tiếng Anh viết @2:12, @2:13 (thoát là từ của gói cho @12) ra cùng byte với bản vi; báo lỗi dùng từ của gói", () => {
+    const en = nạpGói("en"), w = (l, m) => G.từCủa(en, l, m);
+    return giống(biênDịch(`${w(0, 1)} f(n) { ${w(0, 2)} s = 0\n@2:12 i = 1 @2:13 n { ${w(1, [4, 127])} (i > 5) { ${w(1, 12)} }\ns = s + i }\n${w(1, 15)} s }`, en).byte,
+      b13("hàm f(n) { biến s = 0\ncho i = 1 đến n { nếu (i > 5) { thoát }\ns = s + i }\ntrả_về s }"))
+      && phảiLỗi(() => biênDịch(`${w(0, 1)} f() { @2:12 i = 1 to 3 { } }`, en), `vòng "@2:12" cần "@2:13" rồi số cuối, ví dụ: @2:12 i = 1 @2:13 10 { ... }, gặp "to"`);
+  });
+  const mẫu = fs.readFileSync(path.join(thư, "vi-du/vong-dem.vi.cau"), "utf8");
+  thử("bài mẫu vòng đếm: tổng 1..100, bảng nhân, sắp xếp nổi bọt, số nguyên tố", () =>
+    bằng(ra13(mẫu, "chính"), { kq: 2, chữ: "1 + 2 + ... + 100 = 5050\n7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35\nSau khi sắp xếp: -7 -2 0 1 3 5 9 9\nSố nguyên tố sau 100: 101\n" })
+    && [[0, 2], [1, 2], [2, 3], [13, 17], [89, 97], [7919, 7927]].every(([n, p]) => ra13(mẫu, "nguyênTốSau", n).kq === p || n)
+    && bằng(node("chay.js", "vi-du/vong-dem.vi.cau", "nguyênTốSau", "1000").trim().split("\n").pop(), "nguyênTốSau(1000) = 1009"));
+  thử("đọc ngược bài mẫu vòng đếm qua 13 gói và @ rồi ghép lại ra đúng byte", () => {
+    const b = b13(mẫu);
+    return [...góiCóSẵn(), "@"].every(g => { const gg = g === "@" ? {} : nạpGói(g); return giống(ghép(đọcNgược(b, gg), gg), b) || (() => { throw new Error(g); })(); });
+  });
+  thử("bài cũ: byte y như trước (mọi bài mẫu trước bước 13)", () => {
+    const băm = f => crypto.createHash("sha1").update(b13(fs.readFileSync(path.join(thư, "vi-du", f), "utf8"))).digest("hex");
+    return bằng(["giai-thua-fib.vi.cau", "mang.vi.cau", "truyen-mang.vi.cau", "logic.vi.cau", "ham-toan.vi.cau", "nhap.vi.cau", "vecto.vi.cau"].map(băm),
+      ["740806774719ca0c348df181ed32a1803ef0d64f", "b48807438efcd558b954b8abe0f469d78f693e0e", "90e333274b4b87c528bd335d4561b87ff55ba014", "4dbe9c1fe54d1c85657c1b45a2a8a4fb6fccdac5",
+       "588c91ed7c275878c05e8d8c185acb06baec4fb9", "2f4963ed7bed55a22d14035e83976acb913c2e5e", "29c300734b605eca03906b1dc0f705b926a3dfa7"]); });
+  {
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
+    thử("trang chạy thử: bài mẫu vòng đếm đổi qua 13 tiếng rồi về vi, chạy ra cùng chữ; cho, đến, thoát đều được đổi", () => {
+      const { G: GT, C, đổiTiếng } = trangThử(html);
+      const mẫuT = html.match(/tên: "Vòng đếm: cho \.\.\. đến, thoát"[^`]*`([^`]*)`/)[1];
+      if (mẫuT !== mẫu.replace(/\n$/, "")) return "bài trên trang khác vi-du/vong-dem.vi.cau";
+      let b = ""; GT.chạy(C.biênDịch(mẫuT, vi).byte, c => b += c).chính();
+      for (const m of ["en", "zh", "ar", "hi", "ru", "ja", "ko", "id", "pt", "fr", "de", "es", "@"]) {
+        const sang = đổiTiếng(mẫuT, "vi", m), về = đổiTiếng(sang, m, "vi"), gói = m === "@" ? {} : GT.nạpGói(m);
+        let a = ""; GT.chạy(C.biênDịch(sang, gói).byte, c => a += c).chính();
+        if (về !== mẫuT || a !== b) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
+        const mã = sang.split("\n").filter(d => !d.trim().startsWith("//")).join("\n");
+        if (!mã.includes("@2:12 ") || !mã.includes(" @2:13 ") || /\bcho |đến|thoát/.test(mã)) return `${m}: chưa đổi vòng đếm`;
       }
       return true;
     });

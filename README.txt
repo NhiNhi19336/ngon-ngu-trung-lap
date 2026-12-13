@@ -301,6 +301,24 @@ Nhật ký
   báo_không_có_mảng; lời báo nói rõ loại: "không có mảng số thực số thứ tự 4 (bài có 2 mảng số thực,
   ...)". Không gọi là "vectơ" trong từ khóa: vectơ chỉ là một cách dùng mảng số thực; mảng số thực còn
   dùng cho bảng điểm, dãy nhiệt độ, nên tên theo cái nó chứa.
+- Nhánh thuan-viet, bước 13 (13/12/2026): vòng đếm và thoát. cho i = 1 đến n { ... } cho i chạy từ 1 tới
+  n, mỗi lần thêm 1, tính cả n; đầu lớn hơn cuối thì không chạy lần nào. Số đầu tính trước, số cuối tính
+  đúng một lần trước khi vào vòng (thân vòng đổi biến dùng ở số cuối thì số lần chạy vẫn giữ). i là biến
+  số nguyên mới, chỉ sống trong thân vòng; gán i = ... trong thân thì báo lỗi, vì người đọc nhìn dòng
+  "cho" phải biết chắc vòng chạy mấy lần; muốn dừng sớm thì dùng thoát. Số cuối là 2147483647 vẫn dừng
+  đúng: vòng so i == cuối trước khi tăng nên không tràn số. thoát ra khỏi vòng lặp gần nhất (khi hay cho),
+  viết được trong nếu / không_thì ở mọi tầng; ngoài vòng lặp thì báo lỗi. Bài mẫu: vi-du/vong-dem.vi.cau
+  (tổng 1..100, bảng nhân, sắp xếp nổi bọt dừng sớm, số nguyên tố kế tiếp).
+  Trong máy: khối { lặp { i > cuối thì thoát; thân; i == cuối thì thoát; i = i + 1; quay lại } }.
+  thoát trong câu sinh lệnh thoát (br) kèm đúng số tầng khối tới chỗ ra của vòng; trình dịch tự đếm.
+  2 nghĩa mới: @2:12 cho, @2:13 đến (chỉ dùng trong câu). thoát dùng lại nghĩa @12 có sẵn.
+  Vì sao chọn từ: "cho i chạy từ 1 đến n" là câu sách giáo khoa toán và tin học vẫn viết, nên dòng
+  cho i = 1 đến n đọc lên thành câu tiếng Việt; dấu = giữ đúng nghĩa gán như mọi chỗ khác, chỉ cần
+  hai từ mới. "đến" (không phải "tới") vì sách viết "từ 1 đến n" và "đến" quen nghĩa tính cả mốc cuối.
+  Không thêm "từ" sau tên biến: "cho i = từ 1" thừa chữ, mà "từ" lại hay dùng làm tên biến. thoát đã là
+  tên của lệnh br ở tầng 3 (ra khỏi khối); trong câu nó cũng làm đúng việc đó, "thoát khỏi vòng", nên
+  không đặt từ thứ hai như "dừng_vòng" cho cùng một nghĩa. Không ghi số sau thoát trong câu: trình dịch
+  tự tính, người viết khỏi đếm tầng.
 
 
 Bốn tầng
@@ -330,6 +348,9 @@ Câu (tầng 1)
   - nếu (...) { } không_thì { }        không_thì nếu ... cũng được
   - nếu (...) { a } không_thì { b }    dùng như một giá trị
   - khi (...) { }     vòng lặp
+  - cho i = 1 đến n { }   vòng đếm: i từ 1 tới n, mỗi lần thêm 1, tính cả n; i chỉ đọc, chỉ sống trong
+                      thân vòng; số cuối tính một lần. Bài mẫu: vi-du/vong-dem.vi.cau
+  - thoát             ra khỏi vòng lặp gần nhất (khi hay cho): nếu (a[i] == x) { thoát }
   - trả_về ...        hàm chưa trả gì thì trả 0
   - phép tính: + - * / %   so sánh: == != < > <= >= (ra 1 hoặc 0)
   - và, hoặc, không   nối và đảo điều kiện (ra 1 hoặc 0): i < n và a[i] != x, a hoặc b, không xong.
@@ -382,10 +403,10 @@ Bảng từ của các gói
 Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu,
 3 = hàm có sẵn của máy chủ (máy chạy bài cung cấp, ví dụ in ra màn hình).
 Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
-tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 79 từ; 12 gói còn lại có 30 từ (chưa có tên cho 49 từ mới của nhánh này: in, dữ_liệu,
+tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 81 từ; 12 gói còn lại có 30 từ (chưa có tên cho 51 từ mới của nhánh này: in, dữ_liệu,
 ghi_chuỗi, ghi_số, mảng, đọc_ô, lưu_ô, lớn_hơn_bằng_không_dấu, dừng, bộ_nhớ, báo_ngoài_mảng, nhập,
 18 từ số thực, độ_dài, báo_không_có_mảng, tham_số_thực, kết_quả_thực, số_thực, nhập_thực, và, hoặc, không, căn_bậc_hai, giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất và ba lệnh _thực của chúng, đọc_ô_thực, lưu_ô_thực,
-báo_không_có_mảng_thực).
+báo_không_có_mảng_thực, cho, đến).
 Gói chưa có tên cho nghĩa nào thì hiện tên trung lập (@3:5, @2:3) và viết bằng tên đó cũng được:
 bài tiếng Anh viết @2:3(x) cho phần_nguyên(x), ra cùng byte với bản vi.
 
@@ -404,7 +425,7 @@ nếu_làm                     @4.64                       if, không có giá t
 không_thì                   @5                          else
 khối                        @2.64                       block
 lặp                         @3.64                       loop
-thoát thoát_nếu             @12 @13                     br br_if
+thoát thoát_nếu             @12 @13                     br br_if (trong câu, thoát không kèm số: ra khỏi vòng gần nhất)
 trả_về                      @15                         return
 gọi                         @16                         call (gọi hàm theo tên)
 bỏ                          @26                         drop
@@ -450,6 +471,7 @@ giá_trị_tuyệt_đối           @2:9                        chỉ dùng tron
 nhỏ_nhất lớn_nhất           @2:10 @2:11                 chỉ dùng trong câu, từ hai đối: số thực ra @164 @165, số nguyên sinh nếu
 đọc_ô_thực  lưu_ô_thực      @43 @57                     f64.load f64.store (canh 8 byte; số kèm = độ lệch)
 báo_không_có_mảng_thực      @3:9                        báo không có mảng số thực số thứ tự đó (số thứ tự, số mảng số thực) rồi dừng
+cho đến                     @2:12 @2:13                 chỉ dùng trong câu: vòng đếm cho i = 1 đến n { } (sinh khối / lặp)
 
 6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):
 

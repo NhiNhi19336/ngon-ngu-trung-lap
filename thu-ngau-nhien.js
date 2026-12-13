@@ -73,7 +73,7 @@ function phẳng() {                                       // không ngoặc: * 
   return { t, f };
 }
 const đổiCâu = (câu, g) => { let s = câu;
-  for (const [l, m] of [[0, 1], [0, 2], [1, [4, 127]], [1, 5], [1, 15], [2, 1], [2, 6], [2, 7], [2, 8], [1, 159], [2, 9], [2, 10], [2, 11], [2, 5]])
+  for (const [l, m] of [[0, 1], [0, 2], [1, [4, 127]], [1, 5], [1, 15], [2, 1], [2, 6], [2, 7], [2, 8], [1, 159], [2, 9], [2, 10], [2, 11], [2, 5], [2, 2], [2, 4]])
     s = s.split(G.từCủa(vi, l, m)).join(G.từCủa(gói[g], l, m));
   return s; };
 function kiểm(câu, mẫu, sinhĐối, lần, tên = "f") {
@@ -177,6 +177,49 @@ for (let k = 0; k < 400; k++) {
     if (mong === BẪY && được === BẪY) bẫyKhớp++;
     else if (!Object.is(được, mong)) báo(câu.replace(/\s+/g, " "), JSON.stringify(đối), "mong", String(mong), "được", String(được));
   }
+}
+
+// 8. Mảng số thực ngẫu nhiên: mảng số nguyên và số thực khai xen kẽ, gán phần tử, đưa mảng vào hàm (cả hai tham số là
+//    cùng một mảng), đối chiếu với bản tính lại bằng Float64Array / Int32Array. Đưa nhầm số thứ tự thì sai mảng, lệch kết quả.
+const chữThực = v => { const t = (Object.is(v, -0) ? "-0" : String(v)) + (Number.isInteger(v) ? ".0" : ""); return v < 0 || Object.is(v, -0) ? `(${t})` : t; };
+const HÀM_MẢNG = "hàm nhân(d[]: số_thực, k: số_thực) { biến i = 0\n  khi (i < độ_dài(d)) { d[i] = d[i] * k; i = i + 1 } }\n" +
+  "hàm cộngVào(a[]: số_thực, b[]: số_thực) { biến i = 0\n  khi (i < độ_dài(a) và i < độ_dài(b)) { a[i] = a[i] + b[i]; i = i + 1 } }\n" +
+  "hàm tổng(d[]: số_thực): số_thực { biến t = 0.0\n  biến i = 0\n  khi (i < độ_dài(d)) { t = t + d[i]; i = i + 1 }\n  trả_về t }\n" +
+  "hàm đếm(d[]) { trả_về độ_dài(d) + d[0] }\n";
+for (let k = 0; k < 300; k++) {
+  const thực = Array.from({ length: ri(1, 3) }, (_, j) => ({ tên: `r${j}`, ô: new Float64Array(ri(1, 5)) }));
+  const nguyên = Array.from({ length: ri(0, 2) }, (_, j) => ({ tên: `n${j}`, ô: new Int32Array(ri(1, 4)) }));
+  const tất = [...thực, ...nguyên].sort(() => r() - 0.5);
+  const khai = tất.map(m => `mảng ${m.tên}[${m.ô.length}]${m.ô instanceof Float64Array ? ": số_thực" : ""}`).join("\n");
+  const chọnT = () => thực[ri(0, thực.length - 1)], chs = m => ri(0, m.ô.length - 1);
+  const lệnh = []; let s = 0, mong;
+  for (let q = ri(6, 14); q > 0 && mong === undefined; q--) {
+    const loại = ri(0, 9);
+    if (loại <= 2) {
+      const X = chọnT(), i = r() < 0.03 ? X.ô.length : chs(X);
+      const Y = chọnT(), j = chs(Y), op = "+-*/"[ri(0, 3)], v = r() < 0.5 ? sốThựcNN() : ri(-3, 5);
+      const phép = { "+": (a, b) => a + b, "-": (a, b) => a - b, "*": (a, b) => a * b, "/": (a, b) => a / b }[op];
+      const vế = r() < 0.5 ? `${Y.tên}[${j}] ${op} ${Number.isInteger(v) && !Object.is(v, -0) && r() < 0.5 ? (v < 0 ? `(${v})` : v) : chữThực(v)}` : chữThực(v);
+      lệnh.push(`  ${X.tên}[${i}] = ${vế}`);
+      if (i >= X.ô.length) { mong = BẪY; break; }
+      X.ô[i] = vế.includes("[") ? phép(Y.ô[j], v) : v;
+    } else if (loại === 3) { const X = chọnT(), v = sốThựcNN(); lệnh.push(`  nhân(${X.tên}, ${chữThực(v)})`); for (let t = 0; t < X.ô.length; t++) X.ô[t] *= v; }
+    else if (loại === 4) { const X = chọnT(), Y = chọnT(); lệnh.push(`  cộngVào(${X.tên}, ${Y.tên})`); for (let t = 0; t < Math.min(X.ô.length, Y.ô.length); t++) X.ô[t] += Y.ô[t]; }
+    else if (loại <= 6) { const X = chọnT(); lệnh.push(`  s = s + tổng(${X.tên})`); let t = 0; for (const x of X.ô) t += x; s += t; }
+    else if (nguyên.length) {
+      const N = nguyên[ri(0, nguyên.length - 1)];
+      if (loại === 7) { const i = chs(N), j = chs(N), v = ri(-5, 9); lệnh.push(`  ${N.tên}[${i}] = ${N.tên}[${j}] + ${v}`); N.ô[i] = I(N.ô[j] + v); }
+      else { lệnh.push(`  s = s + đếm(${N.tên})`); s += I(N.ô.length + N.ô[0]); }
+    }
+  }
+  if (mong === undefined) mong = s;
+  const câu = `${khai}\n${HÀM_MẢNG}hàm f(): số_thực {\n  biến s = 0.0\n${lệnh.join("\n")}\n  trả_về s\n}`;
+  let byte; try { byte = C.biênDịch(câu, vi).byte; } catch (e) { báo("không biên dịch được", câu, e.message); continue; }
+  if (r() < 0.1) for (const g of Object.keys(gói)) if (!G.giống(C.biênDịch(đổiCâu(câu, g), gói[g]).byte, byte)) báo("khác byte ở gói", g, câu);
+  đếm++;
+  let được; try { được = G.chạy(byte).f(); } catch { được = BẪY; }
+  if (mong === BẪY && được === BẪY) bẫyKhớp++;
+  else if (!Object.is(được, mong)) báo(câu, "mong", String(mong), "được", String(được));
 }
 
 console.log(`${đếm} phép thử, ${bẫyKhớp} lần bẫy (chia 0, tràn) báo đúng, ${hỏng} hỏng`);

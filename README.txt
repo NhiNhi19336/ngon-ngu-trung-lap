@@ -55,7 +55,7 @@ chay.js       chạy bài của bạn:  node chay.js vi-du/giai-thua-fib.vi.cau 
                 đầu vào chuẩn: dẫn ống, hoặc gõ phím rồi Enter, xong thì Ctrl+D; bài không nhập thì không đợi)
                 node chay.js vi-du/so-thuc.vi.cau cănBậcHai 10   (số thực in ra kiểu 3.162277660168379)
                 node chay.js vi-du/truyen-mang.vi.cau tổng 1   (hàm nhận mảng: đưa số thứ tự của mảng,
-                0 là mảng khai đầu tiên)
+                0 là mảng khai đầu tiên; mảng số thực đánh số riêng: node chay.js vi-du/vecto.vi.cau độLớn 1)
                 node chay.js vi-du/ham-so-thuc.vi.cau khoảngCách 1.5 2 4.5 6   (đối số viết y như dữ liệu
                 nhập: số thực có dấu chấm, mũ, inf, nan; số nguyên cũng được)
                 echo "5  7.5 8 9.25 4.5 6" | node chay.js vi-du/nhap-so-thuc.vi.cau điểmTrungBình
@@ -281,6 +281,26 @@ Nhật ký
   kia ở tầng 3 chỉ cho số thực nên mang đuôi _thực như cộng_thực; trong câu thì một từ cho cả hai
   kiểu, như dấu + dùng cho cả số nguyên lẫn số thực. Không viết |x|: dấu | không có trên bàn phím
   của nhiều người và trông như chữ l, số 1.
+- Nhánh thuan-viet, bước 12 (13/12/2026): mảng số thực (vectơ). mảng u[3]: số_thực khai mảng 3 số thực
+  (ban đầu toàn 0.0); hàm f(d[]: số_thực) nhận mảng số thực. Gán số nguyên vào phần tử thì số được đổi
+  ra số thực (u[0] = 3 cho 3.0); số thực vào mảng số nguyên vẫn báo lỗi. Chỉ số vẫn là số nguyên, ngoài
+  khoảng thì dừng và báo như mảng số nguyên. Đưa mảng số nguyên vào chỗ mảng số thực (hay ngược lại)
+  thì báo lỗi ngay lúc dịch: "đối 1 của hàm "g" (tham số "d") là mảng số thực, còn "b" là mảng số
+  nguyên". Bài mẫu: vi-du/vecto.vi.cau (độ dài, tích vô hướng, cộng hai vectơ).
+  Trong máy: mỗi phần tử 8 byte (f64.load, f64.store canh 8 byte). Mảng số nguyên và mảng số thực đánh
+  số thứ tự riêng, mỗi loại từ 0 theo thứ tự khai: gọi từ ngoài "node chay.js vi-du/vecto.vi.cau độLớn
+  1" là mảng số thực thứ hai (v), dù có mảng số nguyên khai xen giữa. Nhờ vậy hàm nhận mảng số thực
+  không thể nhận nhầm mảng số nguyên, kể cả khi gọi từ ngoài. Bộ nhớ: bảng mảng (số nguyên trước, số
+  thực sau), chuỗi, mảng số nguyên, rồi mảng số thực ở vị trí chia hết cho 8. Bài không có mảng số thực
+  thì byte y như bước 11.
+  3 nghĩa mới: @43 đọc_ô_thực, @57 lưu_ô_thực (lệnh máy, dùng được ở tầng 3), @3:9
+  báo_không_có_mảng_thực (hàm có sẵn: số thứ tự, số mảng số thực). Không thêm từ khóa câu nào.
+  Vì sao chọn từ: không thêm từ cho câu vì ": số_thực" đã là cách nói "là số thực" ở tham số và kết quả
+  hàm; mảng dùng đúng cách đó, một nghĩa một cách viết. Ở tầng 3, đọc_ô_thực, lưu_ô_thực là đọc_ô, lưu_ô
+  của số thực, nên mang đuôi _thực như cộng_thực, nhỏ_nhất_thực. báo_không_có_mảng_thực cùng lối đó với
+  báo_không_có_mảng; lời báo nói rõ loại: "không có mảng số thực số thứ tự 4 (bài có 2 mảng số thực,
+  ...)". Không gọi là "vectơ" trong từ khóa: vectơ chỉ là một cách dùng mảng số thực; mảng số thực còn
+  dùng cho bảng điểm, dãy nhiệt độ, nên tên theo cái nó chứa.
 
 
 Bốn tầng
@@ -323,8 +343,8 @@ Câu (tầng 1)
   - số thực: 3.5, 0.25 (dấu chấm, đủ chữ số hai bên). Một vế số thực thì phép tính ra số thực
                       (7 / 2 = 3, 7.0 / 2 = 3.5); 1.0 / 0.0 = inf, 0.0 / 0.0 = nan theo IEEE 754
   - phần_nguyên(x)    số nguyên lớn nhất không vượt quá x (phần_nguyên(-2.5) = -3); số thực chỉ đổi
-                      sang số nguyên bằng cách này. Mảng, điều kiện, nhập() bản này chỉ là số nguyên
-                      (nhập số thực thì dùng nhập_thực()).
+                      sang số nguyên bằng cách này. Chỉ số mảng, điều kiện, nhập() bản này chỉ là số
+                      nguyên (nhập số thực thì dùng nhập_thực(); mảng số thực khai : số_thực).
                       Bài mẫu: vi-du/so-thuc.vi.cau
   - hàm f(x: số_thực, n): số_thực    tham số x là số thực, n là số nguyên, hàm trả về số thực. Không ghi
                       ": số_thực" thì là số nguyên. Số nguyên đưa vào chỗ số thực thì tự đổi (f(1, 2));
@@ -343,6 +363,9 @@ Câu (tầng 1)
                       tử phải viết sẵn. a[i] đọc, a[i] = x ghi; chỉ số từ 0 đến 9, ngoài khoảng đó bài
                       dừng và báo lỗi. Gán a[i] = x: tính i trước, x sau. Mảng giữ giá trị giữa các lần
                       gọi hàm trong cùng một lần chạy. Bài mẫu: vi-du/mang.vi.cau
+  - mảng u[3]: số_thực   mảng 3 số thực (ban đầu toàn 0.0); u[0] = 3 ghi 3.0. Tham số nhận nó viết
+                      d[]: số_thực. Gọi từ ngoài thì mảng số thực đánh số riêng, 0 là mảng số thực khai
+                      đầu tiên. Bài mẫu: vi-du/vecto.vi.cau
   - nhập()            lấy số nguyên kế tiếp trong dữ liệu nhập (biến n = nhập()); không nhận đối, viết
                       nhập() đứng một mình là báo lỗi (số lấy ra phải cất vào đâu đó). Hết số hay gặp
                       chữ không phải số nguyên thì bài dừng và báo lỗi. Bài mẫu: vi-du/nhap.vi.cau
@@ -359,9 +382,10 @@ Bảng từ của các gói
 Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu,
 3 = hàm có sẵn của máy chủ (máy chạy bài cung cấp, ví dụ in ra màn hình).
 Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
-tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 76 từ; 12 gói còn lại có 30 từ (chưa có tên cho 46 từ mới của nhánh này: in, dữ_liệu,
+tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 79 từ; 12 gói còn lại có 30 từ (chưa có tên cho 49 từ mới của nhánh này: in, dữ_liệu,
 ghi_chuỗi, ghi_số, mảng, đọc_ô, lưu_ô, lớn_hơn_bằng_không_dấu, dừng, bộ_nhớ, báo_ngoài_mảng, nhập,
-18 từ số thực, độ_dài, báo_không_có_mảng, tham_số_thực, kết_quả_thực, số_thực, nhập_thực, và, hoặc, không, căn_bậc_hai, giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất và ba lệnh _thực của chúng).
+18 từ số thực, độ_dài, báo_không_có_mảng, tham_số_thực, kết_quả_thực, số_thực, nhập_thực, và, hoặc, không, căn_bậc_hai, giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất và ba lệnh _thực của chúng, đọc_ô_thực, lưu_ô_thực,
+báo_không_có_mảng_thực).
 Gói chưa có tên cho nghĩa nào thì hiện tên trung lập (@3:5, @2:3) và viết bằng tên đó cũng được:
 bài tiếng Anh viết @2:3(x) cho phần_nguyên(x), ra cùng byte với bản vi.
 
@@ -392,6 +416,7 @@ khi                         @2:1                        vòng lặp, chỉ dùng
 mảng                        @2:2                        khai báo mảng, chỉ dùng trong câu
 dữ_liệu                     @0:3                        đoạn byte đặt sẵn trong bộ nhớ (data segment)
 bộ_nhớ                      @0:4                        cỡ bộ nhớ, số trang 64 KiB (0..256); không ghi thì vừa đủ
+                                                        (bộ nhớ xuất ra dưới tên "@")
 in                          @3:1                        in một số nguyên rồi xuống dòng (hàm có sẵn: mô-đun "@", tên "3:1")
 ghi_chuỗi                   @3:2                        ghi chuỗi UTF-8 (vị trí, độ dài), không xuống dòng
 ghi_số                      @3:3                        ghi một số nguyên, không xuống dòng
@@ -415,7 +440,7 @@ làm_tròn_xuống              @156                        f64.floor
 phần_nguyên                 @2:3                        phần nguyên [x], chỉ dùng trong câu (làm_tròn_xuống rồi đổi_nguyên)
 ghi_số_thực                 @3:6                        ghi một số thực, không xuống dòng (3.0, 0.1, inf, nan)
 độ_dài                      @2:4                        số phần tử của mảng, chỉ dùng trong câu
-báo_không_có_mảng           @3:7                        báo không có mảng số thứ tự đó (số thứ tự, số mảng) rồi dừng
+báo_không_có_mảng           @3:7                        báo không có mảng số nguyên số thứ tự đó (số thứ tự, số mảng số nguyên) rồi dừng
 nhập_thực                   @3:8                        lấy số thực kế tiếp trong dữ liệu nhập, để lại trên ngăn xếp
 và hoặc không               @2:6 @2:7 @2:8              chỉ dùng trong câu: nối, đảo điều kiện (sinh ra nếu / bằng_không)
 căn_bậc_hai                 @159                        f64.sqrt (dùng cả trong câu: căn_bậc_hai(x), số nguyên thì đổi_thực trước)
@@ -423,7 +448,8 @@ giá_trị_tuyệt_đối_thực      @153                        f64.abs
 nhỏ_nhất_thực lớn_nhất_thực @164 @165                   f64.min max
 giá_trị_tuyệt_đối           @2:9                        chỉ dùng trong câu: số thực ra @153, số nguyên sinh nếu ... không_thì
 nhỏ_nhất lớn_nhất           @2:10 @2:11                 chỉ dùng trong câu, từ hai đối: số thực ra @164 @165, số nguyên sinh nếu
-                                                        (bộ nhớ xuất ra dưới tên "@")
+đọc_ô_thực  lưu_ô_thực      @43 @57                     f64.load f64.store (canh 8 byte; số kèm = độ lệch)
+báo_không_có_mảng_thực      @3:9                        báo không có mảng số thực số thứ tự đó (số thứ tự, số mảng số thực) rồi dừng
 
 6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):
 

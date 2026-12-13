@@ -2,7 +2,7 @@
 // Từ khóa câu lấy từ gói, nên cùng một bộ đọc hiểu được mọi tiếng:
 //   khai báo hàm = mục [0,1]   biến = [0,2]   nếu = [1,[4,127]]   không_thì = [1,5]
 //   trả_về = [1,15]            khi = [2,1]                    in = [3,1] (hàm có sẵn: in một số nguyên)
-//   mảng = [2,2] (khai báo mảng số nguyên, chỉ dùng trong câu)    nhập = [3,5] (hàm có sẵn: nhập một số nguyên)
+//   mảng = [2,2] (khai báo mảng, chỉ dùng trong câu)    nhập = [3,5] (hàm có sẵn: nhập một số nguyên)
 //   phần_nguyên = [2,3] (số nguyên lớn nhất không vượt quá x, chỉ dùng trong câu)
 //   độ_dài = [2,4] (số phần tử của một mảng, chỉ dùng trong câu)
 //   số_thực = [2,5] (ghi sau dấu : để khai tham số hay kết quả của hàm là số thực, chỉ dùng trong câu)
@@ -14,17 +14,21 @@
 //
 // Ngữ pháp:
 //   bài       := ( hàm | khai_mảng )*
-//   khai_mảng := MẢNG tên [ số ]   mảng số nguyên 32 bit, đủ số phần tử, ban đầu toàn 0; khai ở ngoài hàm,
-//                                  mọi hàm dùng chung; chỉ số từ 0 đến số phần tử - 1, ngoài khoảng đó thì dừng và báo lỗi
+//   khai_mảng := MẢNG tên [ số ] [ : SỐ_THỰC ]   mảng số nguyên 32 bit (ban đầu toàn 0), hay mảng số thực 64 bit khi ghi
+//                                  : số_thực (ban đầu toàn 0.0; gán số nguyên vào thì đổi sang số thực); số phần tử là số
+//                                  nguyên viết sẵn; khai ở ngoài hàm, mọi hàm dùng chung; chỉ số từ 0 đến số phần tử - 1,
+//                                  ngoài khoảng đó thì dừng và báo lỗi
 //   hàm       := HÀM tên ( tham_số, ... ) [ : SỐ_THỰC ] { lệnh* }
 //                                  ": số_thực" sau ngoặc: hàm trả về số thực (trả_về số nguyên thì đổi sang số thực;
 //                                  chưa trả về gì thì trả 0.0). Không ghi thì hàm trả về số nguyên như trước.
-//   tham_số   := tên [ : SỐ_THỰC ] | tên [ ]
+//   tham_số   := tên [ : SỐ_THỰC ] | tên [ ] [ : SỐ_THỰC ]
 //                                  tên: số_thực là tham số số thực (gọi bằng số nguyên thì đổi sang số thực);
 //                                  không ghi thì là số nguyên. tên[] là tham số mảng: hàm nhận cả một mảng (dài bao nhiêu cũng được), gọi bằng
 //                                  tên mảng: tổng(dãy). Hàm đọc, ghi thẳng vào mảng đó (không chép ra bản khác).
-//                                  Trong máy, mảng được đưa bằng số thứ tự (0 là mảng khai đầu tiên); đầu bộ nhớ có
-//                                  bảng [vị trí, số phần tử] của từng mảng; số thứ tự sai thì dừng và báo lỗi.
+//                                  tên[]: số_thực nhận mảng số thực; đưa nhầm loại mảng thì báo lỗi khi dịch.
+//                                  Trong máy, mảng được đưa bằng số thứ tự, mỗi loại (số nguyên, số thực) đánh số riêng từ 0
+//                                  theo thứ tự khai; đầu bộ nhớ có bảng [vị trí, số phần tử] của từng mảng; số thứ tự sai
+//                                  thì dừng và báo lỗi.
 //   lệnh      := BIẾN tên = bt | tên = bt | tên [ bt ] = bt | TRẢ_VỀ bt   (gán phần tử: tính chỉ số trước, giá trị sau)
 //              | NẾU ( bt ) { lệnh* } [ KHÔNG_THÌ { lệnh* } | KHÔNG_THÌ NẾU ... ]
 //              | KHI ( bt ) { lệnh* } | IN ( phần, ... )   (dấu ; giữa các lệnh là tùy chọn)
@@ -54,7 +58,8 @@
 // Phép tính có một vế số thực thì vế kia đổi sang số thực (đổi chính xác, không mất gì) và kết quả là số thực;
 // 7 / 2 = 3 (chia số nguyên), 7.0 / 2 = 3.5. % chỉ dùng cho số nguyên. So sánh luôn ra số nguyên 1 hoặc 0.
 // Số thực không tự đổi sang số nguyên (sẽ mất phần lẻ): muốn đổi thì viết phần_nguyên(x). Bản này: đối và kết quả của hàm
-// là số nguyên trừ khi khai : số_thực; phần tử mảng, chỉ số, điều kiện của nếu / khi đều là số nguyên.
+// là số nguyên trừ khi khai : số_thực; phần tử mảng là số nguyên trừ khi mảng khai : số_thực; chỉ số, điều kiện của
+// nếu / khi đều là số nguyên.
 //              | NẾU ( bt ) { bt } KHÔNG_THÌ { bt }  (nếu dùng như một giá trị)
 const { ghép, từCủa, chuẩn, tra: traTừ, viếtChuỗi, viếtSốThực, TRANG, TRANG_TỐI_ĐA } = require("./ghep.js");
 
@@ -237,32 +242,31 @@ function phânTích(tk) {
     return kq;
   };
 
+  // ": số_thực" sau một tham số, sau ngoặc đóng của hàm hay sau khai báo mảng; sau dấu : chỉ có số_thực (số nguyên thì không ghi gì)
+  const kiểuSau = (của) => {
+    if (!là(":")) return false;
+    lấy();
+    if (!làKhóa("số_thực")) throw new Error(`${chỗ()}: sau dấu ":" của ${của} chỉ viết ${từSốThực} (số nguyên thì không ghi gì)${xem() ? `, gặp "${xem().v}"` : ""}`);
+    lấy(); return true;
+  };
   const dsHàm = [], dsMảng = [];
   while (xem()) {
     if (làKhóa("mảng")) {
       const d = lấy().dòng, tên = cầnTên(); cần("[");
       const t = lấy();
-      if (!t || t.k !== "số") throw new Error(`Dòng ${d}: mảng "${tên}" cần số phần tử là một số viết sẵn, ví dụ ${tên}[10]`);
-      cần("]"); if (là(";")) lấy();
-      dsMảng.push({ tên, dài: t.v, dòng: d }); continue;
+      if (!t || t.k !== "số" || t.thực) throw new Error(`Dòng ${d}: mảng "${tên}" cần số phần tử là một số nguyên viết sẵn, ví dụ ${tên}[10]`);
+      cần("]"); const thực = kiểuSau(`mảng "${tên}"`); if (là(";")) lấy();
+      dsMảng.push({ tên, dài: t.v, thực, dòng: d }); continue;
     }
     if (!làKhóa("hàm")) throw new Error(`${chỗ()}: phải bắt đầu bằng từ khai báo hàm (hoặc mảng), gặp "${xem().v}"`);
     lấy(); const tên = cầnTên(), thamSố = []; cần("(");
-    // ": số_thực" sau một tham số hay sau ngoặc đóng; sau dấu : chỉ có số_thực (số nguyên thì không ghi gì)
-    const kiểuSau = (của) => {
-      if (!là(":")) return false;
-      lấy();
-      if (!làKhóa("số_thực")) throw new Error(`${chỗ()}: sau dấu ":" của ${của} chỉ viết ${từSốThực} (số nguyên thì không ghi gì)${xem() ? `, gặp "${xem().v}"` : ""}`);
-      lấy(); return true;
-    };
     while (!là(")")) {
       const tên = cầnTên();
       if (là("[")) {                                  // tham số mảng: tên[]
         lấy();
         if (!là("]")) throw new Error(`${chỗ()}: tham số mảng viết ${tên}[], không ghi số phần tử (hàm nhận mảng dài bao nhiêu cũng được; biết số phần tử bằng độ_dài(${tên}))`);
         lấy();
-        if (là(":")) throw new Error(`${chỗ()}: mảng bản này chỉ chứa số nguyên; tham số mảng viết ${tên}[], không ghi kiểu`);
-        thamSố.push({ tên, mảng: true, thực: false });
+        thamSố.push({ tên, mảng: true, thực: kiểuSau(`tham số mảng "${tên}"`) });
       } else thamSố.push({ tên, mảng: false, thực: kiểuSau(`tham số "${tên}"`) });
       if (là(",")) lấy(); else break;
     }
@@ -293,6 +297,7 @@ function sinh(dsHàm, gói) {
     biếnThực: từ(0, 5), nạpThực: từ(1, 68), đổiDấuThực: từ(1, 154), làmTrònXuống: từ(1, 156), đổiThực: từ(1, 183),
     đổiNguyên: từ(1, 170), ghiSốThực: từ(3, 6), cộng: từ(1, 106), báoKhôngCóMảng: từ(3, 7), bỏ: từ(1, 26),
     thamSốThực: từ(0, 6), kếtQuảThực: từ(0, 7), sốThực: từ(2, 5),
+    đọcÔThực: từ(1, 43), lưuÔThực: từ(1, 57), báoKhôngCóMảngThực: từ(3, 9), mảng: từ(2, 2),
     cănBậcHai: từ(1, 159), giáTrịTuyệtĐốiThực: từ(1, 153), nhỏNhấtThực: từ(1, 164), lớnNhấtThực: từ(1, 165),
   };
   const kiểuTrả = new Map(dsHàm.map(h => [h.tên, h.trảThực ? THỰC : NGUYÊN]));      // hàm trả số thực hay số nguyên
@@ -300,19 +305,25 @@ function sinh(dsHàm, gói) {
   const sốThamSố = new Map(dsHàm.map(h => [h.tên, h.thamSố.length]));
   const thamMảngCủa = new Map(dsHàm.map(h => [h.tên, h.thamSố.map(t => t.mảng)]));   // đối thứ k của hàm là mảng hay số
   const cóThamMảng = dsHàm.some(h => h.thamSố.some(t => t.mảng));
-  // Mảng: mỗi phần tử 4 byte; nền (vị trí đầu) chỉ biết được sau khi xếp xong chuỗi, nên lệnh đọc/lưu ô ghi trễ
-  const mảng = new Map();
+  // Mảng: mỗi phần tử 4 byte (số nguyên) hay 8 byte (số thực); nền (vị trí đầu) chỉ biết được sau khi xếp xong chuỗi,
+  // nên lệnh đọc/lưu ô ghi trễ
+  const mảng = new Map(), cỡPT = thực => thực ? 8 : 4;
   for (const m of dsHàm.mảng ?? []) {
     if (mảng.has(m.tên)) throw new Error(`Dòng ${m.dòng}: mảng "${m.tên}" đã khai báo rồi`);
     if (sốThamSố.has(m.tên)) throw new Error(`Dòng ${m.dòng}: "${m.tên}" vừa là tên hàm vừa là tên mảng`);
     if (!Number.isInteger(m.dài) || m.dài < 1) throw new Error(`Dòng ${m.dòng}: mảng "${m.tên}" cần ít nhất 1 phần tử`);
-    if (m.dài > TRANG * TRANG_TỐI_ĐA / 4) throw new Error(`Dòng ${m.dòng}: mảng "${m.tên}" có ${m.dài} phần tử, quá bộ nhớ tối đa 16 MiB`);
-    mảng.set(m.tên, { dài: m.dài, nền: null });
+    if (m.dài > TRANG * TRANG_TỐI_ĐA / cỡPT(m.thực)) throw new Error(`Dòng ${m.dòng}: mảng "${m.tên}" có ${m.dài} phần tử, quá bộ nhớ tối đa 16 MiB`);
+    mảng.set(m.tên, { dài: m.dài, nền: null, thực: m.thực });
   }
   const nền = tên => mảng.get(tên).nền;
-  // Có hàm nhận mảng thì mảng được đưa bằng số thứ tự (theo thứ tự khai), và đầu bộ nhớ (vị trí 0) có bảng mảng:
-  // mỗi mảng 8 byte [vị trí, số phần tử]. Bài không có hàm nhận mảng thì không có bảng, byte y như trước.
-  const sốThứTự = new Map([...mảng.keys()].map((t, k) => [t, k])), cóBảng = cóThamMảng && mảng.size > 0;
+  // Có hàm nhận mảng thì mảng được đưa bằng số thứ tự, và đầu bộ nhớ (vị trí 0) có bảng mảng: mỗi mảng 8 byte
+  // [vị trí, số phần tử]. Mảng số nguyên và mảng số thực đánh số riêng, mỗi loại từ 0 theo thứ tự khai, nên hàm nhận
+  // mảng số thực không bao giờ nhận nhầm mảng số nguyên. Bảng và bộ nhớ xếp mảng số nguyên trước, mảng số thực sau
+  // (vị trí chia hết cho 8). Bài không có hàm nhận mảng thì không có bảng; bài không có mảng số thực thì byte y như trước.
+  const xếp = [...mảng.entries()].filter(([, m]) => !m.thực).concat([...mảng.entries()].filter(([, m]) => m.thực));
+  const sốNguyênMảng = xếp.filter(([, m]) => !m.thực).length, sốThựcMảng = mảng.size - sốNguyênMảng;
+  const sốThứTự = new Map(xếp.map(([t, m], k) => [t, m.thực ? k - sốNguyênMảng : k])), cóBảng = cóThamMảng && mảng.size > 0;
+  const tênLoại = thực => thực ? "mảng số thực" : "mảng số nguyên";
   // Chuỗi của cả bài xếp nối tiếp vào bộ nhớ từ vị trí 0, chuỗi giống nhau dùng chung một chỗ
   const chỗChuỗi = new Map(), dsChuỗi = []; let đỉnh = cóBảng ? 8 * mảng.size : 0;   // chuỗi xếp sau bảng mảng
   const đặtChuỗi = s => {
@@ -328,7 +339,7 @@ function sinh(dsHàm, gói) {
     h.thamSố.forEach(({ tên: t, mảng: làMảng }) => {
       if (phạmVi[0].has(t) || thamMảng.has(t)) throw new Error(`Hàm "${h.tên}": tham số "${t}" bị lặp`);
       if (mảng.has(t)) throw new Error(`Hàm "${h.tên}": tham số "${t}" trùng tên một mảng`);
-      if (làMảng) thamMảng.set(t, { st: cấpChỗ(NGUYÊN) }); else phạmVi[0].set(t, cấpChỗ(h.thamSố.find(x => x.tên === t).thực ? THỰC : NGUYÊN));
+      if (làMảng) thamMảng.set(t, { st: cấpChỗ(NGUYÊN), thực: h.thamSố.find(x => x.tên === t).thực }); else phạmVi[0].set(t, cấpChỗ(h.thamSố.find(x => x.tên === t).thực ? THỰC : NGUYÊN));
     });
     for (const m of thamMảng.values()) { m.nền = cấpChỗ(NGUYÊN); m.dài = cấpChỗ(NGUYÊN); }
     const dòng = []; let thụt = 1;
@@ -340,8 +351,10 @@ function sinh(dsHàm, gói) {
       throw new Error(`Dòng ${d ?? "?"}: hàm "${h.tên}" chưa có biến "${tên}"`);
     };
     // Tính địa chỉ phần tử tên[chỉ số]: kiểm 0 <= chỉ số < số phần tử (so không dấu nên số âm cũng bị bắt), sai thì báo
-    // rồi dừng. Mảng khai ngoài hàm: để chỉ số * 4 trên ngăn xếp, nền là độ lệch của lệnh đọc/lưu ô. Tham số mảng: số phần
-    // tử và vị trí đầu lấy từ biến giữ sẵn, để vị trí đầu + chỉ số * 4, độ lệch 0. Trả về hàm cho độ lệch (nền biết sau).
+    // rồi dừng. Mảng khai ngoài hàm: để chỉ số * cỡ trên ngăn xếp (cỡ phần tử: 4 hay 8 byte), nền là độ lệch của lệnh
+    // đọc/lưu ô. Tham số mảng: số phần tử và vị trí đầu lấy từ biến giữ sẵn, để vị trí đầu + chỉ số * cỡ, độ lệch 0.
+    // Trả về hàm cho độ lệch (nền biết sau).
+    const làMảngThực = tên => (thamMảng.get(tên) ?? mảng.get(tên)).thực;
     const địaChỉ = (tên, chỉSố, d) => {
       const tm = thamMảng.get(tên);
       if (!tm && !mảng.has(tên)) throw new Error(`Dòng ${d ?? "?"}: không có mảng "${tên}"`);
@@ -350,8 +363,9 @@ function sinh(dsHàm, gói) {
       const sốPT = tm ? `${W.lấy} ${tm.dài}` : `${W.nạp} ${mảng.get(tên).dài}`;
       bt(chỉSố); viết(`${W.gánGiữ} ${tạm}`); viết(sốPT); viết(W.lớnHơnBằngKD);
       mở(W.nếuLàm); viết(`${W.lấy} ${tạm}`); viết(sốPT); viết(W.báoNgoàiMảng); viết(W.dừng); đóng();
-      if (tm) { viết(`${W.lấy} ${tm.nền}`); viết(`${W.lấy} ${tạm}`); viết(`${W.nạp} 4`); viết(W.nhân); viết(W.cộng); return () => 0; }
-      viết(`${W.lấy} ${tạm}`); viết(`${W.nạp} 4`); viết(W.nhân); return () => nền(tên);
+      const cỡ = cỡPT(làMảngThực(tên));
+      if (tm) { viết(`${W.lấy} ${tm.nền}`); viết(`${W.lấy} ${tạm}`); viết(`${W.nạp} ${cỡ}`); viết(W.nhân); viết(W.cộng); return () => 0; }
+      viết(`${W.lấy} ${tạm}`); viết(`${W.nạp} ${cỡ}`); viết(W.nhân); return () => nền(tên);
     };
     const trongKhối = ds => { phạmVi.push(new Map()); ds.forEach(lệnh); phạmVi.pop(); };
 
@@ -363,8 +377,9 @@ function sinh(dsHàm, gói) {
       if ("op" in n) return !SO_SÁNH.has(n.op) && (kiểu(n.trái) === THỰC || kiểu(n.phải) === THỰC) ? THỰC : NGUYÊN;
       if ("gọi" in n) return kiểuTrả.get(n.gọi) ?? NGUYÊN;
       if ("nhập" in n) return n.thực ? THỰC : NGUYÊN;
+      if ("phầnTử" in n) return (thamMảng.has(n.phầnTử) || mảng.has(n.phầnTử)) && làMảngThực(n.phầnTử) ? THỰC : NGUYÊN;
       if ("toán" in n) return n.toán === "căn_bậc_hai" || n.đối.some(x => kiểu(x) === THỰC) ? THỰC : NGUYÊN;
-      return NGUYÊN;                                   // phần tử mảng, nếu dùng như giá trị, phần_nguyên, độ_dài
+      return NGUYÊN;                                   // nếu dùng như giá trị, phần_nguyên, độ_dài
     };
     const cầnNguyên = (n, lời) => { if (kiểu(n) === THỰC) throw new Error(lời); };
     const sốNguyênViết = n => {
@@ -419,7 +434,7 @@ function sinh(dsHàm, gói) {
           });
         }
       }
-      else if ("phầnTử" in n) { const lệch = địaChỉ(n.phầnTử, n.chỉSố, n.dòng); viết(() => `${W.đọcÔ} ${lệch()}`); }
+      else if ("phầnTử" in n) { const lệch = địaChỉ(n.phầnTử, n.chỉSố, n.dòng), đọc = làMảngThực(n.phầnTử) ? W.đọcÔThực : W.đọcÔ; viết(() => `${đọc} ${lệch()}`); }
       else if ("độDài" in n) {
         const tm = thamMảng.get(n.độDài);
         if (tm) viết(`${W.lấy} ${tm.dài}`);
@@ -431,7 +446,12 @@ function sinh(dsHàm, gói) {
         if (sốThamSố.get(n.gọi) !== n.đối.length) throw new Error(`Dòng ${n.dòng}: hàm "${n.gọi}" cần ${sốThamSố.get(n.gọi)} đối, đưa ${n.đối.length}`);
         const làMảng = thamMảngCủa.get(n.gọi), tênMảng = x => "tên" in x && (thamMảng.has(x.tên) || mảng.has(x.tên)) ? x.tên : null;
         n.đối.forEach((x, k) => {
-          if (làMảng[k]) { if (!tênMảng(x)) throw new Error(`Dòng ${n.dòng}: đối ${k + 1} của hàm "${n.gọi}" phải là một mảng (viết tên mảng, ví dụ ${n.gọi}(dãy))`); return; }
+          if (làMảng[k]) {
+            if (!tênMảng(x)) throw new Error(`Dòng ${n.dòng}: đối ${k + 1} của hàm "${n.gọi}" phải là một mảng (viết tên mảng, ví dụ ${n.gọi}(dãy))`);
+            const cần = thamCủa.get(n.gọi)[k].thực, có = làMảngThực(x.tên);
+            if (cần !== có) throw new Error(`Dòng ${n.dòng}: đối ${k + 1} của hàm "${n.gọi}" (tham số "${thamCủa.get(n.gọi)[k].tên}") là ${tênLoại(cần)}, còn "${x.tên}" là ${tênLoại(có)}`);
+            return;
+          }
           if (tênMảng(x)) throw new Error(`Dòng ${n.dòng}: đối ${k + 1} của hàm "${n.gọi}" là số, còn "${x.tên}" là mảng (muốn đưa một phần tử thì viết ${x.tên}[...])`);
           const ts = thamCủa.get(n.gọi)[k];
           if (!ts.thực) cầnNguyên(x, `Dòng ${n.dòng}: đối ${k + 1} của hàm "${n.gọi}" (tham số "${ts.tên}") là số nguyên, còn giá trị đưa vào là số thực (dùng phần_nguyên(...), hay khai ${ts.tên}: ${W.sốThực})`);
@@ -482,8 +502,11 @@ function sinh(dsHàm, gói) {
       }
       else if ("gánPhầnTử" in l) {
         const lệch = địaChỉ(l.gánPhầnTử, l.chỉSố, l.dòng);
-        cầnNguyên(l.giáTrị, `Dòng ${l.dòng}: mảng "${l.gánPhầnTử}" chứa số nguyên, không gán số thực được (dùng phần_nguyên(...))`);
-        bt(l.giáTrị); viết(() => `${W.lưuÔ} ${lệch()}`);
+        if (làMảngThực(l.gánPhầnTử)) { btThực(l.giáTrị); viết(() => `${W.lưuÔThực} ${lệch()}`); }
+        else {
+          cầnNguyên(l.giáTrị, `Dòng ${l.dòng}: mảng "${l.gánPhầnTử}" chứa số nguyên, không gán số thực được (dùng phần_nguyên(...), hay khai mảng số thực: ${W.mảng} ${l.gánPhầnTử}[...]: ${W.sốThực})`);
+          bt(l.giáTrị); viết(() => `${W.lưuÔ} ${lệch()}`);
+        }
       }
       else if ("gọiLệnh" in l) { bt(l.gọiLệnh); viết(W.bỏ); }
       else if ("trảVề" in l) {
@@ -519,12 +542,14 @@ function sinh(dsHàm, gói) {
         đóng(); đóng();
       }
     };
-    // Đầu hàm nhận mảng: kiểm số thứ tự (0 <= st < số mảng, sai thì báo rồi dừng), rồi tra bảng lấy vị trí đầu, số phần tử
+    // Đầu hàm nhận mảng: kiểm số thứ tự (0 <= st < số mảng loại đó, sai thì báo rồi dừng), rồi tra bảng lấy vị trí đầu,
+    // số phần tử. Mảng số thực nằm sau mảng số nguyên trong bảng, nên độ lệch khi tra cộng thêm 8 * số mảng số nguyên.
     for (const m of thamMảng.values()) {
-      viết(`${W.lấy} ${m.st}`); viết(`${W.nạp} ${mảng.size}`); viết(W.lớnHơnBằngKD);
-      mở(W.nếuLàm); viết(`${W.lấy} ${m.st}`); viết(`${W.nạp} ${mảng.size}`); viết(W.báoKhôngCóMảng); viết(W.dừng); đóng();
-      viết(`${W.lấy} ${m.st}`); viết(`${W.nạp} 8`); viết(W.nhân); viết(`${W.gánGiữ} ${m.nền}`); viết(`${W.đọcÔ} 4`); viết(`${W.gán} ${m.dài}`);
-      viết(`${W.lấy} ${m.nền}`); viết(`${W.đọcÔ} 0`); viết(`${W.gán} ${m.nền}`);
+      const sốMảng = m.thực ? sốThựcMảng : sốNguyênMảng, báo = m.thực ? W.báoKhôngCóMảngThực : W.báoKhôngCóMảng, lệch = m.thực ? 8 * sốNguyênMảng : 0;
+      viết(`${W.lấy} ${m.st}`); viết(`${W.nạp} ${sốMảng}`); viết(W.lớnHơnBằngKD);
+      mở(W.nếuLàm); viết(`${W.lấy} ${m.st}`); viết(`${W.nạp} ${sốMảng}`); viết(báo); viết(W.dừng); đóng();
+      viết(`${W.lấy} ${m.st}`); viết(`${W.nạp} 8`); viết(W.nhân); viết(`${W.gánGiữ} ${m.nền}`); viết(`${W.đọcÔ} ${lệch + 4}`); viết(`${W.gán} ${m.dài}`);
+      viết(`${W.lấy} ${m.nền}`); viết(`${W.đọcÔ} ${lệch}`); viết(`${W.gán} ${m.nền}`);
     }
     h.thân.forEach(lệnh);
     const cuối = h.thân[h.thân.length - 1];
@@ -534,15 +559,16 @@ function sinh(dsHàm, gói) {
     const nhóm = [];
     for (const k of kiểuChỗ.slice(h.thamSố.length)) { const c = nhóm[nhóm.length - 1]; if (c && c[0] === k) c[1]++; else nhóm.push([k, 1]); }
     ra.push(`${W.hàm} ${h.tên} ${h.thamSố.length}`,
-      ...h.thamSố.flatMap((t, k) => t.thực ? [`  ${W.thamSốThực} ${k}`] : []), ...(h.trảThực ? [`  ${W.kếtQuảThực}`] : []), ...nhóm.map(([k, n]) => `  ${k === THỰC ? W.biếnThực : W.biến} ${n}`), ...dòng);
+      ...h.thamSố.flatMap((t, k) => t.thực && !t.mảng ? [`  ${W.thamSốThực} ${k}`] : []), ...(h.trảThực ? [`  ${W.kếtQuảThực}`] : []), ...nhóm.map(([k, n]) => `  ${k === THỰC ? W.biếnThực : W.biến} ${n}`), ...dòng);
   }
-  // Mảng xếp sau chuỗi, nền chia hết cho 4; bộ nhớ chưa đủ chỗ thì ghi cỡ bộ nhớ (bài không có mảng: không đổi gì)
+  // Mảng xếp sau chuỗi: mảng số nguyên trước (nền chia hết cho 4), mảng số thực sau (nền chia hết cho 8);
+  // bộ nhớ chưa đủ chỗ thì ghi cỡ bộ nhớ (bài không có mảng: không đổi gì)
   let cuối = Math.ceil(đỉnh / 4) * 4;
-  for (const m of mảng.values()) { m.nền = cuối; cuối += 4 * m.dài; }
+  for (const [, m] of xếp) { const c = cỡPT(m.thực); cuối = Math.ceil(cuối / c) * c; m.nền = cuối; cuối += c * m.dài; }
   if (cuối > TRANG * TRANG_TỐI_ĐA) throw new Error(`Chuỗi và mảng cần ${cuối} byte, quá bộ nhớ tối đa 16 MiB`);
   const cầnTrang = Math.ceil(cuối / TRANG), tựTrang = Math.max(1, Math.ceil(đỉnh / TRANG));
   return [...(mảng.size && cầnTrang > tựTrang ? [`${W.bộNhớ} ${cầnTrang}`] : []),
-    ...(cóBảng ? [`${W.dữLiệu} ${viếtChuỗi([...mảng.values()].flatMap(m => [m.nền, m.dài]).flatMap(x => [x & 255, (x >>> 8) & 255, (x >>> 16) & 255, x >>> 24]))}`] : []),
+    ...(cóBảng ? [`${W.dữLiệu} ${viếtChuỗi(xếp.flatMap(([, m]) => [m.nền, m.dài]).flatMap(x => [x & 255, (x >>> 8) & 255, (x >>> 16) & 255, x >>> 24]))}`] : []),
     ...dsChuỗi.map(s => `${W.dữLiệu} ${viếtChuỗi([...new TextEncoder().encode(s)])}`),
     ...ra.map(x => typeof x === "function" ? x() : x)].join("\n");
 }

@@ -156,7 +156,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 76 nghĩa, không trùng", () => bằng(khóaLõi.size, 76) && bằng(LÕI.length, 76));
+  thử("LÕI có đủ 79 nghĩa, không trùng", () => bằng(khóaLõi.size, 79) && bằng(LÕI.length, 79));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@41\n@11", {}), "không biết từ"));
@@ -248,9 +248,9 @@ console.log("12. In ra màn hình (in = @3:1, hàm có sẵn của máy chủ)")
   thử("báo lỗi: in rỗng", () => phảiLỗi(() => biênDịch("hàm f() { in() }", vi), "cần số, tên"));
   thử("báo lỗi: in không làm tên biến được", () => phảiLỗi(() => biênDịch("hàm f() { biến in = 1 }", vi), "cần một tên"));
   thử("báo lỗi: tầng 3 viết số sau in", () => phảiLỗi(() => ghép("hàm f 0\nnạp 1\nin 5\nnạp 0\nhết", vi), "không cần số đi kèm"));
-  thử("báo lỗi: mã máy nhập hàm có sẵn chưa có trong lõi (@ 3:9)", () => {
+  thử("báo lỗi: mã máy nhập hàm có sẵn chưa có trong lõi (@ 3:0)", () => {
     const b = [...byteBài], k = b.findIndex((x, i) => x === 0x33 && b[i + 1] === 0x3A && b[i + 2] === 0x31);   // "3:1"
-    b[k + 2] = 0x39; return phảiLỗi(() => tháo(new Uint8Array(b)), "không có trong lõi");
+    b[k + 2] = 0x30; return phảiLỗi(() => tháo(new Uint8Array(b)), "không có trong lõi");
   });
 }
 
@@ -410,8 +410,9 @@ console.log("14. Mảng (mảng = @2:2, đọc_ô = @40, lưu_ô = @54, bộ_nh�
   });
   for (const [tên, mã, mẩu] of [
     ["mảng 0 phần tử", "mảng a[0]\nhàm f() { trả_về 1 }", "cần ít nhất 1 phần tử"],
-    ["số phần tử không viết sẵn", "mảng a[n]\nhàm f() { trả_về 1 }", "số viết sẵn"],
-    ["số phần tử âm", "mảng a[-3]\nhàm f() { trả_về 1 }", "số viết sẵn"],
+    ["số phần tử không viết sẵn", "mảng a[n]\nhàm f() { trả_về 1 }", "số nguyên viết sẵn"],
+    ["số phần tử âm", "mảng a[-3]\nhàm f() { trả_về 1 }", "số nguyên viết sẵn"],
+    ["số phần tử là số thực", "mảng a[2.5]\nhàm f() { trả_về 1 }", `mảng "a" cần số phần tử là một số nguyên viết sẵn, ví dụ a[10]`],
     ["thiếu ]", "mảng a[3\nhàm f() { trả_về 1 }", 'cần "]"'],
     ["mảng khai hai lần", "mảng a[3]\nmảng a[4]\nhàm f() { trả_về 1 }", "đã khai báo rồi"],
     ["mảng trùng tên hàm", "mảng f[3]\nhàm f() { trả_về 1 }", "vừa là tên hàm vừa là tên mảng"],
@@ -704,7 +705,7 @@ console.log("16. Số thực (biến_thực = @0:5, nạp_thực = @68, phép s�
   thử("lỗi: % với số thực", () => lỗiCâu("biến x = 2.5 % 2", "Dòng 4: phép % (chia lấy dư) chỉ dùng cho số nguyên"));
   thử("lỗi: số thực làm đối số nguyên của hàm", () => lỗiCâu("biến n = g(1.5)", `Dòng 4: đối 1 của hàm "g" (tham số "x") là số nguyên, còn giá trị đưa vào là số thực (dùng phần_nguyên(...), hay khai x: số_thực)`));
   thử("lỗi: hàm trả số nguyên mà trả_về số thực", () => lỗiCâu("trả_về 0.5", `Dòng 4: hàm "f" trả về số nguyên, còn giá trị này là số thực (dùng phần_nguyên(...), hay khai hàm trả số thực: hàm f(...): số_thực)`));
-  thử("lỗi: gán số thực vào phần tử mảng, chỉ số là số thực", () => lỗiCâu("m[0] = 1.5", `Dòng 4: mảng "m" chứa số nguyên, không gán số thực được (dùng phần_nguyên(...))`)
+  thử("lỗi: gán số thực vào phần tử mảng, chỉ số là số thực", () => lỗiCâu("m[0] = 1.5", `Dòng 4: mảng "m" chứa số nguyên, không gán số thực được (dùng phần_nguyên(...), hay khai mảng số thực: mảng m[...]: số_thực)`)
     && lỗiCâu("biến n = m[1.0]", `chỉ số của mảng "m" là số thực; chỉ số phải là số nguyên (dùng phần_nguyên(...))`));
   thử("lỗi: điều kiện là số thực (nếu, khi)", () => lỗiCâu("nếu (0.5) { a = 1 }", "Dòng 4: điều kiện là số thực; điều kiện phải là phép so sánh hay số nguyên, ví dụ x > 0.0")
     && lỗiCâu("khi (a * 0.5) { a = 1 }", "Dòng 4: điều kiện là số thực"));
@@ -838,7 +839,7 @@ console.log("17. Truyền mảng vào hàm (tham số dãy[], độ_dài = @2:4,
     bằng([câuM(hai, "tổng", 0), câuM(hai, "tổng", 1), câuM(hai, "tổng", 2), câuM(hai, "tổng", -1), câuM("hàm g(d[]) { trả_về độ_dài(d) }", "g", 0)],
       [{ chữ: "", kq: 0 }, { chữ: "", kq: 0 }, { chữ: "", lỗi: lờiKhôngCóMảng(2, 2) }, { chữ: "", lỗi: lờiKhôngCóMảng(-1, 2) }, { chữ: "", lỗi: lờiKhôngCóMảng(0, 0) }]));
   thử("lời báo đúng chữ", () => bằng([lờiKhôngCóMảng(5, 2), lờiKhôngCóMảng(0, 0)],
-    ["không có mảng số thứ tự 5 (bài có 2 mảng, số thứ tự từ 0 đến 1, theo thứ tự khai)", "không có mảng số thứ tự 0 (bài chưa khai mảng nào)"]));
+    ["không có mảng số nguyên số thứ tự 5 (bài có 2 mảng số nguyên, số thứ tự từ 0 đến 1, theo thứ tự khai)", "không có mảng số nguyên số thứ tự 0 (bài chưa khai mảng số nguyên nào)"]));
   thử("bảng mảng ở đầu bộ nhớ, chuỗi sau bảng, mảng sau chuỗi: ghi kín mảng không làm hỏng chuỗi", () => {
     const mã = "mảng a[3]\nmảng b[2]\nhàm điền(d[], v) { biến i = 0\n khi (i < độ_dài(d)) { d[i] = v; i = i + 1 } }\n" +
       "hàm f() { điền(a, -1)\n điền(b, -1)\n in(\"chào bạn\", a[2])\n in(\"còn nguyên\")\n trả_về b[1] }";
@@ -973,8 +974,7 @@ console.log("18. Hàm dùng số thực (x: số_thực, hàm f(...): số_thự
     && lỗi7("mảng a[2]\nhàm g(): số_thực { trả_về 1 }\nhàm f() { a[0] = g() }", `mảng "a" chứa số nguyên, không gán số thực được`));
   thử("lỗi: sau dấu : chỉ có số_thực", () => lỗi7("hàm f(x: số_nguyên) { trả_về 1 }", `Dòng 1: sau dấu ":" của tham số "x" chỉ viết số_thực (số nguyên thì không ghi gì), gặp "số_nguyên"`)
     && lỗi7("hàm f(x:) { trả_về 1 }", `gặp ")"`) && lỗi7("hàm f(): { trả_về 1 }", `Dòng 1: sau dấu ":" của hàm "f" chỉ viết số_thực (số nguyên thì không ghi gì), gặp "{"`));
-  thử("lỗi: tham số mảng ghi kiểu, biến ghi kiểu", () => lỗi7("hàm f(d[]: số_thực) { trả_về 1 }", "Dòng 1: mảng bản này chỉ chứa số nguyên; tham số mảng viết d[], không ghi kiểu")
-    && lỗi7("hàm f() { biến x: số_thực = 1 }", "Dòng 1: biến mang kiểu của giá trị đầu, không ghi kiểu: viết biến x = 0.0 cho số thực, biến x = 0 cho số nguyên"));
+  thử("lỗi: biến ghi kiểu", () => lỗi7("hàm f() { biến x: số_thực = 1 }", "Dòng 1: biến mang kiểu của giá trị đầu, không ghi kiểu: viết biến x = 0.0 cho số thực, biến x = 0 cho số nguyên"));
   thử("lỗi: số_thực đứng ở chỗ khác", () => lỗi7("hàm f() { số_thực }", `Dòng 1: "số_thực" chỉ dùng để khai tham số hay kết quả của hàm là số thực, ví dụ hàm f(x: số_thực): số_thực { ... }`)
     && lỗi7("hàm f() { biến a = số_thực + 1 }", `"số_thực" chỉ dùng để khai tham số hay kết quả`));
   thử("lỗi tầng 3: tham_số_thực ngoài khoảng, lặp, sau biến; kết_quả_thực ghi hai lần, kèm số", () => {
@@ -1422,6 +1422,113 @@ console.log("22. Hàm toán: căn_bậc_hai (@159), giá_trị_tuyệt_đối (@
         if (về !== mẫuT || a !== b) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
         const mã = sang.split("\n").filter(d => !d.trim().startsWith("//")).join("\n");
         if (!mã.includes("@159(") || !mã.includes("@2:9(") || /căn_bậc_hai|giá_trị_tuyệt_đối|nhỏ_nhất|lớn_nhất/.test(mã)) return `${m}: chưa đổi hàm toán`;
+      }
+      return true;
+    });
+  }
+}
+
+console.log("23. Mảng số thực (vectơ): mảng a[n]: số_thực, tham số d[]: số_thực; tầng 3: đọc_ô_thực @43, lưu_ô_thực @57, báo_không_có_mảng_thực @3:9");
+{
+  const G = require("./ghep.js"), crypto = require("crypto");
+  const b12 = mã => biênDịch(mã, vi).byte, hợp12 = mã => biênDịch(mã, vi).hợpNgữ.split("\n").map(d => d.trim());
+  const ra12 = (mã, tên, đ = [], nhập = "") => { let chữ = ""; try { return { kq: G.chạy(b12(mã), c => { chữ += c; }, nhập)[tên](...đ), chữ }; } catch (e) { return { lỗi: G.lỗiChạy(e), chữ }; } };
+  thử("đọc, ghi; gán số nguyên thì đổi ra số thực; ban đầu toàn 0.0; nhập_thực() vào phần tử", () =>
+    bằng(ra12("mảng a[5]: số_thực\nhàm f() { a[0] = 3\na[1] = 7 / 2\na[2] = 1.5 * 2\na[3] = nhập_thực()\nin(a[0], \" \", a[1], \" \", a[2], \" \", a[3], \" \", a[4])\ntrả_về phần_nguyên(a[0] + a[3]) }", "f", [], "2.25"),
+      { kq: 5, chữ: "3.0 3.0 3.0 2.25 0.0\n" })
+    && bằng(ra12("mảng a[2]: số_thực\nhàm f(): số_thực { a[0] = 1.25\na[1] = a[0] * 4 - a[1]\ntrả_về a[1] + độ_dài(a) }", "f").kq, 7));
+  thử("giữ đúng từng bit: -0.0, nan, inf, số rất nhỏ, 2^53 + 2 ghi vào rồi đọc ra vẫn y nguyên", () => {
+    const m = G.chạy(b12("mảng a[3]: số_thực\nhàm g(i, x: số_thực): số_thực { a[i] = x\ntrả_về a[i] }"));
+    return [-0, NaN, Infinity, -Infinity, 1e-310, 5e-324, 2 ** 53 + 2, 0.1].every((x, k) => Object.is(m.g(k % 3, x), x) || x);
+  });
+  thử("chỉ số kiểm như mảng số nguyên: ngoài khoảng thì dừng và báo; tính chỉ số trước, kiểm, rồi mới tính giá trị", () => {
+    const bài = "mảng a[3]: số_thực\nhàm p(x) { in(\"p\", x) trả_về x }\nhàm q(x: số_thực): số_thực { in(\"q\", x) trả_về x }\nhàm ghi(i) { a[p(i)] = q(1.5) }\nhàm đọc(i): số_thực { trả_về a[i] }";
+    return bằng(ra12(bài, "ghi", [2]), { kq: 0, chữ: "p2\nq1.5\n" }) && bằng(ra12(bài, "ghi", [3]), { lỗi: G.lờiNgoàiMảng(3, 3), chữ: "p3\n" })
+      && bằng(ra12(bài, "đọc", [-1]), { lỗi: G.lờiNgoàiMảng(-1, 3), chữ: "" });
+  });
+  thử("truyền mảng số thực vào hàm, chuyển tiếp sang hàm khác; hàm ghi thẳng vào mảng đó", () => {
+    const bài = "mảng u[3]: số_thực\nmảng n[2]\nmảng v[3]: số_thực\nhàm nhân(d[]: số_thực, k: số_thực) { biến i = 0\nkhi (i < độ_dài(d)) { d[i] = d[i] * k; i = i + 1 } }\n" +
+      "hàm tổng(d[]: số_thực): số_thực { biến s = 0.0\nbiến i = 0\nkhi (i < độ_dài(d)) { s = s + d[i]; i = i + 1 }\ntrả_về s }\nhàm qua(d[]: số_thực): số_thực { trả_về tổng(d) }\n" +
+      "hàm đếm(d[]) { trả_về độ_dài(d) }\nhàm f(): số_thực { u[0] = 1\nu[1] = 2\nu[2] = 3.5\nv[2] = 10\nn[1] = 4\nnhân(u, 2)\nnhân(v, 0.5)\ntrả_về qua(u) + tổng(v) + đếm(n) + n[1] }";
+    return bằng(ra12(bài, "f"), { kq: 24, chữ: "" });
+  });
+  thử("lỗi khi dịch: đưa nhầm loại mảng (cả khi chuyển tiếp tham số), dùng phần tử số thực như số nguyên, chỉ số là số thực", () =>
+    phảiLỗi(() => b12("mảng a[3]: số_thực\nmảng b[3]\nhàm g(d[]) { trả_về 1 }\nhàm f() { trả_về g(a) }"), `Dòng 4: đối 1 của hàm "g" (tham số "d") là mảng số nguyên, còn "a" là mảng số thực`)
+    && phảiLỗi(() => b12("mảng a[3]: số_thực\nmảng b[3]\nhàm g(x, d[]: số_thực) { trả_về 1 }\nhàm f() { trả_về g(1, b) }"), `Dòng 4: đối 2 của hàm "g" (tham số "d") là mảng số thực, còn "b" là mảng số nguyên`)
+    && phảiLỗi(() => b12("hàm g(d[]) { trả_về 1 }\nhàm h(e[]: số_thực) { trả_về g(e) }"), `Dòng 2: đối 1 của hàm "g" (tham số "d") là mảng số nguyên, còn "e" là mảng số thực`)
+    && phảiLỗi(() => b12("hàm f(d[]: số_thực) { trả_về d[0] }"), `Dòng 1: hàm "f" trả về số nguyên, còn giá trị này là số thực`)
+    && phảiLỗi(() => b12("mảng a[2]: số_thực\nhàm f() { biến n = 0\nn = a[0] }"), `Dòng 3: biến "n" là số nguyên, không gán số thực được`)
+    && phảiLỗi(() => b12("mảng a[3]: số_thực\nhàm f() { biến x = a[1.0] }"), `Dòng 2: chỉ số của mảng "a" là số thực; chỉ số phải là số nguyên`)
+    && phảiLỗi(() => b12("mảng a[3]: số_thực\nhàm f() { a = 1.0 }"), `"a" là mảng, viết kèm chỉ số`)
+    && phảiLỗi(() => b12("mảng a[3]: số_nguyên\nhàm f() { trả_về 1 }"), `Dòng 1: sau dấu ":" của mảng "a" chỉ viết số_thực (số nguyên thì không ghi gì), gặp "số_nguyên"`)
+    && phảiLỗi(() => b12("hàm f(d[]:) { trả_về 1 }"), `sau dấu ":" của tham số mảng "d" chỉ viết số_thực`)
+    && phảiLỗi(() => b12("mảng a[2097153]: số_thực\nhàm f() { trả_về 1 }"), `mảng "a" có 2097153 phần tử, quá bộ nhớ tối đa 16 MiB`));
+  thử("số thứ tự từ ngoài: mảng số nguyên và mảng số thực đánh số riêng, mỗi loại từ 0; số sai thì dừng và báo đúng loại", () => {
+    const bài = "mảng a[3]: số_thực\nmảng n[2]\nmảng b[2]: số_thực\nhàm tổng(d[]: số_thực): số_thực { a[0] = 1\nb[1] = 2.5\ntrả_về d[0] + d[1] + độ_dài(d) }\nhàm đếm(d[]) { trả_về độ_dài(d) }";
+    return bằng([ra12(bài, "tổng", [0]), ra12(bài, "tổng", [1]), ra12(bài, "tổng", [2]), ra12(bài, "đếm", [0]), ra12(bài, "đếm", [1])],
+      [{ kq: 4, chữ: "" }, { kq: 4.5, chữ: "" }, { lỗi: G.lờiKhôngCóMảng(2, 2, true), chữ: "" }, { kq: 2, chữ: "" }, { lỗi: G.lờiKhôngCóMảng(1, 1), chữ: "" }])
+      && bằng(G.lờiKhôngCóMảng(4, 2, true), "không có mảng số thực số thứ tự 4 (bài có 2 mảng số thực, số thứ tự từ 0 đến 1, theo thứ tự khai)")
+      && bằng(G.lờiKhôngCóMảng(0, 0, true), "không có mảng số thực số thứ tự 0 (bài chưa khai mảng số thực nào)")
+      && bằng(node("chay.js", "vi-du/vecto.vi.cau", "độLớn", "1").trim().split("\n").pop(), "độLớn(1) = 0.0");
+  });
+  thử("bộ nhớ: bảng mảng (số nguyên trước, số thực sau), chuỗi, mảng số nguyên, rồi mảng số thực ở vị trí chia hết cho 8; ghi kín không giẫm lên nhau", () => {
+    const bài = "mảng r[2]: số_thực\nmảng n[3]\nmảng s[1]: số_thực\nmảng m[1]\nhàm điền(d[]: số_thực, v: số_thực) { biến i = 0\nkhi (i < độ_dài(d)) { d[i] = v; i = i + 1 } }\n" +
+      "hàm điềnN(d[], v) { biến i = 0\nkhi (i < độ_dài(d)) { d[i] = v; i = i + 1 } }\nhàm f(): số_thực { điền(r, -1)\nđiền(s, 0.5)\nđiềnN(n, 7)\nđiềnN(m, 9)\nin(\"abc\")\ntrả_về r[0] + r[1] + s[0] + n[0] + n[2] + m[0] }";
+    const ô = new WebAssembly.Instance(new WebAssembly.Module(b12(bài)), { "@": new Proxy({}, { get: () => () => 0 }) }).exports;
+    const kq = ô.f(), mem = new DataView(ô["@"].buffer), bảngMảng = [0, 1, 2, 3].map(j => [mem.getInt32(8 * j, true), mem.getInt32(8 * j + 4, true)]);
+    return bằng(kq, 21.5) && bằng(bảngMảng.map(x => x[1]), [3, 1, 2, 1]) && bảngMảng[2][0] % 8 === 0 && bảngMảng[3][0] % 8 === 0
+      && bảngMảng[0][0] >= 32 + 3 && bảngMảng[1][0] === bảngMảng[0][0] + 12 && bảngMảng[2][0] >= bảngMảng[1][0] + 4 && bảngMảng[3][0] === bảngMảng[2][0] + 16
+      && bằng([mem.getFloat64(bảngMảng[2][0], true), mem.getFloat64(bảngMảng[3][0], true), mem.getInt32(bảngMảng[1][0], true)], [-1, 0.5, 9]) || bảngMảng;
+  });
+  thử("mảng 8192 số thực vừa đúng 64 KiB thì 1 trang là đủ, 8193 thì 2 trang", () =>
+    bằng(hợp12("mảng a[8192]: số_thực\nhàm f() { a[8191] = 2; trả_về 1 }").some(d => d.startsWith("bộ_nhớ")), false)
+    && bằng(G.tháoĐủ(b12("mảng a[8192]: số_thực\nhàm f() { a[8191] = 2; trả_về 1 }")).trang, 1)
+    && bằng(G.tháoĐủ(b12("mảng a[8193]: số_thực\nhàm f() { a[8192] = 2; trả_về 1 }")).trang, 2)
+    && bằng(ra12("mảng a[8193]: số_thực\nhàm f(): số_thực { a[8192] = 2.5; trả_về a[8192] }", "f").kq, 2.5));
+  thử("tầng 3: chỉ số nhân 8 rồi đọc_ô_thực, lưu_ô_thực; mã máy f64.load / f64.store canh 3 (2B 03, 39 03)", () =>
+    bằng(hợp12("mảng a[2]: số_thực\nhàm f(): số_thực { trả_về a[1] }").slice(-6), ["lấy 0", "nạp 8", "nhân", "đọc_ô_thực 0", "trả_về", "hết"])
+    && bằng(hợp12("mảng a[2]: số_thực\nhàm f(x: số_thực) { a[1] = x }").slice(-7), ["lấy 1", "nạp 8", "nhân", "lấy 0", "lưu_ô_thực 0", "nạp 0", "hết"])
+    && bằng(hex(b12("mảng a[2]: số_thực\nhàm f(): số_thực { trả_về a[1] }")).split(" ").slice(-8).join(" "), "41 08 6C 2B 03 00 0F 0B")
+    && bằng(hex(b12("mảng a[2]: số_thực\nhàm f(x: số_thực) { a[1] = x }")).split(" ").slice(-11).join(" "), "41 08 6C 20 00 39 03 00 41 00 0B"));
+  thử("tầng 3 viết tay: lưu_ô_thực, đọc_ô_thực kèm vị trí, báo_không_có_mảng_thực; đọc ngược ra đúng tên, ghép lại ra đúng byte", () => {
+    const b = ghép("hàm f 0\n  kết_quả_thực\n  nạp 8\n  nạp_thực 2.5\n  lưu_ô_thực 16\n  nạp 0\n  đọc_ô_thực 24\n  hết", vi);
+    const c = ghép("hàm f 2\n  lấy 0\n  lấy 1\n  báo_không_có_mảng_thực\n  nạp 0\n  hết", vi);
+    const ngược = đọcNgược(b, vi);
+    let lỗi = ""; try { G.chạy(c).f(4, 2); } catch (e) { lỗi = G.lỗiChạy(e); }
+    return bằng(G.chạy(b).f(), 2.5) && hex(b).includes("39 03 10 41 00 2B 03 18") && ngược.includes("lưu_ô_thực 16") && ngược.includes("đọc_ô_thực 24")
+      && giống(ghép(ngược, vi), b) && bằng(lỗi, G.lờiKhôngCóMảng(4, 2, true)) && đọcNgược(c, vi).includes("báo_không_có_mảng_thực") && giống(ghép(đọcNgược(c, vi), vi), c);
+  });
+  thử("gói chưa có từ thì hiện @43, @57, @3:9; câu viết @2:2 ... @2:5 ra cùng byte với bản vi", () => {
+    const en = nạpGói("en"), w = (l, m) => G.từCủa(en, l, m);
+    const b = b12("mảng a[3]: số_thực\nhàm f(d[]: số_thực) { d[0] = d[1] + 1\ntrả_về độ_dài(d) }\nhàm g() { trả_về f(a) }"), ngược = đọcNgược(b, en);
+    return ["@43", "@57", "@3:9"].every(x => ngược.includes(x))
+      && giống(biênDịch(`${w(2, 2)} a[3]: ${w(2, 5)}\n${w(0, 1)} f(d[]: ${w(2, 5)}) { d[0] = d[1] + 1\n${w(1, 15)} ${w(2, 4)}(d) }\n${w(0, 1)} g() { ${w(1, 15)} f(a) }`, en).byte, b);
+  });
+  const mẫu = fs.readFileSync(path.join(thư, "vi-du/vecto.vi.cau"), "utf8");
+  thử("bài mẫu vectơ: độ dài, tích vô hướng, cộng hai vectơ", () =>
+    bằng(ra12(mẫu, "chính"), { kq: 5, chữ: "Độ dài của u: 5.0\nTích vô hướng u.v: -2.5\n(3.5, 3.0, 2.25)\n" })
+    && bằng(node("chay.js", "vi-du/vecto.vi.cau", "chính").trim().split("\n").pop(), "chính() = 5"));
+  thử("đọc ngược bài mẫu vectơ qua 13 gói và @ rồi ghép lại ra đúng byte", () => {
+    const b = b12(mẫu);
+    return [...góiCóSẵn(), "@"].every(g => { const gg = g === "@" ? {} : nạpGói(g); return giống(ghép(đọcNgược(b, gg), gg), b) || (() => { throw new Error(g); })(); });
+  });
+  thử("bài cũ: byte y như trước (mọi bài mẫu trước bước 12)", () => {
+    const băm = f => crypto.createHash("sha1").update(b12(fs.readFileSync(path.join(thư, "vi-du", f), "utf8"))).digest("hex");
+    return bằng(["giai-thua-fib.vi.cau", "mang.vi.cau", "so-thuc.vi.cau", "truyen-mang.vi.cau", "ham-so-thuc.vi.cau", "nhap-so-thuc.vi.cau", "logic.vi.cau", "ham-toan.vi.cau", "nhap.vi.cau", "chao.vi.cau", "in-ra.vi.cau"].map(băm),
+      ["740806774719ca0c348df181ed32a1803ef0d64f", "b48807438efcd558b954b8abe0f469d78f693e0e", "1908ca3352d5a7d5d05367c36cd6167021e215b5", "90e333274b4b87c528bd335d4561b87ff55ba014",
+       "6768ee6c4aba0db3153109958c25864785a3e320", "3ab6014e3132d94c477264f89a17db2db1caa880", "4dbe9c1fe54d1c85657c1b45a2a8a4fb6fccdac5", "588c91ed7c275878c05e8d8c185acb06baec4fb9",
+       "2f4963ed7bed55a22d14035e83976acb913c2e5e", "46f0662000a396d9938ecf1e7e54ccfe5b7ef6f5", "e9e7a20a19e8b0197245b19c02c7ba7da3da5437"]); });
+  {
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
+    thử("trang chạy thử: bài mẫu vectơ đổi qua 13 tiếng rồi về vi, chạy ra cùng chữ", () => {
+      const { G: GT, C, đổiTiếng } = trangThử(html);
+      const mẫuT = html.match(/tên: "Vectơ: mảng số thực"[^`]*`([^`]*)`/)[1];
+      if (mẫuT !== mẫu.replace(/\n$/, "")) return "bài trên trang khác vi-du/vecto.vi.cau";
+      let b = ""; GT.chạy(C.biênDịch(mẫuT, vi).byte, c => b += c).chính();
+      for (const m of ["en", "zh", "ar", "hi", "ru", "ja", "ko", "id", "pt", "fr", "de", "es", "@"]) {
+        const sang = đổiTiếng(mẫuT, "vi", m), về = đổiTiếng(sang, m, "vi"), gói = m === "@" ? {} : GT.nạpGói(m);
+        let a = ""; GT.chạy(C.biênDịch(sang, gói).byte, c => a += c).chính();
+        if (về !== mẫuT || a !== b) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
       }
       return true;
     });

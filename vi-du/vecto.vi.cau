@@ -1,0 +1,49 @@
+// Vectơ: mảng chứa số thực, khai bằng ": số_thực" sau cỡ mảng.
+// Gán số nguyên vào mảng số thực thì số được đổi ra số thực.
+// Tham số mảng số thực viết d[]: số_thực; độ_dài(d) cho số phần tử.
+mảng u[3]: số_thực
+mảng v[3]: số_thực
+mảng tổng[3]: số_thực
+
+// Tích vô hướng của hai vectơ cùng độ dài
+hàm tíchVôHướng(a[]: số_thực, b[]: số_thực): số_thực {
+  biến s = 0.0
+  biến i = 0
+  khi (i < độ_dài(a)) {
+    s = s + a[i] * b[i]
+    i = i + 1
+  }
+  trả_về s
+}
+
+// Độ dài của vectơ: căn bậc hai của tích vô hướng với chính nó
+hàm độLớn(a[]: số_thực): số_thực {
+  trả_về căn_bậc_hai(tíchVôHướng(a, a))
+}
+
+// Cộng từng phần tử: kq[i] = a[i] + b[i]
+hàm cộng(a[]: số_thực, b[]: số_thực, kq[]: số_thực) {
+  biến i = 0
+  khi (i < độ_dài(kq)) {
+    kq[i] = a[i] + b[i]
+    i = i + 1
+  }
+}
+
+hàm inVectơ(a[]: số_thực) {
+  in("(", a[0], ", ", a[1], ", ", a[2], ")")
+}
+
+hàm chính() {
+  u[0] = 3
+  u[1] = 4
+  u[2] = 0
+  v[0] = 0.5
+  v[1] = -1
+  v[2] = 2.25
+  in("Độ dài của u: ", độLớn(u))
+  in("Tích vô hướng u.v: ", tíchVôHướng(u, v))
+  cộng(u, v, tổng)
+  inVectơ(tổng)
+  trả_về phần_nguyên(độLớn(u))
+}

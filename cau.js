@@ -7,6 +7,7 @@
 //   độ_dài = [2,4] (số phần tử của một mảng, chỉ dùng trong câu)
 //   số_thực = [2,5] (ghi sau dấu : để khai tham số hay kết quả của hàm là số thực, chỉ dùng trong câu)
 //   nhập_thực = [3,8] (hàm có sẵn: nhập một số thực)
+//   và = [2,6]   hoặc = [2,7]   không = [2,8] (nối và đảo điều kiện, chỉ dùng trong câu)
 // Dấu phép tính là chung cho mọi tiếng: + - * / %  == != < > <= >=  =  [ ]  :
 //
 // Ngữ pháp:
@@ -28,7 +29,12 @@
 //              | tên ( bt, ... )      gọi hàm làm một lệnh (như sắpXếp(dãy)): số hàm trả về được bỏ đi
 //   phần      := "chuỗi" | bt      in ghi các phần nối liền nhau trên một dòng (không tự thêm dấu cách) rồi xuống dòng
 //   chuỗi     := "..." với \" \\ \n \t; bản này chuỗi chỉ dùng trong in(...)
-//   bt        := cộng [ so_sánh cộng ]
+//   bt        := và ( HOẶC và )*      đúng (1) khi có ít nhất một vế đúng; vế trước đúng thì vế sau không tính
+//   và        := phủ ( VÀ phủ )*       đúng (1) khi mọi vế đúng; vế trước sai thì vế sau không tính
+//   phủ       := KHÔNG phủ | so_sánh   không x: 1 khi x là 0, còn lại 0 (không a == b là không (a == b))
+//   so_sánh   := cộng [ (==|!=|<|>|<=|>=) cộng ]
+//                Điều kiện là số nguyên: 0 là sai, khác 0 là đúng. và, hoặc, không luôn cho ra 1 hoặc 0, chỉ nhận số nguyên
+//                (số thực thì so sánh trước: x > 0.0). Vì vế sau có thể không được tính, viết i < n và a[i] > 0 là an toàn.
 //   cộng      := nhân ( (+|-) nhân )*
 //   nhân      := đơn ( (*|/|%) đơn )*
 //   đơn       := số | tên | tên ( bt, ... ) | tên [ bt ] | ( bt ) | - đơn | NHẬP ( )
@@ -46,7 +52,7 @@
 //              | NẾU ( bt ) { bt } KHÔNG_THÌ { bt }  (nếu dùng như một giá trị)
 const { ghép, từCủa, chuẩn, tra: traTừ, viếtChuỗi, viếtSốThực, TRANG, TRANG_TỐI_ĐA } = require("./ghep.js");
 
-const VAI = { hàm: [0, 1], biến: [0, 2], nếu: [1, [4, 127]], không_thì: [1, 5], trả_về: [1, 15], khi: [2, 1], in: [3, 1], mảng: [2, 2], nhập: [3, 5], phần_nguyên: [2, 3], độ_dài: [2, 4], số_thực: [2, 5], nhập_thực: [3, 8] };
+const VAI = { hàm: [0, 1], biến: [0, 2], nếu: [1, [4, 127]], không_thì: [1, 5], trả_về: [1, 15], khi: [2, 1], in: [3, 1], mảng: [2, 2], nhập: [3, 5], phần_nguyên: [2, 3], độ_dài: [2, 4], số_thực: [2, 5], nhập_thực: [3, 8], và: [2, 6], hoặc: [2, 7], không: [2, 8] };
 const giốngMã = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // Cây tiền tố cho từ khóa câu của gói (đọc từng ký tự như trie.js)
@@ -150,6 +156,8 @@ function phânTích(tk) {
     }
     if (t.k === "chuỗi") throw new Error(`${chỗ()}: chuỗi chữ bản này chỉ dùng được trong in(...)`);
     if (làKhóa("số_thực")) throw new Error(`${chỗ()}: ${lờiSốThực(t.v)}`);
+    if (làKhóa("không")) throw new Error(`${chỗ()}: "${t.v}" đứng đầu một điều kiện; ở giữa phép tính thì đặt trong ngoặc: (${t.v} ...)`);
+    if (làKhóa("và") || làKhóa("hoặc")) throw new Error(`${chỗ()}: "${t.v}" nối hai điều kiện, cần một điều kiện ở trước nó`);
     throw new Error(`${chỗ()}: cần số, tên hoặc "(", gặp "${t.v}"`);
   };
   const tầng = (các, dưới) => () => {
@@ -159,11 +167,18 @@ function phânTích(tk) {
   };
   const nhân = tầng(["*", "/", "%"], đơn);
   const cộng = tầng(["+", "-"], nhân);
-  const biểuThức = () => {
+  const soSánh = () => {
     const tr = cộng();
     if (xem() && xem().k === "dấu" && ["==", "!=", "<", ">", "<=", ">="].includes(xem().v)) { const d = xem().dòng, op = lấy().v; return { op, trái: tr, phải: cộng(), dòng: d }; }
     return tr;
   };
+  const phủ = () => { if (!làKhóa("không")) return soSánh(); const t = lấy(); return { phủ: phủ(), từ: t.v, dòng: t.dòng }; };
+  const nối = (vai, dưới) => () => {               // và, hoặc: nối trái sang phải
+    let tr = dưới();
+    while (làKhóa(vai)) { const t = lấy(); tr = { logic: vai, từ: t.v, trái: tr, phải: dưới(), dòng: t.dòng }; }
+    return tr;
+  };
+  const biểuThức = nối("hoặc", nối("và", phủ));
 
   const khốiLệnh = () => { cần("{"); const ds = []; while (!là("}")) { if (!xem()) throw new Error(`${chỗ()}: thiếu "}"`); ds.push(lệnh()); } lấy(); return ds; };
   const lệnh = () => {
@@ -384,6 +399,14 @@ function sinh(dsHàm, gói) {
         });
         viết(`${W.gọi} ${n.gọi}`);
       }
+      else if ("phủ" in n) { cầnNguyênLogic(n.phủ, n); bt(n.phủ); viết(W.bằngKhông); }
+      else if ("logic" in n) {                         // vế sau chỉ tính khi cần: nếu (trái) { ... } không_thì { ... }
+        cầnNguyênLogic(n.trái, n, "trước"); cầnNguyênLogic(n.phải, n, "sau");
+        bt(n.trái); mở(W.nếu);
+        if (n.logic === "và") { btĐúngSai(n.phải); thụt--; mở(W.khôngThì); viết(`${W.nạp} 0`); }
+        else { viết(`${W.nạp} 1`); thụt--; mở(W.khôngThì); btĐúngSai(n.phải); }
+        đóng();
+      }
       else if ("chọn" in n) {
         cầnNguyên(n.chọn, `Dòng ${n.dòng}: điều kiện là số thực; điều kiện phải là phép so sánh hay số nguyên, ví dụ x > 0.0`);
         if (kiểu(n.có) === THỰC || kiểu(n.không) === THỰC) throw new Error(`Dòng ${n.dòng}: "nếu" dùng như giá trị bản này chỉ cho ra số nguyên`);
@@ -395,6 +418,10 @@ function sinh(dsHàm, gói) {
       }
       else { bt(n.trái); bt(n.phải); viết(từ(1, PHÉP[n.op])); }
     };
+    // và, hoặc, không chỉ nhận số nguyên và luôn cho ra 1 hoặc 0
+    const cầnNguyênLogic = (x, n, vế) => cầnNguyên(x, `Dòng ${n.dòng}: "${n.từ}" chỉ dùng với điều kiện số nguyên; ${vế ? `vế ${vế}` : "giá trị sau nó"} là số thực, viết thành phép so sánh, ví dụ x > 0.0`);
+    const làĐúngSai = x => (x.op && SO_SÁNH.has(x.op)) || "logic" in x || "phủ" in x;
+    const btĐúngSai = x => { bt(x); if (!làĐúngSai(x)) { viết(W.bằngKhông); viết(W.bằngKhông); } };
     const cầnĐiềuKiện = (n, d) => cầnNguyên(n, `Dòng ${d}: điều kiện là số thực; điều kiện phải là phép so sánh hay số nguyên, ví dụ x > 0.0`);
     const lệnh = l => {
       if ("khaiBáo" in l) {

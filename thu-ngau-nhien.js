@@ -39,14 +39,20 @@ const tính = {
   "<=": (a, b) => +(a <= b), ">=": (a, b) => +(a >= b),
 };
 const sốNN = () => [0, 1, -1, 2, 7, -3, 2147483647, -2147483648, ri(-1000, 1000), ri(-2147483648, 2147483647)][ri(0, 9)];
-function cây(sâu) {
-  const k = sâu <= 0 ? ri(0, 1) : ri(0, 5);
+function cây(sâu, logic = false) {                    // logic: có cả và, hoặc, không (mục 5)
+  const k = sâu <= 0 ? ri(0, 1) : ri(0, logic ? 8 : 5);
   if (k === 0) { const n = sốNN(); return { t: n < 0 ? `(${n})` : `${n}`, f: () => n }; }
   if (k === 1) { const v = "abc"[ri(0, 2)]; return { t: v, f: e => e[v] }; }
-  if (k === 2) { const x = cây(sâu - 1); return { t: `-(${x.t})`, f: e => { const a = x.f(e); return a === BẪY ? BẪY : I(-a); } }; }
-  if (k === 3) { const c = cây(sâu - 1), x = cây(sâu - 1), y = cây(sâu - 1);
+  if (k === 2) { const x = cây(sâu - 1, logic); return { t: `-(${x.t})`, f: e => { const a = x.f(e); return a === BẪY ? BẪY : I(-a); } }; }
+  if (k === 3) { const c = cây(sâu - 1, logic), x = cây(sâu - 1, logic), y = cây(sâu - 1, logic);
     return { t: `nếu (${c.t}) { ${x.t} } không_thì { ${y.t} }`, f: e => { const q = c.f(e); return q === BẪY ? BẪY : q ? x.f(e) : y.f(e); } }; }
-  const ds = Object.keys(tính), op = ds[ri(0, ds.length - 1)], x = cây(sâu - 1), y = cây(sâu - 1);
+  if (k === 6 || k === 7) {                               // vế sau chỉ tính khi cần: bẫy ở vế bị bỏ thì không bẫy
+    const và = k === 6, x = cây(sâu - 1, logic), y = cây(sâu - 1, logic);
+    return { t: `(${x.t} ${và ? "và" : "hoặc"} ${y.t})`, f: e => { const a = x.f(e); if (a === BẪY) return BẪY;
+      if (và ? !a : a) return và ? 0 : 1; const b = y.f(e); return b === BẪY ? BẪY : +!!b; } };
+  }
+  if (k === 8) { const x = cây(sâu - 1, logic); return { t: `(không ${x.t})`, f: e => { const a = x.f(e); return a === BẪY ? BẪY : +!a; } }; }
+  const ds = Object.keys(tính), op = ds[ri(0, ds.length - 1)], x = cây(sâu - 1, logic), y = cây(sâu - 1, logic);
   return { t: `(${x.t} ${op} ${y.t})`, f: e => { const a = x.f(e); if (a === BẪY) return BẪY; const b = y.f(e); return b === BẪY ? BẪY : tính[op](a, b); } };
 }
 function phẳng() {                                       // không ngoặc: * / % phải làm trước + -
@@ -61,7 +67,7 @@ function phẳng() {                                       // không ngoặc: * 
   return { t, f };
 }
 const đổiCâu = (câu, g) => { let s = câu;
-  for (const [l, m] of [[0, 1], [0, 2], [1, [4, 127]], [1, 5], [1, 15], [2, 1]]) s = s.split(G.từCủa(vi, l, m)).join(G.từCủa(gói[g], l, m));
+  for (const [l, m] of [[0, 1], [0, 2], [1, [4, 127]], [1, 5], [1, 15], [2, 1], [2, 6], [2, 7], [2, 8]]) s = s.split(G.từCủa(vi, l, m)).join(G.từCủa(gói[g], l, m));
   return s; };
 function kiểm(câu, mẫu, sinhĐối, lần, tên = "f") {
   let byte;
@@ -118,6 +124,12 @@ for (const tệp of fs.readdirSync(thưMục).filter(t => t.startsWith("giai-thu
   const [gt, fb, ln] = tên.map(t => xuất[t]);
   for (let n = -3; n <= 40; n++) { đếm += 2; if (gt(n) !== giaiThừa(n)) báo(tệp, "giai thừa", n); if (fb(n) !== fib(n)) báo(tệp, "fib", n); }
   for (let q = 0; q < 50; q++) { đếm++; const x = sốNN(), y = sốNN(); if (ln(x, y) !== Math.max(x, y)) báo(tệp, "lớn nhất", x, y); }
+}
+
+// 5. Logic ngẫu nhiên: và, hoặc, không lồng với phép tính, so sánh, nếu dùng như giá trị; vế bị bỏ có chia 0 cũng không bẫy
+for (let k = 0; k < 400; k++) {
+  const x = cây(ri(1, 4), true);
+  kiểm(`hàm f(a, b, c) {\n  trả_về ${x.t}\n}`, (a, b, c) => x.f({ a, b, c }), () => [sốNN(), sốNN(), sốNN()], 6);
 }
 
 console.log(`${đếm} phép thử, ${bẫyKhớp} lần bẫy (chia 0, tràn) báo đúng, ${hỏng} hỏng`);

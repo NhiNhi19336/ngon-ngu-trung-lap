@@ -1,0 +1,34 @@
+// và, hoặc, không: nối và đảo điều kiện. Luôn cho ra 1 (đúng) hoặc 0 (sai).
+// Vế sau chỉ được tính khi cần: với "và", vế trước sai thì thôi; với "hoặc", vế trước đúng thì thôi.
+// không đứng trước một điều kiện: không a == b là không (a == b).
+mảng bìnhPhương[8]
+
+// Năm nhuận: chia hết cho 4 mà không chia hết cho 100, hoặc chia hết cho 400
+hàm nămNhuận(n) {
+  trả_về n % 4 == 0 và n % 100 != 0 hoặc n % 400 == 0
+}
+
+// Tìm x trong mảng: đi tới khi hết mảng hoặc gặp x. Trả về vị trí, không có thì trả -1.
+// i < độ_dài(d) đứng trước, nên d[i] không bao giờ bị đọc ngoài mảng.
+hàm tìm(d[], x) {
+  biến i = 0
+  khi (i < độ_dài(d) và d[i] != x) { i = i + 1 }
+  nếu (i == độ_dài(d)) { trả_về -1 }
+  trả_về i
+}
+
+hàm chính() {
+  biến i = 0
+  khi (i < 8) { bìnhPhương[i] = i * i; i = i + 1 }
+  in("Vị trí của 25: ", tìm(bìnhPhương, 25))
+  in("Vị trí của 26: ", tìm(bìnhPhương, 26))
+  biến đếm = 0
+  biến năm = 1900
+  khi (năm <= 2100) {
+    nếu (nămNhuận(năm)) { đếm = đếm + 1 }
+    năm = năm + 1
+  }
+  in("Số năm nhuận từ 1900 đến 2100: ", đếm)
+  nếu (không nămNhuận(1900) và nămNhuận(2000)) { in("1900 không nhuận, 2000 nhuận") }
+  trả_về đếm
+}

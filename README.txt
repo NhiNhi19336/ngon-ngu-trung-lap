@@ -60,6 +60,7 @@ chay.js       chạy bài của bạn:  node chay.js vi-du/giai-thua-fib.vi.cau 
                 nhập: số thực có dấu chấm, mũ, inf, nan; số nguyên cũng được)
                 echo "5  7.5 8 9.25 4.5 6" | node chay.js vi-du/nhap-so-thuc.vi.cau điểmTrungBình
                 (số đầu cho nhập(), các điểm sau cho nhập_thực())
+                node chay.js vi-du/logic.vi.cau nămNhuận 2024   (và, hoặc, không)
 chay-tat-ca.js  chạy mọi bài thử, in đạt / hỏng
 thu-ngau-nhien.js  rà mã máy: hàng nghìn biểu thức và câu lệnh ngẫu nhiên (hạt giống cố định),
                 so kết quả với bản tính lại bằng JavaScript theo phép tính 32 bit
@@ -73,7 +74,8 @@ vi-du/        bài mẫu: giai thừa + Fibonacci bằng 13 tiếng, bài tầng
               so-thuc.vi.cau (số thực: căn bậc hai theo Newton, điểm trung bình),
               truyen-mang.vi.cau (hàm nhận mảng: tổng, lớn nhất, sắp xếp chọn, dùng cho hai mảng),
               ham-so-thuc.vi.cau (hàm dùng số thực: căn bậc hai, khoảng cách, lũy thừa, đổi độ),
-              nhap-so-thuc.vi.cau (nhập số thực: điểm trung bình, cao nhất, thấp nhất của cả lớp)
+              nhap-so-thuc.vi.cau (nhập số thực: điểm trung bình, cao nhất, thấp nhất của cả lớp),
+              logic.vi.cau (và, hoặc, không: năm nhuận, tìm trong mảng)
 
 Nhật ký
 - Ngày 0: tầng 4 và 3, ba gói ngôn ngữ, một câu qua đủ tầng.
@@ -237,6 +239,27 @@ Nhật ký
   một hàm, cùng lời báo. Đối số thực giờ nhận cả mũ (1e3), inf, -inf, nan và dấu + như nhập_thực();
   lời báo đối sai đổi thành dạng: Đối 1 của "f": "1,5" không phải số thực: ... viết 1.5.
   Cách viết số thực (dấu chấm, có thể có mũ) chỉ ghi một chỗ trong ghep.js, tầng 3 cũng dùng nó.
+- Nhánh thuan-viet, bước 10 (13/12/2026): và, hoặc, không. Nối và đảo điều kiện:
+  nếu (i < n và a[i] != x), trả_về n % 4 == 0 và n % 100 != 0 hoặc n % 400 == 0, nếu (không xong).
+  Luôn cho ra 1 (đúng) hoặc 0 (sai); điều kiện số nguyên: 0 là sai, khác 0 là đúng. Vế sau chỉ được
+  tính khi cần: "và" gặp vế trước sai thì thôi, "hoặc" gặp vế trước đúng thì thôi, nên i < n và a[i] > 0
+  không bao giờ đọc ngoài mảng, y != 0 và x / y > 1 không bao giờ chia cho 0. Thứ tự: phép tính, rồi so
+  sánh, rồi không, rồi và, rồi hoặc (như sách dạy và như Python): không a == b là không (a == b),
+  a hoặc b và c là a hoặc (b và c). Số thực phải so sánh trước (x > 0.0), viết x và 1 với x là số thực
+  thì báo cách sửa. "không" ở giữa phép tính phải có ngoặc: x + (không y).
+  Trong máy không có lệnh mới: a và b ra "nếu a { b } không_thì { 0 }", a hoặc b ra
+  "nếu a { 1 } không_thì { b }" (lệnh if có giá trị), không a ra "a bằng_không". Vế sau là số thường
+  (không phải so sánh) thì thêm hai lần bằng_không để ra đúng 1 hoặc 0. 3 nghĩa mới chỉ dùng trong câu:
+  @2:6 và, @2:7 hoặc, @2:8 không. Bài không dùng chúng thì byte y như bước 9.
+  Trang chạy thử: đổi tiếng giờ giữ nguyên lời chú thích // (trước đây từ khóa trong chú thích cũng bị
+  đổi, chữ "và" trong lời viết thường sẽ thành @2:6); có bài mẫu logic.
+  Vì sao chọn từ: "và", "hoặc", "không" là đúng ba chữ sách Tin học và Toán (mệnh đề, phép hội, phép
+  tuyển, phép phủ định) dùng khi đọc AND, OR, NOT, và là chữ người ta nói thật: "nếu còn số và chưa tìm
+  thấy". Không dùng dấu && || !: đó là quy ước riêng của họ ngôn ngữ C, người chưa học C đọc không ra
+  nghĩa; dùng chữ thì mỗi gói tiếng đặt tên theo tiếng mình (chưa có tên thì hiện @2:6). Không gán "không" vào lệnh
+  bằng_không có sẵn ở tầng 3: tầng 3 đã có tên đó cho lệnh máy ấy, gán thêm là hai từ một nghĩa, và
+  "không" trong câu còn là phép logic chứ không chỉ một lệnh. "không" và "không_thì" là hai từ riêng
+  (bộ đọc lấy trọn chữ có gạch dưới), nên nếu (không x) { } không_thì { } đọc đúng.
 
 
 Bốn tầng
@@ -268,6 +291,9 @@ Câu (tầng 1)
   - khi (...) { }     vòng lặp
   - trả_về ...        hàm chưa trả gì thì trả 0
   - phép tính: + - * / %   so sánh: == != < > <= >= (ra 1 hoặc 0)
+  - và, hoặc, không   nối và đảo điều kiện (ra 1 hoặc 0): i < n và a[i] != x, a hoặc b, không xong.
+                      Vế sau chỉ tính khi cần. Thứ tự: so sánh, không, và, hoặc. Chỉ nhận số nguyên.
+                      Bài mẫu: vi-du/logic.vi.cau
   - số 32 bit có dấu, tràn thì quay vòng; / bỏ phần lẻ về phía 0 (-7 / 2 = -3);
     chia cho 0, hay -2147483648 / -1, thì dừng và báo lỗi
   - số thực: 3.5, 0.25 (dấu chấm, đủ chữ số hai bên). Một vế số thực thì phép tính ra số thực
@@ -309,9 +335,9 @@ Bảng từ của các gói
 Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu,
 3 = hàm có sẵn của máy chủ (máy chạy bài cung cấp, ví dụ in ra màn hình).
 Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
-tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 66 từ; 12 gói còn lại có 30 từ (chưa có tên cho 36 từ mới của nhánh này: in, dữ_liệu,
+tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 69 từ; 12 gói còn lại có 30 từ (chưa có tên cho 39 từ mới của nhánh này: in, dữ_liệu,
 ghi_chuỗi, ghi_số, mảng, đọc_ô, lưu_ô, lớn_hơn_bằng_không_dấu, dừng, bộ_nhớ, báo_ngoài_mảng, nhập,
-18 từ số thực, độ_dài, báo_không_có_mảng, tham_số_thực, kết_quả_thực, số_thực và nhập_thực).
+18 từ số thực, độ_dài, báo_không_có_mảng, tham_số_thực, kết_quả_thực, số_thực, nhập_thực, và, hoặc, không).
 Gói chưa có tên cho nghĩa nào thì hiện tên trung lập (@3:5, @2:3) và viết bằng tên đó cũng được:
 bài tiếng Anh viết @2:3(x) cho phần_nguyên(x), ra cùng byte với bản vi.
 
@@ -367,6 +393,7 @@ ghi_số_thực                 @3:6                        ghi một số thự
 độ_dài                      @2:4                        số phần tử của mảng, chỉ dùng trong câu
 báo_không_có_mảng           @3:7                        báo không có mảng số thứ tự đó (số thứ tự, số mảng) rồi dừng
 nhập_thực                   @3:8                        lấy số thực kế tiếp trong dữ liệu nhập, để lại trên ngăn xếp
+và hoặc không               @2:6 @2:7 @2:8              chỉ dùng trong câu: nối, đảo điều kiện (sinh ra nếu / bằng_không)
                                                         (bộ nhớ xuất ra dưới tên "@")
 
 6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):

@@ -156,7 +156,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 66 nghĩa, không trùng", () => bằng(khóaLõi.size, 66) && bằng(LÕI.length, 66));
+  thử("LÕI có đủ 69 nghĩa, không trùng", () => bằng(khóaLõi.size, 69) && bằng(LÕI.length, 69));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@41\n@11", {}), "không biết từ"));
@@ -1147,7 +1147,7 @@ console.log("19. Nhập số thực (nhập_thực = @3:8)");
       if (g !== "vi" && !/\n +@3:8\n/.test(d)) return g + " thiếu @3:8"; }
     return /\n +nhập_thực\n/.test(đọcNgược(byteM, vi)); });
   thử("bài tiếng Anh viết @3:8() ra cùng byte với bản vi", () => {
-    const en = nạpGói("en"), w = (l, m) => từCủa(en, l, m);
+    const en = nạpGói("en"), w = (l, m) => G.từCủa(en, l, m);
     const mãEn = `${w(0, 1)} f(): @2:5 { ${w(1, 15)} @3:8() * @3:5() }`;
     return giống(biênDịch(mãEn, en).byte, byte8("hàm f(): số_thực { trả_về nhập_thực() * nhập() }")) && bằng(chạy8(biênDịch(mãEn, en).byte, "f", "1.5 4").kq, "6.0"); });
   thử("bài cũ: byte y như trước (giai thừa, in ra, chào, mảng, nhập, số thực, truyền mảng, hàm số thực)", () => {
@@ -1231,6 +1231,102 @@ console.log("20. Một cách đọc số người gõ: đối số và dữ li�
     bằng(đốiSố(["1e3", "inf", "-inf", "nan", "+2.5"], 5, "f", Array(5).fill(SỐ_THỰC)).map(giá), [1000, Infinity, -Infinity, "nan", 2.5])
     && ["constructor", "toString", "__proto__", "hasOwnProperty"].every(t => phảiLỗi(() => đốiSố([t], 1, "f", [SỐ_THỰC]), "không phải số thực")
       && phảiLỗi(() => tạoNhập(t).thực(), "không phải số thực")));
+}
+
+console.log("21. Logic: và (@2:6), hoặc (@2:7), không (@2:8)");
+{
+  const G = require("./ghep.js"), crypto = require("crypto");
+  const b10 = mã => biênDịch(mã, vi).byte, hợp10 = mã => biênDịch(mã, vi).hợpNgữ;
+  const ra10 = (mã, tên, ...đ) => { let chữ = ""; try { return { kq: G.chạy(b10(mã), c => { chữ += c; })[tên](...đ), chữ }; } catch (e) { return { lỗi: G.lỗiChạy(e), chữ }; } };
+  const SỐ = [0, 1, -1, 5, 2147483647, -2147483648];
+  const bàiBa = "hàm v(a, b) { trả_về a và b }\nhàm h(a, b) { trả_về a hoặc b }\nhàm k(a) { trả_về không a }";
+  thử("và, hoặc, không: bảng đúng sai đủ 36 cặp số, luôn ra 1 hoặc 0", () => {
+    const m = G.chạy(b10(bàiBa));
+    for (const a of SỐ) { if (m.k(a) !== +!a) return `không ${a}`;
+      for (const b of SỐ) if (m.v(a, b) !== +(!!a && !!b) || m.h(a, b) !== +(!!a || !!b)) return `${a}, ${b}`; }
+    return true;
+  });
+  thử("vế sau chỉ tính khi cần: in cho thấy thứ tự, vế bị bỏ không in gì", () => {
+    const bài = "hàm p(x) { in(\"p\", x) trả_về x }\nhàm f() { trả_về p(0) và p(1) hoặc p(2) và p(3) hoặc p(4) }\nhàm g() { trả_về p(5) hoặc p(6) }\nhàm n() { trả_về không p(7) và p(8) }";
+    return bằng(ra10(bài, "f"), { kq: 1, chữ: "p0\np2\np3\n" }) && bằng(ra10(bài, "g"), { kq: 1, chữ: "p5\n" }) && bằng(ra10(bài, "n"), { kq: 0, chữ: "p7\n" });
+  });
+  thử("vế sau không tính nên không đọc ngoài mảng, không chia cho 0", () => {
+    const bài = "mảng a[3]\nhàm s(i) { trả_về i < 3 và a[i] == 0 }\nhàm t(i) { trả_về i >= 3 hoặc a[i] == 0 }\nhàm c(x, y) { trả_về y != 0 và x / y > 1 }";
+    return bằng([ra10(bài, "s", 3).kq, ra10(bài, "s", 2).kq, ra10(bài, "t", 7).kq, ra10(bài, "c", 9, 0).kq, ra10(bài, "c", 9, 2).kq], [0, 1, 1, 0, 1])
+      && bằng(ra10("mảng a[3]\nhàm s(i) { trả_về a[i] == 0 và i < 3 }", "s", 3).lỗi, G.lờiNgoàiMảng(3, 3));
+  });
+  thử("thứ tự: không chặt nhất (sau so sánh), rồi và, rồi hoặc; cùng loại thì từ trái sang phải", () => {
+    const bài = "hàm a(x, y) { trả_về không x == y }\nhàm b(x, y, z) { trả_về x hoặc y và z }\nhàm c(x) { trả_về không không x }\nhàm d(x, y, z) { trả_về không x và y hoặc z }";
+    const m = G.chạy(b10(bài)); let sai = null;
+    for (const x of [0, 1, 2]) for (const y of [0, 1, 2]) for (const z of [0, 1]) {
+      const mong = [+!(x === y), +(!!x || (!!y && !!z)), +!!x, +((!x && !!y) || !!z)], có = [m.a(x, y), m.b(x, y, z), m.c(x), m.d(x, y, z)];
+      if (JSON.stringify(có) !== JSON.stringify(mong)) sai = `${x} ${y} ${z}: ${có} / ${mong}`;
+    }
+    return sai === null ? giống(b10("hàm b(x, y, z) { trả_về x hoặc y và z }"), b10("hàm b(x, y, z) { trả_về x hoặc (y và z) }")) : sai;
+  });
+  thử("mã máy của a và b: nếu ... không_thì nạp 0; vế sau là số thường thì đổi ra 1/0 bằng hai lần bằng_không", () =>
+    bằng(hex(b10("hàm f(a, b) { trả_về a và b }")).split(" ").slice(-14).join(" "), "20 00 04 7F 20 01 45 45 05 41 00 0B 0F 0B")
+    && bằng(hợp10("hàm f(a, b) { trả_về a hoặc b > 0 }").split("\n").map(s => s.trim()),
+      ["hàm f 2", "lấy 0", "nếu", "nạp 1", "không_thì", "lấy 1", "nạp 0", "lớn_hơn", "hết", "trả_về", "hết"])
+    && bằng(hợp10("hàm f(a) { trả_về không a }").split("\n").map(s => s.trim()).slice(1, 3), ["lấy 0", "bằng_không"]));
+  thử("dùng trong nếu, khi, nếu dùng như giá trị, đối của hàm, in", () => {
+    const bài = "hàm f(x) { biến n = 0\nkhi (n < 10 và không (n * n > x)) { n = n + 1 }\nnếu (n == 10 hoặc x < 0) { in(\"ngoài\") }\nin(\"đúng: \", x > 0 và x < 100)\ntrả_về nếu (n > 2 và n < 8) { n } không_thì { g(n > 5 hoặc n < 0) } }\nhàm g(c) { trả_về c * 100 }";
+    return bằng(ra10(bài, "f", 20), { kq: 5, chữ: "đúng: 1\n" }) && bằng(ra10(bài, "f", 200), { kq: 100, chữ: "ngoài\nđúng: 0\n" }) && bằng(ra10(bài, "f", 1), { kq: 0, chữ: "đúng: 1\n" });
+  });
+  thử("số thực phải so sánh trước; không ở giữa phép tính phải có ngoặc; thiếu vế thì báo", () =>
+    phảiLỗi(() => hợp10("hàm f(x: số_thực) { trả_về x và 1 }"), `"và" chỉ dùng với điều kiện số nguyên; vế trước là số thực, viết thành phép so sánh, ví dụ x > 0.0`)
+    && phảiLỗi(() => hợp10("hàm f(x: số_thực) { trả_về 1 hoặc x * 2.0 }"), `"hoặc" chỉ dùng với điều kiện số nguyên; vế sau là số thực`)
+    && phảiLỗi(() => hợp10("hàm f() { trả_về không 0.5 }"), `"không" chỉ dùng với điều kiện số nguyên; giá trị sau nó là số thực`)
+    && phảiLỗi(() => hợp10("hàm f(x) { trả_về x + không x }"), `"không" đứng đầu một điều kiện; ở giữa phép tính thì đặt trong ngoặc: (không ...)`)
+    && phảiLỗi(() => hợp10("hàm f(x) { trả_về và x }"), `"và" nối hai điều kiện, cần một điều kiện ở trước nó`)
+    && phảiLỗi(() => hợp10("hàm f(x) { trả_về x hoặc hoặc x }"), `"hoặc" nối hai điều kiện`)
+    && phảiLỗi(() => hợp10("hàm f(x) { trả_về x và }"), `cần số, tên hoặc "("`)
+    && bằng(ra10("hàm f(x: số_thực) { trả_về x > 0.0 và x < 1.0 }", "f", 0.5).kq, 1));
+  thử("và, hoặc, không chỉ dùng trong câu; ở tầng 3 thì báo", () => ["và", "hoặc", "không"].every(w => phảiLỗi(() => ghép(`hàm f 0\nnạp 1\n${w}\nhết`, vi), `"${w}" chỉ dùng trong câu`)));
+  thử("không và không_thì là hai từ khác nhau: nếu (không x) { } không_thì { } chạy đúng", () =>
+    bằng([0, 3].map(x => ra10("hàm f(x) { nếu (không x) { trả_về 1 } không_thì { trả_về 2 } }", "f", x).kq), [1, 2]));
+  const mẫu = fs.readFileSync(path.join(thư, "vi-du/logic.vi.cau"), "utf8");
+  thử("bài mẫu logic: năm nhuận, tìm trong mảng", () => bằng(ra10(mẫu, "chính"), { kq: 49, chữ: "Vị trí của 25: 5\nVị trí của 26: -1\nSố năm nhuận từ 1900 đến 2100: 49\n1900 không nhuận, 2000 nhuận\n" })
+    && bằng([1900, 2000, 2024, 2026, 2100, 2400].map(n => ra10(mẫu, "nămNhuận", n).kq), [0, 1, 1, 0, 0, 1])
+    && bằng(node("chay.js", "vi-du/logic.vi.cau", "nămNhuận", "2028").trim(), "nămNhuận(2028) = 1"));
+  thử("câu tiếng Anh viết @2:6, @2:7, @2:8 ra cùng byte với bản vi", () => {
+    const en = nạpGói("en"), w = (l, m) => G.từCủa(en, l, m);
+    return giống(biênDịch(`${w(0, 1)} f(a, b) { ${w(1, 15)} @2:8 a @2:6 b @2:7 a == b }`, en).byte, b10("hàm f(a, b) { trả_về không a và b hoặc a == b }"));
+  });
+  thử("đọc ngược bài mẫu logic qua 13 gói và @ rồi ghép lại ra đúng byte", () => {
+    const b = b10(mẫu);
+    return [...góiCóSẵn(), "@"].every(g => { const gg = g === "@" ? {} : nạpGói(g); return giống(ghép(đọcNgược(b, gg), gg), b) || (() => { throw new Error(g); })(); });
+  });
+  thử("bài cũ: byte y như trước (mọi bài mẫu trước bước 10)", () => {
+    const băm = f => crypto.createHash("sha1").update(b10(fs.readFileSync(path.join(thư, "vi-du", f), "utf8"))).digest("hex");
+    return bằng(["giai-thua-fib.vi.cau", "in-ra.vi.cau", "chao.vi.cau", "mang.vi.cau", "nhap.vi.cau", "so-thuc.vi.cau", "truyen-mang.vi.cau", "ham-so-thuc.vi.cau", "nhap-so-thuc.vi.cau"].map(băm),
+      ["740806774719ca0c348df181ed32a1803ef0d64f", "e9e7a20a19e8b0197245b19c02c7ba7da3da5437", "46f0662000a396d9938ecf1e7e54ccfe5b7ef6f5", "b48807438efcd558b954b8abe0f469d78f693e0e",
+       "2f4963ed7bed55a22d14035e83976acb913c2e5e", "1908ca3352d5a7d5d05367c36cd6167021e215b5", "90e333274b4b87c528bd335d4561b87ff55ba014", "6768ee6c4aba0db3153109958c25864785a3e320",
+       "3ab6014e3132d94c477264f89a17db2db1caa880"]); });
+  {
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
+    thử("trang chạy thử: bài mẫu logic đổi qua 13 tiếng rồi về vi, chạy ra cùng chữ; lời chú thích // giữ nguyên", () => {
+      const { G: GT, C, đổiTiếng } = trangThử(html);
+      const mẫuT = html.match(/tên: "Logic: và, hoặc, không"[^`]*`([^`]*)`/)[1];
+      if (mẫuT !== mẫu.replace(/\n$/, "")) return "bài trên trang khác vi-du/logic.vi.cau";
+      const chúThích = t => t.split("\n").filter(d => d.trim().startsWith("//"));
+      let b = ""; GT.chạy(C.biênDịch(mẫuT, vi).byte, c => b += c).chính();
+      for (const m of ["en", "zh", "ar", "hi", "ru", "ja", "ko", "id", "pt", "fr", "de", "es", "@"]) {
+        const sang = đổiTiếng(mẫuT, "vi", m), về = đổiTiếng(sang, m, "vi"), gói = m === "@" ? {} : GT.nạpGói(m);
+        let a = ""; GT.chạy(C.biênDịch(sang, gói).byte, c => a += c).chính();
+        if (về !== mẫuT || a !== b) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
+        if (JSON.stringify(chúThích(sang)) !== JSON.stringify(chúThích(mẫuT))) return `${m}: chú thích bị đổi`;
+        if (!sang.includes("@2:6") || /(^|[^\p{L}_])và([^\p{L}_]|$)/u.test(sang.split("\n").filter(d => !d.trim().startsWith("//")).join("\n"))) return `${m}: chưa đổi "và"`;
+      }
+      return true;
+    });
+    thử("trang chạy thử: đổi tiếng không đụng lời chú thích, kể cả chú thích có dấu \" và từ khóa", () => {
+      const { đổiTiếng } = trangThử(html);
+      const t = "// hàm \"in\" khi nếu và không\nhàm f(x) { trả_về không x // biến \" và\n}";
+      const en = đổiTiếng(t, "vi", "en");
+      return bằng(en.split("\n")[0], "// hàm \"in\" khi nếu và không") && en.includes("// biến \" và") && bằng(đổiTiếng(en, "en", "vi"), t) && !en.includes("trả_về");
+    });
+  }
 }
 
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);

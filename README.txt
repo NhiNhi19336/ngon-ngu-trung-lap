@@ -80,7 +80,8 @@ vi-du/        bài mẫu: giai thừa + Fibonacci bằng 13 tiếng, bài tầng
               ham-toan.vi.cau (hàm toán: giải phương trình bậc hai, cạnh huyền, nhiệt độ thấp nhất, cao nhất),
               vecto.vi.cau (mảng số thực), vong-dem.vi.cau (vòng đếm cho ... đến, thoát),
               lam-tron.vi.cau (làm tròn: bảng so sánh, điểm trung bình, số xe cần),
-              luy-thua.vi.cau (lũy thừa: bảng 2 mũ k, số mũ âm, lãi kép, giá thành viên)
+              luy-thua.vi.cau (lũy thừa: bảng 2 mũ k, số mũ âm, lãi kép, giá thành viên),
+              hang.vi.cau (hằng: số học sinh đạt, diện tích hình tròn)
 
 Nhật ký
 - Ngày 0: tầng 4 và 3, ba gói ngôn ngữ, một câu qua đủ tầng.
@@ -360,6 +361,16 @@ Nhật ký
   (-2^2 là 4 hay -4). nếu_thực theo lối đặt tên có sẵn: bản số thực của một lệnh mà từ gốc đã dùng cho số
   nguyên thì thêm đuôi _thực (nếu / nếu_thực như cộng / cộng_thực). Trong câu vẫn chỉ viết nếu, trình dịch tự
   chọn.
+- Nhánh thuan-viet, bước 16 (14/12/2026): hằng. hằng SỐ_HỌC_SINH = 6 đặt tên cho một số không đổi (số nguyên hay số
+  thực, có thể âm: hằng ÂM = -7, hằng PI = 3.141592653589793). Khai ở ngoài hàm như mảng, mọi hàm dùng chung, khai
+  trước hay sau chỗ dùng đều được. Dùng ở mọi chỗ viết số được, kể cả số phần tử mảng: mảng điểm[SỐ_HỌC_SINH].
+  Không gán lại được; tên hằng không trùng tên hàm, mảng, tham số, biến. Giá trị là một số viết sẵn (chưa nhận phép
+  tính như 2 + 3). Bài mẫu: vi-du/hang.vi.cau (số học sinh đạt, diện tích hình tròn).
+  Trong máy: không có gì. Trình dịch thay mỗi chỗ dùng tên hằng bằng chính số đó, nên mã máy y như bài viết số
+  thẳng (bài thử so từng byte), hằng không tốn chỗ, không chậm hơn.
+  1 nghĩa mới: @2:16 hằng (chỉ dùng trong câu). chay.js nhận bài mở đầu bằng hằng.
+  Vì sao chọn từ: "hằng" là từ sách Tin học dùng đi đôi với "biến" ("biến và hằng"), cũng là chữ đầu của "hằng số"
+  trong toán, lý. Ngắn, một âm tiết như biến, mảng, hàm.
 
 
 Bốn tầng
@@ -404,6 +415,8 @@ Câu (tầng 1)
                       làm tròn kiểu sách (2.5 -> 3.0, -2.5 -> -3.0), lên, xuống số nguyên gần nhất; số thực
                       ra số thực, số nguyên giữ nguyên. Cần số nguyên: phần_nguyên(làm_tròn(x)).
                       Bài mẫu: vi-du/lam-tron.vi.cau
+  - hằng N = 10       đặt tên cho một số không đổi (khai ở ngoài hàm, mọi hàm dùng chung; không gán lại được);
+                      dùng ở mọi chỗ viết số, cả mảng a[N]. Bài mẫu: vi-du/hang.vi.cau
   - lũy_thừa(a, n)    a mũ n, n là số nguyên (âm được). Cơ số nguyên ra số nguyên (tràn thì quay vòng),
                       cơ số thực ra số thực. Bài mẫu: vi-du/luy-thua.vi.cau
   - số 32 bit có dấu, tràn thì quay vòng; / bỏ phần lẻ về phía 0 (-7 / 2 = -3);
@@ -428,7 +441,7 @@ Câu (tầng 1)
                       nối liền, không tự chèn dấu cách, xuống dòng ở cuối. Chỉ là lệnh, không cho
                       ra giá trị (viết x = in(1) là báo lỗi). Bài mẫu: vi-du/in-ra.vi.cau, chao.vi.cau
   - mảng a[10]        khai mảng 10 số nguyên (ban đầu toàn 0) ở ngoài hàm, mọi hàm dùng chung; số phần
-                      tử phải viết sẵn. a[i] đọc, a[i] = x ghi; chỉ số từ 0 đến 9, ngoài khoảng đó bài
+                      tử viết sẵn hay là một hằng (mảng a[N]). a[i] đọc, a[i] = x ghi; chỉ số từ 0 đến 9, ngoài khoảng đó bài
                       dừng và báo lỗi. Gán a[i] = x: tính i trước, x sau. Mảng giữ giá trị giữa các lần
                       gọi hàm trong cùng một lần chạy. Bài mẫu: vi-du/mang.vi.cau
   - mảng u[3]: số_thực   mảng 3 số thực (ban đầu toàn 0.0); u[0] = 3 ghi 3.0. Tham số nhận nó viết
@@ -450,10 +463,10 @@ Bảng từ của các gói
 Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu,
 3 = hàm có sẵn của máy chủ (máy chạy bài cung cấp, ví dụ in ra màn hình).
 Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
-tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 86 từ; 12 gói còn lại có 30 từ (chưa có tên cho 56 từ mới của nhánh này: in, dữ_liệu,
+tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 87 từ; 12 gói còn lại có 30 từ (chưa có tên cho 57 từ mới của nhánh này: in, dữ_liệu,
 ghi_chuỗi, ghi_số, mảng, đọc_ô, lưu_ô, lớn_hơn_bằng_không_dấu, dừng, bộ_nhớ, báo_ngoài_mảng, nhập,
 18 từ số thực, độ_dài, báo_không_có_mảng, tham_số_thực, kết_quả_thực, số_thực, nhập_thực, và, hoặc, không, căn_bậc_hai, giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất và ba lệnh _thực của chúng, đọc_ô_thực, lưu_ô_thực,
-báo_không_có_mảng_thực, cho, đến, làm_tròn, làm_tròn_lên, chép_dấu, nếu_thực, lũy_thừa).
+báo_không_có_mảng_thực, cho, đến, làm_tròn, làm_tròn_lên, chép_dấu, nếu_thực, lũy_thừa, hằng).
 Gói chưa có tên cho nghĩa nào thì hiện tên trung lập (@3:5, @2:3) và viết bằng tên đó cũng được:
 bài tiếng Anh viết @2:3(x) cho phần_nguyên(x), ra cùng byte với bản vi.
 
@@ -524,6 +537,7 @@ làm_tròn_lên                @155                        f64.ceil (dùng cả 
 chép_dấu                    @166                        f64.copysign
 làm_tròn                    @2:14                       chỉ dùng trong câu: làm tròn kiểu sách (sinh lệnh có sẵn và chép_dấu)
 lũy_thừa                    @2:15                       chỉ dùng trong câu: a mũ n, số mũ nguyên (sinh khối / lặp, bình phương liên tiếp)
+hằng                        @2:16                       chỉ dùng trong câu: hằng N = 10 (trình dịch thay tên bằng số, mã máy không có)
 
 6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):
 

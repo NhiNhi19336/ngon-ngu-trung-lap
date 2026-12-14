@@ -73,7 +73,7 @@ function phẳng() {                                       // không ngoặc: * 
   return { t, f };
 }
 const đổiCâu = (câu, g) => { let s = câu;
-  for (const [l, m] of [[0, 1], [0, 2], [1, [4, 127]], [1, 5], [1, 15], [2, 1], [2, 6], [2, 7], [2, 8], [1, 159], [2, 9], [2, 10], [2, 11], [2, 5], [2, 2], [2, 4], [2, 12], [2, 13], [1, 12], [1, 155], [1, 156], [2, 14], [2, 15], [1, [4, 124]]])  // từ dài trước: làm_tròn_lên trước làm_tròn
+  for (const [l, m] of [[0, 1], [0, 2], [1, [4, 127]], [1, 5], [1, 15], [2, 1], [2, 6], [2, 7], [2, 8], [1, 159], [2, 9], [2, 10], [2, 11], [2, 5], [2, 2], [2, 4], [2, 12], [2, 13], [1, 12], [1, 155], [1, 156], [2, 14], [2, 15], [1, [4, 124]], [2, 16]])  // từ dài trước: làm_tròn_lên trước làm_tròn
     s = s.split(G.từCủa(vi, l, m)).join(G.từCủa(gói[g], l, m));
   return s; };
 function kiểm(câu, mẫu, sinhĐối, lần, tên = "f") {
@@ -321,6 +321,30 @@ for (let k = 0; k < 400; k++) {
     let được; try { được = f(...đối); } catch { được = BẪY; }
     if (mong === BẪY && được === BẪY) bẫyKhớp++;
     else if (!Object.is(được, mong)) báo(câu.replace(/\s+/g, " "), JSON.stringify(đối), "mong", String(mong), "được", String(được));
+  }
+}
+
+// 12. Hằng ngẫu nhiên: cây của mục 11 với a, b (số thực) và k (số nguyên) là hằng thay vì tham số. Mã máy phải y như bài
+//     thay tên hằng bằng số viết thẳng (số âm trong ngoặc), và kết quả khớp bản tính lại với cùng giá trị.
+for (let k = 0; k < 300; k++) {
+  const x = câyMũ(ri(1, 4)), va = sốThựcNN(), vb = sốThựcNN(), vk = ri(-4, 8);
+  const đổi = (s, ds) => ds.reduce((t, [a, b]) => t.replace(new RegExp(`(?<![\\p{L}\\p{N}_])${a}(?![\\p{L}\\p{N}_])`, "gu"), b), s);
+  const thân = đổi(x.t, [["a", "HẰNG_A"], ["b", "HẰNG_B"], ["k", "HẰNG_K"]]);
+  const bỏNgoặc = s => s.replace(/^\((.*)\)$/, "$1"), khai = [["HẰNG_A", bỏNgoặc(chữThực(va))], ["HẰNG_B", bỏNgoặc(chữThực(vb))], ["HẰNG_K", String(vk)]];
+  const thứTự = r() < 0.5 ? khai : [...khai].reverse(), trước = r() < 0.5;
+  const dòngHằng = thứTự.map(([t, v]) => `hằng ${t} = ${v}`).join("\n"), hàm = `hàm f(c: số_thực): số_thực {\n  trả_về ${thân}\n}`;
+  const câu = trước ? `${dòngHằng}\n${hàm}` : `${hàm}\n${dòngHằng}`;
+  const thẳng = `hàm f(c: số_thực): số_thực {\n  trả_về ${đổi(thân, khai.map(([t, v]) => [t, v.startsWith("-") ? `(${v})` : v]))}\n}`;
+  let byte; try { byte = C.biênDịch(câu, vi).byte; } catch (e) { báo("không biên dịch được", câu, e.message); continue; }
+  if (!G.giống(byte, C.biênDịch(thẳng, vi).byte)) { báo("khác byte với bài viết số thẳng", câu); continue; }
+  if (r() < 0.1) for (const g of Object.keys(gói)) if (!G.giống(C.biênDịch(đổiCâu(câu, g), gói[g]).byte, byte)) báo("khác byte ở gói", g, câu);
+  const f = G.chạy(byte).f;
+  for (let q = 0; q < 4; q++) {
+    đếm++;
+    const c = (r() - 0.5) * 2 ** ri(0, 6), mong = x.f({ a: va, b: vb, c, k: vk });
+    let được; try { được = f(c); } catch { được = BẪY; }
+    if (mong === BẪY && được === BẪY) bẫyKhớp++;
+    else if (!Object.is(được, mong)) báo(câu.replace(/\s+/g, " "), String(c), "mong", String(mong), "được", String(được));
   }
 }
 

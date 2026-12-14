@@ -45,11 +45,11 @@ try {
   else if (tệp.endsWith(".hex") || tệp.endsWith(".bit")) { byte = đọcMãMáy(fs.readFileSync(tệp, "utf8")); tênGói = "mã máy"; }
   else {
     const vănBản = fs.readFileSync(tệp, "utf8");      // không chuẩn hóa cả khối: bộ đọc tự chuẩn hóa từng chữ, chừa dấu thoát trong chuỗi
-    // Chữ đầu bài là một từ mở đầu: khai báo hàm, đoạn dữ liệu, cỡ bộ nhớ (tầng 3) hay khai báo mảng (câu)
+    // Chữ đầu bài là một từ mở đầu: khai báo hàm, đoạn dữ liệu, cỡ bộ nhớ (tầng 3) hay khai báo mảng, hằng (câu)
     const chữĐầu = chuẩn(vănBản.replace(/\/\/[^\n]*|#[^\n]*/g, "").trim().split(/[\s(\[]/)[0]);
-    const mởĐầu = m => !!m && ((m[0] === 0 && m[1] !== 2) || (m[0] === 2 && m[1] === 2));
+    const mởĐầu = m => !!m && ((m[0] === 0 && m[1] !== 2) || (m[0] === 2 && (m[1] === 2 || m[1] === 16)));
     tênGói = chữĐầu[0] === "@" ? (mởĐầu(tra({}, chữĐầu)) ? "@" : null) : góiCóSẵn().find(g => mởĐầu(nạpGói(g)[chữĐầu]));
-    if (!tênGói) throw new Error(`Không gói nào có "${chữĐầu}" là từ mở đầu bài (khai báo hàm, mảng, dữ liệu, cỡ bộ nhớ). Gói có: ${góiCóSẵn().join(", ")}, hoặc tên trung lập @0:1, @0:3, @0:4, @2:2`);
+    if (!tênGói) throw new Error(`Không gói nào có "${chữĐầu}" là từ mở đầu bài (khai báo hàm, mảng, hằng, dữ liệu, cỡ bộ nhớ). Gói có: ${góiCóSẵn().join(", ")}, hoặc tên trung lập @0:1, @0:3, @0:4, @2:2, @2:16`);
     byte = tệp.endsWith(".cau") ? biênDịch(vănBản, lấyGói(tênGói)).byte : ghép(vănBản, lấyGói(tênGói));
   }
   if (!WebAssembly.validate(byte)) throw new Error("Dãy byte không phải mô-đun WebAssembly hợp lệ");

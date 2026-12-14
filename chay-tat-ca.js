@@ -156,7 +156,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 86 nghĩa, không trùng", () => bằng(khóaLõi.size, 86) && bằng(LÕI.length, 86));
+  thử("LÕI có đủ 87 nghĩa, không trùng", () => bằng(khóaLõi.size, 87) && bằng(LÕI.length, 87));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@41\n@11", {}), "không biết từ"));
@@ -412,7 +412,7 @@ console.log("14. Mảng (mảng = @2:2, đọc_ô = @40, lưu_ô = @54, bộ_nh�
     ["mảng 0 phần tử", "mảng a[0]\nhàm f() { trả_về 1 }", "cần ít nhất 1 phần tử"],
     ["số phần tử không viết sẵn", "mảng a[n]\nhàm f() { trả_về 1 }", "số nguyên viết sẵn"],
     ["số phần tử âm", "mảng a[-3]\nhàm f() { trả_về 1 }", "số nguyên viết sẵn"],
-    ["số phần tử là số thực", "mảng a[2.5]\nhàm f() { trả_về 1 }", `mảng "a" cần số phần tử là một số nguyên viết sẵn, ví dụ a[10]`],
+    ["số phần tử là số thực", "mảng a[2.5]\nhàm f() { trả_về 1 }", `mảng "a" cần số phần tử là một số nguyên viết sẵn hay một hằng, ví dụ a[10]`],
     ["thiếu ]", "mảng a[3\nhàm f() { trả_về 1 }", 'cần "]"'],
     ["mảng khai hai lần", "mảng a[3]\nmảng a[4]\nhàm f() { trả_về 1 }", "đã khai báo rồi"],
     ["mảng trùng tên hàm", "mảng f[3]\nhàm f() { trả_về 1 }", "vừa là tên hàm vừa là tên mảng"],
@@ -1816,6 +1816,95 @@ console.log("26. Lũy thừa: lũy_thừa(a, n) (@2:15); nếu dùng như giá t
         if (về !== mẫuT || a !== b) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
         const mã = sang.split("\n").filter(d => !d.trim().startsWith("//")).join("\n");
         if (!mã.includes("@2:15(") || /lũy_thừa/.test(mã)) return `${m}: chưa đổi lũy_thừa`;
+      }
+      return true;
+    });
+  }
+}
+
+console.log("27. Hằng: hằng N = 10 (@2:16), dùng ở mọi chỗ viết số được, kể cả số phần tử mảng; mã máy y như viết số thẳng");
+{
+  const G = require("./ghep.js"), crypto = require("crypto");
+  const b16 = mã => biênDịch(mã, vi).byte, hợp16 = mã => biênDịch(mã, vi).hợpNgữ;
+  const ra16 = (mã, tên, ...đ) => { let chữ = ""; try { return { kq: G.chạy(b16(mã), c => { chữ += c; })[tên](...đ), chữ }; } catch (e) { return { lỗi: G.lỗiChạy(e), chữ }; } };
+  // Thay tên hằng bằng chữ số của nó (số âm thì trong ngoặc) rồi bỏ dòng khai hằng: phải ra đúng byte như bài có hằng
+  const thayChữ = (mã, ds) => ds.reduce((s, [t, v]) => s.replace(new RegExp(`(?<![\\p{L}\\p{N}_])${t}(?![\\p{L}\\p{N}_])`, "gu"), v.startsWith("-") ? `(${v})` : v),
+    mã.replace(/^hằng[^\n]*\n/gm, ""));
+  const bàiHằng = "hằng N = 5\nhằng PI = 3.141592653589793\nhằng ÂM = -7\nhằng KHÔNG_ÂM = -0.0\nmảng a[N]\nmảng b[N]: số_thực\n" +
+    "hàm f() { cho i = 0 đến N - 1 { a[i] = i * i; b[i] = PI * i }\nin(N, \" \", PI, \" \", ÂM, \" \", -ÂM, \" \", độ_dài(a), \" \", KHÔNG_ÂM)\ntrả_về a[N - 1] + ÂM }\n" +
+    "hàm g(r: số_thực): số_thực { trả_về PI * r * r + nếu (r > N) { ÂM } không_thì { KHÔNG_ÂM } }\nhàm h(x) { trả_về lũy_thừa(x, N) + giá_trị_tuyệt_đối(ÂM) }";
+  thử("bài có hằng ra đúng byte như bài thay tên hằng bằng số viết thẳng (số nguyên, số thực, số âm, -0.0, trong mảng, trong vòng)", () =>
+    giống(b16(bàiHằng), b16(thayChữ(bàiHằng, [["N", "5"], ["PI", "3.141592653589793"], ["ÂM", "-7"], ["KHÔNG_ÂM", "-0.0"]])))
+    && !hợp16(bàiHằng).includes("N") && hợp16(bàiHằng).includes("nạp_thực 3.141592653589793"));
+  thử("chạy: hằng số nguyên, số thực, số âm, -ÂM, độ_dài mảng khai bằng hằng; hằng số nguyên vào chỗ số thực thì thành số thực", () =>
+    bằng(ra16(bàiHằng, "f"), { kq: 9, chữ: "5 3.141592653589793 -7 7 5 -0.0\n" }) && Object.is(ra16(bàiHằng, "g", 1).kq, Math.PI)
+    && bằng(ra16(bàiHằng, "g", 6).kq, Math.PI * 36 - 7) && bằng(ra16(bàiHằng, "h", 2).kq, 39)
+    && bằng(ra16("hằng N = 3\nhàm f(): số_thực { trả_về N }", "f").kq, 3) && bằng(ra16("hằng N = 7\nhàm f(): số_thực { biến x = 0.0\nx = N / 2\ntrả_về x }", "f").kq, 3));
+  thử("hằng khai ở đâu cũng được (trước, sau hàm, trước, sau mảng dùng nó); mọi hàm dùng chung; không hằng thì byte như cũ", () =>
+    giống(b16("hàm f() { trả_về a[0] + K }\nmảng a[K]\nhằng K = 4"), b16("hằng K = 4\nmảng a[K]\nhàm f() { trả_về a[0] + K }"))
+    && giống(b16("hằng K = 4\nmảng a[K]\nhàm f() { trả_về a[0] + K }"), b16("mảng a[4]\nhàm f() { trả_về a[0] + 4 }"))
+    && bằng(ra16("hằng K = 4\nmảng a[K]\nhàm f() { a[K - 1] = 2\ntrả_về g() }\nhàm g() { trả_về a[3] * K }", "f").kq, 8)
+    && bằng(ra16("hằng K = 4\nmảng a[K]\nhàm f() { a[K] = 2 }", "f").lỗi.includes("ngoài mảng") || ra16("hằng K = 4\nmảng a[K]\nhàm f() { a[K] = 2 }", "f").lỗi, true));
+  thử("số lớn nhất, nhỏ nhất của số nguyên 32 bit; số thực rất lớn, rất nhỏ; dấu ; sau khai báo", () =>
+    bằng(ra16("hằng LỚN = 2147483647\nhằng NHỎ = -2147483648;\nhàm f() { trả_về LỚN + NHỎ }", "f").kq, -1)
+    && bằng(ra16("hằng LỚN = 2147483647\nhàm f() { trả_về LỚN + 1 }", "f").kq, -2147483648)
+    && bằng(ra16("hằng X = 123456789012345680000.0\nhằng Y = 0.000000000001\nhàm f(): số_thực { trả_về X * Y }", "f").kq, 123456789012345680000 * 1e-12));
+  thử("lỗi: khai trùng, trùng tên hàm, mảng, tham số, biến, biến đếm; gán lại; dùng như mảng; giá trị không phải số; vượt 32 bit", () =>
+    phảiLỗi(() => b16("hằng N = 1\nhằng N = 2\nhàm f() { trả_về N }"), `Dòng 2: hằng "N" đã khai báo rồi`)
+    && phảiLỗi(() => b16("hằng f = 1\nhàm f() { trả_về 1 }"), `Dòng 1: "f" vừa là tên hàm vừa là tên hằng`)
+    && phảiLỗi(() => b16("hằng a = 1\nmảng a[3]\nhàm f() { trả_về 1 }"), `Dòng 2: "a" vừa là tên hằng vừa là tên mảng`)
+    && phảiLỗi(() => b16("hằng N = 1\nhàm f(N) { trả_về N }"), `Hàm "f": tham số "N" trùng tên một hằng`)
+    && phảiLỗi(() => b16("hằng N = 1\nhàm f() { biến N = 2\ntrả_về N }"), `Dòng 2: biến "N" trùng tên một hằng`)
+    && phảiLỗi(() => b16("hằng N = 1\nhàm f() { cho N = 1 đến 3 { }\ntrả_về 0 }"), `Dòng 2: biến đếm "N" trùng tên một hằng`)
+    && phảiLỗi(() => b16("hằng N = 1\nhàm f() { N = 2\ntrả_về N }"), `Dòng 2: "N" là hằng, không gán lại được (cần đổi giá trị thì dùng biến)`)
+    && phảiLỗi(() => b16("hằng N = 1\nhàm f() { N[0] = 2 }"), `Dòng 2: "N" là hằng, không phải mảng`)
+    && phảiLỗi(() => b16("hằng N = 1\nhàm f() { trả_về N[0] }"), `Dòng 2: "N" là hằng, không phải mảng`)
+    && phảiLỗi(() => b16("hằng N = 1\nhàm f() { trả_về độ_dài(N) }"), `Dòng 2: "N" là hằng, không phải mảng (độ_dài chỉ dùng cho mảng)`)
+    && phảiLỗi(() => b16("hằng N = M\nhàm f() { trả_về N }"), `Dòng 1: hằng "N" cần giá trị là một số viết sẵn, ví dụ hằng N = 10 hay hằng N = 2.5`)
+    && phảiLỗi(() => b16("hằng N = 2 + 3\nhàm f() { trả_về N }"), `Dòng 1: phải bắt đầu bằng từ khai báo hàm (hoặc mảng, hằng), gặp "+"`)
+    && phảiLỗi(() => b16("hằng N\nhàm f() { trả_về N }"), `cần "="`)
+    && phảiLỗi(() => b16("hằng N = 2147483648\nhàm f() { trả_về N }"), `Dòng 1: hằng "N" = 2147483648 vượt quá số nguyên 32 bit (từ -2147483648 đến 2147483647)`)
+    && phảiLỗi(() => b16("hằng N = 2.5\nmảng a[N]\nhàm f() { trả_về 1 }"), `Dòng 2: hằng "N" là số thực; số phần tử của mảng "a" phải là số nguyên`)
+    && phảiLỗi(() => b16("mảng a[M]\nhàm f() { trả_về 1 }"), `Dòng 1: mảng "a" cần số phần tử là một số nguyên viết sẵn hay một hằng; chưa có hằng "M"`)
+    && phảiLỗi(() => b16("hằng N = 0\nmảng a[N]\nhàm f() { trả_về 1 }"), `mảng "a" cần ít nhất 1 phần tử`)
+    && phảiLỗi(() => b16("hằng N = 2.5\nhàm f() { trả_về N }"), `hàm "f" trả về số nguyên, còn giá trị này là số thực`)
+    && phảiLỗi(() => b16("hàm f() { hằng N = 2\ntrả_về N }"), `Dòng 1: hằng khai báo ở ngoài hàm (mọi hàm dùng chung), không khai trong hàm`)
+    && phảiLỗi(() => b16("hàm f() { trả_về hằng }"), `Dòng 1: "hằng" khai báo hằng ở ngoài hàm, không dùng làm giá trị được`)
+    && phảiLỗi(() => b16("hằng hằng = 1\nhàm f() { trả_về 1 }"), `cần một tên, gặp "hằng"`));
+  thử("câu tiếng Anh viết @2:16 ra cùng byte với bản vi; chay.js nhận bài mở đầu bằng hằng (vi và @2:16)", () => {
+    const en = nạpGói("en"), w = (l, m) => G.từCủa(en, l, m);
+    const bài = "hằng N = 3\nhàm f() { trả_về N * 2 }";
+    return giống(biênDịch(bài.replace("hằng", "@2:16").replace("hàm", w(0, 1)).replace("trả_về", w(1, 15)), en).byte, b16(bài))
+      && bằng(node("chay.js", "vi-du/hang.vi.cau", "chính").trim().split("\n").pop(), "chính() = 4");
+  });
+  const mẫu = fs.readFileSync(path.join(thư, "vi-du/hang.vi.cau"), "utf8");
+  thử("bài mẫu hằng: số học sinh, điểm đạt, diện tích hình tròn; ra đúng byte như bài viết số thẳng", () =>
+    bằng(ra16(mẫu, "chính"), { kq: 4, chữ: "Lớp có 6 học sinh, 4 em đạt (từ 5.0 điểm)\nDiện tích hình tròn bán kính 2: 12.566370614359172\n" })
+    && bằng(ra16(mẫu, "diệnTíchTròn", 1).kq, Math.PI)
+    && giống(b16(mẫu), b16(thayChữ(mẫu, [["SỐ_HỌC_SINH", "6"], ["ĐIỂM_ĐẠT", "5.0"], ["PI", "3.141592653589793"]]))));
+  thử("đọc ngược bài mẫu hằng qua 13 gói và @ rồi ghép lại ra đúng byte", () => {
+    const b = b16(mẫu);
+    return [...góiCóSẵn(), "@"].every(g => { const gg = g === "@" ? {} : nạpGói(g); return giống(ghép(đọcNgược(b, gg), gg), b) || (() => { throw new Error(g); })(); });
+  });
+  thử("bài cũ: byte y như trước (mọi bài mẫu trước bước 16)", () => {
+    const băm = f => crypto.createHash("sha1").update(b16(fs.readFileSync(path.join(thư, "vi-du", f), "utf8"))).digest("hex");
+    return bằng(["giai-thua-fib.vi.cau", "mang.vi.cau", "truyen-mang.vi.cau", "logic.vi.cau", "ham-toan.vi.cau", "nhap.vi.cau", "vecto.vi.cau", "vong-dem.vi.cau", "so-thuc.vi.cau", "lam-tron.vi.cau", "luy-thua.vi.cau"].map(băm),
+      ["740806774719ca0c348df181ed32a1803ef0d64f", "b48807438efcd558b954b8abe0f469d78f693e0e", "90e333274b4b87c528bd335d4561b87ff55ba014", "4dbe9c1fe54d1c85657c1b45a2a8a4fb6fccdac5",
+       "588c91ed7c275878c05e8d8c185acb06baec4fb9", "2f4963ed7bed55a22d14035e83976acb913c2e5e", "29c300734b605eca03906b1dc0f705b926a3dfa7", "480b4725ae2f047fa6995347d5b895e773c2ad1a",
+       "1908ca3352d5a7d5d05367c36cd6167021e215b5", "f833c6161280723662660e1b50c45d3cbeedd76d", "eb0c351337c2f805a2145f40831ce1b33084fc0d"]); });
+  {
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
+    thử("trang chạy thử: bài mẫu hằng đổi qua 13 tiếng rồi về vi, chạy ra cùng chữ; hằng được đổi, tên hằng giữ nguyên", () => {
+      const { G: GT, C, đổiTiếng } = trangThử(html);
+      const mẫuT = html.match(/tên: "Hằng: hằng SỐ_HỌC_SINH = 6"[^`]*`([^`]*)`/)[1];
+      if (mẫuT !== mẫu.replace(/\n$/, "")) return "bài trên trang khác vi-du/hang.vi.cau";
+      let b = ""; GT.chạy(C.biênDịch(mẫuT, vi).byte, c => b += c).chính();
+      for (const m of ["en", "zh", "ar", "hi", "ru", "ja", "ko", "id", "pt", "fr", "de", "es", "@"]) {
+        const sang = đổiTiếng(mẫuT, "vi", m), về = đổiTiếng(sang, m, "vi"), gói = m === "@" ? {} : GT.nạpGói(m);
+        let a = ""; GT.chạy(C.biênDịch(sang, gói).byte, c => a += c).chính();
+        if (về !== mẫuT || a !== b) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
+        const mã = sang.split("\n").filter(d => !d.trim().startsWith("//")).join("\n");
+        if (!mã.includes("@2:16 SỐ_HỌC_SINH = 6") || /hằng/.test(mã)) return `${m}: chưa đổi hằng`;
       }
       return true;
     });

@@ -1,0 +1,30 @@
+// Hằng: tên cho một số không đổi, khai ở ngoài hàm, mọi hàm dùng chung. Dùng được ở mọi chỗ viết số được,
+// kể cả số phần tử của mảng. Không gán lại được. Trình dịch thay tên hằng bằng số của nó, nên mã máy
+// y như viết số thẳng. Đổi số học sinh của lớp chỉ cần sửa một dòng.
+
+hằng SỐ_HỌC_SINH = 6
+hằng ĐIỂM_ĐẠT = 5.0
+hằng PI = 3.141592653589793
+
+mảng điểm[SỐ_HỌC_SINH]: số_thực
+
+// Diện tích hình tròn bán kính r
+hàm diệnTíchTròn(r: số_thực): số_thực {
+  trả_về PI * r * r
+}
+
+// Số học sinh có điểm từ ĐIỂM_ĐẠT trở lên
+hàm sốĐạt() {
+  biến đạt = 0
+  cho i = 0 đến SỐ_HỌC_SINH - 1 {
+    nếu (điểm[i] >= ĐIỂM_ĐẠT) { đạt = đạt + 1 }
+  }
+  trả_về đạt
+}
+
+hàm chính() {
+  điểm[0] = 7.5; điểm[1] = 4.0; điểm[2] = 9.0; điểm[3] = 5.0; điểm[4] = 3.5; điểm[5] = 6.25
+  in("Lớp có ", SỐ_HỌC_SINH, " học sinh, ", sốĐạt(), " em đạt (từ ", ĐIỂM_ĐẠT, " điểm)")
+  in("Diện tích hình tròn bán kính 2: ", diệnTíchTròn(2))
+  trả_về sốĐạt()
+}

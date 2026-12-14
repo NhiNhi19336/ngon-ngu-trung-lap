@@ -77,7 +77,10 @@ vi-du/        bài mẫu: giai thừa + Fibonacci bằng 13 tiếng, bài tầng
               ham-so-thuc.vi.cau (hàm dùng số thực: căn bậc hai, khoảng cách, lũy thừa, đổi độ),
               nhap-so-thuc.vi.cau (nhập số thực: điểm trung bình, cao nhất, thấp nhất của cả lớp),
               logic.vi.cau (và, hoặc, không: năm nhuận, tìm trong mảng),
-              ham-toan.vi.cau (hàm toán: giải phương trình bậc hai, cạnh huyền, nhiệt độ thấp nhất, cao nhất)
+              ham-toan.vi.cau (hàm toán: giải phương trình bậc hai, cạnh huyền, nhiệt độ thấp nhất, cao nhất),
+              vecto.vi.cau (mảng số thực), vong-dem.vi.cau (vòng đếm cho ... đến, thoát),
+              lam-tron.vi.cau (làm tròn: bảng so sánh, điểm trung bình, số xe cần),
+              luy-thua.vi.cau (lũy thừa: bảng 2 mũ k, số mũ âm, lãi kép, giá thành viên)
 
 Nhật ký
 - Ngày 0: tầng 4 và 3, ba gói ngôn ngữ, một câu qua đủ tầng.
@@ -338,6 +341,25 @@ Nhật ký
   "sàn" vì sách phổ thông Việt Nam không dạy hai tên đó. Ba tên chung chữ "làm_tròn" nên nhìn là biết cùng
   một họ, khác nhau ở hướng. chép_dấu: lệnh chép dấu của số này sang số kia; chỉ có cho số thực và không có
   bản trong câu, nên không cần đuôi _thực (như làm_tròn_xuống, căn_bậc_hai). Lũy thừa dời sang bước 15.
+- Nhánh thuan-viet, bước 15 (14/12/2026): lũy thừa, nếu ra số thực. lũy_thừa(a, n) là a mũ n, số mũ n phải là
+  số nguyên (lũy_thừa(2.0, 0.5) báo lỗi, căn bậc hai thì dùng căn_bậc_hai). Cơ số số nguyên thì ra số nguyên, tràn
+  thì quay vòng như mọi phép tính 32 bit (lũy_thừa(2, 31) = -2147483648); cơ số số thực thì ra số thực. Số mũ âm:
+  cơ số thực ra 1 / a^|n| (lũy_thừa(10.0, -2) = 0.01); cơ số nguyên thì bỏ phần lẻ như phép chia (lũy_thừa(10, -2)
+  = 0, lũy_thừa(-1, -3) = -1), lũy_thừa(0, -1) dừng và báo chia cho 0. 0 mũ 0 = 1. a^|n| tràn thành vô cùng thì
+  1 / a^|n| ra 0 (lũy_thừa(2.0, -1024) = 0.0, dù đúng ra là số rất nhỏ khác 0). Cơ số tính trước, số mũ sau, mỗi
+  cái đúng một lần.
+  nếu dùng như giá trị nay cho ra số thực được: một nhánh là số thực thì cả biểu thức là số thực, nhánh số nguyên
+  được đổi sang số thực (giá * nếu (thànhViên == 1) { 0.9 } không_thì { 1 }). Hai nhánh số nguyên thì như cũ.
+  Bài mẫu: vi-du/luy-thua.vi.cau (bảng 2 mũ k, số mũ âm, tiền gửi lãi kép, giá thành viên).
+  Trong máy: lũy_thừa ghép từ lệnh có sẵn theo cách bình phương liên tiếp (khối, lặp, dư, chia, nhân): số mũ
+  lẻ thì nhân cơ số vào kết quả, rồi bình phương cơ số, chia đôi số mũ. Số mũ 2147483647 chỉ cần 31 vòng.
+  Không có lệnh máy mũ trong WebAssembly. nếu ra số thực là lệnh if có kiểu f64 (@4.124).
+  2 nghĩa mới: @2:15 lũy_thừa (chỉ dùng trong câu), @4.124 nếu_thực (lệnh tầng 3: nếu cho ra số thực).
+  Vì sao chọn từ: "lũy thừa" là tên sách toán phổ thông dùng cho a mũ n. Viết thành hàm lũy_thừa(a, n), không
+  dùng dấu ^: ở nhiều ngôn ngữ lập trình ^ là phép khác (loại trừ bit), và dạng hàm khỏi phải nhớ thứ tự ưu tiên
+  (-2^2 là 4 hay -4). nếu_thực theo lối đặt tên có sẵn: bản số thực của một lệnh mà từ gốc đã dùng cho số
+  nguyên thì thêm đuôi _thực (nếu / nếu_thực như cộng / cộng_thực). Trong câu vẫn chỉ viết nếu, trình dịch tự
+  chọn.
 
 
 Bốn tầng
@@ -365,7 +387,7 @@ Câu (tầng 1)
                       nên hai nhánh nếu / không_thì dùng chung một tên được
   - x = ...           gán lại (gán được cả tham số)
   - nếu (...) { } không_thì { }        không_thì nếu ... cũng được
-  - nếu (...) { a } không_thì { b }    dùng như một giá trị
+  - nếu (...) { a } không_thì { b }    dùng như một giá trị; một nhánh số thực thì ra số thực
   - khi (...) { }     vòng lặp
   - cho i = 1 đến n { }   vòng đếm: i từ 1 tới n, mỗi lần thêm 1, tính cả n; i chỉ đọc, chỉ sống trong
                       thân vòng; số cuối tính một lần. Bài mẫu: vi-du/vong-dem.vi.cau
@@ -382,6 +404,8 @@ Câu (tầng 1)
                       làm tròn kiểu sách (2.5 -> 3.0, -2.5 -> -3.0), lên, xuống số nguyên gần nhất; số thực
                       ra số thực, số nguyên giữ nguyên. Cần số nguyên: phần_nguyên(làm_tròn(x)).
                       Bài mẫu: vi-du/lam-tron.vi.cau
+  - lũy_thừa(a, n)    a mũ n, n là số nguyên (âm được). Cơ số nguyên ra số nguyên (tràn thì quay vòng),
+                      cơ số thực ra số thực. Bài mẫu: vi-du/luy-thua.vi.cau
   - số 32 bit có dấu, tràn thì quay vòng; / bỏ phần lẻ về phía 0 (-7 / 2 = -3);
     chia cho 0, hay -2147483648 / -1, thì dừng và báo lỗi
   - số thực: 3.5, 0.25 (dấu chấm, đủ chữ số hai bên). Một vế số thực thì phép tính ra số thực
@@ -426,10 +450,10 @@ Bảng từ của các gói
 Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu,
 3 = hàm có sẵn của máy chủ (máy chạy bài cung cấp, ví dụ in ra màn hình).
 Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
-tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 84 từ; 12 gói còn lại có 30 từ (chưa có tên cho 54 từ mới của nhánh này: in, dữ_liệu,
+tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 86 từ; 12 gói còn lại có 30 từ (chưa có tên cho 56 từ mới của nhánh này: in, dữ_liệu,
 ghi_chuỗi, ghi_số, mảng, đọc_ô, lưu_ô, lớn_hơn_bằng_không_dấu, dừng, bộ_nhớ, báo_ngoài_mảng, nhập,
 18 từ số thực, độ_dài, báo_không_có_mảng, tham_số_thực, kết_quả_thực, số_thực, nhập_thực, và, hoặc, không, căn_bậc_hai, giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất và ba lệnh _thực của chúng, đọc_ô_thực, lưu_ô_thực,
-báo_không_có_mảng_thực, cho, đến, làm_tròn, làm_tròn_lên, chép_dấu).
+báo_không_có_mảng_thực, cho, đến, làm_tròn, làm_tròn_lên, chép_dấu, nếu_thực, lũy_thừa).
 Gói chưa có tên cho nghĩa nào thì hiện tên trung lập (@3:5, @2:3) và viết bằng tên đó cũng được:
 bài tiếng Anh viết @2:3(x) cho phần_nguyên(x), ra cùng byte với bản vi.
 
@@ -445,6 +469,7 @@ lớn_hơn_bằng nhỏ_hơn_bằng   @78 @76                     i32.ge_s le_s
 bằng_không                  @69                         i32.eqz
 nếu                         @4.127                      if, có giá trị
 nếu_làm                     @4.64                       if, không có giá trị
+nếu_thực                    @4.124                      if, có giá trị số thực (f64)
 không_thì                   @5                          else
 khối                        @2.64                       block
 lặp                         @3.64                       loop
@@ -498,6 +523,7 @@ cho đến                     @2:12 @2:13                 chỉ dùng trong câ
 làm_tròn_lên                @155                        f64.ceil (dùng cả trong câu, như làm_tròn_xuống @156)
 chép_dấu                    @166                        f64.copysign
 làm_tròn                    @2:14                       chỉ dùng trong câu: làm tròn kiểu sách (sinh lệnh có sẵn và chép_dấu)
+lũy_thừa                    @2:15                       chỉ dùng trong câu: a mũ n, số mũ nguyên (sinh khối / lặp, bình phương liên tiếp)
 
 6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):
 

@@ -156,7 +156,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 84 nghĩa, không trùng", () => bằng(khóaLõi.size, 84) && bằng(LÕI.length, 84));
+  thử("LÕI có đủ 86 nghĩa, không trùng", () => bằng(khóaLõi.size, 86) && bằng(LÕI.length, 86));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@41\n@11", {}), "không biết từ"));
@@ -709,7 +709,7 @@ console.log("16. Số thực (biến_thực = @0:5, nạp_thực = @68, phép s�
     && lỗiCâu("biến n = m[1.0]", `chỉ số của mảng "m" là số thực; chỉ số phải là số nguyên (dùng phần_nguyên(...))`));
   thử("lỗi: điều kiện là số thực (nếu, khi)", () => lỗiCâu("nếu (0.5) { a = 1 }", "Dòng 4: điều kiện là số thực; điều kiện phải là phép so sánh hay số nguyên, ví dụ x > 0.0")
     && lỗiCâu("khi (a * 0.5) { a = 1 }", "Dòng 4: điều kiện là số thực"));
-  thử("lỗi: nếu dùng như giá trị cho ra số thực", () => lỗiCâu("biến n = nếu (a > 0) { 1.5 } không_thì { 2 }", `Dòng 4: "nếu" dùng như giá trị bản này chỉ cho ra số nguyên`));
+  thử("nếu dùng như giá trị có nhánh số thực thì cho ra số thực (từ bước 15), gán vào biến số nguyên thì báo", () => lỗiCâu("biến k = 0\nk = nếu (a > 0) { 1.5 } không_thì { 2 }", `Dòng 5: biến "k" là số nguyên, không gán số thực được`));
   thử("lỗi: gán số thực vào biến số nguyên", () => lỗiCâu("biến n = 1\nn = n / 2.0", `Dòng 5: biến "n" là số nguyên, không gán số thực được (dùng phần_nguyên(...), hoặc khai báo bằng số thực: biến n = 0.0)`));
   thử("lỗi: phần_nguyên đứng một mình, hay hai đối", () => lỗiCâu("phần_nguyên(2.5)", `Dòng 4: "phần_nguyên" cho ra một số, cần cất vào đâu đó, ví dụ: biến n = phần_nguyên(x)`)
     && lỗiCâu("biến n = phần_nguyên(2.5, 1)", `"phần_nguyên" nhận đúng một đối`));
@@ -1710,6 +1710,112 @@ console.log("25. Làm tròn: làm_tròn (@2:14, kiểu sách), làm_tròn_lên (
         if (về !== mẫuT || a !== b) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
         const mã = sang.split("\n").filter(d => !d.trim().startsWith("//")).join("\n");
         if (!mã.includes("@2:14(") || !mã.includes("@155(") || !mã.includes("@156(") || /làm_tròn/.test(mã)) return `${m}: chưa đổi từ làm tròn`;
+      }
+      return true;
+    });
+  }
+}
+
+console.log("26. Lũy thừa: lũy_thừa(a, n) (@2:15); nếu dùng như giá trị cho ra số thực, tầng 3: nếu_thực (@4.124)");
+{
+  const G = require("./ghep.js"), crypto = require("crypto");
+  const b15 = mã => biênDịch(mã, vi).byte, hợp15 = mã => biênDịch(mã, vi).hợpNgữ.split("\n").map(d => d.trim());
+  const ra15 = (mã, tên, ...đ) => { let chữ = ""; try { return { kq: G.chạy(b15(mã), c => { chữ += c; })[tên](...đ), chữ }; } catch (e) { return { lỗi: G.lỗiChạy(e), chữ }; } };
+  // Mẫu số nguyên: n >= 0 là a^n quay vòng 32 bit (tính bằng BigInt); n < 0 là (1/a)^|n| bỏ phần lẻ, a = 0 thì chia cho 0
+  const mũMod = (a, n) => { let b = BigInt(a), e = BigInt(n), kq = 1n; while (e > 0n) { if (e & 1n) kq = kq * b % 2n ** 32n; b = b * b % 2n ** 32n; e >>= 1n; } return kq; };
+  const mũNguyên = (a, n) => n >= 0 ? Number(BigInt.asIntN(32, mũMod(a, n)))
+    : a === 0 ? "chia cho 0" : a === 1 ? 1 : a === -1 ? (n % 2 ? -1 : 1) : 0;
+  // Mẫu số thực: bình phương liên tiếp đúng thứ tự phép nhân như mã dịch ra; số mũ âm thì 1 / kết quả
+  const mũThực = (b, n) => { let kq = 1, e = Math.abs(n); while (e) { if (e % 2) kq *= b; b *= b; e = Math.trunc(e / 2); } return n < 0 ? 1 / kq : kq; };
+  const bàiNguyên = "hàm f(a, n) { trả_về lũy_thừa(a, n) }", bàiThực = "hàm g(a: số_thực, n): số_thực { trả_về lũy_thừa(a, n) }";
+  thử("lũy_thừa số nguyên: khớp mẫu BigInt quay vòng 32 bit, kể cả số mũ âm, số mũ cực lớn và cực nhỏ; cơ số 0 mũ âm thì báo chia cho 0", () => {
+    const đủ = [[2, 10], [-2, 3], [2, 31], [2, 32], [2, 33], [3, 0], [0, 0], [0, 5], [1, -7], [-1, -7], [-1, -8], [2, -1], [-5, -3], [0, -1],
+      [7, 2147483647], [7, -2147483648], [-1, -2147483648], [-1, 2147483647], [3, 1000000007], [-2147483648, 2], [-2147483648, 1], [65536, 2]];
+    let h = 11; const ngẫu = () => (h = (Math.imul(h, 1103515245) + 12345) >>> 0);
+    for (let k = 0; k < 3000; k++) đủ.push([(ngẫu() % 41) - 20, (ngẫu() % 81) - 20], [ngẫu() | 0, (ngẫu() % 70) - 5]);
+    for (const [a, n] of đủ) { const r = ra15(bàiNguyên, "f", a, n), m = mũNguyên(a, n); if ((r.lỗi ?? r.kq) !== m) return `${a} mũ ${n}: ra ${r.lỗi ?? r.kq}, mong ${m}`; }
+    return bằng(ra15(bàiNguyên, "f", 2, 10).kq, 1024) && bằng(ra15(bàiNguyên, "f", 2, 31).kq, -2147483648);
+  });
+  thử("lũy_thừa số thực: đúng từng bit như mẫu bình phương liên tiếp, lũy thừa của 2 đúng tuyệt đối (2^-1023 đến 2^1023), sát Math.pow; 0 mũ 0 = 1, NaN mũ 0 = 1; a^|n| tràn thành vô cùng thì 1/a^|n| ra 0", () => {
+    const m = G.chạy(b15(bàiThực));
+    const đủ = [[2, 10], [2, -3], [10, -3], [1.1, 10], [0, 0], [NaN, 0], [Infinity, 0], [0, -1], [-0, -1], [-2.5, 3], [0.5, 1074], [2, 1024], [2, -1075], [-1, 2147483647], [1.0000001, -2147483648]];
+    let h = 5; const ngẫu = () => (h = (Math.imul(h, 1103515245) + 12345) >>> 0) / 4294967296;
+    for (let k = 0; k < 3000; k++) đủ.push([(ngẫu() - 0.5) * 8, Math.floor(ngẫu() * 60) - 30]);
+    for (const [a, n] of đủ) if (!Object.is(m.g(a, n), mũThực(a, n))) return `${a} mũ ${n}: ra ${m.g(a, n)}, mong ${mũThực(a, n)}`;
+    for (let n = -1023; n <= 1023; n++) if (m.g(2, n) !== 2 ** n) return `2 mũ ${n}`;
+    if (m.g(2, -1024) !== 0 || m.g(2, 1024) !== Infinity) return "2 mũ ±1024";
+    for (const [a, n] of đủ) { const p = Math.pow(a, n); if (Math.abs(n) <= 64 && Number.isFinite(p) && p !== 0 && Math.abs(m.g(a, n) - p) > Math.abs(p) * 1e-12) return `xa Math.pow: ${a} mũ ${n}`; }
+    return bằng([m.g(2, 10), m.g(2, -3), m.g(10, -3), m.g(0, 0), m.g(NaN, 0), m.g(0, -1)], [1024, 0.125, 0.001, 1, 1, Infinity]);
+  });
+  thử("cơ số tính trước, số mũ sau, mỗi cái đúng một lần; lồng nhau, trong phép tính, trong in; cơ số nguyên với số mũ là biểu thức", () => {
+    const bài = "hàm p(x) { in(\"p\", x)\ntrả_về x }\nhàm q(x: số_thực): số_thực { in(\"q\")\ntrả_về x }\n" +
+      "hàm f() { trả_về lũy_thừa(p(2), p(5)) }\nhàm g(): số_thực { trả_về lũy_thừa(q(1.5), p(2)) * 4 }\nhàm h() { in(lũy_thừa(lũy_thừa(2, 3), 2), \" \", lũy_thừa(2.0, 1 + 1), \" \", lũy_thừa(3, 2) - 1) }";
+    return bằng(ra15(bài, "f"), { kq: 32, chữ: "p2\np5\n" }) && bằng(ra15(bài, "g"), { kq: 9, chữ: "q\np2\n" }) && bằng(ra15(bài, "h").chữ, "64 4.0 8\n");
+  });
+  thử("nếu dùng như giá trị: một nhánh số thực thì cả biểu thức là số thực, nhánh số nguyên được đổi; hai nhánh số nguyên thì vẫn như cũ", () => {
+    const bài = "hàm c(x: số_thực, k): số_thực { trả_về nếu (k > 0) { x } không_thì { k } }\nhàm d(k) { trả_về nếu (k > 0) { 1 } không_thì { 2 } }\n" +
+      "hàm e(k): số_thực { trả_về 10 * nếu (k == 1) { 0.5 } không_thì { nếu (k == 2) { 2 } không_thì { 1.5 } } }";
+    const m = G.chạy(b15(bài));
+    return bằng([m.c(-2.5, 3), m.c(-2.5, -7), m.d(1), m.d(0), m.e(1), m.e(2), m.e(3)], [-2.5, -7, 1, 2, 5, 20, 15])
+      && bằng(hợp15("hàm c(x: số_thực, k): số_thực { trả_về nếu (k > 0) { x } không_thì { k } }"),
+        ["hàm c 2", "tham_số_thực 0", "kết_quả_thực", "lấy 1", "nạp 0", "lớn_hơn", "nếu_thực", "lấy 0", "không_thì", "lấy 1", "đổi_thực", "hết", "trả_về", "hết"])
+      && bằng(hex(b15("hàm d(k) { trả_về nếu (k > 0) { 1 } không_thì { 2 } }")).includes("04 7F"), true)
+      && bằng(hex(b15("hàm c(x: số_thực, k): số_thực { trả_về nếu (k > 0) { x } không_thì { k } }")).includes("04 7C"), true)
+      && Object.is(G.chạy(ghép("hàm f 1\nkết_quả_thực\nlấy 0\nnếu_thực\nnạp_thực -2.5\nkhông_thì\nnạp_thực 4.0\nhết\nhết", vi)).f(1), -2.5)
+      && phảiLỗi(() => b15("hàm f(k) { biến n = 0\nn = nếu (k > 0) { 1.5 } không_thì { 2 }\ntrả_về n }"), `Dòng 2: biến "n" là số nguyên, không gán số thực được`)
+      && phảiLỗi(() => b15("hàm f(k) { trả_về nếu (k > 0) { 1.5 } không_thì { 2 } }"), `hàm "f" trả về số nguyên, còn giá trị này là số thực`);
+  });
+  thử("tầng 3: lũy_thừa sinh lệnh có sẵn (khối, lặp, dư, chia, nhân); không thêm lệnh máy mới", () => {
+    const h = hợp15(bàiNguyên);
+    return bằng(h.slice(0, 15), ["hàm f 2", "biến 3", "lấy 0", "gán 2", "lấy 1", "gán 3", "lấy 3", "nạp 0", "nhỏ_hơn", "nếu_làm", "nạp 1", "lấy 2", "chia", "gán 2", "hết"])
+      && h.includes("khối") && h.includes("lặp") && h.includes("dư") && !h.some(d => d.startsWith("lũy_thừa"))
+      && hợp15(bàiThực).includes("nếu_thực") && hợp15(bàiThực).includes("chia_thực");
+  });
+  thử("lỗi: số đối, số mũ là số thực, đứng một mình, dùng làm tên; lũy_thừa ở tầng 3 thì báo chỉ dùng trong câu", () =>
+    phảiLỗi(() => b15("hàm f() { trả_về lũy_thừa(2) }"), `Dòng 1: "lũy_thừa" nhận đúng hai đối: lũy_thừa(cơ số, số mũ), ví dụ lũy_thừa(2, 10)`)
+    && phảiLỗi(() => b15("hàm f() { trả_về lũy_thừa(2, 3, 4) }"), `Dòng 1: "lũy_thừa" nhận đúng hai đối: lũy_thừa(cơ số, số mũ), ví dụ lũy_thừa(2, 10)`)
+    && phảiLỗi(() => b15("hàm f(): số_thực { trả_về lũy_thừa(2.0, 0.5) }"), `Dòng 1: số mũ của lũy_thừa phải là số nguyên (căn bậc hai thì dùng căn_bậc_hai)`)
+    && phảiLỗi(() => b15("hàm f(x: số_thực): số_thực { trả_về lũy_thừa(2.0, x) }"), `số mũ của lũy_thừa phải là số nguyên`)
+    && phảiLỗi(() => b15("hàm f() { lũy_thừa(2, 3) }"), `Dòng 1: "lũy_thừa" cho ra một số, cần cất vào đâu đó, ví dụ: biến y = lũy_thừa(a, n)`)
+    && phảiLỗi(() => b15("hàm f() { biến lũy_thừa = 1 }"), `cần một tên, gặp "lũy_thừa"`)
+    && phảiLỗi(() => b15("hàm f() { trả_về lũy_thừa(2.0, 3) }"), `hàm "f" trả về số nguyên, còn giá trị này là số thực`)
+    && phảiLỗi(() => ghép("hàm f 0\nnạp 2\nnạp 3\nlũy_thừa\nhết", vi), `Dòng 4: "lũy_thừa" chỉ dùng trong câu (tầng 1), không phải lệnh tầng 3`));
+  thử("câu tiếng Anh viết @2:15 ra cùng byte với bản vi; đọc ngược bằng gói en hiện @4.124", () => {
+    const en = nạpGói("en"), w = (l, m) => G.từCủa(en, l, m);
+    const bài = bàiThực + "\nhàm c(x: số_thực, k): số_thực { trả_về nếu (k > 0) { x } không_thì { k } }", b = b15(bài);
+    return giống(biênDịch(bài.replace(/lũy_thừa/g, "@2:15").replace(/hàm/g, w(0, 1)).replace(/số_thực/g, "@2:5").replace(/trả_về/g, w(1, 15))
+      .replace(/không_thì/g, w(1, 5)).replace(/nếu/g, w(1, [4, 127])), en).byte, b)
+      && đọcNgược(b, en).includes("@4.124") && !đọcNgược(b, en).includes("@2:15");
+  });
+  const mẫu = fs.readFileSync(path.join(thư, "vi-du/luy-thua.vi.cau"), "utf8");
+  thử("bài mẫu lũy thừa: bảng 2 mũ k, số mũ âm, lãi kép, giá thành viên", () =>
+    bằng(ra15(mẫu, "chính"), { kq: 81, chữ: [...Array(11)].map((_, k) => `2 mũ ${k} = ${2 ** k}\n`).join("") + "(-2) mũ 3 = -8\n2 mũ 31 = -2147483648 (số nguyên 32 bit quay vòng)\n" +
+      "10.0 mũ -2 = 0.01, 10 mũ -2 = 0\nGửi 10000000 đồng, lãi 6% một năm, sau 5 năm có 13382256.0 đồng\nGiá 250000 đồng, thành viên trả 225000.0, khách thường trả 250000.0\n" })
+    && bằng(ra15(mẫu, "tiềnSau", 1000000, 0.08, 3).kq, 1259712) && bằng(ra15(mẫu, "tiềnSau", 1000, 0, 10).kq, 1000)
+    && bằng(node("chay.js", "vi-du/luy-thua.vi.cau", "tiềnSau", "1000000", "0.08", "3").trim().split("\n").pop(), "tiềnSau(1000000.0, 0.08, 3) = 1259712.0"));
+  thử("đọc ngược bài mẫu lũy thừa qua 13 gói và @ rồi ghép lại ra đúng byte", () => {
+    const b = b15(mẫu);
+    return [...góiCóSẵn(), "@"].every(g => { const gg = g === "@" ? {} : nạpGói(g); return giống(ghép(đọcNgược(b, gg), gg), b) || (() => { throw new Error(g); })(); });
+  });
+  thử("bài cũ: byte y như trước (mọi bài mẫu trước bước 15)", () => {
+    const băm = f => crypto.createHash("sha1").update(b15(fs.readFileSync(path.join(thư, "vi-du", f), "utf8"))).digest("hex");
+    return bằng(["giai-thua-fib.vi.cau", "mang.vi.cau", "truyen-mang.vi.cau", "logic.vi.cau", "ham-toan.vi.cau", "nhap.vi.cau", "vecto.vi.cau", "vong-dem.vi.cau", "so-thuc.vi.cau", "lam-tron.vi.cau"].map(băm),
+      ["740806774719ca0c348df181ed32a1803ef0d64f", "b48807438efcd558b954b8abe0f469d78f693e0e", "90e333274b4b87c528bd335d4561b87ff55ba014", "4dbe9c1fe54d1c85657c1b45a2a8a4fb6fccdac5",
+       "588c91ed7c275878c05e8d8c185acb06baec4fb9", "2f4963ed7bed55a22d14035e83976acb913c2e5e", "29c300734b605eca03906b1dc0f705b926a3dfa7", "480b4725ae2f047fa6995347d5b895e773c2ad1a",
+       "1908ca3352d5a7d5d05367c36cd6167021e215b5", "f833c6161280723662660e1b50c45d3cbeedd76d"]); });
+  {
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
+    thử("trang chạy thử: bài mẫu lũy thừa đổi qua 13 tiếng rồi về vi, chạy ra cùng chữ; lũy_thừa được đổi", () => {
+      const { G: GT, C, đổiTiếng } = trangThử(html);
+      const mẫuT = html.match(/tên: "Lũy thừa, nếu ra số thực"[^`]*`([^`]*)`/)[1];
+      if (mẫuT !== mẫu.replace(/\n$/, "")) return "bài trên trang khác vi-du/luy-thua.vi.cau";
+      let b = ""; GT.chạy(C.biênDịch(mẫuT, vi).byte, c => b += c).chính();
+      for (const m of ["en", "zh", "ar", "hi", "ru", "ja", "ko", "id", "pt", "fr", "de", "es", "@"]) {
+        const sang = đổiTiếng(mẫuT, "vi", m), về = đổiTiếng(sang, m, "vi"), gói = m === "@" ? {} : GT.nạpGói(m);
+        let a = ""; GT.chạy(C.biênDịch(sang, gói).byte, c => a += c).chính();
+        if (về !== mẫuT || a !== b) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
+        const mã = sang.split("\n").filter(d => !d.trim().startsWith("//")).join("\n");
+        if (!mã.includes("@2:15(") || /lũy_thừa/.test(mã)) return `${m}: chưa đổi lũy_thừa`;
       }
       return true;
     });

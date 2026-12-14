@@ -1,0 +1,24 @@
+// Lũy thừa: lũy_thừa(a, n) là a mũ n, số mũ n là số nguyên. Cơ số nguyên ra số nguyên (tràn thì quay vòng
+// như mọi phép tính số nguyên 32 bit), cơ số thực ra số thực. Số mũ âm: lũy_thừa(10.0, -2) = 0.01;
+// cơ số nguyên thì bỏ phần lẻ như phép chia: lũy_thừa(10, -2) = 0.
+// nếu dùng như giá trị: một nhánh là số thực thì cả biểu thức là số thực.
+
+// Tiền gửi tiết kiệm lãi kép: sau n năm có tiềnGửi * (1 + lãi)^n, làm tròn đến đồng
+hàm tiềnSau(tiềnGửi: số_thực, lãi: số_thực, n): số_thực {
+  trả_về làm_tròn(tiềnGửi * lũy_thừa(1 + lãi, n))
+}
+
+// Thành viên được giảm 10%
+hàm giáPhảiTrả(giá: số_thực, thànhViên): số_thực {
+  trả_về giá * nếu (thànhViên == 1) { 0.9 } không_thì { 1 }
+}
+
+hàm chính() {
+  cho k = 0 đến 10 { in("2 mũ ", k, " = ", lũy_thừa(2, k)) }
+  in("(-2) mũ 3 = ", lũy_thừa(-2, 3))
+  in("2 mũ 31 = ", lũy_thừa(2, 31), " (số nguyên 32 bit quay vòng)")
+  in("10.0 mũ -2 = ", lũy_thừa(10.0, -2), ", 10 mũ -2 = ", lũy_thừa(10, -2))
+  in("Gửi 10000000 đồng, lãi 6% một năm, sau 5 năm có ", tiềnSau(10000000, 0.06, 5), " đồng")
+  in("Giá 250000 đồng, thành viên trả ", giáPhảiTrả(250000, 1), ", khách thường trả ", giáPhảiTrả(250000, 0))
+  trả_về lũy_thừa(3, 4)
+}

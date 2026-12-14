@@ -73,7 +73,7 @@ function phẳng() {                                       // không ngoặc: * 
   return { t, f };
 }
 const đổiCâu = (câu, g) => { let s = câu;
-  for (const [l, m] of [[0, 1], [0, 2], [1, [4, 127]], [1, 5], [1, 15], [2, 1], [2, 6], [2, 7], [2, 8], [1, 159], [2, 9], [2, 10], [2, 11], [2, 5], [2, 2], [2, 4], [2, 12], [2, 13], [1, 12], [1, 155], [1, 156], [2, 14]])  // từ dài trước: làm_tròn_lên trước làm_tròn
+  for (const [l, m] of [[0, 1], [0, 2], [1, [4, 127]], [1, 5], [1, 15], [2, 1], [2, 6], [2, 7], [2, 8], [1, 159], [2, 9], [2, 10], [2, 11], [2, 5], [2, 2], [2, 4], [2, 12], [2, 13], [1, 12], [1, 155], [1, 156], [2, 14], [2, 15], [1, [4, 124]]])  // từ dài trước: làm_tròn_lên trước làm_tròn
     s = s.split(G.từCủa(vi, l, m)).join(G.từCủa(gói[g], l, m));
   return s; };
 function kiểm(câu, mẫu, sinhĐối, lần, tên = "f") {
@@ -281,6 +281,43 @@ for (let k = 0; k < 400; k++) {
     đếm++;
     const đối = [nửa(), r() < 0.5 ? nửa() : sốThựcNN(), Math.round((r() - 0.5) * 2 ** ri(1, 12)) / 2 + (r() < 0.3 ? (r() - 0.5) * 1e-9 : 0)];
     const mong = x.f({ a: đối[0], b: đối[1], c: đối[2] });
+    let được; try { được = f(...đối); } catch { được = BẪY; }
+    if (mong === BẪY && được === BẪY) bẫyKhớp++;
+    else if (!Object.is(được, mong)) báo(câu.replace(/\s+/g, " "), JSON.stringify(đối), "mong", String(mong), "được", String(được));
+  }
+}
+
+// 11. Lũy thừa ngẫu nhiên: lũy_thừa(x, n) với cơ số là cây của mục 7 (số nguyên hoặc số thực), số mũ là số viết sẵn hoặc
+//     biến k (cả số âm), lồng nhau, lồng với nếu dùng như giá trị có nhánh số thực. Bản tính lại: số nguyên quay vòng 32 bit
+//     bằng BigInt, số thực theo đúng thứ tự bình phương liên tiếp; nếu chỉ tính nhánh được chọn.
+const mũMod = (a, n) => { let b = BigInt(a), e = BigInt(n), kq = 1n; while (e > 0n) { if (e & 1n) kq = kq * b % 2n ** 32n; b = b * b % 2n ** 32n; e >>= 1n; } return kq; };
+const mũNguyên = (a, n) => n >= 0 ? Number(BigInt.asIntN(32, mũMod(a, n))) : a === 0 ? BẪY : a === 1 ? 1 : a === -1 ? (n % 2 ? -1 : 1) : 0;
+const mũThực = (b, n) => { let kq = 1, e = Math.abs(n); while (e) { if (e % 2) kq *= b; b *= b; e = Math.trunc(e / 2); } return n < 0 ? 1 / kq : kq; };
+function câyMũ(sâu) {
+  if (sâu <= 0 || r() < 0.25) return câyThực(ri(0, 2));
+  const k = ri(0, 3);
+  if (k <= 1) {
+    const x = câyMũ(sâu - 1), sốMũ = r() < 0.4 ? { t: "k", f: e => e.k } : (n => ({ t: n < 0 ? `(${n})` : `${n}`, f: () => n }))(ri(-3, 6));
+    return { t: `lũy_thừa(${x.t}, ${sốMũ.t})`, thực: x.thực,
+      f: e => { const a = x.f(e); if (a === BẪY) return BẪY; const n = sốMũ.f(e); return x.thực ? mũThực(a, n) : mũNguyên(a, n); } };
+  }
+  if (k === 2) {
+    const x = câyMũ(sâu - 1), y = câyMũ(sâu - 1), mốc = ri(-3, 3), thực = x.thực || y.thực;
+    return { t: `nếu (k > ${mốc < 0 ? `(${mốc})` : mốc}) { ${x.t} } không_thì { ${y.t} }`, thực,
+      f: e => (e.k > mốc ? x : y).f(e) };
+  }
+  const op = "+-*"[ri(0, 2)], x = câyMũ(sâu - 1), y = câyMũ(sâu - 1), thực = x.thực || y.thực;
+  const phép = { "+": (a, b) => a + b, "-": (a, b) => a - b, "*": (a, b) => a * b }[op];
+  return { t: `(${x.t} ${op} ${y.t})`, thực, f: e => { const a = x.f(e); if (a === BẪY) return BẪY; const b = y.f(e); return b === BẪY ? BẪY : thực ? phép(a, b) : tính[op](a, b); } };
+}
+for (let k = 0; k < 400; k++) {
+  const x = câyMũ(ri(1, 4)), câu = `hàm f(a: số_thực, b: số_thực, c: số_thực, k): số_thực {\n  trả_về ${x.t}\n}`;
+  let byte; try { byte = C.biênDịch(câu, vi).byte; } catch (e) { báo("không biên dịch được", câu, e.message); continue; }
+  if (r() < 0.1) for (const g of Object.keys(gói)) if (!G.giống(C.biênDịch(đổiCâu(câu, g), gói[g]).byte, byte)) báo("khác byte ở gói", g, câu);
+  const f = G.chạy(byte).f;
+  for (let q = 0; q < 6; q++) {
+    đếm++;
+    const đối = [sốThựcNN(), sốThựcNN(), (r() - 0.5) * 2 ** ri(0, 6), ri(-4, 8)], mong = x.f({ a: đối[0], b: đối[1], c: đối[2], k: đối[3] });
     let được; try { được = f(...đối); } catch { được = BẪY; }
     if (mong === BẪY && được === BẪY) bẫyKhớp++;
     else if (!Object.is(được, mong)) báo(câu.replace(/\s+/g, " "), JSON.stringify(đối), "mong", String(mong), "được", String(được));

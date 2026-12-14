@@ -348,5 +348,65 @@ for (let k = 0; k < 300; k++) {
   }
 }
 
+// 13. Mảng khai trong hàm ngẫu nhiên: hàm g(k) gọi đệ quy, khai vài mảng số nguyên / số thực (có mảng khai trong thân vòng
+//     cho), gán phần tử, ghi vào mảng khai ngoài hàm, gọi g(k - 1) giữa chừng rồi đọc lại mảng của mình. Bản tính lại bằng
+//     JavaScript tạo mảng mới (toàn 0) mỗi lần gọi, mỗi vòng lặp. Mảng dùng chung chỗ, không trả lại chỗ hay chồng lên mảng
+//     ngoài hàm thì lệch kết quả; chỉ số ngoài mảng thì phải bẫy.
+for (let k = 0; k < 300; k++) {
+  const mảngG = Array.from({ length: ri(1, 3) }, (_, j) => ({ tên: `Gm${j}`, dài: ri(1, 4) }));
+  const trong = Array.from({ length: ri(1, 3) }, (_, j) => ({ tên: `A${j}`, dài: ri(1, 5), thực: r() < 0.5 }));
+  const lệnh = [], làm = [];                         // lệnh: câu; làm: bản tính lại (môi trường e: mảng của lần gọi này)
+  const phầnTử = X => ri(0, X.dài - 1) + (r() < 0.02 ? X.dài : 0);
+  const kiểmCS = (i, n) => { if (i >= n) throw BẪY; };
+  const gán = () => {
+    const X = trong[ri(0, trong.length - 1)], cùng = trong.filter(Y => Y.thực === X.thực), Y = cùng[ri(0, cùng.length - 1)];
+    const i = phầnTử(X), j = phầnTử(Y), op = "+-*"[ri(0, 2)];
+    const v = X.thực ? sốThựcNN() : ri(-6, 9), vc = X.thực ? chữThực(v) : (v < 0 ? `(${v})` : String(v)), dùngK = r() < 0.3;
+    lệnh.push(`  ${X.tên}[${i}] = ${Y.tên}[${j}] ${op} ${dùngK ? "k" : vc}`);
+    làm.push(e => { kiểmCS(i, X.dài); kiểmCS(j, Y.dài); const a = e[Y.tên][j], b = dùngK ? e.k : v;
+      e[X.tên][i] = X.thực ? (op === "+" ? a + b : op === "-" ? a - b : a * b) : (op === "+" ? I(a + b) : op === "-" ? I(a - b) : Math.imul(a, b)); });
+  };
+  for (const X of trong) lệnh.push(`  mảng ${X.tên}[${X.dài}]${X.thực ? ": số_thực" : ""}`);
+  for (let q = ri(1, 4); q > 0; q--) gán();
+  if (r() < 0.8) {                                   // gọi đệ quy giữa chừng, cộng kết quả vào một phần tử của mảng số thực / số nguyên
+    const X = trong[ri(0, trong.length - 1)], i = phầnTử(X);
+    lệnh.push(`  nếu (k > 0) { ${X.tên}[${i}] = ${X.tên}[${i}] + ${X.thực ? "g(k - 1)" : "phần_nguyên(g(k - 1))"} }`);
+    làm.push((e, g) => { if (e.k > 0) { kiểmCS(i, X.dài); const v = g(e.k - 1); if (X.thực) e[X.tên][i] = e[X.tên][i] + v;
+      else { const n = Math.floor(v); if (!(n >= -2147483648 && n < 2147483648)) throw BẪY; e[X.tên][i] = I(e[X.tên][i] + n); } } });
+  }
+  for (let q = ri(1, 3); q > 0; q--) gán();
+  if (r() < 0.6) {                                   // mảng khai trong thân vòng: mới toàn 0 mỗi vòng
+    const m = ri(1, 4), s = ri(1, 3), cs = ri(0, s - 1);
+    lệnh.push(`  cho q = 1 đến ${m} { mảng B[${s}]\n    B[${cs}] = B[${cs}] + q * k\n    t = t + B[${cs}] }`);
+    làm.push(e => { for (let q = 1; q <= m; q++) e.t += I(0 + q * e.k); });
+  }
+  const G0 = mảngG[ri(0, mảngG.length - 1)], X0 = trong.filter(X => !X.thực)[0], gi = ri(0, G0.dài - 1);
+  if (X0) {                                          // ghi vào mảng khai ngoài hàm (cộng dồn qua mọi lần gọi)
+    lệnh.push(`  ${G0.tên}[${gi}] = ${G0.tên}[${gi}] + ${X0.tên}[0] + 1`);
+    làm.push(e => { e.G[G0.tên][gi] = I(e.G[G0.tên][gi] + e[X0.tên][0] + 1); });
+  }
+  const cộngHết = trong.flatMap(X => Array.from({ length: X.dài }, (_, i) => `${X.tên}[${i}]`)).join(" + ");
+  const sâu = ri(0, 4), hai = r() < 0.5;
+  const câu = `${mảngG.map(X => `mảng ${X.tên}[${X.dài}]`).join("\n")}\n` +
+    `hàm g(k): số_thực {\n  biến t = 0.0\n${lệnh.join("\n")}\n  trả_về t + ${cộngHết}\n}\n` +
+    `hàm f(): số_thực {\n  biến s = g(${sâu})\n${hai ? `  s = s + g(${sâu})\n` : ""}  trả_về s + ${mảngG.map(X => `${X.tên}[0]`).join(" + ")}\n}`;
+  // Bản tính lại
+  const Gmô = Object.fromEntries(mảngG.map(X => [X.tên, new Int32Array(X.dài)]));
+  const g = kk => {
+    const e = { k: kk, t: 0, G: Gmô };
+    for (const X of trong) e[X.tên] = X.thực ? new Float64Array(X.dài) : new Int32Array(X.dài);
+    for (const f of làm) f(e, g);
+    let kq = e.t; for (const X of trong) for (const v of e[X.tên]) kq += v;
+    return kq;
+  };
+  let mong; try { let s = g(sâu); if (hai) s += g(sâu); for (const X of mảngG) s += Gmô[X.tên][0]; mong = s; } catch (x) { if (x !== BẪY) throw x; mong = BẪY; }
+  let byte; try { byte = C.biênDịch(câu, vi).byte; } catch (e) { báo("không biên dịch được", câu, e.message); continue; }
+  if (r() < 0.1) for (const gg of Object.keys(gói)) if (!G.giống(C.biênDịch(đổiCâu(câu, gg).split("phần_nguyên").join(G.từCủa(gói[gg], 2, 3)), gói[gg]).byte, byte)) báo("khác byte ở gói", gg, câu);
+  đếm++;
+  let được; try { được = G.chạy(byte).f(); } catch { được = BẪY; }
+  if (mong === BẪY && được === BẪY) bẫyKhớp++;
+  else if (!Object.is(được, mong)) báo(câu, "mong", String(mong), "được", String(được));
+}
+
 console.log(`${đếm} phép thử, ${bẫyKhớp} lần bẫy (chia 0, tràn) báo đúng, ${hỏng} hỏng`);
 if (hỏng) process.exit(1);

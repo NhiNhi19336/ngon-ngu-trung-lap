@@ -156,7 +156,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 87 nghĩa, không trùng", () => bằng(khóaLõi.size, 87) && bằng(LÕI.length, 87));
+  thử("LÕI có đủ 88 nghĩa, không trùng", () => bằng(khóaLõi.size, 88) && bằng(LÕI.length, 88));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@41\n@11", {}), "không biết từ"));
@@ -422,7 +422,7 @@ console.log("14. Mảng (mảng = @2:2, đọc_ô = @40, lưu_ô = @54, bộ_nh�
     ["gán cả mảng", "mảng a[3]\nhàm f() { a = 1 }", "là mảng, viết kèm chỉ số"],
     ["mảng chưa khai", "hàm f() { trả_về b[0] }", 'không có mảng "b"'],
     ["gán vào mảng chưa khai", "hàm f() { b[0] = 1 }", 'không có mảng "b"'],
-    ["khai mảng trong hàm", "hàm f() { mảng a[3] }", "không khai trong hàm"],
+    ["đưa mảng khai trong hàm vào hàm khác", "hàm g(d[]) { trả_về 0 }\nhàm f() { mảng a[3]\n g(a) }", "là mảng khai trong hàm"],
     ["mảng dùng làm giá trị", "hàm f() { trả_về mảng }", "không dùng làm giá trị"],
     ["mảng quá 16 MiB", "mảng a[4194305]\nhàm f() { trả_về 1 }", "quá bộ nhớ tối đa 16 MiB"],
     ["chuỗi và mảng cộng lại quá 16 MiB", 'mảng a[4194304]\nhàm f() { in("x") }', "quá bộ nhớ tối đa 16 MiB"],
@@ -1911,5 +1911,100 @@ console.log("27. Hằng: hằng N = 10 (@2:16), dùng ở mọi chỗ viết s�
   }
 }
 
+console.log("28. Mảng khai trong hàm: mỗi lần gọi hàm một mảng riêng (cả khi gọi đệ quy), ban đầu toàn 0; tầng 3: báo_hết_chỗ_mảng @3:10");
+{
+  const G = require("./ghep.js"), crypto = require("crypto");
+  const b17 = mã => biênDịch(mã, vi).byte, hợp17 = mã => biênDịch(mã, vi).hợpNgữ;
+  const ra17 = (mã, tên, ...đ) => { let chữ = ""; try { return { kq: G.chạy(b17(mã), c => { chữ += c; })[tên](...đ), chữ }; } catch (e) { return { lỗi: G.lỗiChạy(e), chữ }; } };
+  thử("gọi đệ quy: lần gọi bên trong không ghi đè mảng của lần gọi bên ngoài (sâu 1000 lần)", () => {
+    const bài = "hàm s(k) { mảng b[3]\nb[0] = k\nnếu (k > 0) { b[1] = s(k - 1) }\nb[2] = b[0] + b[1]\ntrả_về b[2] }";
+    return bằng(ra17(bài, "s", 4).kq, 10) && bằng(ra17(bài, "s", 1000).kq, 500500)
+      && bằng(ra17("hàm s(k): số_thực { mảng x[2]: số_thực\nx[0] = k / 2.0\nnếu (k > 0) { x[1] = s(k - 1) }\ntrả_về x[0] + x[1] }", "s", 3).kq, 3);
+  });
+  thử("mảng mới toàn 0 mỗi lần chạy tới dòng khai (mỗi lần gọi, mỗi vòng lặp); số thực toàn 0.0", () =>
+    bằng(ra17("hàm f() { cho i = 1 đến 3 { mảng a[2]\na[0] = a[0] + i\nin(a[0], \" \", a[1]) }\ntrả_về 0 }", "f").chữ, "1 0\n2 0\n3 0\n")
+    && bằng(ra17("hàm g(v) { mảng a[4]\nbiến cũ = a[1]\na[1] = v\ntrả_về cũ }\nhàm f() { biến x = g(7)\ntrả_về x * 100 + g(9) }", "f").kq, 0)
+    && Object.is(ra17("hàm f(): số_thực { mảng x[3]: số_thực\nx[0] = 2\ntrả_về x[0] + x[2] }", "f").kq, 2));
+  thử("ra khỏi hàm (trả_về giữa vòng, trong nếu, hay chạy hết thân) đều trả lại chỗ: gọi 200000 lần không hết chỗ", () => {
+    const bài = "hàm g(k) { mảng a[1000]\nkhi (1) { nếu (k == 1) { trả_về 1 }\nthoát }\nnếu (k == 2) { a[999] = 2\ntrả_về a[999] }\na[0] = 3 }\n" +
+      "hàm f() { biến t = 0\ncho i = 1 đến 200000 { t = t + g(i % 3) }\ntrả_về t }";
+    return bằng(ra17(bài, "f"), { kq: 66667 * 1 + 66667 * 2, chữ: "" });
+  });
+  thử("hết chỗ: báo cần bao nhiêu byte, vùng có bao nhiêu, rồi dừng; độ sâu vừa đủ thì chạy được", () => {
+    const bài = "hàm f(k) { mảng a[100000]\na[99999] = k\nnếu (k > 0) { trả_về f(k - 1) + a[99999] }\ntrả_về 0 }";
+    const r = ra17(bài, "f", 5);
+    return bằng(ra17(bài, "f", 1).kq, 1) && typeof r.lỗi === "string" && r.lỗi.includes("hết chỗ cho mảng khai trong hàm (cần 1200000 byte, vùng này có 1114104 byte; thường do hàm gọi lồng nhau quá sâu)")
+      && bằng(G.lờiHếtChỗMảng(12, 8), "hết chỗ cho mảng khai trong hàm (cần 12 byte, vùng này có 8 byte; thường do hàm gọi lồng nhau quá sâu)");
+  });
+  thử("mảng lớn hơn 1 MiB: vùng nới ra đủ một khung (tới 16 MiB); quá 16 MiB thì báo khi dịch", () =>
+    bằng(ra17("hàm f() { mảng a[3000000]\na[2999999] = 5\ntrả_về a[2999999] + a[0] }", "f").kq, 5)
+    && phảiLỗi(() => b17("hàm f() { mảng a[4194305]\ntrả_về 0 }"), `Dòng 1: mảng "a" có 4194305 phần tử, quá bộ nhớ tối đa 16 MiB`)
+    && phảiLỗi(() => b17("hàm f() { mảng a[3000000]\nmảng b[2000000]\ntrả_về 0 }"), `Hàm "f": các mảng khai trong hàm cần 20000000 byte, quá bộ nhớ tối đa 16 MiB`)
+    && phảiLỗi(() => b17("mảng g[3000000]\nhàm f() { mảng a[1200000]\ntrả_về 0 }"), "quá bộ nhớ tối đa 16 MiB"));
+  thử("mảng khai ngoài hàm, chuỗi và mảng trong hàm không chồng lên nhau; số nguyên, số thực cùng một hàm; độ_dài; hằng làm số phần tử", () =>
+    bằng(ra17("hằng N = 5\nmảng g[N]\nmảng h[2]: số_thực\nhàm f() { cho i = 0 đến N - 1 { g[i] = 10 + i }\nh[1] = 0.5\nmảng a[N]\nmảng x[3]: số_thực\nmảng b[1]\n" +
+      "cho i = 0 đến 4 { a[i] = -1 }\nx[2] = 2.5\nb[0] = 7\nin(\"g:\", g[0], g[4], \" h:\", h[1], \" a:\", a[4], \" x:\", x[2], \" b:\", b[0], \" dài:\", độ_dài(a), độ_dài(x), độ_dài(b))\ntrả_về g[4] }", "f"),
+      { kq: 14, chữ: "g:1014 h:0.5 a:-1 x:2.5 b:7 dài:531\n" }));
+  thử("chỉ số ngoài mảng vẫn được kiểm; tham số mảng, mảng ngoài hàm vẫn đưa vào hàm được bên cạnh mảng trong hàm", () =>
+    ra17("hàm f(i) { mảng a[3]\ntrả_về a[i] }", "f", 3).lỗi.includes("chỉ số 3 nằm ngoài mảng (mảng có 3 phần tử")
+    && ra17("hàm f(i) { mảng a[3]: số_thực\na[i] = 1.0 }", "f", -1).lỗi.includes("chỉ số -1 nằm ngoài mảng")
+    && bằng(ra17("mảng g[3]\nhàm tổng(d[]) { biến t = 0\ncho i = 0 đến độ_dài(d) - 1 { t = t + d[i] }\ntrả_về t }\nhàm f() { mảng a[2]\na[1] = 4\ng[2] = 5\ntrả_về tổng(g) + a[1] }", "f").kq, 9));
+  thử("tên mảng sống trong khối khai nó; khối khác dùng lại tên được; biến khối trong che được tên mảng khối ngoài", () =>
+    bằng(ra17("hàm f() { nếu (1) { mảng a[2]\na[0] = 3 } không_thì { mảng a[5]: số_thực }\nbiến a = 4\ntrả_về a }", "f").kq, 4)
+    && bằng(ra17("hàm f() { mảng a[2]\na[1] = 6\nnếu (1) { biến a = 1\na = a + 1 }\ntrả_về a[1] }", "f").kq, 6)
+    && phảiLỗi(() => b17("hàm f() { nếu (1) { mảng a[2] }\ntrả_về a[0] }"), `Dòng 2: không có mảng "a"`)
+    && phảiLỗi(() => b17("hàm f() { mảng a[2]\nnếu (1) { biến a = 1\ntrả_về a[0] }\ntrả_về 0 }"), `Dòng 3: không có mảng "a"`));
+  thử("lỗi: trùng tên trong khối, trùng mảng ngoài hàm, tham số mảng, hằng; số phần tử sai; dùng như số; đưa vào hàm khác", () =>
+    phảiLỗi(() => b17("hàm f() { mảng a[2]\nmảng a[3] }"), `Dòng 2: "a" đã có trong khối này rồi`)
+    && phảiLỗi(() => b17("hàm f(a) { mảng a[2] }"), `Dòng 1: "a" đã có trong khối này rồi`)
+    && phảiLỗi(() => b17("hàm f() { biến a = 1\nmảng a[2] }"), `Dòng 2: "a" đã có trong khối này rồi`)
+    && phảiLỗi(() => b17("hàm f() { mảng a[2]\nbiến a = 1 }"), `Dòng 2: biến "a" đã có trong khối này rồi`)
+    && phảiLỗi(() => b17("mảng a[2]\nhàm f() { mảng a[2] }"), `Dòng 2: mảng "a" trùng tên một mảng khai ngoài hàm`)
+    && phảiLỗi(() => b17("hàm f(a[]) { mảng a[2] }"), `Dòng 1: mảng "a" trùng tên một tham số mảng`)
+    && phảiLỗi(() => b17("hằng a = 2\nhàm f() { mảng a[2] }"), `Dòng 2: mảng "a" trùng tên một hằng`)
+    && phảiLỗi(() => b17("hàm f() { mảng a[0] }"), `Dòng 1: mảng "a" cần ít nhất 1 phần tử`)
+    && phảiLỗi(() => b17("hàm f() { mảng a[n] }"), `Dòng 1: mảng "a" cần số phần tử là một số nguyên viết sẵn hay một hằng; chưa có hằng "n"`)
+    && phảiLỗi(() => b17("hàm f() { mảng a[2.5] }"), `Dòng 1: mảng "a" cần số phần tử là một số nguyên viết sẵn hay một hằng, ví dụ a[10]`)
+    && phảiLỗi(() => b17("hằng K = 2.0\nhàm f() { mảng a[K] }"), `Dòng 2: hằng "K" là số thực; số phần tử của mảng "a" phải là số nguyên`)
+    && phảiLỗi(() => b17("hàm f() { mảng a[2]\ntrả_về a }"), `Dòng 2: "a" là mảng, viết kèm chỉ số: a[...]`)
+    && phảiLỗi(() => b17("hàm f() { mảng a[2]\na = 1 }"), `Dòng 2: "a" là mảng, viết kèm chỉ số: a[...]`)
+    && phảiLỗi(() => b17("hàm f() { mảng a[2]\na[0] = 1.5 }"), `Dòng 2: mảng "a" chứa số nguyên, không gán số thực được`)
+    && phảiLỗi(() => b17("hàm g(d[]) { trả_về 0 }\nhàm f() { mảng a[3]\ntrả_về g(a) }"), `Dòng 3: "a" là mảng khai trong hàm; bản này chỉ đưa vào hàm khác được mảng khai ngoài hàm hay tham số mảng`)
+    && phảiLỗi(() => b17("hàm g(x) { trả_về 0 }\nhàm f() { mảng a[3]\ntrả_về g(a) }"), `Dòng 3: đối 1 của hàm "g" là số, còn "a" là mảng (muốn đưa một phần tử thì viết a[...])`)
+    && phảiLỗi(() => b17("hàm f() { trả_về mảng }"), `Dòng 1: "mảng" là từ khai báo mảng (mảng tên[số phần tử]), không dùng làm giá trị được`));
+  thử("tầng 3: có báo_hết_chỗ_mảng, cỡ bộ nhớ 17 trang, khung tròn 8 byte; gói chưa có tên thì hiện @3:10; đọc ngược qua 13 gói và @ ra đúng byte", () => {
+    const bài = "hàm f() { mảng a[2]\ntrả_về a[1] }", h = hợp17(bài), b = b17(bài);
+    const h1 = hợp17("hàm f() { mảng a[1]\ntrả_về a[0] }");   // khung 4 byte làm tròn thành 8: mảng số thực ở khung sau vẫn ở chỗ chia hết cho 8
+    return h.includes("báo_hết_chỗ_mảng") && h.split("\n")[0] === "bộ_nhớ 17" && h1.includes("  đọc_ô 0\n  gán 0\n  lấy 0\n  nạp 8\n  cộng\n  nạp 1114104\n") && đọcNgược(b, nạpGói("en")).includes("@3:10")
+      && [...góiCóSẵn(), "@"].every(g => { const gg = g === "@" ? {} : nạpGói(g); return giống(ghép(đọcNgược(b, gg), gg), b) || (() => { throw new Error(g); })(); });
+  });
+  const mẫu = fs.readFileSync(path.join(thư, "vi-du/mang-trong-ham.vi.cau"), "utf8");
+  thử("bài mẫu mảng trong hàm: đếm chữ số (lần gọi sau đếm lại từ 0), bình phương gọi đệ quy; chay.js chạy được", () =>
+    bằng(ra17(mẫu, "chính"), { kq: 32, chữ: "Số 2026:\n  chữ số 0: 1 lần\n  chữ số 2: 2 lần\n  chữ số 6: 1 lần\nSố 1000:\n  chữ số 0: 3 lần\n  chữ số 1: 1 lần\n" +
+      "1 bình phương là 1\n2 bình phương là 4\n3 bình phương là 9\n" })
+    && bằng(node("chay.js", "vi-du/mang-trong-ham.vi.cau", "chính").trim().split("\n").pop(), "chính() = 32")
+    && bằng(crypto.createHash("sha1").update(b17(mẫu)).digest("hex"), "99781da9285dbd75e1f8d154bae9b10c2e9b3862"));
+  thử("bài cũ: byte y như trước (mọi bài mẫu trước bước 17)", () => {
+    const băm = f => crypto.createHash("sha1").update(b17(fs.readFileSync(path.join(thư, "vi-du", f), "utf8"))).digest("hex");
+    return bằng(["giai-thua-fib.vi.cau", "mang.vi.cau", "truyen-mang.vi.cau", "logic.vi.cau", "ham-toan.vi.cau", "nhap.vi.cau", "vecto.vi.cau", "vong-dem.vi.cau", "so-thuc.vi.cau", "lam-tron.vi.cau", "luy-thua.vi.cau", "hang.vi.cau"].map(băm),
+      ["740806774719ca0c348df181ed32a1803ef0d64f", "b48807438efcd558b954b8abe0f469d78f693e0e", "90e333274b4b87c528bd335d4561b87ff55ba014", "4dbe9c1fe54d1c85657c1b45a2a8a4fb6fccdac5",
+       "588c91ed7c275878c05e8d8c185acb06baec4fb9", "2f4963ed7bed55a22d14035e83976acb913c2e5e", "29c300734b605eca03906b1dc0f705b926a3dfa7", "480b4725ae2f047fa6995347d5b895e773c2ad1a",
+       "1908ca3352d5a7d5d05367c36cd6167021e215b5", "f833c6161280723662660e1b50c45d3cbeedd76d", "eb0c351337c2f805a2145f40831ce1b33084fc0d", "ff7e44416b182fc8be98491c1f0f289cb6337b7a"]); });
+  {
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
+    thử("trang chạy thử: bài mẫu mảng trong hàm đổi qua 13 tiếng rồi về vi, chạy ra cùng chữ", () => {
+      const { G: GT, C, đổiTiếng } = trangThử(html);
+      const mẫuT = html.match(/tên: "Mảng khai trong hàm: mỗi lần gọi một mảng riêng"[^`]*`([^`]*)`/)[1];
+      if (mẫuT !== mẫu.replace(/\n$/, "")) return "bài trên trang khác vi-du/mang-trong-ham.vi.cau";
+      let b = ""; GT.chạy(C.biênDịch(mẫuT, vi).byte, c => b += c).chính();
+      for (const m of ["en", "zh", "ar", "hi", "ru", "ja", "ko", "id", "pt", "fr", "de", "es", "@"]) {
+        const sang = đổiTiếng(mẫuT, "vi", m), về = đổiTiếng(sang, m, "vi"), gói = m === "@" ? {} : GT.nạpGói(m);
+        let a = ""; GT.chạy(C.biênDịch(sang, gói).byte, c => a += c).chính();
+        if (về !== mẫuT || a !== b) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
+      }
+      return true;
+    });
+  }
+}
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);
 if (hỏng.length) { console.log("Hỏng:", hỏng.join(" | ")); process.exit(1); }

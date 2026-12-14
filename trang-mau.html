@@ -643,6 +643,39 @@ hàm chính() {
   in("Diện tích hình tròn bán kính 2: ", diệnTíchTròn(2))
   trả_về sốĐạt()
 }` },
+  { tên: "Mảng khai trong hàm: mỗi lần gọi một mảng riêng", chạy: ["chính", []], mã:
+`// Mảng khai trong hàm: mỗi lần gọi hàm có một mảng riêng, ban đầu toàn 0; ra khỏi hàm thì trả lại chỗ.
+// Gọi đệ quy cũng vậy: lần gọi bên trong không ghi đè mảng của lần gọi bên ngoài.
+
+// Đếm mỗi chữ số xuất hiện mấy lần trong n; trả về số chữ số khác nhau. Gọi lần thứ hai thì mảng
+// đếm lại bắt đầu từ 0, không còn số đếm của lần trước
+hàm đếmChữSố(n) {
+  mảng đếm[10]
+  khi (n > 0) { đếm[n % 10] = đếm[n % 10] + 1; n = n / 10 }
+  biến khác = 0
+  cho c = 0 đến 9 {
+    nếu (đếm[c] > 0) { in("  chữ số ", c, ": ", đếm[c], " lần"); khác = khác + 1 }
+  }
+  trả_về khác
+}
+
+// Mỗi lần gọi cất k và k * k vào mảng của nó, gọi tiếp với k - 1, rồi mới đọc lại mảng của mình
+hàm bìnhPhương(k) {
+  mảng ô[2]
+  ô[0] = k
+  ô[1] = k * k
+  nếu (k > 1) { bìnhPhương(k - 1) }
+  in(ô[0], " bình phương là ", ô[1])
+}
+
+hàm chính() {
+  in("Số 2026:")
+  biến a = đếmChữSố(2026)
+  in("Số 1000:")
+  biến b = đếmChữSố(1000)
+  bìnhPhương(3)
+  trả_về a * 10 + b
+}` },
   { tên: "Nếu / không_thì", chạy: ["phânLoại", [-7]], mã:
 `hàm phânLoại(x) {
   nếu (x < 0) { trả_về -1 }

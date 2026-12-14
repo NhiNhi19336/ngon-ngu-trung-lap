@@ -81,7 +81,8 @@ vi-du/        bài mẫu: giai thừa + Fibonacci bằng 13 tiếng, bài tầng
               vecto.vi.cau (mảng số thực), vong-dem.vi.cau (vòng đếm cho ... đến, thoát),
               lam-tron.vi.cau (làm tròn: bảng so sánh, điểm trung bình, số xe cần),
               luy-thua.vi.cau (lũy thừa: bảng 2 mũ k, số mũ âm, lãi kép, giá thành viên),
-              hang.vi.cau (hằng: số học sinh đạt, diện tích hình tròn)
+              hang.vi.cau (hằng: số học sinh đạt, diện tích hình tròn),
+              mang-trong-ham.vi.cau (mảng khai trong hàm: đếm chữ số, bình phương gọi đệ quy)
 
 Nhật ký
 - Ngày 0: tầng 4 và 3, ba gói ngôn ngữ, một câu qua đủ tầng.
@@ -371,6 +372,22 @@ Nhật ký
   1 nghĩa mới: @2:16 hằng (chỉ dùng trong câu). chay.js nhận bài mở đầu bằng hằng.
   Vì sao chọn từ: "hằng" là từ sách Tin học dùng đi đôi với "biến" ("biến và hằng"), cũng là chữ đầu của "hằng số"
   trong toán, lý. Ngắn, một âm tiết như biến, mảng, hàm.
+- Nhánh thuan-viet, bước 17 (14/12/2026): mảng khai trong hàm. Viết như mảng ngoài hàm (mảng đếm[10],
+  mảng x[N]: số_thực) nhưng đặt trong thân hàm hay trong một khối { }. Mỗi lần gọi hàm có mảng riêng, cả khi hàm gọi
+  lại chính nó: lần gọi bên trong không ghi đè mảng của lần gọi bên ngoài. Mảng mới toàn 0 (0.0) mỗi lần chạy tới
+  dòng khai (khai trong thân vòng thì mỗi vòng một mảng mới). Tên mảng sống trong khối khai nó, như biến; không trùng
+  tên mảng ngoài hàm, tham số mảng, hằng. Số phần tử là số viết sẵn hay hằng. Bản này chưa đưa mảng khai trong hàm
+  vào hàm khác được (báo lỗi khi dịch); mảng ngoài hàm và tham số mảng vẫn đưa như cũ.
+  Bài mẫu: vi-du/mang-trong-ham.vi.cau (đếm chữ số, bình phương gọi đệ quy).
+  Trong máy: sau mảng ngoài hàm có vùng mảng trong hàm (ít nhất 1 MiB, nới ra đủ cho mảng lớn hơn, tối đa tới 16 MiB
+  cả bộ nhớ). Mỗi lần gọi hàm có mảng khai trong hàm thì lấy một khung trong vùng đó (mọi mảng của hàm có chỗ cố định
+  trong khung, biết khi dịch), trả lại ngay trước mỗi lần ra (trả_về, hay chạy hết thân). Ô đầu vùng giữ số byte đang
+  dùng. Hết chỗ (thường do gọi lồng nhau quá sâu) thì báo cần bao nhiêu byte, vùng có bao nhiêu, rồi dừng.
+  Bài dừng giữa chừng vì lỗi thì khung chưa trả lại; chạy lại bài là bộ nhớ mới. Không dùng lệnh máy mới: chỉ đọc ô,
+  lưu ô có sẵn. Bài không khai mảng trong hàm thì byte y như trước (bài thử ghim mã băm mọi bài mẫu).
+  1 nghĩa mới: @3:10 báo_hết_chỗ_mảng (hàm có sẵn của máy chủ: số byte cần, số byte vùng có).
+  Vì sao chọn từ: theo lối báo_ngoài_mảng, báo_không_có_mảng; "hết chỗ" là lời thường, ai cũng hiểu. Không dùng
+  "tràn ngăn xếp" vì "ngăn xếp" ở đây đã chỉ chỗ máy để số đang tính, dùng cho việc khác sẽ thành một từ hai nghĩa.
 
 
 Bốn tầng
@@ -415,6 +432,9 @@ Câu (tầng 1)
                       làm tròn kiểu sách (2.5 -> 3.0, -2.5 -> -3.0), lên, xuống số nguyên gần nhất; số thực
                       ra số thực, số nguyên giữ nguyên. Cần số nguyên: phần_nguyên(làm_tròn(x)).
                       Bài mẫu: vi-du/lam-tron.vi.cau
+  - mảng a[10] trong hàm   mảng khai trong thân hàm: mỗi lần gọi một mảng riêng (cả khi gọi đệ quy), mới toàn 0
+                      mỗi lần chạy tới dòng khai; tên sống trong khối khai nó. Chưa đưa vào hàm khác được.
+                      Bài mẫu: vi-du/mang-trong-ham.vi.cau
   - hằng N = 10       đặt tên cho một số không đổi (khai ở ngoài hàm, mọi hàm dùng chung; không gán lại được);
                       dùng ở mọi chỗ viết số, cả mảng a[N]. Bài mẫu: vi-du/hang.vi.cau
   - lũy_thừa(a, n)    a mũ n, n là số nguyên (âm được). Cơ số nguyên ra số nguyên (tràn thì quay vòng),
@@ -463,10 +483,10 @@ Bảng từ của các gói
 Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu,
 3 = hàm có sẵn của máy chủ (máy chạy bài cung cấp, ví dụ in ra màn hình).
 Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
-tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 87 từ; 12 gói còn lại có 30 từ (chưa có tên cho 57 từ mới của nhánh này: in, dữ_liệu,
+tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 88 từ; 12 gói còn lại có 30 từ (chưa có tên cho 58 từ mới của nhánh này: in, dữ_liệu,
 ghi_chuỗi, ghi_số, mảng, đọc_ô, lưu_ô, lớn_hơn_bằng_không_dấu, dừng, bộ_nhớ, báo_ngoài_mảng, nhập,
 18 từ số thực, độ_dài, báo_không_có_mảng, tham_số_thực, kết_quả_thực, số_thực, nhập_thực, và, hoặc, không, căn_bậc_hai, giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất và ba lệnh _thực của chúng, đọc_ô_thực, lưu_ô_thực,
-báo_không_có_mảng_thực, cho, đến, làm_tròn, làm_tròn_lên, chép_dấu, nếu_thực, lũy_thừa, hằng).
+báo_không_có_mảng_thực, cho, đến, làm_tròn, làm_tròn_lên, chép_dấu, nếu_thực, lũy_thừa, hằng, báo_hết_chỗ_mảng).
 Gói chưa có tên cho nghĩa nào thì hiện tên trung lập (@3:5, @2:3) và viết bằng tên đó cũng được:
 bài tiếng Anh viết @2:3(x) cho phần_nguyên(x), ra cùng byte với bản vi.
 
@@ -532,6 +552,7 @@ giá_trị_tuyệt_đối           @2:9                        chỉ dùng tron
 nhỏ_nhất lớn_nhất           @2:10 @2:11                 chỉ dùng trong câu, từ hai đối: số thực ra @164 @165, số nguyên sinh nếu
 đọc_ô_thực  lưu_ô_thực      @43 @57                     f64.load f64.store (canh 8 byte; số kèm = độ lệch)
 báo_không_có_mảng_thực      @3:9                        báo không có mảng số thực số thứ tự đó (số thứ tự, số mảng số thực) rồi dừng
+báo_hết_chỗ_mảng            @3:10                       báo hết chỗ cho mảng khai trong hàm (số byte cần, số byte vùng có) rồi dừng
 cho đến                     @2:12 @2:13                 chỉ dùng trong câu: vòng đếm cho i = 1 đến n { } (sinh khối / lặp)
 làm_tròn_lên                @155                        f64.ceil (dùng cả trong câu, như làm_tròn_xuống @156)
 chép_dấu                    @166                        f64.copysign

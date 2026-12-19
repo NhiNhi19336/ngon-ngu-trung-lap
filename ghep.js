@@ -50,6 +50,7 @@
 //   Vòng đếm (chỉ trong câu): @2:12 = cho   @2:13 = đến   (cho i = 1 đến 10 { ... }); câu dùng @12 (thoát) để ra khỏi vòng
 //   Nếu ra số thực: @4.124 = nếu có giá trị số thực   Lũy thừa: @2:15 = lũy thừa (chỉ trong câu)
 //   Hằng: @2:16 = khai báo hằng (chỉ trong câu, không có trong mã máy)
+//   Phép bit số nguyên: @113 = và từng bit   @114 = hoặc từng bit   @115 = hoặc loại trừ   @116 = dịch trái   @117 = dịch phải (giữ dấu)
 //   Chuỗi là giá trị: @2:17 = chữ chuỗi trong câu (x: chuỗi, hàm f(): chuỗi); trong máy chuỗi là một số nguyên chỉ chỗ
 //   Mảng khai trong hàm: @3:10 = báo hết chỗ cho mảng khai trong hàm
 //   Làm tròn: @155 = làm tròn lên   @166 = chép dấu (độ lớn của số trước, dấu của số sau)   @2:14 = làm tròn kiểu sách (chỉ trong câu)
@@ -70,6 +71,7 @@ const LÕI = [
   [1, 159, 0], [1, 153, 0], [1, 164, 0], [1, 165, 0],
   [1, 43, 1], [1, 57, 1],
   [1, 155, 0], [1, 166, 0], [1, [4, 124], 0],
+  [1, 113, 0], [1, 114, 0], [1, 115, 0], [1, 116, 0], [1, 117, 0],
   [2, 1, 0], [2, 2, 0], [2, 3, 0], [2, 4, 0], [2, 5, 0], [2, 6, 0], [2, 7, 0], [2, 8, 0], [2, 9, 0], [2, 10, 0], [2, 11, 0], [2, 12, 0], [2, 13, 0], [2, 14, 0], [2, 15, 0], [2, 16, 0], [2, 17, 0],
   [3, 1, 0], [3, 2, 0], [3, 3, 0], [3, 4, 0], [3, 5, 0], [3, 6, 0], [3, 7, 0], [3, 8, 0], [3, 9, 0], [3, 10, 0],
 ];

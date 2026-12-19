@@ -156,7 +156,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 89 nghĩa, không trùng", () => bằng(khóaLõi.size, 89) && bằng(LÕI.length, 89));
+  thử("LÕI có đủ 94 nghĩa, không trùng", () => bằng(khóaLõi.size, 94) && bằng(LÕI.length, 94));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@41\n@11", {}), "không biết từ"));
@@ -2082,6 +2082,56 @@ console.log("28. Mảng khai trong hàm: mỗi lần gọi hàm một mảng ri�
       if (về !== mẫuT || a !== b || (m !== "vi" && !sang.includes("@2:17"))) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
     }
     const bm = b19(mẫu);
+    return [...góiCóSẵn(), "@"].every(g => { const gg = g === "@" ? {} : nạpGói(g); return giống(ghép(đọcNgược(bm, gg), gg), bm); });
+  });
+}
+// Bước 20: phép bit số nguyên (và_bit @113, hoặc_bit @114, hoặc_loại_trừ @115, dịch_trái @116, dịch_phải @117)
+{
+  const G = require("./ghep.js"), crypto = require("crypto");
+  const b20 = mã => biênDịch(mã, vi).byte, hợp20 = mã => biênDịch(mã, vi).hợpNgữ;
+  const ra20 = (mã, tên, ...đ) => { let chữ = ""; try { return { kq: G.chạy(b20(mã), c => { chữ += c; })[tên](...đ), chữ }; } catch (e) { return { lỗi: G.lỗiChạy(e), chữ }; } };
+  const mẫu = fs.readFileSync(path.join(thư, "vi-du/phep-bit.vi.cau"), "utf8");
+  thử("bài mẫu phép bit: chẵn lẻ, đếm bit 1, 2 mũ 10, dịch phải số âm, gộp quyền, tráo hai số, tập con; chay.js chạy được; mã băm ghim", () =>
+    bằng(ra20(mẫu, "chính"), { kq: 8, chữ: "13 là số lẻ\nSố bit 1 của 2026: 8\n2 mũ 10 = dịch_trái(1, 10) = 1024\n-20 dịch phải 2 chỗ = -5 (chia 4, làm tròn xuống)\nGộp quyền đọc (1) và ghi (2): 3\n" +
+      "Tráo hai số không cần biến tạm: a = 9, b = 5\n{ }\n{ 1 }\n{ 2 }\n{ 1 2 }\n{ 3 }\n{ 1 3 }\n{ 2 3 }\n{ 1 2 3 }\n" })
+    && bằng(node("chay.js", "vi-du/phep-bit.vi.cau", "chính").trim().split("\n").pop(), "chính() = 8")
+    && bằng(crypto.createHash("sha1").update(b20(mẫu)).digest("hex"), "7c011c7dbc7e03c230d2d27d060583f6db9c19b8"));
+  thử("mỗi phép bit là đúng một lệnh máy, cùng từ ở câu và tầng 3; viết @113... thay từ được; gói chưa có tên thì hiện @113", () => {
+    const h = hợp20("hàm f(a, b) { trả_về và_bit(hoặc_bit(a, b), hoặc_loại_trừ(dịch_trái(a, b), dịch_phải(a, b))) }");
+    return h.includes("  lấy 0\n  lấy 1\n  hoặc_bit\n  lấy 0\n  lấy 1\n  dịch_trái\n  lấy 0\n  lấy 1\n  dịch_phải\n  hoặc_loại_trừ\n  và_bit\n")
+      && giống(b20("hàm f(a, b) { trả_về @113(@114(a, b), @115(@116(a, b), @117(a, b))) }"), b20("hàm f(a, b) { trả_về và_bit(hoặc_bit(a, b), hoặc_loại_trừ(dịch_trái(a, b), dịch_phải(a, b))) }"))
+      && bằng(chạy(ghép("hàm f 2\nlấy 0\nlấy 1\nvà_bit\nhết", vi)).f(12, 10), 8) && đọcNgược(b20("hàm f(a, b) { trả_về dịch_trái(a, b) }"), nạpGói("en")).includes("@116");
+  });
+  // 2000 cặp số ngẫu nhiên (cả số biên, số âm, số dịch ngoài 0..31): so với & | ^ << >> của JavaScript (cùng quy ước 32 bit)
+  { let hạt = 20; const ngẫu = () => { hạt = (hạt * 1103515245 + 12345) % 2147483648; return hạt; };
+    const BIÊN = [0, 1, -1, 31, 32, 33, -32, 2147483647, -2147483648, 255, 65535];
+    const số = k => k % 7 === 0 ? BIÊN[ngẫu() % BIÊN.length] : (ngẫu() % 2 ? -1 : 1) * (ngẫu() % 2147483648) | 0;
+    thử("2000 cặp số ngẫu nhiên: năm phép bit ra y như JavaScript", () => {
+      const f = G.chạy(b20("hàm f(a, b, p) { nếu (p == 0) { trả_về và_bit(a, b) }\nnếu (p == 1) { trả_về hoặc_bit(a, b) }\nnếu (p == 2) { trả_về hoặc_loại_trừ(a, b) }\nnếu (p == 3) { trả_về dịch_trái(a, b) }\ntrả_về dịch_phải(a, b) }")).f;
+      const JS = [(a, b) => a & b, (a, b) => a | b, (a, b) => a ^ b, (a, b) => a << b, (a, b) => a >> b];
+      for (let k = 0; k < 2000; k++) { const a = số(k), b = số(k + 3), p = k % 5; if (f(a, b, p) !== JS[p](a, b)) throw new Error(`${p}(${a}, ${b}) ra ${f(a, b, p)}, mong ${JS[p](a, b)}`); }
+      return true;
+    });
+  }
+  thử("lỗi phép bit: số thực, chuỗi, thiếu hay thừa đối, đứng một mình làm lệnh", () =>
+    phảiLỗi(() => b20("hàm f() { trả_về và_bit(1.5, 2) }"), "Dòng 1: và_bit chỉ dùng cho số nguyên; đối 1 là số thực (dùng phần_nguyên(...))")
+    && phảiLỗi(() => b20("hàm f(x: số_thực) { trả_về dịch_trái(1, x) }"), "dịch_trái chỉ dùng cho số nguyên; đối 2 là số thực")
+    && phảiLỗi(() => b20('hàm f() { trả_về hoặc_bit("a", 1) }'), "chuỗi không dùng trong phép tính")
+    && phảiLỗi(() => b20("hàm f() { trả_về và_bit(1) }"), '"và_bit" nhận đúng hai đối, ví dụ và_bit(a, b)')
+    && phảiLỗi(() => b20("hàm f() { trả_về và_bit(1, 2, 3) }"), '"và_bit" nhận đúng hai đối, ví dụ và_bit(a, b)')
+    && phảiLỗi(() => b20("hàm f() { và_bit(1, 2) }"), 'Dòng 1: "và_bit" cho ra một số, cần cất vào đâu đó, ví dụ: biến y = và_bit(a, b)')
+    && phảiLỗi(() => b20("hàm f() { trả_về lũy_thừa(1) }"), '"lũy_thừa" nhận đúng hai đối: lũy_thừa(cơ số, số mũ)'));
+  thử("phép bit: đổi tiếng bài mẫu qua 13 gói và @ rồi về vi y nguyên, chạy ra cùng chữ; trang có bài mẫu; đọc ngược qua mọi gói ra đúng byte", () => {
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8"), { G: GT, C, đổiTiếng } = trangThử(html);
+    const mẫuT = html.match(/tên: "Phép bit: và_bit, hoặc_bit, hoặc_loại_trừ, dịch bit"[^`]*`([^`]*)`/)[1];
+    if (mẫuT !== mẫu.replace(/\n$/, "")) return "bài trên trang khác vi-du/phep-bit.vi.cau";
+    let b = ""; GT.chạy(C.biênDịch(mẫuT, vi).byte, c => b += c).chính();
+    for (const m of ["en", "zh", "ar", "hi", "ru", "ja", "ko", "id", "pt", "fr", "de", "es", "@"]) {
+      const sang = đổiTiếng(mẫuT, "vi", m), về = đổiTiếng(sang, m, "vi"), gói = m === "@" ? {} : GT.nạpGói(m);
+      let a = ""; GT.chạy(C.biênDịch(sang, gói).byte, c => a += c).chính();
+      if (về !== mẫuT || a !== b || !sang.includes("@115")) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
+    }
+    const bm = b20(mẫu);
     return [...góiCóSẵn(), "@"].every(g => { const gg = g === "@" ? {} : nạpGói(g); return giống(ghép(đọcNgược(bm, gg), gg), bm); });
   });
 }

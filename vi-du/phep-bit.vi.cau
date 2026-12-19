@@ -1,0 +1,36 @@
+// Phép bit trên số nguyên: và_bit, hoặc_bit, hoặc_loại_trừ, dịch_trái, dịch_phải.
+// Mỗi số nguyên là 32 bit; phép bit làm trên từng bit một.
+
+// Đếm số bit 1 trong n (n >= 0): xem bit cuối bằng và_bit(n, 1), rồi dịch phải một chỗ
+hàm đếmBit1(n) {
+  biến đếm = 0
+  khi (n > 0) {
+    đếm = đếm + và_bit(n, 1)
+    n = dịch_phải(n, 1)
+  }
+  trả_về đếm
+}
+
+// Liệt kê mọi tập con của {1, 2, 3}: mặt nạ từ 0 đến 2^3 - 1, bit thứ k bật thì có phần tử k + 1
+hàm tậpCon() {
+  cho mặtNạ = 0 đến dịch_trái(1, 3) - 1 {
+    in("{ ", nếu (và_bit(mặtNạ, 1) != 0) { "1 " } không_thì { "" }, nếu (và_bit(mặtNạ, 2) != 0) { "2 " } không_thì { "" },
+       nếu (và_bit(mặtNạ, 4) != 0) { "3 " } không_thì { "" }, "}")
+  }
+}
+
+hàm chính() {
+  in("13 là số ", nếu (và_bit(13, 1) == 1) { "lẻ" } không_thì { "chẵn" })
+  in("Số bit 1 của 2026: ", đếmBit1(2026))
+  in("2 mũ 10 = dịch_trái(1, 10) = ", dịch_trái(1, 10))
+  in("-20 dịch phải 2 chỗ = ", dịch_phải(-20, 2), " (chia 4, làm tròn xuống)")
+  in("Gộp quyền đọc (1) và ghi (2): ", hoặc_bit(1, 2))
+  biến a = 5
+  biến b = 9
+  a = hoặc_loại_trừ(a, b)
+  b = hoặc_loại_trừ(a, b)
+  a = hoặc_loại_trừ(a, b)
+  in("Tráo hai số không cần biến tạm: a = ", a, ", b = ", b)
+  tậpCon()
+  trả_về đếmBit1(255)
+}

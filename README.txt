@@ -108,7 +108,8 @@ vi-du/        bài mẫu: giai thừa + Fibonacci bằng 13 tiếng, bài tầng
               luy-thua.vi.cau (lũy thừa: bảng 2 mũ k, số mũ âm, lãi kép, giá thành viên),
               hang.vi.cau (hằng: số học sinh đạt, diện tích hình tròn),
               mang-trong-ham.vi.cau (mảng khai trong hàm: đếm chữ số, bình phương gọi đệ quy),
-              chuoi.vi.cau (chuỗi là giá trị: lời chào theo giờ, xếp loại theo điểm)
+              chuoi.vi.cau (chuỗi là giá trị: lời chào theo giờ, xếp loại theo điểm),
+              phep-bit.vi.cau (phép bit: đếm bit 1, tráo hai số, liệt kê tập con bằng mặt nạ)
 
 Nhật ký
 - Ngày 0: tầng 4 và 3, ba gói ngôn ngữ, một câu qua đủ tầng.
@@ -438,6 +439,15 @@ Nhật ký
   Vì sao chọn từ: "chuỗi" là từ sách Tin học dùng (kiểu xâu/chuỗi kí tự); chọn "chuỗi" chứ không "xâu" vì trang này đã
   dùng "chuỗi" từ bước 2 (ghi_chuỗi, chuỗi chữ trong in), một từ cho một nghĩa. Biến không ghi kiểu (mang kiểu của giá trị
   đầu) như số thực, nên biến s = "" là biến chuỗi.
+- Nhánh thuan-viet, bước 20 (19/12/2026): phép bit số nguyên. và_bit(a, b), hoặc_bit(a, b), hoặc_loại_trừ(a, b),
+  dịch_trái(a, k), dịch_phải(a, k): mỗi phép là đúng một lệnh máy, cùng từ ở câu và tầng 3 (như căn_bậc_hai). Làm trên
+  số nguyên 32 bit bù hai, y như & | ^ << >> của JavaScript: k lấy phần dư khi chia 32; dịch phải giữ dấu (chia 2^k làm
+  tròn xuống). Số thực hay chuỗi đưa vào thì báo khi dịch. Bài mẫu: vi-du/phep-bit.vi.cau (đếm bit 1, tráo hai số bằng
+  hoặc_loại_trừ, liệt kê tập con bằng mặt nạ). Trang có thêm bài mẫu này. Bài thử so 2000 cặp số ngẫu nhiên với JavaScript.
+  5 nghĩa mới: @113 và_bit, @114 hoặc_bit, @115 hoặc_loại_trừ, @116 dịch_trái, @117 dịch_phải.
+  Vì sao chọn từ: sách Tin học gọi là phép AND, OR, XOR, SHL, SHR trên bit; "hoặc loại trừ" là tên tiếng Việt quen của XOR.
+  Không dùng "và", "hoặc" trơn vì hai từ đó đã là nối điều kiện (một từ một nghĩa); thêm "_bit" để rõ là làm trên từng bit.
+  Chưa làm: dịch phải không dấu (@118), đảo bit (viết hoặc_loại_trừ(x, -1)), đếm bit (@103 @104 @105): để sau.
 
 
 Bốn tầng
@@ -491,6 +501,9 @@ Câu (tầng 1)
                       chuỗi là giá trị: cất vào biến, gán lại, đưa vào hàm, trả về, in(s), độ_dài(s) = số chữ
                       (chữ có dấu tính là một chữ). Chưa cộng nối, so sánh, lấy từng chữ, mảng chuỗi.
                       Hàm nhận hay trả chuỗi chỉ gọi từ trong bài. Bài mẫu: vi-du/chuoi.vi.cau
+  - và_bit(a, b)  hoặc_bit(a, b)  hoặc_loại_trừ(a, b)  dịch_trái(a, k)  dịch_phải(a, k)
+                      phép bit trên số nguyên 32 bit; dịch phải giữ dấu (dịch_phải(-7, 1) = -4); k lấy phần dư
+                      khi chia 32. Chỉ nhận số nguyên. Bài mẫu: vi-du/phep-bit.vi.cau
   - lũy_thừa(a, n)    a mũ n, n là số nguyên (âm được). Cơ số nguyên ra số nguyên (tràn thì quay vòng),
                       cơ số thực ra số thực. Bài mẫu: vi-du/luy-thua.vi.cau
   - số 32 bit có dấu, tràn thì quay vòng; / bỏ phần lẻ về phía 0 (-7 / 2 = -3);
@@ -537,10 +550,10 @@ Bảng từ của các gói
 Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu,
 3 = hàm có sẵn của máy chủ (máy chạy bài cung cấp, ví dụ in ra màn hình).
 Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
-tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 89 từ; 12 gói còn lại có 30 từ (chưa có tên cho 59 từ mới của nhánh này: in, dữ_liệu,
+tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 94 từ; 12 gói còn lại có 30 từ (chưa có tên cho 64 từ mới của nhánh này: in, dữ_liệu,
 ghi_chuỗi, ghi_số, mảng, đọc_ô, lưu_ô, lớn_hơn_bằng_không_dấu, dừng, bộ_nhớ, báo_ngoài_mảng, nhập,
 18 từ số thực, độ_dài, báo_không_có_mảng, tham_số_thực, kết_quả_thực, số_thực, nhập_thực, và, hoặc, không, căn_bậc_hai, giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất và ba lệnh _thực của chúng, đọc_ô_thực, lưu_ô_thực,
-báo_không_có_mảng_thực, cho, đến, làm_tròn, làm_tròn_lên, chép_dấu, nếu_thực, lũy_thừa, hằng, báo_hết_chỗ_mảng, chuỗi).
+báo_không_có_mảng_thực, cho, đến, làm_tròn, làm_tròn_lên, chép_dấu, nếu_thực, lũy_thừa, hằng, báo_hết_chỗ_mảng, chuỗi, và_bit, hoặc_bit, hoặc_loại_trừ, dịch_trái, dịch_phải).
 Gói chưa có tên cho nghĩa nào thì hiện tên trung lập (@3:5, @2:3) và viết bằng tên đó cũng được:
 bài tiếng Anh viết @2:3(x) cho phần_nguyên(x), ra cùng byte với bản vi.
 
@@ -614,6 +627,11 @@ làm_tròn                    @2:14                       chỉ dùng trong câu
 lũy_thừa                    @2:15                       chỉ dùng trong câu: a mũ n, số mũ nguyên (sinh khối / lặp, bình phương liên tiếp)
 hằng                        @2:16                       chỉ dùng trong câu: hằng N = 10 (trình dịch thay tên bằng số, mã máy không có)
 chuỗi                       @2:17                       chỉ dùng trong câu: x: chuỗi, hàm f(): chuỗi (trong máy chuỗi là số nguyên chỉ chỗ)
+và_bit                      @113                        i32.and   (dùng cả trong câu: và_bit(a, b))
+hoặc_bit                    @114                        i32.or
+hoặc_loại_trừ               @115                        i32.xor
+dịch_trái                   @116                        i32.shl
+dịch_phải                   @117                        i32.shr_s (dịch phải giữ dấu)
 
 6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):
 

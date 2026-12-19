@@ -743,6 +743,41 @@ hàm chính() {
   tậpCon()
   trả_về đếmBit1(255)
 }` },
+  { tên: "Số dài 64 bit: giai thừa 20, lũy thừa chia dư", chạy: ["chính", []], mã:
+`// Số dài: số nguyên 64 bit, từ -9223372036854775808 đến 9223372036854775807 (số nguyên thường chỉ tới 2147483647).
+// số_dài(x) đổi số nguyên sang số dài; ": số_dài" khai tham số hay kết quả của hàm là số dài.
+// Phép tính có một vế số dài thì vế kia đổi sang số dài; số viết sẵn quá 2147483647 tự là số dài.
+
+hằng MOD = 1000000007
+
+// n! (tới 20! vẫn vừa số dài)
+hàm giaiThừa(n): số_dài {
+  biến tích = số_dài(1)
+  cho i = 2 đến n { tích = tích * i }
+  trả_về tích
+}
+
+// a mũ b chia lấy dư cho MOD, nhân bình phương: tích hai số dưới MOD vẫn vừa số dài
+hàm lũyThừaDư(a: số_dài, b: số_dài): số_dài {
+  biến kq = số_dài(1)
+  a = a % MOD
+  khi (b > 0) {
+    nếu (b % 2 == 1) { kq = kq * a % MOD }
+    a = a * a % MOD
+    b = b / 2
+  }
+  trả_về kq
+}
+
+hàm chính() {
+  in("20! = ", giaiThừa(20))
+  in("1 + 2 + ... + 10^9 = ", số_dài(1000000000) * 1000000001 / 2)
+  in("2 mũ 10^18 chia dư cho 10^9+7 = ", lũyThừaDư(2, 1000000000000000000))
+  biến lớnNhất = 9223372036854775807
+  in("Số dài lớn nhất: ", lớnNhất, ", chia 2.0 ra số thực: ", lớnNhất / 2.0)
+  in("Số nguyên thường 2147483647 + 1 quay vòng thành ", 2147483647 + 1, ", số dài thì ra ", số_dài(2147483647) + 1)
+  trả_về 0
+}` },
   { tên: "Nếu / không_thì", chạy: ["phânLoại", [-7]], mã:
 `hàm phânLoại(x) {
   nếu (x < 0) { trả_về -1 }

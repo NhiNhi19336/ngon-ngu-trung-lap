@@ -13,7 +13,8 @@ function thử(tên, việc) {
   try { const kq = việc(); if (kq !== true) throw new Error(`ra ${JSON.stringify(kq)}`); đạt++; console.log("  đạt ", tên); }
   catch (e) { hỏng.push(tên); console.log("  HỎNG", tên, "—", e.message.split("\n")[0]); }
 }
-const bằng = (a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`mong ${JSON.stringify(b)}, ra ${JSON.stringify(a)}`); return true; };
+const chữJSON = x => JSON.stringify(x, (k, v) => typeof v === "bigint" ? v + "n" : v);   // số dài (BigInt) viết kèm n
+const bằng = (a, b) => { if (chữJSON(a) !== chữJSON(b)) throw new Error(`mong ${chữJSON(b)}, ra ${chữJSON(a)}`); return true; };
 const phảiLỗi = (việc, mẩu) => { try { việc(); } catch (e) { if (e.message.includes(mẩu)) return true; throw new Error(`lỗi khác: ${e.message}`); } throw new Error("không báo lỗi"); };
 // Trang chạy thử: chạy đúng mã nhúng trong trang, rồi lấy các đoạn của trang (đổi tiếng, mã Worker) chạy với mã đó,
 // để bài thử luôn thử đúng thứ trang dùng, không chép tay
@@ -156,7 +157,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 94 nghĩa, không trùng", () => bằng(khóaLõi.size, 94) && bằng(LÕI.length, 94));
+  thử("LÕI có đủ 115 nghĩa, không trùng", () => bằng(khóaLõi.size, 115) && bằng(LÕI.length, 115));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@41\n@11", {}), "không biết từ"));
@@ -191,7 +192,7 @@ console.log("11. Rà soát mã máy và lỗi lúc chạy");
   const bẫy = (câu, h, ...đ) => { try { tầng1(câu, h, ...đ); } catch (e) { return lỗiChạy(e); } return "không bẫy"; };
   thử("lỗi chạy: chia cho 0", () => bằng(bẫy("hàm f(a) { trả_về 1 / a }", "f", 0), "chia cho 0"));
   thử("lỗi chạy: chia lấy dư cho 0", () => bằng(bẫy("hàm f(a) { trả_về 1 % a }", "f", 0), "chia cho 0"));
-  thử("lỗi chạy: -2147483648 / -1", () => bằng(bẫy("hàm f(a, b) { trả_về a / b }", "f", -2147483648, -1), "tràn số: -2147483648 chia -1 vượt giới hạn số nguyên (từ -2147483648 đến 2147483647)"));
+  thử("lỗi chạy: -2147483648 / -1", () => bằng(bẫy("hàm f(a, b) { trả_về a / b }", "f", -2147483648, -1), "tràn số: số nhỏ nhất chia -1 vượt giới hạn (số nguyên: -2147483648, số dài: -9223372036854775808)"));
   thử("lỗi chạy: đệ quy không dừng", () => bằng(bẫy("hàm f(a) { trả_về f(a + 1) }", "f", 0), "gọi hàm lồng nhau quá sâu (đệ quy không dừng?)"));
   thử("chay.js báo đối sai bằng tiếng Việt", () => phảiLỗi(() => execFileSync(process.execPath, ["chay.js", "vi-du/lon-nhat.vi.lenh", "lớnNhất", "7"], { cwd: thư, encoding: "utf8", stdio: "pipe" }), 'Hàm "lớnNhất" cần 2 đối, đưa 1'));
   thử("đọc mã máy có nhập hàm từ ngoài: báo rõ, không đọc sai", () => phảiLỗi(() => tháo(đọcMãMáy("00 61 73 6D 01 00 00 00 01 04 01 60 00 00 02 07 01 01 6D 01 66 00 00")), "nhập hàm từ ngoài"));
@@ -731,9 +732,9 @@ console.log("16. Số thực (biến_thực = @0:5, nạp_thực = @68, phép s�
     for (const g of [...góiCóSẵn(), "@"]) { const gói = g === "@" ? {} : nạpGói(g), d = đọcNgược(b, gói); if (!giống(ghép(d, gói), b)) return g;
       if (g !== "vi" && !(d.includes("@0:5") && d.includes("@68") && d.includes("@3:6"))) return g + " thiếu @"; }
     return true; });
-  thử("rà soát: hàm nhận kiểu khác số nguyên, số thực (i64) thì báo (bản này chưa đọc)", () => {
-    const b = [...ghép("hàm f 1\nlấy 0\nhết", vi)]; const i = b.findIndex((x, k) => x === 0x60 && b[k + 1] === 1 && b[k + 2] === 0x7F); b[i + 2] = 0x7E;
-    return phảiLỗi(() => tháoĐủ(b), "nhận hay trả kiểu khác số nguyên, số thực"); });
+  thử("rà soát: hàm nhận kiểu khác số nguyên, số thực, số dài (f32) thì báo (bản này chưa đọc)", () => {
+    const b = [...ghép("hàm f 1\nlấy 0\nhết", vi)]; const i = b.findIndex((x, k) => x === 0x60 && b[k + 1] === 1 && b[k + 2] === 0x7F); b[i + 2] = 0x7D;
+    return phảiLỗi(() => tháoĐủ(b), "nhận hay trả kiểu khác số nguyên, số thực, số dài"); });
   thử("rà soát: nan loại riêng thì báo, không đọc sai", () => {
     const b = [...ghép("hàm f 0\nnạp_thực nan\nđổi_nguyên\nhết", vi)]; const i = b.findIndex((x, k) => x === 0x44 && b[k + 7] === 0xf8 && b[k + 8] === 0x7f); b[i + 1] = 1;
     return phảiLỗi(() => đọcNgược(b, vi), "nan loại riêng"); });
@@ -972,8 +973,8 @@ console.log("18. Hàm dùng số thực (x: số_thực, hàm f(...): số_thự
   thử("lỗi: kết quả số thực làm điều kiện, gán vào biến số nguyên, vào mảng", () => lỗi7("hàm g(): số_thực { trả_về 1 }\nhàm f() { nếu (g()) { trả_về 1 } }", "Dòng 2: điều kiện là số thực")
     && lỗi7("hàm g(): số_thực { trả_về 1 }\nhàm f() { biến n = 0\n n = g() }", `biến "n" là số nguyên, không gán số thực được`)
     && lỗi7("mảng a[2]\nhàm g(): số_thực { trả_về 1 }\nhàm f() { a[0] = g() }", `mảng "a" chứa số nguyên, không gán số thực được`));
-  thử("lỗi: sau dấu : chỉ có số_thực", () => lỗi7("hàm f(x: số_nguyên) { trả_về 1 }", `Dòng 1: sau dấu ":" của tham số "x" chỉ viết số_thực hay chuỗi (số nguyên thì không ghi gì), gặp "số_nguyên"`)
-    && lỗi7("hàm f(x:) { trả_về 1 }", `gặp ")"`) && lỗi7("hàm f(): { trả_về 1 }", `Dòng 1: sau dấu ":" của hàm "f" chỉ viết số_thực hay chuỗi (số nguyên thì không ghi gì), gặp "{"`));
+  thử("lỗi: sau dấu : chỉ có số_thực", () => lỗi7("hàm f(x: số_nguyên) { trả_về 1 }", `Dòng 1: sau dấu ":" của tham số "x" chỉ viết số_thực, số_dài hay chuỗi (số nguyên thì không ghi gì), gặp "số_nguyên"`)
+    && lỗi7("hàm f(x:) { trả_về 1 }", `gặp ")"`) && lỗi7("hàm f(): { trả_về 1 }", `Dòng 1: sau dấu ":" của hàm "f" chỉ viết số_thực, số_dài hay chuỗi (số nguyên thì không ghi gì), gặp "{"`));
   thử("lỗi: biến ghi kiểu", () => lỗi7("hàm f() { biến x: số_thực = 1 }", "Dòng 1: biến mang kiểu của giá trị đầu, không ghi kiểu: viết biến x = 0.0 cho số thực, biến x = 0 cho số nguyên"));
   thử("lỗi: số_thực đứng ở chỗ khác", () => lỗi7("hàm f() { số_thực }", `Dòng 1: "số_thực" chỉ dùng để khai tham số hay kết quả của hàm là số thực, ví dụ hàm f(x: số_thực): số_thực { ... }`)
     && lỗi7("hàm f() { biến a = số_thực + 1 }", `"số_thực" chỉ dùng để khai tham số hay kết quả`));
@@ -1460,7 +1461,7 @@ console.log("23. Mảng số thực (vectơ): mảng a[n]: số_thực, tham s�
     && phảiLỗi(() => b12("mảng a[2]: số_thực\nhàm f() { biến n = 0\nn = a[0] }"), `Dòng 3: biến "n" là số nguyên, không gán số thực được`)
     && phảiLỗi(() => b12("mảng a[3]: số_thực\nhàm f() { biến x = a[1.0] }"), `Dòng 2: chỉ số của mảng "a" là số thực; chỉ số phải là số nguyên`)
     && phảiLỗi(() => b12("mảng a[3]: số_thực\nhàm f() { a = 1.0 }"), `"a" là mảng, viết kèm chỉ số`)
-    && phảiLỗi(() => b12("mảng a[3]: số_nguyên\nhàm f() { trả_về 1 }"), `Dòng 1: sau dấu ":" của mảng "a" chỉ viết số_thực hay chuỗi (số nguyên thì không ghi gì), gặp "số_nguyên"`)
+    && phảiLỗi(() => b12("mảng a[3]: số_nguyên\nhàm f() { trả_về 1 }"), `Dòng 1: sau dấu ":" của mảng "a" chỉ viết số_thực, số_dài hay chuỗi (số nguyên thì không ghi gì), gặp "số_nguyên"`)
     && phảiLỗi(() => b12("hàm f(d[]:) { trả_về 1 }"), `sau dấu ":" của tham số mảng "d" chỉ viết số_thực`)
     && phảiLỗi(() => b12("mảng a[2097153]: số_thực\nhàm f() { trả_về 1 }"), `mảng "a" có 2097153 phần tử, quá bộ nhớ tối đa 16 MiB`));
   thử("số thứ tự từ ngoài: mảng số nguyên và mảng số thực đánh số riêng, mỗi loại từ 0; số sai thì dừng và báo đúng loại", () => {
@@ -2135,6 +2136,96 @@ console.log("28. Mảng khai trong hàm: mỗi lần gọi hàm một mảng ri�
     return [...góiCóSẵn(), "@"].every(g => { const gg = g === "@" ? {} : nạpGói(g); return giống(ghép(đọcNgược(bm, gg), gg), bm); });
   });
 }
+// Bước 21: số dài 64 bit (số_dài @2:18, tầng 3: tham_số_dài, kết_quả_dài, biến_dài, nạp_dài, phép _dài, đổi_dài, đổi_thực_dài, nếu_dài, ghi_số_dài, nhập_dài)
+{
+  const G = require("./ghep.js"), crypto = require("crypto");
+  const b21 = mã => biênDịch(mã, vi).byte, hợp21 = mã => biênDịch(mã, vi).hợpNgữ;
+  const ra21 = (mã, tên, đ = [], vào = "") => { let chữ = ""; try { return { kq: G.chạy(b21(mã), c => { chữ += c; }, vào)[tên](...đ), chữ }; } catch (e) { return { lỗi: G.lỗiChạy(e), chữ }; } };
+  const lỗi21 = (mã, mẩu) => phảiLỗi(() => b21(mã), mẩu);
+  const mẫu = fs.readFileSync(path.join(thư, "vi-du/so-dai.vi.cau"), "utf8");
+  thử("bài mẫu số dài: 20!, tổng tới 10^9, lũy thừa chia dư, số dài lớn nhất, so với số nguyên quay vòng; chay.js chạy được; mã băm ghim", () =>
+    bằng(ra21(mẫu, "chính"), { kq: 0, chữ: "20! = 2432902008176640000\n1 + 2 + ... + 10^9 = 500000000500000000\n2 mũ 10^18 chia dư cho 10^9+7 = 719476260\n" +
+      "Số dài lớn nhất: 9223372036854775807, chia 2.0 ra số thực: 4611686018427388000.0\nSố nguyên thường 2147483647 + 1 quay vòng thành -2147483648, số dài thì ra 2147483648\n" })
+    && bằng(node("chay.js", "vi-du/so-dai.vi.cau", "lũyThừaDư", "3", "1000000006").trim(), "lũyThừaDư(3, 1000000006) = 1")
+    && bằng(crypto.createHash("sha1").update(b21(mẫu)).digest("hex"), "625d1ba7689f5dec1e29b164be907cffbf64790d"));
+  thử("số dài: tham số, kết quả, biến, số viết sẵn ngoài 32 bit tự là số dài, trộn với số nguyên (đổi lên), với số thực (đổi sang số thực), so sánh ra 1/0, nếu dùng như giá trị", () => {
+    const h = hợp21("hàm f(a: số_dài, b): số_dài { biến c = a + b\nbiến d = 5000000000\nbiến x = c * 1.5\ntrả_về nếu (c > d) { c } không_thì { b } }");
+    return h.includes("  tham_số_dài 0\n  kết_quả_dài\n") && h.includes("biến_dài") && h.includes("nạp_dài 5000000000") && h.includes("đổi_dài") && h.includes("đổi_thực_dài") && h.includes("nếu_dài") && h.includes("lớn_hơn_dài")
+      && bằng(ra21("hàm f(a: số_dài, b): số_dài { biến c = a + b\nbiến d = 5000000000\ntrả_về nếu (c > d) { c } không_thì { b } }", "f", [6000000000n, 7]).kq, 6000000007n)
+      && bằng(ra21("hàm f(a: số_dài, b): số_dài { trả_về nếu (a > 5000000000) { a } không_thì { b } }", "f", [1n, 7]).kq, 7n)
+      && bằng(ra21("hàm f(): số_dài { trả_về 1 + số_dài(2147483647) }", "f").kq, 2147483648n)   // số nguyên bên trái, số dài bên phải
+      && bằng(ra21("hàm f() { biến d = 2147483648\nbiến e = -2147483649\nin(d, \" \", e, \" \", -2147483648) }", "f").chữ, "2147483648 -2147483649 -2147483648\n")   // biên 32 bit
+      && /nạp_dài -5\n[^]*nạp_dài -9223372036854775808\n/.test(đọcNgược(ghép("hàm f 0\n  kết_quả_dài\n  nạp_dài -5\n  nạp_dài -9223372036854775808\n  cộng_dài\nhết", vi), vi))
+      && bằng(ra21("hàm f(): số_thực { biến d = 9007199254740993\nin(d, \" \", d == 9007199254740992, \" \", -d)\ntrả_về d * 1.0 }", "f"), { kq: 9007199254740992, chữ: "9007199254740993 0 -9007199254740993\n" })
+      && bằng(ra21("hàm f(): số_dài { biến s = số_dài(0)\ncho i = 1 đến 100000 { s = s + số_dài(i) * i }\ntrả_về s }", "f").kq, 333338333350000n)
+      && bằng(ra21("hàm f(): số_dài { biến s = số_dài(0)\ncho i = 1 đến 100000 { s = s + i * i }\ntrả_về s }", "f").kq, 18104913692784n);   // i * i là số nguyên, tràn 32 bit trước khi cộng vào số dài
+  });
+  thử("số dài: nhập_dài() đọc số tới 19 chữ số; hết số hay số sai thì báo; chay.js nhận đối số dài và in kết quả dài", () => {
+    const bài = "hàm f(): số_dài { biến a = nhập_dài()\nbiến b = nhập_dài()\ntrả_về a * b }";
+    return bằng(ra21(bài, "f", [], "3000000000 -3").kq, -9000000000n)
+      && bằng(ra21(bài, "f", [], "1 9223372036854775808").lỗi, '"9223372036854775808" không phải số dài (nhập số nguyên từ -9223372036854775808 đến 9223372036854775807)')
+      && bằng(ra21(bài, "f", [], "1").lỗi, "hết dữ liệu nhập: bài cần thêm một số")
+      && bằng(G.đốiSố(["-9223372036854775808"], 1, "g", [G.SỐ_DÀI]), [-9223372036854775808n])
+      && phảiLỗi(() => G.đốiSố(["1.5"], 1, "g", [G.SỐ_DÀI]), 'Đối 1 của "g": "1.5" không phải số dài');
+  });
+  // 1500 phép tính số dài ngẫu nhiên (cả biên, âm, gần tràn) so với BigInt.asIntN(64, ...) của JavaScript; chia/dư cho 0 và MIN / -1 thì máy báo
+  { let hạt = 21; const ngẫu = () => { hạt = (hạt * 1103515245 + 12345) % 2147483648; return BigInt(hạt); };
+    const BIÊN = [0n, 1n, -1n, 2n ** 31n, -(2n ** 31n) - 1n, 2n ** 63n - 1n, -(2n ** 63n), 10n ** 18n, -(10n ** 18n)];
+    const số = k => k % 5 === 0 ? BIÊN[Number(ngẫu() % BigInt(BIÊN.length))] : BigInt.asIntN(64, (ngẫu() << 33n) ^ (ngẫu() << 2n) ^ ngẫu()) >> (ngẫu() % 60n);
+    thử("1500 phép tính số dài ngẫu nhiên: + - * / % và so sánh ra y như BigInt (quay vòng 64 bit, chia bỏ phần lẻ về 0)", () => {
+      const OP = ["+", "-", "*", "/", "%", "<", ">=", "=="];
+      const f = G.chạy(b21("hàm f(a: số_dài, b: số_dài, p): số_dài {\n" + OP.map((o, k) => `  nếu (p == ${k}) { trả_về a ${o} b }`).join("\n") + "\n  trả_về 0\n}")).f;
+      const JS = [(a, b) => a + b, (a, b) => a - b, (a, b) => a * b, (a, b) => a / b, (a, b) => a % b, (a, b) => BigInt(a < b), (a, b) => BigInt(a >= b), (a, b) => BigInt(a === b)];
+      for (let k = 0; k < 1500; k++) {
+        const a = số(k), b = số(k + 2), p = k % 8; let mong, ra;
+        try { mong = (p === 3 || p === 4) && b === 0n ? "chia 0" : p === 3 && a === -(2n ** 63n) && b === -1n ? "tràn" : BigInt.asIntN(64, JS[p](a, b)); } catch { mong = "lỗi"; }
+        try { ra = f(a, b, p); } catch (e) { ra = /zero/i.test(e.message) ? "chia 0" : /overflow|unrepresentable/i.test(e.message) ? "tràn" : e.message; }
+        if (ra !== mong) throw new Error(`${a} ${OP[p]} ${b}: ra ${ra}, mong ${mong}`);
+      }
+      return true;
+    });
+  }
+  thử("lỗi số dài: điều kiện, gán vào số nguyên, chỉ số, đổi từ số thực hay chuỗi, đối sai kiểu, hàm toán, phép bit, phần_nguyên, mảng số dài, vượt 64 bit, đứng sai chỗ, trả về sai kiểu", () =>
+    lỗi21("hàm f() { biến d = số_dài(1)\nnếu (d) { trả_về 1 } }", "Dòng 2: chỗ này cần một số nguyên 32 bit, còn giá trị là số dài (64 bit)")
+    && lỗi21("hàm f() { biến d = số_dài(1)\nbiến n = 0\nn = d }", "Dòng 3: chỗ này cần một số nguyên 32 bit, còn giá trị là số dài (64 bit)")
+    && lỗi21("mảng a[3]\nhàm f() { biến d = số_dài(1)\ntrả_về a[d] }", "Dòng 3: chỗ này cần một số nguyên 32 bit")
+    && lỗi21("hàm f() { biến d = số_dài(2.5) }", "Dòng 1: số_dài(...) đổi một số nguyên sang số dài; giá trị này là số thực (dùng phần_nguyên(...) trước)")
+    && lỗi21('hàm f() { biến d = số_dài("a") }', "giá trị này là chuỗi")
+    && lỗi21("hàm g(n: số_dài) { in(n) }\nhàm f() { g(1.5) }", 'Dòng 2: đối 1 của hàm "g" (tham số "n") là số dài, còn giá trị đưa vào là số thực')
+    && lỗi21("hàm f() { biến d = số_dài(1)\nbiến x = căn_bậc_hai(d) }", "Dòng 2: căn_bậc_hai bản này chưa dùng cho số dài")
+    && lỗi21("hàm f() { biến d = số_dài(1)\nbiến x = và_bit(d, 1) }", "và_bit bản này chưa dùng cho số dài")
+    && lỗi21("hàm f() { biến d = số_dài(1)\nbiến x = phần_nguyên(d) }", "bản này chưa đổi số dài sang số nguyên 32 bit")
+    && lỗi21("mảng a[3]: số_dài\nhàm f() { trả_về 0 }", "bản này chưa có mảng số dài") && lỗi21("hàm f(d[]: số_dài) { trả_về 0 }", "bản này chưa có mảng số dài")
+    && lỗi21("hàm f() { biến d = 99999999999999999999 }", "Dòng 1: số 99999999999999999999 vượt giới hạn số dài (từ -9223372036854775808 đến 9223372036854775807)")
+    && lỗi21("hàm f() { số_dài(1) }", 'Dòng 1: "số_dài" cho ra một số dài, cần cất vào đâu đó') && lỗi21("hàm f() { nhập_dài() }", '"nhập_dài" cho ra một số dài, cần cất vào đâu đó')
+    && lỗi21("hàm f() { biến x = số_dài }", '"số_dài" đổi một số nguyên sang số dài: số_dài(1)')
+    && lỗi21("hàm f() { trả_về 5000000000 }", 'Dòng 1: hàm "f" trả về số nguyên, còn giá trị này là số dài (khai hàm trả số dài: hàm f(...): số_dài { ... })')
+    && lỗi21("hàm f(): số_dài { trả_về 1.5 }", "chỗ này cần một số dài (số nguyên), còn giá trị là số thực")
+    && lỗi21("hàm f() { biến d = số_dài(1) % 2.0 }", "phép % (chia lấy dư) chỉ dùng cho số nguyên"));
+  thử("tầng 3 số dài: ghi hai lần, trộn kiểu kết quả thì báo; nạp_dài ngoài 64 bit thì báo; đọc ngược qua 13 gói và @ ra đúng byte; gói chưa có tên thì hiện @66, @0:8...", () => {
+    const L = (s, m) => phảiLỗi(() => ghép(s, vi), m);
+    const b = b21(mẫu);
+    return L("hàm f 0\n  kết_quả_dài\n  kết_quả_dài\n  nạp_dài 1\nhết", '"kết_quả_dài" chỉ ghi một lần cho mỗi hàm')
+      && L("hàm f 0\n  kết_quả_thực\n  kết_quả_dài\n  nạp_dài 1\nhết", "kiểu kết quả của hàm đã ghi là số thực rồi")
+      && L("hàm f 1\n  tham_số_thực 0\n  tham_số_dài 0\n  nạp 1\nhết", "tham số 0 đã ghi là số thực rồi")
+      && L("hàm f 0\n  kết_quả_dài\n  nạp_dài 9223372036854775808\nhết", '"9223372036854775808" không phải số dài hợp lệ')
+      && bằng(chạy(ghép("hàm f 1\n  tham_số_dài 0\n  kết_quả_dài\n  lấy 0\n  nạp_dài -9223372036854775808\n  cộng_dài\nhết", vi)).f(-1n), 9223372036854775807n)
+      && đọcNgược(b, nạpGói("en")).includes("@0:9") && đọcNgược(b, {}).includes("@66 ")
+      && [...góiCóSẵn(), "@"].every(g => { const gg = g === "@" ? {} : nạpGói(g); return giống(ghép(đọcNgược(b, gg), gg), b) || (() => { throw new Error(g); })(); });
+  });
+  thử("số dài: đổi tiếng bài mẫu qua 13 gói và @ rồi về vi y nguyên, chạy ra cùng chữ; trang có bài mẫu", () => {
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8"), { G: GT, C, đổiTiếng } = trangThử(html);
+    const mẫuT = html.match(/tên: "Số dài 64 bit: giai thừa 20, lũy thừa chia dư"[^`]*`([^`]*)`/)[1];
+    if (mẫuT !== mẫu.replace(/\n$/, "")) return "bài trên trang khác vi-du/so-dai.vi.cau";
+    let b = ""; GT.chạy(C.biênDịch(mẫuT, vi).byte, c => b += c).chính();
+    for (const m of ["en", "zh", "ar", "hi", "ru", "ja", "ko", "id", "pt", "fr", "de", "es", "@"]) {
+      const sang = đổiTiếng(mẫuT, "vi", m), về = đổiTiếng(sang, m, "vi"), gói = m === "@" ? {} : GT.nạpGói(m);
+      let a = ""; GT.chạy(C.biênDịch(sang, gói).byte, c => a += c).chính();
+      if (về !== mẫuT || a !== b || !sang.includes("@2:18")) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
+    }
+    return true;
+  });
+}
 // Thuần Việt khi dùng: mọi lời chay.js in ra (cả lỗi tệp của Node) là tiếng Việt, không lọt chữ tiếng Anh
 {
   const os = require("os"), tạm = fs.mkdtempSync(path.join(os.tmpdir(), "tv-"));
@@ -2153,8 +2244,8 @@ console.log("28. Mảng khai trong hàm: mỗi lần gọi hàm một mảng ri�
     && lệnh().startsWith("LỖI Cách dùng: node chay.js") && bằng(lệnh(path.join(tạm, "b.vi.cau"), "f", "-5").trim(), 'LỖI Lỗi: Hàm "f" cần 0 đối, đưa 1'));
   thử("bài trống (hay chỉ có chú thích) thì báo bài trống", () =>
     bằng(lệnh(tệp("trong.vi.cau", "// chưa viết gì\n\n")).trim(), `LỖI Lỗi: bài trống: tệp "${path.join(tạm, "trong.vi.cau")}" chưa có lệnh nào`));
-  thử("số nguyên viết sẵn quá lớn: báo dòng và giới hạn bằng lời thường", () =>
-    bằng(lệnh(tệp("to.vi.cau", "hàm f() {\n trả_về 99999999999 }"), "f").trim(), "LỖI Lỗi: Dòng 2: số 99999999999 vượt giới hạn số nguyên (từ -2147483648 đến 2147483647)"));
+  thử("số nguyên viết sẵn quá lớn cho số nguyên 32 bit: báo dòng và cách khai số dài bằng lời thường", () =>
+    bằng(lệnh(tệp("to.vi.cau", "hàm f() {\n trả_về 99999999999 }"), "f").trim(), "LỖI Lỗi: Dòng 2: hàm \"f\" trả về số nguyên, còn giá trị này là số dài (khai hàm trả số dài: hàm f(...): số_dài { ... })"));
   thử("lỗi lạ của máy chạy thì có lời tiếng Việt đi trước; lời của hàm có sẵn giữ nguyên", () =>
     bằng(require("./ghep.js").lỗiChạy(new WebAssembly.RuntimeError("abc")), "lỗi lạ, máy báo: abc") && bằng(require("./ghep.js").lỗiChạy(new Error("hết dữ liệu nhập")), "hết dữ liệu nhập"));
   const BÀI_LỖI = ["hàm chính() { biến x = }", "hàm chính() { trả_về y }", "hàm chính() { biến a = 0\n trả_về 5 / a }", "mảng a[3]\nhàm chính() { trả_về a[5] }",

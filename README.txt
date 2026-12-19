@@ -109,7 +109,8 @@ vi-du/        bài mẫu: giai thừa + Fibonacci bằng 13 tiếng, bài tầng
               hang.vi.cau (hằng: số học sinh đạt, diện tích hình tròn),
               mang-trong-ham.vi.cau (mảng khai trong hàm: đếm chữ số, bình phương gọi đệ quy),
               chuoi.vi.cau (chuỗi là giá trị: lời chào theo giờ, xếp loại theo điểm),
-              phep-bit.vi.cau (phép bit: đếm bit 1, tráo hai số, liệt kê tập con bằng mặt nạ)
+              phep-bit.vi.cau (phép bit: đếm bit 1, tráo hai số, liệt kê tập con bằng mặt nạ),
+              so-dai.vi.cau (số dài 64 bit: 20!, tổng tới 10^9, lũy thừa chia dư cho 10^9+7)
 
 Nhật ký
 - Ngày 0: tầng 4 và 3, ba gói ngôn ngữ, một câu qua đủ tầng.
@@ -448,6 +449,19 @@ Nhật ký
   Vì sao chọn từ: sách Tin học gọi là phép AND, OR, XOR, SHL, SHR trên bit; "hoặc loại trừ" là tên tiếng Việt quen của XOR.
   Không dùng "và", "hoặc" trơn vì hai từ đó đã là nối điều kiện (một từ một nghĩa); thêm "_bit" để rõ là làm trên từng bit.
   Chưa làm: dịch phải không dấu (@118), đảo bit (viết hoặc_loại_trừ(x, -1)), đếm bit (@103 @104 @105): để sau.
+- Nhánh thuan-viet, bước 21 (19/12/2026): số dài 64 bit, cho bài cần số lớn (giai thừa, tổng lớn, chia lấy dư 10^9+7).
+  biến t = số_dài(1) (số_dài(x) đổi số nguyên sang số dài), tham số n: số_dài, hàm f(): số_dài, nhập_dài(), in(t).
+  Số viết sẵn ngoài khoảng 32 bit (5000000000) tự là số dài; ngoài khoảng 64 bit thì báo. Phép tính có một vế số dài thì vế
+  kia đổi lên số dài; có vế số thực thì ra số thực. + - * / % quay vòng 64 bit, chia bỏ phần lẻ về 0 (y như số nguyên).
+  So sánh ra 1/0. nếu dùng như giá trị có nhánh số dài thì ra số dài. Lưu ý: i * i với i số nguyên vẫn tính 32 bit rồi mới
+  đổi; muốn tính 64 bit thì viết số_dài(i) * i. chay.js và trang nhận đối số dài, in kết quả dài (tới 19 chữ số).
+  Bản này chưa có mảng số dài, chưa đổi số dài về số nguyên 32 bit, chưa dùng hàm toán và phép bit cho số dài: dùng sai chỗ
+  thì báo khi dịch, kèm số dòng. Bài mẫu: vi-du/so-dai.vi.cau. Trang có thêm bài mẫu này. Bài thử so 1500 phép tính ngẫu
+  nhiên với BigInt của JavaScript. Lời báo tràn số khi chia nay nói cả số nguyên lẫn số dài.
+  21 nghĩa mới (bảng từ ở dưới). Tầng 3 có thêm kiểu i64: tham_số_dài, kết_quả_dài, biến_dài, đọc ngược được.
+  Vì sao chọn từ: sách Tin học (Pascal) gọi kiểu số nguyên 64 bit là số nguyên dài (int64, longint); "số_dài" ngắn, đọc
+  thuận trong câu ("hàm giaiThừa(n): số_dài"). Đuôi _dài cho lệnh tầng 3 theo lối đuôi _thực (cộng_thực, cộng_dài).
+  Không dùng "số_lớn" vì "lớn" đã có trong lớn_hơn, lớn_nhất (lớn_hơn_lớn đọc rối).
 
 
 Bốn tầng
@@ -504,6 +518,11 @@ Câu (tầng 1)
   - và_bit(a, b)  hoặc_bit(a, b)  hoặc_loại_trừ(a, b)  dịch_trái(a, k)  dịch_phải(a, k)
                       phép bit trên số nguyên 32 bit; dịch phải giữ dấu (dịch_phải(-7, 1) = -4); k lấy phần dư
                       khi chia 32. Chỉ nhận số nguyên. Bài mẫu: vi-du/phep-bit.vi.cau
+  - biến t = số_dài(1)   hàm f(n: số_dài): số_dài { ... }   biến n = nhập_dài()
+                      số dài: số nguyên 64 bit (tới 9223372036854775807). Một vế số dài thì vế kia đổi lên số dài;
+                      số viết sẵn quá 2147483647 tự là số dài. i * i với i là số nguyên vẫn tính bằng 32 bit (tràn
+                      thì quay vòng): viết số_dài(i) * i. Chưa có mảng số dài, chưa dùng hàm toán, phép bit, phần_nguyên.
+                      Bài mẫu: vi-du/so-dai.vi.cau
   - lũy_thừa(a, n)    a mũ n, n là số nguyên (âm được). Cơ số nguyên ra số nguyên (tràn thì quay vòng),
                       cơ số thực ra số thực. Bài mẫu: vi-du/luy-thua.vi.cau
   - số 32 bit có dấu, tràn thì quay vòng; / bỏ phần lẻ về phía 0 (-7 / 2 = -3);
@@ -550,10 +569,10 @@ Bảng từ của các gói
 Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu,
 3 = hàm có sẵn của máy chủ (máy chạy bài cung cấp, ví dụ in ra màn hình).
 Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
-tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 94 từ; 12 gói còn lại có 30 từ (chưa có tên cho 64 từ mới của nhánh này: in, dữ_liệu,
+tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 115 từ; 12 gói còn lại có 30 từ (chưa có tên cho 85 từ mới của nhánh này: in, dữ_liệu,
 ghi_chuỗi, ghi_số, mảng, đọc_ô, lưu_ô, lớn_hơn_bằng_không_dấu, dừng, bộ_nhớ, báo_ngoài_mảng, nhập,
 18 từ số thực, độ_dài, báo_không_có_mảng, tham_số_thực, kết_quả_thực, số_thực, nhập_thực, và, hoặc, không, căn_bậc_hai, giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất và ba lệnh _thực của chúng, đọc_ô_thực, lưu_ô_thực,
-báo_không_có_mảng_thực, cho, đến, làm_tròn, làm_tròn_lên, chép_dấu, nếu_thực, lũy_thừa, hằng, báo_hết_chỗ_mảng, chuỗi, và_bit, hoặc_bit, hoặc_loại_trừ, dịch_trái, dịch_phải).
+báo_không_có_mảng_thực, cho, đến, làm_tròn, làm_tròn_lên, chép_dấu, nếu_thực, lũy_thừa, hằng, báo_hết_chỗ_mảng, chuỗi, và_bit, hoặc_bit, hoặc_loại_trừ, dịch_trái, dịch_phải và 21 từ số dài).
 Gói chưa có tên cho nghĩa nào thì hiện tên trung lập (@3:5, @2:3) và viết bằng tên đó cũng được:
 bài tiếng Anh viết @2:3(x) cho phần_nguyên(x), ra cùng byte với bản vi.
 
@@ -632,6 +651,20 @@ hoặc_bit                    @114                        i32.or
 hoặc_loại_trừ               @115                        i32.xor
 dịch_trái                   @116                        i32.shl
 dịch_phải                   @117                        i32.shr_s (dịch phải giữ dấu)
+số_dài                      @2:18                       chỉ dùng trong câu: x: số_dài, hàm f(): số_dài, số_dài(x) đổi số nguyên sang số dài
+tham_số_dài kết_quả_dài     @0:8 @0:9                   tham số thứ k / kết quả của hàm là số dài (i64)
+biến_dài                    @0:10                       một nhóm biến số dài
+nạp_dài                     @66                         i64.const
+cộng_dài trừ_dài nhân_dài   @124 @125 @126              i64.add, i64.sub, i64.mul
+chia_dài dư_dài             @127 @129                   i64.div_s, i64.rem_s
+bằng_dài khác_dài           @81 @82                     i64.eq, i64.ne
+nhỏ_hơn_dài lớn_hơn_dài     @83 @85                     i64.lt_s, i64.gt_s
+nhỏ_hơn_bằng_dài            @87                         i64.le_s
+lớn_hơn_bằng_dài            @89                         i64.ge_s
+đổi_dài                     @172                        i64.extend_i32_s (số nguyên sang số dài)
+đổi_thực_dài                @185                        f64.convert_i64_s (số dài sang số thực)
+nếu_dài                     @4.126                      if có giá trị số dài
+ghi_số_dài nhập_dài         @3:11 @3:12                 hàm có sẵn: ghi một số dài, nhập một số dài
 
 6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):
 

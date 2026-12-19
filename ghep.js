@@ -139,7 +139,7 @@ function byteSốThực(chữ, chỗ) {                      // chữ tầng 3 -
   let x;
   if (chữ === "inf" || chữ === "+inf") x = Infinity;
   else if (chữ === "-inf") x = -Infinity;
-  else if (VIẾT_SỐ_THỰC.test(chữ)) { x = Number(chữ); if (!Number.isFinite(x)) throw new Error(`${chỗ}: "${chữ}" quá lớn, vượt số thực f64 (viết inf nếu muốn vô cực)`); }
+  else if (VIẾT_SỐ_THỰC.test(chữ)) { x = Number(chữ); if (!Number.isFinite(x)) throw new Error(`${chỗ}: "${chữ}" quá lớn, vượt giới hạn số thực (viết inf nếu muốn vô cực)`); }
   else throw new Error(`${chỗ}: "${chữ}" không phải số thực (viết bằng dấu chấm: 3.5, -0.25, 1e+21, inf, -inf, nan)`);
   v.setFloat64(0, x, true); return [...b];
 }
@@ -461,11 +461,11 @@ function lỗiChạy(e) {
   const m = String(e && e.message || e);
   if (/divide by zero|remainder by zero/i.test(m)) return "chia cho 0";
   if (/float unrepresentable|float.*integer|integer.*float/i.test(m)) return "số thực quá lớn, hay là inf, nan: không đổi sang số nguyên được";
-  if (/unrepresentable|integer overflow/i.test(m)) return "tràn số: -2147483648 chia -1 không ra số i32";
+  if (/unrepresentable|integer overflow/i.test(m)) return "tràn số: -2147483648 chia -1 vượt giới hạn số nguyên (từ -2147483648 đến 2147483647)";
   if (/call stack|too much recursion/i.test(m)) return "gọi hàm lồng nhau quá sâu (đệ quy không dừng?)";
   if (/unreachable/i.test(m)) return "chạy tới chỗ không được tới";
   if (/out of bounds/i.test(m)) return "đọc hay ghi ra ngoài bộ nhớ";
-  return m;
+  return e instanceof WebAssembly.RuntimeError ? `lỗi lạ, máy báo: ${m}` : m;   // lời của hàm có sẵn đã là tiếng Việt
 }
 
 const bit = byte => [...byte].map(x => x.toString(2).padStart(8, "0")).join(" ");
@@ -479,7 +479,7 @@ const hex = byte => [...byte].map(x => x.toString(16).toUpperCase().padStart(2, 
 const lờiHếtNhập = "hết dữ liệu nhập: bài cần thêm một số";
 const lờiSốNhậpSai = t => `"${t}" không phải số nguyên (nhập số từ -2147483648 đến 2147483647)`;
 const lờiSốThựcNhậpSai = t => /^[+-]?\d+,\d+$/.test(t) ? `"${t}" không phải số thực: số thực viết bằng dấu chấm, viết ${t.replace(",", ".")}`
-  : VIẾT_SỐ_THỰC.test(t) ? `"${t}" quá lớn, vượt số thực f64`
+  : VIẾT_SỐ_THỰC.test(t) ? `"${t}" quá lớn, vượt giới hạn số thực`
   : `"${t}" không phải số thực (viết bằng dấu chấm: 3.5, -0.25, 1e+21, inf, -inf, nan)`;
 // Đọc một số người gõ (dữ liệu nhập hay đối số); sai cách viết hay vượt biên thì trả undefined
 const đọcSốNguyênGõ = t => /^[+-]?\d+$/.test(t) && Number(t) >= -2147483648 && Number(t) <= 2147483647 ? Number(t) | 0 : undefined;

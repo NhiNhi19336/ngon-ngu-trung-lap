@@ -33,19 +33,34 @@ const { biênDịch } = require("./cau.js");
 const lấyGói = g => g === "@" ? {} : nạpGói(g);       // "@" = không gói nào, mọi nghĩa hiện bằng số lệnh
 
 const đối = process.argv.slice(2);
-const cờ = tên => { const k = đối.indexOf(tên); if (k < 0) return null; const v = đối[k + 1]; đối.splice(k, 2); return v; };
+const CÁCH_DÙNG = `Cách dùng: node chay.js <tệp> [tên_hàm số...] [--may] [--doc gói|@] [--ra bai.wasm]
+  node chay.js bai.vi.cau chính        chạy hàm chính (số đưa vào hàm viết tiếp sau tên hàm)
+  node chay.js bai.vi.cau              in lệnh tầng 3, danh sách hàm và mã máy
+  --may                                chỉ in mã máy (hex và bit)
+  --doc en                             in lệnh tầng 3 bằng gói khác; --doc @ in bằng số lệnh
+  --ra bai.wasm                        ghi mã máy ra tệp`;
+const báo = lời => { console.error("Lỗi:", lời); process.exit(1); };
+const cờ = tên => { const k = đối.indexOf(tên); if (k < 0) return null; const v = đối[k + 1]; if (v === undefined || v.startsWith("--")) báo(`sau ${tên} cần viết thêm một chữ\n${CÁCH_DÙNG}`); đối.splice(k, 2); return v; };
 const cờĐơn = tên => { const k = đối.indexOf(tên); if (k < 0) return false; đối.splice(k, 1); return true; };
 const góiĐọc = cờ("--doc"), tệpRa = cờ("--ra"), chỉMãMáy = cờĐơn("--may");
+const cờLạ = đối.find(d => d.startsWith("--"));
+if (cờLạ) báo(`không biết tùy chọn "${cờLạ}"\n${CÁCH_DÙNG}`);
 const [tệp, tênHàm, ...số] = đối;
-if (!tệp) { console.log("Cách dùng: node chay.js <tệp> [tên_hàm số...] [--may] [--doc gói|@] [--ra bai.wasm]"); process.exit(1); }
+if (!tệp) { console.log(CÁCH_DÙNG); process.exit(1); }
+// Lỗi đọc ghi tệp của Node đổi ra lời thường (không để lọt "ENOENT: no such file or directory")
+const LỜI_TỆP = { ENOENT: "không có tệp hay thư mục này", EISDIR: "đây là thư mục, không phải tệp", ENOTDIR: "một phần đường dẫn không phải thư mục",
+  EACCES: "không có quyền", EPERM: "không có quyền", EROFS: "ổ chỉ cho đọc", ENOSPC: "ổ đầy", EMFILE: "mở quá nhiều tệp" };
+const quaTệp = (việc, tên, làm) => { try { return làm(); } catch (e) { if (!e || !e.code) throw e; throw new Error(`không ${việc} được "${tên}": ${LỜI_TỆP[e.code] || "lỗi tệp " + e.code}`); } };
+const đọcTệp = (tên, mã) => quaTệp("đọc", tên, () => fs.readFileSync(tên, mã));
 
 try {
   let byte, tênGói;
-  if (tệp.endsWith(".wasm")) { byte = new Uint8Array(fs.readFileSync(tệp)); tênGói = "mã máy"; }
-  else if (tệp.endsWith(".hex") || tệp.endsWith(".bit")) { byte = đọcMãMáy(fs.readFileSync(tệp, "utf8")); tênGói = "mã máy"; }
+  if (tệp.endsWith(".wasm")) { byte = new Uint8Array(đọcTệp(tệp)); tênGói = "mã máy"; }
+  else if (tệp.endsWith(".hex") || tệp.endsWith(".bit")) { byte = đọcMãMáy(đọcTệp(tệp, "utf8")); tênGói = "mã máy"; }
   else {
-    const vănBản = fs.readFileSync(tệp, "utf8");      // không chuẩn hóa cả khối: bộ đọc tự chuẩn hóa từng chữ, chừa dấu thoát trong chuỗi
+    const vănBản = đọcTệp(tệp, "utf8");      // không chuẩn hóa cả khối: bộ đọc tự chuẩn hóa từng chữ, chừa dấu thoát trong chuỗi
     // Chữ đầu bài là một từ mở đầu: khai báo hàm, đoạn dữ liệu, cỡ bộ nhớ (tầng 3) hay khai báo mảng, hằng (câu)
+    if (!vănBản.replace(/\/\/[^\n]*|#[^\n]*/g, "").trim()) throw new Error(`bài trống: tệp "${tệp}" chưa có lệnh nào`);
     const chữĐầu = chuẩn(vănBản.replace(/\/\/[^\n]*|#[^\n]*/g, "").trim().split(/[\s(\[]/)[0]);
     const mởĐầu = m => !!m && ((m[0] === 0 && m[1] !== 2) || (m[0] === 2 && (m[1] === 2 || m[1] === 16)));
     tênGói = chữĐầu[0] === "@" ? (mởĐầu(tra({}, chữĐầu)) ? "@" : null) : góiCóSẵn().find(g => mởĐầu(nạpGói(g)[chữĐầu]));
@@ -54,7 +69,7 @@ try {
   }
   if (!WebAssembly.validate(byte)) throw new Error("Dãy byte không phải mô-đun WebAssembly hợp lệ");
 
-  if (tệpRa) { fs.writeFileSync(tệpRa, byte); console.log(`Đã ghi ${byte.length} byte vào ${tệpRa}`); }
+  if (tệpRa) { quaTệp("ghi", tệpRa, () => fs.writeFileSync(tệpRa, byte)); console.log(`Đã ghi ${byte.length} byte vào ${tệpRa}`); }
   if (chỉMãMáy) { console.log(`${byte.length} byte\nhex: ${hex(byte)}\nbit: ${bit(byte)}`); }
   else if (tênHàm) {
     let cuốiChữ = "\n";                               // bài ghi dở một dòng thì xuống dòng trước khi in kết quả

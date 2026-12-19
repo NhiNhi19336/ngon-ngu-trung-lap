@@ -508,7 +508,7 @@ function sinh(dsHàm, gói) {
     };
     const cầnNguyên = (n, lời) => { if (kiểu(n) === THỰC) throw new Error(lời); };
     const sốNguyênViết = n => {
-      if (!Number.isInteger(n.số) || n.số < -2147483648 || n.số > 2147483647) throw new Error(`Số ${n.số} vượt quá i32`);
+      if (!Number.isInteger(n.số) || n.số < -2147483648 || n.số > 2147483647) throw new Error(`Dòng ${n.dòng ?? "?"}: số ${n.số} vượt giới hạn số nguyên (từ -2147483648 đến 2147483647)`);
       return n.số + 0;                                 // + 0: số nguyên -0 là 0 (số nguyên không có -0), đổi sang số thực ra 0.0
     };
     // Sinh n rồi đổi sang số thực nếu cần; số nguyên viết sẵn thì nạp thẳng thành số thực (2 -> 2.0, đúng y như đổi)
@@ -519,7 +519,7 @@ function sinh(dsHàm, gói) {
     const bt = n => {
       if ("số" in n) {
         if (n.thực) {
-          if (!Number.isFinite(n.số)) throw new Error(`Dòng ${n.dòng ?? "?"}: số thực quá lớn, vượt f64`);
+          if (!Number.isFinite(n.số)) throw new Error(`Dòng ${n.dòng ?? "?"}: số thực quá lớn, vượt giới hạn số thực`);
           viết(`${W.nạpThực} ${viếtSốThực(n.số)}`);
         }
         else viết(`${W.nạp} ${sốNguyênViết(n)}`);

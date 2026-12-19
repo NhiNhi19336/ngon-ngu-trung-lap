@@ -33,6 +33,31 @@ Xin cảm ơn:
 - Những người nói các thứ tiếng trong goi/: từ ngữ ở đây chọn theo cách dạy lập trình thường
   gặp, chắc chắn còn chỗ chưa tự nhiên. Mọi góp ý sửa từ đều được trân trọng.
 
+Bắt đầu nhanh
+-------------
+1. Cài Node.js bản 18 trở lên (nodejs.org). Không cần cài thêm thư viện nào, không cần npm install.
+2. Tải kho về (nút Code > Download ZIP trên GitHub, hoặc git clone), giải nén, mở cửa sổ lệnh trong thư mục đó.
+3. Viết bài đầu tiên vào tệp chao.vi.cau (lưu dạng UTF-8):
+     hàm chính() {
+       in("Xin chào! 6 x 7 = ", 6 * 7)
+       trả_về 0
+     }
+4. Chạy:  node chay.js chao.vi.cau chính
+   Máy in:  Xin chào! 6 x 7 = 42  rồi dòng  chính() = 0  (số hàm trả về).
+5. Xem thêm 17 bài mẫu trong vi-du/*.vi.cau (vòng lặp, mảng, số thực, nhập số, hàm toán...).
+   Không muốn cài gì: mở choi-thu.html bằng trình duyệt, gõ bài và bấm chạy ngay trên trang.
+Viết sai thì máy báo bằng tiếng Việt, kèm số dòng, ví dụ:  Lỗi: Dòng 2: hàm "chính" chưa có biến "y".
+
+Chỗ còn chữ tiếng Anh và vì sao
+- Lệnh node, đuôi tệp .js .json .html .wasm: tên của công cụ và quy ước tệp, đổi thì máy không nhận.
+- Từ khóa JavaScript bên trong trình dịch (function, const...): mã của trình dịch viết bằng JavaScript;
+  người viết bài không cần đọc tới. Tên hàm, tên biến trong trình dịch đã là tiếng Việt.
+- Khóa trong package.json (name, version...): Node đọc theo tên cố định.
+- LICENSE: bản pháp lý gốc của giấy phép MIT là tiếng Anh, giữ nguyên để có giá trị.
+- Giao diện GitHub, nodejs.org: của nơi khác.
+Mọi lời chay.js và trang chạy thử in ra (cách dùng, lỗi dịch, lỗi khi chạy, lỗi đọc ghi tệp) là tiếng Việt;
+bài thử (node chay-tat-ca.js) dò chữ tiếng Anh lọt ra để không lọt lại.
+
 Cần Node.js (bản 18 trở lên). Không cần cài thêm gì. Chạy từng bài:  node tên-file.js
 Chạy toàn bộ bài thử:  node chay-tat-ca.js   (hoặc npm test)
 
@@ -388,6 +413,16 @@ Nhật ký
   1 nghĩa mới: @3:10 báo_hết_chỗ_mảng (hàm có sẵn của máy chủ: số byte cần, số byte vùng có).
   Vì sao chọn từ: theo lối báo_ngoài_mảng, báo_không_có_mảng; "hết chỗ" là lời thường, ai cũng hiểu. Không dùng
   "tràn ngăn xếp" vì "ngăn xếp" ở đây đã chỉ chỗ máy để số đang tính, dùng cho việc khác sẽ thành một từ hai nghĩa.
+- Nhánh thuan-viet, bước 18 (18/12/2026): rà soát thuần Việt khi dùng. Lỗi đọc ghi tệp của Node đổi ra lời thường
+  (không có tệp, là thư mục, không có quyền...) thay cho "ENOENT: no such file or directory". Tùy chọn lạ hay thiếu
+  chữ sau --doc, --ra thì báo kèm cách dùng; cách dùng in đủ các dòng giải thích. Bài trống báo "bài trống". Số viết
+  sẵn quá lớn báo số dòng và giới hạn bằng lời (từ -2147483648 đến 2147483647) thay cho "vượt quá i32"; số thực quá
+  lớn báo "vượt giới hạn số thực" thay cho "f64". Lỗi lạ của máy chạy (nếu có) có lời tiếng Việt đi trước.
+  Thêm phần "Bắt đầu nhanh" và "Chỗ còn chữ tiếng Anh và vì sao" ở đầu tệp này. Bài thử mới chạy 17 bài lỗi thường gặp
+  qua chay.js và dò chữ tiếng Anh lọt ra. Không nghĩa mới, byte mọi bài y như bước 17.
+  Đối chiếu với bảng mã @_x (WebAssembly 2.0, 437 lệnh): bản này dùng 53 lệnh máy, không lệch số nào. Phần chưa dùng:
+  SIMD 236 (chỉ để chạy nhanh), số nguyên 64 bit 51, số thực 32 bit 29, phép bit và phép không dấu của số nguyên 32 bit,
+  bộ nhớ khối, bảng, tham chiếu, biến toàn cục (máy dùng bên trong). Lộ trình: chuỗi là giá trị, phép bit, số nguyên 64 bit.
 
 
 Bốn tầng

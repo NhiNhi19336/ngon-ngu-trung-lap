@@ -191,7 +191,7 @@ console.log("11. Rà soát mã máy và lỗi lúc chạy");
   const bẫy = (câu, h, ...đ) => { try { tầng1(câu, h, ...đ); } catch (e) { return lỗiChạy(e); } return "không bẫy"; };
   thử("lỗi chạy: chia cho 0", () => bằng(bẫy("hàm f(a) { trả_về 1 / a }", "f", 0), "chia cho 0"));
   thử("lỗi chạy: chia lấy dư cho 0", () => bằng(bẫy("hàm f(a) { trả_về 1 % a }", "f", 0), "chia cho 0"));
-  thử("lỗi chạy: -2147483648 / -1", () => bằng(bẫy("hàm f(a, b) { trả_về a / b }", "f", -2147483648, -1), "tràn số: -2147483648 chia -1 không ra số i32"));
+  thử("lỗi chạy: -2147483648 / -1", () => bằng(bẫy("hàm f(a, b) { trả_về a / b }", "f", -2147483648, -1), "tràn số: -2147483648 chia -1 vượt giới hạn số nguyên (từ -2147483648 đến 2147483647)"));
   thử("lỗi chạy: đệ quy không dừng", () => bằng(bẫy("hàm f(a) { trả_về f(a + 1) }", "f", 0), "gọi hàm lồng nhau quá sâu (đệ quy không dừng?)"));
   thử("chay.js báo đối sai bằng tiếng Việt", () => phảiLỗi(() => execFileSync(process.execPath, ["chay.js", "vi-du/lon-nhat.vi.lenh", "lớnNhất", "7"], { cwd: thư, encoding: "utf8", stdio: "pipe" }), 'Hàm "lớnNhất" cần 2 đối, đưa 1'));
   thử("đọc mã máy có nhập hàm từ ngoài: báo rõ, không đọc sai", () => phảiLỗi(() => tháo(đọcMãMáy("00 61 73 6D 01 00 00 00 01 04 01 60 00 00 02 07 01 01 6D 01 66 00 00")), "nhập hàm từ ngoài"));
@@ -724,7 +724,7 @@ console.log("16. Số thực (biến_thực = @0:5, nạp_thực = @68, phép s�
     const v = ["inf", "-inf", "nan", "-nan", "-0.0", "1e+21", "5e-324", "0.1", "1.7976931348623157e+308"];
     return bằng(v.map(s => chữSốThực(byteSốThực(s, "x"))), v); });
   thử("tầng 3: nạp_thực sai chữ hay quá lớn thì báo", () => phảiLỗi(() => ghép("hàm f 0\nnạp_thực 3,5\nđổi_nguyên\nhết", vi), "không phải số thực")
-    && phảiLỗi(() => ghép("hàm f 0\nnạp_thực 1e400\nđổi_nguyên\nhết", vi), "quá lớn, vượt số thực f64"));
+    && phảiLỗi(() => ghép("hàm f 0\nnạp_thực 1e400\nđổi_nguyên\nhết", vi), "quá lớn, vượt giới hạn số thực"));
   thử("tầng 3: nạp_thực ghi đúng 8 byte (byte nhỏ trước)", () => bằng(byteSốThực("1.5", "x"), [0, 0, 0, 0, 0, 0, 0xf8, 0x3f]));
   thử("tầng 3: đọc ngược qua 13 tiếng và @ rồi ghép lại ra đúng byte (từ chưa có tên hiện @)", () => {
     const b = biênDịch(mẫu, vi).byte;
@@ -1009,7 +1009,7 @@ console.log("18. Hàm dùng số thực (x: số_thực, hàm f(...): số_thự
     bằng(đốiSố(["1.5", "2", "-0.0", "7"], 4, "g", [SỐ_THỰC, SỐ_THỰC, SỐ_THỰC]).map(x => Object.is(x, -0) ? "-0" : x), [1.5, 2, "-0", 7])
       && phảiLỗi(() => đốiSố(["2,5"], 1, "g", [SỐ_THỰC]), `Đối 1 của "g": "2,5" không phải số thực: số thực viết bằng dấu chấm, viết 2.5`)
       && phảiLỗi(() => đốiSố(["abc"], 1, "g", [SỐ_THỰC]), `Đối 1 của "g": "abc" không phải số thực (viết bằng dấu chấm: 3.5, -0.25, 1e+21, inf, -inf, nan)`)
-      && phảiLỗi(() => đốiSố(["1" + "0".repeat(400)], 1, "g", [SỐ_THỰC]), `quá lớn, vượt số thực f64`)
+      && phảiLỗi(() => đốiSố(["1" + "0".repeat(400)], 1, "g", [SỐ_THỰC]), `quá lớn, vượt giới hạn số thực`)
       && phảiLỗi(() => đốiSố(["1.5"], 1, "g"), '"1.5" không phải số nguyên'));
   thử("viết giá trị: số thực có .0, -0.0, inf, nan; số nguyên như thường", () =>
     bằng([viếtGiáTrị(3, SỐ_THỰC), viếtGiáTrị(-0, SỐ_THỰC), viếtGiáTrị(1 / 0, SỐ_THỰC), viếtGiáTrị(NaN, SỐ_THỰC), viếtGiáTrị(3, 0x7F)], ["3.0", "-0.0", "inf", "nan", "3"]));
@@ -1103,7 +1103,7 @@ console.log("19. Nhập số thực (nhập_thực = @3:8)");
   thử("cách viết sai: dấu phẩy (kèm cách sửa), quá lớn, chữ, thiếu chữ số, Inf, NaN, 0x", () =>
     bằng(["3,5", "-1,25", "1e999", "-1e999", "abc", "3.", "1.2.3", "Inf", "NaN", "0x10", "1e", "--1", "5đ"].map(t => đọcThực(t, 1)[0]),
       [`"3,5" không phải số thực: số thực viết bằng dấu chấm, viết 3.5`, `"-1,25" không phải số thực: số thực viết bằng dấu chấm, viết -1.25`,
-       `"1e999" quá lớn, vượt số thực f64`, `"-1e999" quá lớn, vượt số thực f64`,
+       `"1e999" quá lớn, vượt giới hạn số thực`, `"-1e999" quá lớn, vượt giới hạn số thực`,
        ...["abc", "3.", "1.2.3", "Inf", "NaN", "0x10", "1e", "--1", "5đ"].map(t => `"${t}" không phải số thực (viết bằng dấu chấm: 3.5, -0.25, 1e+21, inf, -inf, nan)`)])
       && bằng(lờiSốThựcNhậpSai("1,5"), `"1,5" không phải số thực: số thực viết bằng dấu chấm, viết 1.5`));
   thử("nhập() vẫn chỉ nhận số nguyên: 3.5 là lỗi như trước", () => { const l = tạoNhập("3.5"); return phảiLỗi(() => l(), lờiSốNhậpSai("3.5")); });
@@ -2005,6 +2005,36 @@ console.log("28. Mảng khai trong hàm: mỗi lần gọi hàm một mảng ri�
       return true;
     });
   }
+}
+// Thuần Việt khi dùng: mọi lời chay.js in ra (cả lỗi tệp của Node) là tiếng Việt, không lọt chữ tiếng Anh
+{
+  const os = require("os"), tạm = fs.mkdtempSync(path.join(os.tmpdir(), "tv-"));
+  const lệnh = (...đ) => { try { return execFileSync(process.execPath, ["chay.js", ...đ], { cwd: thư, encoding: "utf8", input: "", stdio: "pipe" }); } catch (e) { return "LỖI " + e.stdout + e.stderr; } };
+  const tệp = (tên, mã) => { const t = path.join(tạm, tên); fs.writeFileSync(t, mã); return t; };
+  // Chữ tiếng Anh hay lọt ra từ Node hay từ máy chạy WebAssembly
+  const CẤM = /\b(Error|error|no such|undefined|null|TypeError|RangeError|SyntaxError|RuntimeError|CompileError|at [\w.<]+ \(|expected|unexpected|invalid|cannot|out of bounds|divide|unreachable|overflow|Maximum|exceeded|ENOENT|EISDIR|ENOTDIR|EACCES|directory|function|WebAssembly|i32|i64|f32|f64)\b/;
+  const thuầnViệt = s => { const m = s.match(CẤM); if (m) throw new Error(`lọt chữ "${m[0]}": ${s.trim().slice(0, 200)}`); return true; };
+  thử("lỗi tệp của Node đổi ra lời thường: không có tệp, là thư mục, ghi vào thư mục chưa có", () =>
+    bằng(lệnh(path.join(tạm, "khong-co.vi.cau")).trim(), `LỖI Lỗi: không đọc được "${path.join(tạm, "khong-co.vi.cau")}": không có tệp hay thư mục này`)
+    && bằng(lệnh(tạm).trim(), `LỖI Lỗi: không đọc được "${tạm}": đây là thư mục, không phải tệp`)
+    && bằng(lệnh(tệp("a.vi.cau", "hàm f() { trả_về 1 }"), "--ra", path.join(tạm, "chua-co", "a.wasm")).trim(), `LỖI Lỗi: không ghi được "${path.join(tạm, "chua-co", "a.wasm")}": không có tệp hay thư mục này`));
+  thử("tùy chọn lạ hay thiếu chữ sau tùy chọn thì báo, kèm cách dùng", () =>
+    lệnh(tệp("b.vi.cau", "hàm f() { trả_về 1 }"), "f", "--la").startsWith('LỖI Lỗi: không biết tùy chọn "--la"\nCách dùng:')
+    && lệnh(path.join(tạm, "b.vi.cau"), "--doc").startsWith("LỖI Lỗi: sau --doc cần viết thêm một chữ\nCách dùng:")
+    && lệnh().startsWith("LỖI Cách dùng: node chay.js") && bằng(lệnh(path.join(tạm, "b.vi.cau"), "f", "-5").trim(), 'LỖI Lỗi: Hàm "f" cần 0 đối, đưa 1'));
+  thử("bài trống (hay chỉ có chú thích) thì báo bài trống", () =>
+    bằng(lệnh(tệp("trong.vi.cau", "// chưa viết gì\n\n")).trim(), `LỖI Lỗi: bài trống: tệp "${path.join(tạm, "trong.vi.cau")}" chưa có lệnh nào`));
+  thử("số nguyên viết sẵn quá lớn: báo dòng và giới hạn bằng lời thường", () =>
+    bằng(lệnh(tệp("to.vi.cau", "hàm f() {\n trả_về 99999999999 }"), "f").trim(), "LỖI Lỗi: Dòng 2: số 99999999999 vượt giới hạn số nguyên (từ -2147483648 đến 2147483647)"));
+  thử("lỗi lạ của máy chạy thì có lời tiếng Việt đi trước; lời của hàm có sẵn giữ nguyên", () =>
+    bằng(require("./ghep.js").lỗiChạy(new WebAssembly.RuntimeError("abc")), "lỗi lạ, máy báo: abc") && bằng(require("./ghep.js").lỗiChạy(new Error("hết dữ liệu nhập")), "hết dữ liệu nhập"));
+  const BÀI_LỖI = ["hàm chính() { biến x = }", "hàm chính() { trả_về y }", "hàm chính() { biến a = 0\n trả_về 5 / a }", "mảng a[3]\nhàm chính() { trả_về a[5] }",
+    "hàm f(n) { trả_về f(n + 1) }\nhàm chính() { trả_về f(0) }", "hàm chính() { nếu (1) { trả_về 1 }", "hàm chính() { trả_về 1 $ 2 }", "hàm chính() { trả_về nhập() }",
+    "hàm chính() { in(\"abc) }", "hàm chính() { trả_về 99999999999 }", "hàm f(a) { trả_về a }\nhàm chính() { trả_về f(1, 2) }", "hàm chính() { biến x = 1e999 }",
+    "hàm chính() { biến a = -2147483648\n trả_về a / -1 }", "hàm chính() { trả_về phần_nguyên(1.0 / 0.0) }", "hàm chính() { trả_về nhập_thực() }", "chào", "hàm chính() { mảng b[999999999] }"];
+  thử(`${BÀI_LỖI.length} bài lỗi thường gặp qua chay.js: lời báo đều là tiếng Việt, mở đầu bằng "Lỗi:"`, () =>
+    BÀI_LỖI.every((m, k) => { const r = lệnh(tệp(`l${k}.vi.cau`, m), "chính"); if (!r.startsWith("LỖI Lỗi: ")) throw new Error(`bài ${k} không báo lỗi: ${r.slice(0, 100)}`); return thuầnViệt(r); }));
+  fs.rmSync(tạm, { recursive: true });
 }
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);
 if (hỏng.length) { console.log("Hỏng:", hỏng.join(" | ")); process.exit(1); }

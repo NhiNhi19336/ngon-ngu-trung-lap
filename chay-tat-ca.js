@@ -423,7 +423,7 @@ console.log("14. Mảng (mảng = @2:2, đọc_ô = @40, lưu_ô = @54, bộ_nh�
     ["gán cả mảng", "mảng a[3]\nhàm f() { a = 1 }", "là mảng, viết kèm chỉ số"],
     ["mảng chưa khai", "hàm f() { trả_về b[0] }", 'không có mảng "b"'],
     ["gán vào mảng chưa khai", "hàm f() { b[0] = 1 }", 'không có mảng "b"'],
-    ["đưa mảng khai trong hàm vào hàm khác", "hàm g(d[]) { trả_về 0 }\nhàm f() { mảng a[3]\n g(a) }", "là mảng khai trong hàm"],
+    ["đưa nhầm loại mảng khai trong hàm vào hàm khác", "hàm g(d[]) { trả_về 0 }\nhàm f() { mảng a[3]: số_thực\n g(a) }", '(tham số "d") là mảng số nguyên, còn "a" là mảng số thực'],
     ["mảng dùng làm giá trị", "hàm f() { trả_về mảng }", "không dùng làm giá trị"],
     ["mảng quá 16 MiB", "mảng a[4194305]\nhàm f() { trả_về 1 }", "quá bộ nhớ tối đa 16 MiB"],
     ["chuỗi và mảng cộng lại quá 16 MiB", 'mảng a[4194304]\nhàm f() { in("x") }', "quá bộ nhớ tối đa 16 MiB"],
@@ -1970,7 +1970,7 @@ console.log("28. Mảng khai trong hàm: mỗi lần gọi hàm một mảng ri�
     && phảiLỗi(() => b17("hàm f() { mảng a[2]\ntrả_về a }"), `Dòng 2: "a" là mảng, viết kèm chỉ số: a[...]`)
     && phảiLỗi(() => b17("hàm f() { mảng a[2]\na = 1 }"), `Dòng 2: "a" là mảng, viết kèm chỉ số: a[...]`)
     && phảiLỗi(() => b17("hàm f() { mảng a[2]\na[0] = 1.5 }"), `Dòng 2: mảng "a" chứa số nguyên, không gán số thực được`)
-    && phảiLỗi(() => b17("hàm g(d[]) { trả_về 0 }\nhàm f() { mảng a[3]\ntrả_về g(a) }"), `Dòng 3: "a" là mảng khai trong hàm; bản này chỉ đưa vào hàm khác được mảng khai ngoài hàm hay tham số mảng`)
+    && phảiLỗi(() => b17("hàm g(d[]: số_thực) { trả_về 0 }\nhàm f() { mảng a[3]\ntrả_về g(a) }"), `Dòng 3: đối 1 của hàm "g" (tham số "d") là mảng số thực, còn "a" là mảng số nguyên`)
     && phảiLỗi(() => b17("hàm g(x) { trả_về 0 }\nhàm f() { mảng a[3]\ntrả_về g(a) }"), `Dòng 3: đối 1 của hàm "g" là số, còn "a" là mảng (muốn đưa một phần tử thì viết a[...])`)
     && phảiLỗi(() => b17("hàm f() { trả_về mảng }"), `Dòng 1: "mảng" là từ khai báo mảng (mảng tên[số phần tử]), không dùng làm giá trị được`));
   thử("tầng 3: có báo_hết_chỗ_mảng, cỡ bộ nhớ 17 trang, khung tròn 8 byte; gói chưa có tên thì hiện @3:10; đọc ngược qua 13 gói và @ ra đúng byte", () => {
@@ -2224,6 +2224,59 @@ console.log("28. Mảng khai trong hàm: mỗi lần gọi hàm một mảng ri�
       if (về !== mẫuT || a !== b || !sang.includes("@2:18")) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
     }
     return true;
+  });
+}
+// Bước 22: đưa mảng khai trong hàm vào hàm khác (mô tả 12 byte trong khung, đưa bằng số âm; bài không đưa thì byte y như cũ)
+{
+  const G = require("./ghep.js"), crypto = require("crypto");
+  const b22 = mã => biênDịch(mã, vi).byte, hợp22 = mã => biênDịch(mã, vi).hợpNgữ;
+  const ra22 = (mã, tên, ...đ) => { let chữ = ""; try { return { kq: G.chạy(b22(mã), c => { chữ += c; })[tên](...đ), chữ }; } catch (e) { return { lỗi: G.lỗiChạy(e), chữ }; } };
+  const mẫu = fs.readFileSync(path.join(thư, "vi-du/dua-mang-trong-ham.vi.cau"), "utf8");
+  thử("bài mẫu: sắp xếp trộn mảng khai trong hàm (mảng tạm khai trong hàm ghép); chay.js chạy được; mã băm ghim", () =>
+    bằng(ra22(mẫu, "chính"), { kq: 19, chữ: "Trước khi xếp: 7 3 9 1 8 2 6 5\nSau khi xếp:   1 2 3 5 6 7 8 9\n" })
+    && bằng(node("chay.js", "vi-du/dua-mang-trong-ham.vi.cau", "chính").trim().split("\n").pop(), "chính() = 19")
+    && bằng(crypto.createHash("sha1").update(b22(mẫu)).digest("hex"), "6956a9428a7c5401114d6b62df033a94313d9b91"));
+  const bài = "hàm tổng(d[]) { biến t = 0\ncho i = 0 đến độ_dài(d) - 1 { t = t + d[i] }\ntrả_về t }\nhàm điền(d[], v) { cho i = 0 đến độ_dài(d) - 1 { d[i] = v + i } }\n" +
+    "hàm tb(x[]: số_thực): số_thực { biến t = 0.0\ncho i = 0 đến độ_dài(x) - 1 { t = t + x[i] }\ntrả_về t / độ_dài(x) }\nhàm quaTay(d[]) { trả_về tổng(d) }\n" +
+    "hàm đệQuy(n) { mảng a[3]\nđiền(a, n)\nnếu (n > 0) { biến c = đệQuy(n - 1) }\ntrả_về tổng(a) }\n";
+  thử("mảng số nguyên, số thực khai trong hàm: hàm nhận đọc và ghi thẳng vào; chuyển tiếp qua tham số mảng; đệ quy mỗi lần một mảng; khai trong vòng thì mỗi vòng mảng mới", () =>
+    bằng(ra22(bài + "hàm f() { mảng a[5]\nđiền(a, 10)\nmảng x[4]: số_thực\nx[0] = 1.5; x[1] = 2.5; x[2] = 3.0; x[3] = 5.0\nin(tổng(a), \" \", quaTay(a), \" \", tb(x), \" \", đệQuy(3), \" \", a[4])\ntrả_về 0 }", "f").chữ, "60 60 3.0 12 14\n")
+    && bằng(ra22(bài + "hàm f() { biến s = 0\ncho k = 1 đến 3 { mảng b[2]\ns = s + tổng(b)\nđiền(b, k) }\ntrả_về s }", "f").kq, 0)
+    && bằng(ra22(bài + "mảng g[2]\nhàm f() { mảng a[2]\nđiền(g, 5)\nđiền(a, 1)\ntrả_về tổng(g) * 100 + tổng(a) }", "f").kq, 1103));
+  thử("bài có mảng khai trong hàm nhưng không đưa đi: không thêm mô tả, không đổi đầu hàm nhận mảng (byte y như trước)", () => {
+    const h = hợp22("hàm g(d[]) { trả_về độ_dài(d) }\nmảng m[2]\nhàm f() { mảng a[2]\ntrả_về a[0] + g(m) }");
+    return !h.includes("hoặc_loại_trừ") && hợp22("hàm g(d[]) { trả_về độ_dài(d) }\nhàm f() { mảng a[2]\ntrả_về g(a) }").includes("hoặc_loại_trừ");
+  });
+  thử("gọi từ ngoài hàm nhận mảng với số âm (không phải mô tả thật) thì dừng và báo; số âm đúng mô tả chỉ do bài tự đưa", () => {
+    const f = G.chạy(b22(bài + "hàm f() { mảng a[2]\ntrả_về tổng(a) }")).tổng;
+    const lời = st => { try { f(st); return "không báo"; } catch (e) { return G.lỗiChạy(e); } };
+    return [-1, -4, -8, -1048584, -1048592, -2147483648, -7].every(st => lời(st) === `không có mảng số nguyên ở chỗ ${-st} (số thứ tự âm chỉ dùng khi bài tự đưa mảng khai trong hàm vào hàm khác)`)
+      && bằng(lời(0), "không có mảng số nguyên số thứ tự 0 (bài chưa khai mảng số nguyên nào)");
+  });
+  // 30 dãy ngẫu nhiên (dài 1 đến 90): sắp xếp trộn trên mảng khai trong hàm, so với sort của JavaScript
+  { let hạt = 22; const ngẫu = n => { hạt = (hạt * 1103515245 + 12345) % 2147483648; return hạt % n; };
+    const thân = mẫu.slice(mẫu.indexOf("// Ghép hai đoạn"), mẫu.indexOf("hàm chính()"));
+    thử("30 dãy ngẫu nhiên: sắp xếp trộn trên mảng khai trong hàm ra y như sort của JavaScript", () => {
+      for (let k = 0; k < 30; k++) {
+        const ds = Array.from({ length: 1 + ngẫu(90) }, () => ngẫu(2001) - 1000);
+        const r = ra22(thân + `hàm f() { mảng d[${ds.length}]\n` + ds.map((x, i) => `d[${i}] = ${x}`).join("\n") + `\nxếpTrộn(d, 0, ${ds.length - 1})\nin(${ds.map((_, i) => `d[${i}]`).join(', " ", ')})\ntrả_về 0 }`, "f");
+        if (r.chữ !== [...ds].sort((a, b) => a - b).join(" ") + "\n") throw new Error(`${ds.join(",")} -> ${JSON.stringify(r)}`);
+      }
+      return true;
+    });
+  }
+  thử("đưa mảng khai trong hàm: đổi tiếng bài mẫu qua 13 gói và @ rồi về vi y nguyên, chạy ra cùng chữ; trang có bài mẫu; đọc ngược qua mọi gói ra đúng byte", () => {
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8"), { G: GT, C, đổiTiếng } = trangThử(html);
+    const mẫuT = html.match(/tên: "Đưa mảng khai trong hàm vào hàm khác: sắp xếp trộn"[^`]*`([^`]*)`/)[1];
+    if (mẫuT !== mẫu.replace(/\n$/, "")) return "bài trên trang khác vi-du/dua-mang-trong-ham.vi.cau";
+    let b = ""; GT.chạy(C.biênDịch(mẫuT, vi).byte, c => b += c).chính();
+    for (const m of ["en", "zh", "ar", "hi", "ru", "ja", "ko", "id", "pt", "fr", "de", "es", "@"]) {
+      const sang = đổiTiếng(mẫuT, "vi", m), về = đổiTiếng(sang, m, "vi"), gói = m === "@" ? {} : GT.nạpGói(m);
+      let a = ""; GT.chạy(C.biênDịch(sang, gói).byte, c => a += c).chính();
+      if (về !== mẫuT || a !== b) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
+    }
+    const bm = b22(mẫu);
+    return [...góiCóSẵn(), "@"].every(g => { const gg = g === "@" ? {} : nạpGói(g); return giống(ghép(đọcNgược(bm, gg), gg), bm); });
   });
 }
 // Thuần Việt khi dùng: mọi lời chay.js in ra (cả lỗi tệp của Node) là tiếng Việt, không lọt chữ tiếng Anh

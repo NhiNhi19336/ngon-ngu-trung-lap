@@ -1,0 +1,39 @@
+// Đưa mảng khai trong hàm vào hàm khác: hàm nhận đọc, ghi thẳng vào mảng đó, như với mảng khai ngoài hàm.
+// Gọi đệ quy cũng được: mỗi lần gọi có mảng riêng, đưa đi đâu cũng là mảng của đúng lần gọi đó.
+
+hàm inDãy(lời: chuỗi, d[]) {
+  in(lời, d[0], " ", d[1], " ", d[2], " ", d[3], " ", d[4], " ", d[5], " ", d[6], " ", d[7])
+}
+
+// Ghép hai đoạn đã xếp d[đầu..giữa] và d[giữa+1..cuối], dùng mảng tạm khai ngay trong hàm
+hàm ghép(d[], đầu, giữa, cuối) {
+  mảng tạm[100]
+  biến i = đầu
+  biến j = giữa + 1
+  biến k = 0
+  khi (i <= giữa hoặc j <= cuối) {
+    nếu (j > cuối hoặc (i <= giữa và d[i] <= d[j])) { tạm[k] = d[i]; i = i + 1 }
+    không_thì { tạm[k] = d[j]; j = j + 1 }
+    k = k + 1
+  }
+  cho t = 0 đến k - 1 { d[đầu + t] = tạm[t] }
+}
+
+// Sắp xếp trộn: chia đôi, xếp từng nửa, rồi ghép
+hàm xếpTrộn(d[], đầu, cuối) {
+  nếu (đầu < cuối) {
+    biến giữa = (đầu + cuối) / 2
+    xếpTrộn(d, đầu, giữa)
+    xếpTrộn(d, giữa + 1, cuối)
+    ghép(d, đầu, giữa, cuối)
+  }
+}
+
+hàm chính() {
+  mảng điểm[8]
+  điểm[0] = 7; điểm[1] = 3; điểm[2] = 9; điểm[3] = 1; điểm[4] = 8; điểm[5] = 2; điểm[6] = 6; điểm[7] = 5
+  inDãy("Trước khi xếp: ", điểm)
+  xếpTrộn(điểm, 0, độ_dài(điểm) - 1)
+  inDãy("Sau khi xếp:   ", điểm)
+  trả_về điểm[0] * 10 + điểm[7]
+}

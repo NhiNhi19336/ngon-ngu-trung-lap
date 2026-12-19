@@ -540,6 +540,7 @@ const lờiNgoàiMảng = (cs, n) => `chỉ số ${cs} nằm ngoài mảng (mả
 // Hàm nhận mảng thì nhận số thứ tự của mảng (mảng số nguyên, mảng số thực đánh số riêng, mỗi loại từ 0 theo thứ tự
 // khai); số không ứng với mảng nào của loại đó thì dừng bài
 const lờiKhôngCóMảng = (st, n, thực = false) => { const loại = thực ? "mảng số thực" : "mảng số nguyên";
+  if (st < 0) return `không có ${loại} ở chỗ ${-st} (số thứ tự âm chỉ dùng khi bài tự đưa mảng khai trong hàm vào hàm khác)`;
   return `không có ${loại} số thứ tự ${st} (${n ? `bài có ${n} ${loại}, số thứ tự từ 0 đến ${n - 1}, theo thứ tự khai` : `bài chưa khai ${loại} nào`})`; };
 const lờiHếtChỗMảng = (cần, có) => `hết chỗ cho mảng khai trong hàm (cần ${cần} byte, vùng này có ${có} byte; thường do hàm gọi lồng nhau quá sâu)`;
 const ghiMặcĐịnh = typeof process !== "undefined" && process.stdout ? s => process.stdout.write(s) : s => console.log(s);

@@ -110,7 +110,8 @@ vi-du/        bài mẫu: giai thừa + Fibonacci bằng 13 tiếng, bài tầng
               mang-trong-ham.vi.cau (mảng khai trong hàm: đếm chữ số, bình phương gọi đệ quy),
               chuoi.vi.cau (chuỗi là giá trị: lời chào theo giờ, xếp loại theo điểm),
               phep-bit.vi.cau (phép bit: đếm bit 1, tráo hai số, liệt kê tập con bằng mặt nạ),
-              so-dai.vi.cau (số dài 64 bit: 20!, tổng tới 10^9, lũy thừa chia dư cho 10^9+7)
+              so-dai.vi.cau (số dài 64 bit: 20!, tổng tới 10^9, lũy thừa chia dư cho 10^9+7),
+              dua-mang-trong-ham.vi.cau (sắp xếp trộn: đưa mảng khai trong hàm vào hàm khác, gọi đệ quy)
 
 Nhật ký
 - Ngày 0: tầng 4 và 3, ba gói ngôn ngữ, một câu qua đủ tầng.
@@ -462,6 +463,16 @@ Nhật ký
   Vì sao chọn từ: sách Tin học (Pascal) gọi kiểu số nguyên 64 bit là số nguyên dài (int64, longint); "số_dài" ngắn, đọc
   thuận trong câu ("hàm giaiThừa(n): số_dài"). Đuôi _dài cho lệnh tầng 3 theo lối đuôi _thực (cộng_thực, cộng_dài).
   Không dùng "số_lớn" vì "lớn" đã có trong lớn_hơn, lớn_nhất (lớn_hơn_lớn đọc rối).
+- Nhánh thuan-viet, bước 22 (19/12/2026): đưa mảng khai trong hàm vào hàm khác. sắpXếp(a) với a là mảng khai trong hàm
+  chạy như với mảng khai ngoài hàm: hàm nhận đọc, ghi thẳng vào mảng đó; chuyển tiếp qua tham số mảng được; gọi đệ quy thì
+  mỗi lần gọi đưa đúng mảng của lần đó. Đưa nhầm loại mảng vẫn báo khi dịch. Không thêm từ nào.
+  Bài mẫu: vi-du/dua-mang-trong-ham.vi.cau (sắp xếp trộn, mảng tạm khai trong hàm ghép). Trang có thêm bài mẫu này.
+  Trong máy: chỉ khi bài có đưa mảng khai trong hàm đi, mỗi mảng khai trong hàm có thêm 12 byte mô tả trong khung
+  [vị trí, số phần tử, số kiểm], ghi mỗi lần chạy tới dòng khai; mảng được đưa bằng số âm -(chỗ của mô tả). Hàm nhận mảng
+  gặp số âm thì đọc mô tả, sau khi kiểm: mô tả nằm trong vùng mảng trong hàm, chỗ chia hết cho 4, số kiểm khớp (số kiểm
+  khác nhau cho mảng số nguyên và mảng số thực); sai thì dừng và báo. Số không âm vẫn tra bảng như cũ. Gọi từ ngoài với
+  số âm bịa thì dừng và báo. Bài không đưa mảng khai trong hàm đi thì byte y như trước (bài thử ghim mã băm).
+  Không dùng lệnh máy mới (dùng và_bit, hoặc_bit, hoặc_loại_trừ có sẵn từ bước 20).
 
 
 Bốn tầng
@@ -507,7 +518,7 @@ Câu (tầng 1)
                       ra số thực, số nguyên giữ nguyên. Cần số nguyên: phần_nguyên(làm_tròn(x)).
                       Bài mẫu: vi-du/lam-tron.vi.cau
   - mảng a[10] trong hàm   mảng khai trong thân hàm: mỗi lần gọi một mảng riêng (cả khi gọi đệ quy), mới toàn 0
-                      mỗi lần chạy tới dòng khai; tên sống trong khối khai nó. Chưa đưa vào hàm khác được.
+                      mỗi lần chạy tới dòng khai; tên sống trong khối khai nó. Đưa vào hàm khác được (từ bước 22).
                       Bài mẫu: vi-du/mang-trong-ham.vi.cau
   - hằng N = 10       đặt tên cho một số không đổi (khai ở ngoài hàm, mọi hàm dùng chung; không gán lại được);
                       dùng ở mọi chỗ viết số, cả mảng a[N]. Bài mẫu: vi-du/hang.vi.cau

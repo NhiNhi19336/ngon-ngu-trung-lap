@@ -54,7 +54,7 @@ const quaTệp = (việc, tên, làm) => { try { return làm(); } catch (e) { if
 const đọcTệp = (tên, mã) => quaTệp("đọc", tên, () => fs.readFileSync(tên, mã));
 
 try {
-  let byte, tênGói;
+  let byte, tênGói, chặn = {};
   if (tệp.endsWith(".wasm")) { byte = new Uint8Array(đọcTệp(tệp)); tênGói = "mã máy"; }
   else if (tệp.endsWith(".hex") || tệp.endsWith(".bit")) { byte = đọcMãMáy(đọcTệp(tệp, "utf8")); tênGói = "mã máy"; }
   else {
@@ -65,7 +65,7 @@ try {
     const mởĐầu = m => !!m && ((m[0] === 0 && m[1] !== 2) || (m[0] === 2 && (m[1] === 2 || m[1] === 16)));
     tênGói = chữĐầu[0] === "@" ? (mởĐầu(tra({}, chữĐầu)) ? "@" : null) : góiCóSẵn().find(g => mởĐầu(nạpGói(g)[chữĐầu]));
     if (!tênGói) throw new Error(`Không gói nào có "${chữĐầu}" là từ mở đầu bài (khai báo hàm, mảng, hằng, dữ liệu, cỡ bộ nhớ). Gói có: ${góiCóSẵn().join(", ")}, hoặc tên trung lập @0:1, @0:3, @0:4, @2:2, @2:16`);
-    byte = tệp.endsWith(".cau") ? biênDịch(vănBản, lấyGói(tênGói)).byte : ghép(vănBản, lấyGói(tênGói));
+    if (tệp.endsWith(".cau")) ({ byte, chặnGọiNgoài: chặn } = biênDịch(vănBản, lấyGói(tênGói))); else byte = ghép(vănBản, lấyGói(tênGói));
   }
   if (!WebAssembly.validate(byte)) throw new Error("Dãy byte không phải mô-đun WebAssembly hợp lệ");
 
@@ -75,6 +75,7 @@ try {
     let cuốiChữ = "\n";                               // bài ghi dở một dòng thì xuống dòng trước khi in kết quả
     const f = chạy(byte, c => { if (c) { process.stdout.write(c); cuốiChữ = c[c.length - 1]; } }, khúcĐầuVào())[chuẩn(tênHàm)], h = tháo(byte).find(x => x.tên === chuẩn(tênHàm));
     if (!f || !h) throw new Error(`Không có hàm "${tênHàm}" (có: ${tháo(byte).map(h => h.tên).join(", ")})`);
+    if (chặn[h.tên]) throw new Error(chặn[h.tên]);
     const đối = đốiSố(số, h.thamSố, tênHàm, h.kiểuTham);
     let kq; try { kq = f(...đối); } catch (e) { if (cuốiChữ !== "\n") process.stdout.write("\n"); throw new Error("khi chạy: " + lỗiChạy(e)); }
     if (cuốiChữ !== "\n") process.stdout.write("\n");

@@ -1,0 +1,29 @@
+// Chuỗi là giá trị: cất vào biến, đưa vào hàm, trả về, in, lấy độ_dài (số chữ; chữ có dấu tính là một chữ).
+// tên: chuỗi khai tham số chuỗi; ): chuỗi khai hàm trả về chuỗi.
+
+hàm lờiChào(giờ): chuỗi {
+  nếu (giờ < 11) { trả_về "Chào buổi sáng" }
+  trả_về nếu (giờ < 18) { "Chào buổi chiều" } không_thì { "Chào buổi tối" }
+}
+
+hàm xếpLoại(điểm: số_thực): chuỗi {
+  nếu (điểm >= 8.0) { trả_về "Giỏi" }
+  không_thì nếu (điểm >= 6.5) { trả_về "Khá" }
+  không_thì nếu (điểm >= 5.0) { trả_về "Trung bình" }
+  trả_về "Yếu"
+}
+
+hàm chào(tên: chuỗi, giờ) {
+  in(lờiChào(giờ), ", ", tên, "! Tên có ", độ_dài(tên), " chữ.")
+}
+
+hàm chính() {
+  chào("Tuệ Nhi", 9)
+  chào("Minh", 20)
+  biến quê = "Cần Thơ"
+  in("Quê: ", quê, " (", độ_dài(quê), " chữ)")
+  quê = "Sóc Trăng"
+  in("Quê mới: ", quê)
+  in("8.5 điểm: ", xếpLoại(8.5), ", 5.75 điểm: ", xếpLoại(5.75))
+  trả_về độ_dài(xếpLoại(9))
+}

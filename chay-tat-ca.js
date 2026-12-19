@@ -157,7 +157,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 115 nghĩa, không trùng", () => bằng(khóaLõi.size, 115) && bằng(LÕI.length, 115));
+  thử("LÕI có đủ 128 nghĩa, không trùng", () => bằng(khóaLõi.size, 128) && bằng(LÕI.length, 128));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@41\n@11", {}), "không biết từ"));
@@ -2276,6 +2276,77 @@ console.log("28. Mảng khai trong hàm: mỗi lần gọi hàm một mảng ri�
       if (về !== mẫuT || a !== b) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
     }
     const bm = b22(mẫu);
+    return [...góiCóSẵn(), "@"].every(g => { const gg = g === "@" ? {} : nạpGói(g); return giống(ghép(đọcNgược(bm, gg), gg), bm); });
+  });
+}
+// Bước 23: chạy song song (SIMD) qua cộng_mảng, nhân_mảng, tổng_mảng; tầng 3 có lệnh 128 bit (tiền tố 253)
+{
+  const G = require("./ghep.js"), crypto = require("crypto");
+  const b23 = mã => biênDịch(mã, vi).byte, hợp23 = mã => biênDịch(mã, vi).hợpNgữ;
+  const ra23 = (mã, tên, ...đ) => { let chữ = ""; try { return { kq: G.chạy(b23(mã), c => { chữ += c; })[tên](...đ), chữ }; } catch (e) { return { lỗi: G.lỗiChạy(e), chữ }; } };
+  const mẫu = fs.readFileSync(path.join(thư, "vi-du/song-song.vi.cau"), "utf8");
+  thử("bài mẫu chạy song song: thành tiền hóa đơn, tổng hóa đơn, điểm trung bình (mảng khai trong hàm); chay.js chạy được; mã băm ghim", () =>
+    bằng(ra23(mẫu, "chính"), { kq: 0, chữ: "Món đầu: 25.0, món cuối: 25.0\nCả hóa đơn: 182.0\nĐiểm trung bình: 7.571428571428571\n" })
+    && bằng(node("chay.js", "vi-du/song-song.vi.cau", "điểmTrungBình").trim(), "điểmTrungBình() = 7.571428571428571")
+    && bằng(crypto.createHash("sha1").update(b23(mẫu)).digest("hex"), "f6fc80d4396a6a5eacf8990c4ec71d8f40a8b62e"));
+  thử("tầng 3: lệnh song song ghép ra byte 253 rồi số lệnh LEB128, canh lề 2^4, làn một byte; đọc ngược ra đúng; gói chưa có tên hiện @253.174; làn quá số làn thì báo", () => {
+    const t = "hàm f 0\n  biến 1\n  biến_128 1\n  nạp 0\n  đọc_ô_128 0\n  nạp 0\n  đọc_ô_128 16\n  cộng_4_nguyên\n  gán 1\n  lấy 1\n  lấy_làn_nguyên 3\nhết";
+    const b = ghép(t, vi), s = [...b].map(x => x.toString(16).padStart(2, "0")).join(" ");
+    return s.includes("fd 00 04 00") && s.includes("fd 00 04 10") && s.includes("fd ae 01") && s.includes("fd 1b 03") && bằng(đọcNgược(b, vi), t)
+      && đọcNgược(b, nạpGói("en")).includes("@253.174") && đọcNgược(b, {}).includes("@0:11 1")
+      && phảiLỗi(() => ghép("hàm f 0\n  biến_128 1\n  lấy 0\n  lấy_làn_thực 2\n  đổi_nguyên\nhết", vi), '"lấy_làn_thực" chỉ có làn 0 đến 1');
+  });
+  // Mảng ngẫu nhiên đủ cỡ (0 đến 21 phần tử, có phần dư), số nguyên (cả tràn) và số thực: so với vòng lặp JavaScript cùng thứ tự cộng
+  { let hạt = 23; const ngẫu = n => { hạt = (hạt * 1103515245 + 12345) % 2147483648; return hạt % n; };
+    thử("120 bộ mảng ngẫu nhiên: cộng_mảng, nhân_mảng ra y như từng phần tử; tổng_mảng số nguyên y như cộng lần lượt (quay vòng 32 bit), số thực theo hai làn rồi phần dư", () => {
+      let đã = 0;
+      for (let k = 0; k < 120; k++) {
+        const n = ngẫu(22), thực = k % 2 === 1;
+        const sốN = () => ngẫu(2) ? ngẫu(2147483647) : -ngẫu(100), sốT = () => (ngẫu(200001) - 100000) / 7;
+        const A = Array.from({ length: n }, thực ? sốT : sốN), B = Array.from({ length: n }, thực ? sốT : sốN);
+        const kiểu = thực ? ": số_thực" : "", viết = x => thực ? (Number.isInteger(x) ? x.toFixed(1) : String(x)) : String(x);
+        if (thực && [...A, ...B].some(x => String(x).includes("e"))) continue;
+        const gán = (t, X) => X.map((x, i) => `${t}[${i}] = ${thực ? `${Math.trunc(x * 7)}.0 / 7.0` : x}`).join("\n");
+        const bài = n === 0 ? null : `mảng a[${n}]${kiểu}\nmảng b[${n}]${kiểu}\nmảng c[${n}]${kiểu}\nhàm f() {\n${gán("a", A)}\n${gán("b", B)}\ncộng_mảng(c, a, b)\nin(${Array.from({ length: n }, (_, i) => `c[${i}]`).join(', " ", ')})\nnhân_mảng(c, c, b)\nin(${Array.from({ length: n }, (_, i) => `c[${i}]`).join(', " ", ')})\nin(tổng_mảng(a))\n}`;
+        if (!bài) continue;
+        const A2 = A.map(x => thực ? Math.trunc(x * 7) / 7 : x), B2 = B.map(x => thực ? Math.trunc(x * 7) / 7 : x);
+        const cộng = A2.map((x, i) => thực ? x + B2[i] : (x + B2[i]) | 0), nhân = cộng.map((x, i) => thực ? x * B2[i] : Math.imul(x, B2[i]));
+        let tổng;
+        if (thực) { let s = 0, i = 0; if (n >= 2) { let l0 = A2[0], l1 = A2[1]; for (i = 2; i + 2 <= n; i += 2) { l0 += A2[i]; l1 += A2[i + 1]; } s = l0 + l1; } for (; i < n; i++) s += A2[i]; tổng = s; }
+        else tổng = A2.reduce((s, x) => (s + x) | 0, 0);
+        const vt = x => thực ? G.viếtSốThực(x) : String(x);
+        const mong = [cộng.map(vt).join(" "), nhân.map(vt).join(" "), vt(tổng)].join("\n") + "\n", r = ra23(bài, "f");
+        đã++; if (r.chữ !== mong) throw new Error(`n=${n} ${thực ? "thực" : "nguyên"}: ${JSON.stringify(r).slice(0, 300)} mong ${JSON.stringify(mong).slice(0, 300)}`);
+      }
+      return đã >= 100 || `chỉ chạy ${đã} bộ`;
+    });
+  }
+  thử("song song trên tham số mảng, mảng khai trong hàm (cả khi đưa đi), đích trùng nguồn; mảng rỗng phần dư; khác số phần tử thì dừng và báo", () =>
+    bằng(ra23("hàm gấpĐôi(d[]) { cộng_mảng(d, d, d) }\nhàm f() { mảng a[5]\ncho i = 0 đến 4 { a[i] = i }\ngấpĐôi(a)\ntrả_về tổng_mảng(a) }", "f").kq, 20)
+    && bằng(ra23("hàm t(d[]: số_thực): số_thực { trả_về tổng_mảng(d) }\nmảng x[3]: số_thực\nhàm f(): số_thực { x[0] = 0.5; x[1] = 0.25; x[2] = 1.0\ntrả_về t(x) }", "f").kq, 1.75)
+    && bằng(ra23("mảng a[3]\nmảng b[4]\nhàm f() { cộng_mảng(a, a, b) }", "f").lỗi, "hai mảng khác số phần tử (3 và 4); cộng_mảng, nhân_mảng cần các mảng cùng số phần tử")
+    && bằng(ra23("mảng a[3]\nmảng b[3]\nmảng c[2]\nhàm f() { nhân_mảng(c, a, b) }", "f").lỗi, "hai mảng khác số phần tử (3 và 2); cộng_mảng, nhân_mảng cần các mảng cùng số phần tử")
+    && bằng(ra23("hàm f() { mảng a[1]\na[0] = 9\ntrả_về tổng_mảng(a) }", "f").kq, 9));
+  thử("lỗi song song: không phải mảng, hằng, khác loại mảng, thiếu đối, dùng sai chỗ", () =>
+    phảiLỗi(() => b23("hàm f() { trả_về tổng_mảng(x) }"), 'Dòng 1: không có mảng "x" (tổng_mảng dùng cho mảng)')
+    && phảiLỗi(() => b23("hằng N = 3\nhàm f() { trả_về tổng_mảng(N) }"), '"N" là hằng, không phải mảng')
+    && phảiLỗi(() => b23("mảng a[2]\nmảng x[2]: số_thực\nhàm f() { cộng_mảng(a, a, x) }"), 'Dòng 3: "cộng_mảng" cần ba mảng cùng loại; "a" là mảng số nguyên, còn "x" là mảng số thực')
+    && phảiLỗi(() => b23("mảng a[2]\nhàm f() { cộng_mảng(a, a) }"), '"cộng_mảng" nhận ba tên mảng: cộng_mảng(đích, a, b)')
+    && phảiLỗi(() => b23("mảng a[2]\nhàm f() { cộng_mảng(a, a, 3) }"), 'gặp "3"')
+    && phảiLỗi(() => b23("mảng a[2]\nhàm f() { biến s = cộng_mảng(a, a, a) }"), '"cộng_mảng" là lệnh ghi kết quả vào mảng đầu')
+    && phảiLỗi(() => b23("mảng a[2]\nhàm f() { tổng_mảng(a) }"), '"tổng_mảng" cho ra một số, cần cất vào đâu đó')
+    && phảiLỗi(() => b23("mảng a[2]\nhàm f() { trả_về tổng_mảng(a + 1) }"), '"tổng_mảng" nhận tên một mảng'));
+  thử("song song: đổi tiếng bài mẫu qua 13 gói và @ rồi về vi y nguyên, chạy ra cùng chữ; trang có bài mẫu; đọc ngược qua mọi gói ra đúng byte", () => {
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8"), { G: GT, C, đổiTiếng } = trangThử(html);
+    const mẫuT = html.match(/tên: "Chạy song song: cộng_mảng, nhân_mảng, tổng_mảng"[^`]*`([^`]*)`/)[1];
+    if (mẫuT !== mẫu.replace(/\n$/, "")) return "bài trên trang khác vi-du/song-song.vi.cau";
+    let b = ""; GT.chạy(C.biênDịch(mẫuT, vi).byte, c => b += c).chính();
+    for (const m of ["en", "zh", "ar", "hi", "ru", "ja", "ko", "id", "pt", "fr", "de", "es", "@"]) {
+      const sang = đổiTiếng(mẫuT, "vi", m), về = đổiTiếng(sang, m, "vi"), gói = m === "@" ? {} : GT.nạpGói(m);
+      let a = ""; GT.chạy(C.biênDịch(sang, gói).byte, c => a += c).chính();
+      if (về !== mẫuT || a !== b || !sang.includes("@2:20")) return `${m}: ${JSON.stringify(sang.slice(0, 200))}`;
+    }
+    const bm = b23(mẫu);
     return [...góiCóSẵn(), "@"].every(g => { const gg = g === "@" ? {} : nạpGói(g); return giống(ghép(đọcNgược(bm, gg), gg), bm); });
   });
 }

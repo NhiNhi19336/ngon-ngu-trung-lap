@@ -111,7 +111,8 @@ vi-du/        bài mẫu: giai thừa + Fibonacci bằng 13 tiếng, bài tầng
               chuoi.vi.cau (chuỗi là giá trị: lời chào theo giờ, xếp loại theo điểm),
               phep-bit.vi.cau (phép bit: đếm bit 1, tráo hai số, liệt kê tập con bằng mặt nạ),
               so-dai.vi.cau (số dài 64 bit: 20!, tổng tới 10^9, lũy thừa chia dư cho 10^9+7),
-              dua-mang-trong-ham.vi.cau (sắp xếp trộn: đưa mảng khai trong hàm vào hàm khác, gọi đệ quy)
+              dua-mang-trong-ham.vi.cau (sắp xếp trộn: đưa mảng khai trong hàm vào hàm khác, gọi đệ quy),
+              song-song.vi.cau (chạy song song: thành tiền hóa đơn, tổng hóa đơn, điểm trung bình)
 
 Nhật ký
 - Ngày 0: tầng 4 và 3, ba gói ngôn ngữ, một câu qua đủ tầng.
@@ -473,6 +474,20 @@ Nhật ký
   khác nhau cho mảng số nguyên và mảng số thực); sai thì dừng và báo. Số không âm vẫn tra bảng như cũ. Gọi từ ngoài với
   số âm bịa thì dừng và báo. Bài không đưa mảng khai trong hàm đi thì byte y như trước (bài thử ghim mã băm).
   Không dùng lệnh máy mới (dùng và_bit, hoặc_bit, hoặc_loại_trừ có sẵn từ bước 20).
+- Nhánh thuan-viet, bước 23 (19/12/2026): chạy song song (SIMD). cộng_mảng(đích, a, b), nhân_mảng(đích, a, b) và
+  tổng_mảng(a): trình dịch sinh lệnh 128 bit làm 4 số nguyên (hay 2 số thực) một lần, rồi làm phần dư từng phần tử. Dùng
+  được với mảng khai ngoài hàm, trong hàm, tham số mảng. cộng_mảng, nhân_mảng ra y như vòng lặp từng phần tử (số nguyên
+  quay vòng 32 bit, số thực đúng chuẩn IEEE từng phép). tổng_mảng số nguyên ra y như cộng lần lượt; tổng_mảng số thực cộng
+  theo hai làn (làn 0: phần tử 0, 2, 4...; làn 1: 1, 3, 5...), gộp hai làn rồi cộng phần dư, nên có thể lệch ở chữ số cuối
+  so với cộng lần lượt (như mọi máy tính song song). Bài thử so 120 bộ mảng ngẫu nhiên với cách tính đó.
+  Không gán đủ 236 lệnh song song của máy: phần lớn là lệnh chi tiết cho dữ liệu nhỏ (8, 16 bit), người viết bài ít cần;
+  dùng song song qua vài hàm mảng có sẵn thì người viết chỉ cần nhớ 3 từ. Tầng 3 có 8 lệnh song song (tiền tố 253) và
+  nhóm biến 128 bit, đọc ngược được. 13 nghĩa mới (bảng từ ở dưới).
+  Bài mẫu: vi-du/song-song.vi.cau (thành tiền và tổng hóa đơn, điểm trung bình). Trang có thêm bài mẫu này.
+  Vì sao chọn từ: cộng_mảng, nhân_mảng, tổng_mảng nói đúng việc làm trên cả mảng; tên tầng 3 ghi số làn và loại số
+  (cộng_4_nguyên, cộng_2_thực) để đọc là biết làm mấy số một lần; 128 là số bit của lệnh. Không dùng "khối" (đã là block),
+  "gói" (dễ lẫn với gói tiếng trong goi/).
+  Đối chiếu @_x sau bước này: 80/437 lệnh máy, không lệch.
 
 
 Bốn tầng
@@ -534,6 +549,11 @@ Câu (tầng 1)
                       số viết sẵn quá 2147483647 tự là số dài. i * i với i là số nguyên vẫn tính bằng 32 bit (tràn
                       thì quay vòng): viết số_dài(i) * i. Chưa có mảng số dài, chưa dùng hàm toán, phép bit, phần_nguyên.
                       Bài mẫu: vi-du/so-dai.vi.cau
+  - cộng_mảng(đích, a, b)  nhân_mảng(đích, a, b)  tổng_mảng(a)
+                      chạy song song: 4 số nguyên hay 2 số thực một lần (lệnh 128 bit của máy), phần dư từng phần tử.
+                      Ba mảng cùng loại, cùng số phần tử (khác thì dừng và báo); đích trùng a hay b cũng được.
+                      Đo trên Node 22, mảng 500000 phần tử: tổng_mảng số nguyên nhanh gấp khoảng 4 lần vòng lặp viết tay,
+                      tổng số thực gấp khoảng 2 lần, cộng_mảng gấp khoảng 1,4 lần. Bài mẫu: vi-du/song-song.vi.cau
   - lũy_thừa(a, n)    a mũ n, n là số nguyên (âm được). Cơ số nguyên ra số nguyên (tràn thì quay vòng),
                       cơ số thực ra số thực. Bài mẫu: vi-du/luy-thua.vi.cau
   - số 32 bit có dấu, tràn thì quay vòng; / bỏ phần lẻ về phía 0 (-7 / 2 = -3);
@@ -580,10 +600,10 @@ Bảng từ của các gói
 Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu,
 3 = hàm có sẵn của máy chủ (máy chạy bài cung cấp, ví dụ in ra màn hình).
 Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
-tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 115 từ; 12 gói còn lại có 30 từ (chưa có tên cho 85 từ mới của nhánh này: in, dữ_liệu,
+tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 128 từ; 12 gói còn lại có 30 từ (chưa có tên cho 98 từ mới của nhánh này: in, dữ_liệu,
 ghi_chuỗi, ghi_số, mảng, đọc_ô, lưu_ô, lớn_hơn_bằng_không_dấu, dừng, bộ_nhớ, báo_ngoài_mảng, nhập,
 18 từ số thực, độ_dài, báo_không_có_mảng, tham_số_thực, kết_quả_thực, số_thực, nhập_thực, và, hoặc, không, căn_bậc_hai, giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất và ba lệnh _thực của chúng, đọc_ô_thực, lưu_ô_thực,
-báo_không_có_mảng_thực, cho, đến, làm_tròn, làm_tròn_lên, chép_dấu, nếu_thực, lũy_thừa, hằng, báo_hết_chỗ_mảng, chuỗi, và_bit, hoặc_bit, hoặc_loại_trừ, dịch_trái, dịch_phải và 21 từ số dài).
+báo_không_có_mảng_thực, cho, đến, làm_tròn, làm_tròn_lên, chép_dấu, nếu_thực, lũy_thừa, hằng, báo_hết_chỗ_mảng, chuỗi, và_bit, hoặc_bit, hoặc_loại_trừ, dịch_trái, dịch_phải, 21 từ số dài và 13 từ chạy song song).
 Gói chưa có tên cho nghĩa nào thì hiện tên trung lập (@3:5, @2:3) và viết bằng tên đó cũng được:
 bài tiếng Anh viết @2:3(x) cho phần_nguyên(x), ra cùng byte với bản vi.
 
@@ -676,6 +696,14 @@ lớn_hơn_bằng_dài            @89                         i64.ge_s
 đổi_thực_dài                @185                        f64.convert_i64_s (số dài sang số thực)
 nếu_dài                     @4.126                      if có giá trị số dài
 ghi_số_dài nhập_dài         @3:11 @3:12                 hàm có sẵn: ghi một số dài, nhập một số dài
+cộng_mảng nhân_mảng         @2:19 @2:20                 chỉ dùng trong câu: lệnh song song trên ba mảng cùng loại
+tổng_mảng                   @2:21                       chỉ dùng trong câu: cộng mọi phần tử, song song theo làn
+biến_128                    @0:11                       một nhóm biến 128 bit (giữ 4 số nguyên hay 2 số thực)
+đọc_ô_128 lưu_ô_128         @253.0 @253.11              v128.load, v128.store (16 byte, canh lề 2^4)
+cộng_4_nguyên nhân_4_nguyên @253.174 @253.181           i32x4.add, i32x4.mul
+cộng_2_thực nhân_2_thực     @253.240 @253.242           f64x2.add, f64x2.mul
+lấy_làn_nguyên lấy_làn_thực @253.27 @253.33             i32x4.extract_lane, f64x2.extract_lane (số làn: một byte)
+báo_khác_số_phần_tử         @3:13                       hàm có sẵn: báo hai mảng khác số phần tử
 
 6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):
 

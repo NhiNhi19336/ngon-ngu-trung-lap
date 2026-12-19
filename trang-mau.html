@@ -818,6 +818,32 @@ hàm chính() {
   inDãy("Sau khi xếp:   ", điểm)
   trả_về điểm[0] * 10 + điểm[7]
 }` },
+  { tên: "Chạy song song: cộng_mảng, nhân_mảng, tổng_mảng", chạy: ["chính", []], mã:
+`// Chạy song song: cộng_mảng, nhân_mảng, tổng_mảng làm trên nhiều phần tử cùng lúc (4 số nguyên hay 2 số thực một lần,
+// bằng lệnh song song của máy), phần còn dư làm từng phần tử. Kết quả y như viết vòng lặp, chỉ nhanh hơn.
+//   cộng_mảng(đích, a, b): đích[i] = a[i] + b[i]      nhân_mảng(đích, a, b): đích[i] = a[i] * b[i]
+//   tổng_mảng(a): cộng mọi phần tử. Ba mảng phải cùng loại, cùng số phần tử; đích trùng a hay b cũng được.
+
+mảng giá[6]: số_thực
+mảng số_lượng[6]: số_thực
+mảng thành_tiền[6]: số_thực
+
+// Điểm trung bình của một lớp, mảng khai trong hàm cũng dùng được
+hàm điểmTrungBình(): số_thực {
+  mảng điểm[7]
+  điểm[0] = 8; điểm[1] = 6; điểm[2] = 9; điểm[3] = 7; điểm[4] = 10; điểm[5] = 5; điểm[6] = 8
+  trả_về tổng_mảng(điểm) / 7.0
+}
+
+hàm chính() {
+  giá[0] = 12.5; giá[1] = 8.0; giá[2] = 30.0; giá[3] = 4.25; giá[4] = 15.0; giá[5] = 2.5
+  số_lượng[0] = 2.0; số_lượng[1] = 5.0; số_lượng[2] = 1.0; số_lượng[3] = 4.0; số_lượng[4] = 3.0; số_lượng[5] = 10.0
+  nhân_mảng(thành_tiền, giá, số_lượng)
+  in("Món đầu: ", thành_tiền[0], ", món cuối: ", thành_tiền[5])
+  in("Cả hóa đơn: ", tổng_mảng(thành_tiền))
+  in("Điểm trung bình: ", điểmTrungBình())
+  trả_về 0
+}` },
   { tên: "Nếu / không_thì", chạy: ["phânLoại", [-7]], mã:
 `hàm phânLoại(x) {
   nếu (x < 0) { trả_về -1 }

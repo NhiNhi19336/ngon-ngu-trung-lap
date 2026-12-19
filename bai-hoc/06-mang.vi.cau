@@ -1,0 +1,18 @@
+// hằng: tên cho một số cố định. mảng: một dãy ô số, đánh số từ 0, ban đầu đều bằng 0
+hằng N = 5
+mảng điểm[N]
+
+// Hàm nhận mảng: viết tên[], biết số ô bằng độ_dài
+hàm trungBình(d[]) {
+  biến tổng = 0
+  cho i = 0 đến độ_dài(d) - 1 { tổng = tổng + d[i] }
+  trả_về tổng / độ_dài(d)
+}
+
+điểm[0] = 7
+điểm[1] = 9
+điểm[2] = 6
+điểm[3] = 10
+điểm[4] = 8
+cho i = 0 đến N - 1 { in("Bạn số ", i, ": ", điểm[i], " điểm") }
+in("Trung bình (chia nguyên): ", trungBình(điểm))

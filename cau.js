@@ -162,6 +162,10 @@ function tách(mã, gói) {
 }
 
 // ---- Bộ phân tích: ra cây AST ----
+// Bài chạy thẳng: lệnh viết ngoài mọi hàm (ví dụ chỉ một dòng in(1 + 1)) được gom vào một hàm ẩn tên "_".
+// "_" không thuộc tiếng nào; chay.js không ghi tên hàm thì chạy hàm này, trang chạy thử chọn nó trước.
+const TÊN_CHẠY_THẲNG = "_";
+const lờiHàm = t => t === TÊN_CHẠY_THẲNG ? "phần chạy thẳng" : `hàm "${t}"`;   // tên hàm trong lời báo lỗi
 function phânTích(tk, gói = {}) {
   let i = 0;
   const xem = () => tk[i], lấy = () => tk[i++];
@@ -355,7 +359,7 @@ function phânTích(tk, gói = {}) {
     if (k === CHUỖI || k === DÀI) throw new Error(`Dòng ${d}: bản này chưa có mảng ${k === CHUỖI ? "chuỗi" : "số dài"} (mảng "${tên}" chứa số nguyên, hay số thực khi ghi : ${từSốThực})`);
     return { tên, dài: t.k === "tên" ? { hằng: t.v } : t.v, thực: k === THỰC, dòng: d };
   };
-  const dsHàm = [], dsMảng = [], dsHằng = [];
+  const dsHàm = [], dsMảng = [], dsHằng = [], chạyThẳng = [];
   while (xem()) {
     if (làKhóa("mảng")) { dsMảng.push(đọcMảng()); if (là(";")) lấy(); continue; }
     if (làKhóa("hằng")) {                             // hằng tên = số, hay = -số
@@ -365,7 +369,11 @@ function phânTích(tk, gói = {}) {
       if (là(";")) lấy();
       dsHằng.push({ tên, số: âm ? -t.v : t.v, thực: t.thực, thô: (âm ? "-" : "") + t.thô, dòng: d }); continue;
     }
-    if (!làKhóa("hàm")) throw new Error(`${chỗ()}: phải bắt đầu bằng từ khai báo hàm (hoặc mảng, hằng), gặp "${xem().v}"`);
+    if (!làKhóa("hàm")) {
+      // Lệnh viết thẳng ngoài hàm (bài chạy thẳng): gom theo thứ tự vào hàm ẩn TÊN_CHẠY_THẲNG, chạy từ trên xuống
+      if (xem().k === "dấu") throw new Error(`${chỗ()}: phải bắt đầu bằng từ khai báo hàm (hoặc mảng, hằng), gặp "${xem().v}"`);
+      chạyThẳng.push(lệnh()); continue;
+    }
     lấy(); const tên = cầnTên(), thamSố = []; cần("(");
     while (!là(")")) {
       const tên = cầnTên();
@@ -382,6 +390,10 @@ function phânTích(tk, gói = {}) {
     cần(")");
     const kt = kiểuSau(`hàm "${tên}"`);
     dsHàm.push({ tên, thamSố, trảThực: kt === THỰC, trảChuỗi: kt === CHUỖI, trảDài: kt === DÀI, thân: khốiLệnh() });
+  }
+  if (chạyThẳng.length) {
+    if (dsHàm.some(h => h.tên === TÊN_CHẠY_THẲNG)) throw new Error(`Bài có lệnh viết thẳng ngoài hàm thì không đặt tên hàm là "${TÊN_CHẠY_THẲNG}" (tên này dành cho phần chạy thẳng)`);
+    dsHàm.unshift({ tên: TÊN_CHẠY_THẲNG, thamSố: [], trảThực: false, trảChuỗi: false, trảDài: false, thân: chạyThẳng });
   }
   if (dsHàm.length === 0) throw new Error("Câu rỗng: chưa có hàm nào");
   dsHàm.mảng = dsMảng; dsHàm.hằng = dsHằng;          // mảng, hằng của cả bài đi kèm danh sách hàm
@@ -538,7 +550,7 @@ function sinh(dsHàm, gói) {
         return v;
       }
       if (mảng.has(tên) || thamMảng.has(tên)) throw new Error(`Dòng ${d ?? "?"}: "${tên}" là mảng, viết kèm chỉ số: ${tên}[...]`);
-      throw new Error(`Dòng ${d ?? "?"}: hàm "${h.tên}" chưa có biến "${tên}"`);
+      throw new Error(`Dòng ${d ?? "?"}: ${lờiHàm(h.tên)} chưa có biến "${tên}"`);
     };
     // Tính địa chỉ phần tử tên[chỉ số]: kiểm 0 <= chỉ số < số phần tử (so không dấu nên số âm cũng bị bắt), sai thì báo
     // rồi dừng. Mảng khai ngoài hàm: để chỉ số * cỡ trên ngăn xếp (cỡ phần tử: 4 hay 8 byte), nền là độ lệch của lệnh
@@ -881,10 +893,10 @@ function sinh(dsHàm, gói) {
       else if ("trảVề" in l) {
         if (h.trảThực) btThực(l.trảVề);
         else if (h.trảDài) btDài(l.trảVề);
-        else if (h.trảChuỗi) { cầnChuỗi(l.trảVề, `Dòng ${l.dòng}: hàm "${h.tên}" trả về chuỗi, còn giá trị này là số`); bt(l.trảVề); }
-        else if (kiểu(l.trảVề) === DÀI) throw new Error(`Dòng ${l.dòng}: hàm "${h.tên}" trả về số nguyên, còn giá trị này là số dài (khai hàm trả số dài: ${W.hàm} ${h.tên}(...): ${W.sốDài} { ... })`);
-        else if (kiểu(l.trảVề) === CHUỖI) throw new Error(`Dòng ${l.dòng}: hàm "${h.tên}" trả về số nguyên, còn giá trị này là chuỗi (khai hàm trả chuỗi: ${W.hàm} ${h.tên}(...): ${W.chuỗi} { ... })`);
-        else { cầnNguyên(l.trảVề, `Dòng ${l.dòng}: hàm "${h.tên}" trả về số nguyên, còn giá trị này là số thực (dùng phần_nguyên(...), hay khai hàm trả số thực: hàm ${h.tên}(...): ${W.sốThực})`); bt(l.trảVề); }
+        else if (h.trảChuỗi) { cầnChuỗi(l.trảVề, `Dòng ${l.dòng}: ${lờiHàm(h.tên)} trả về chuỗi, còn giá trị này là số`); bt(l.trảVề); }
+        else if (kiểu(l.trảVề) === DÀI) throw new Error(`Dòng ${l.dòng}: ${lờiHàm(h.tên)} trả về số nguyên, còn giá trị này là số dài (khai hàm trả số dài: ${W.hàm} ${h.tên}(...): ${W.sốDài} { ... })`);
+        else if (kiểu(l.trảVề) === CHUỖI) throw new Error(`Dòng ${l.dòng}: ${lờiHàm(h.tên)} trả về số nguyên, còn giá trị này là chuỗi (khai hàm trả chuỗi: ${W.hàm} ${h.tên}(...): ${W.chuỗi} { ... })`);
+        else { cầnNguyên(l.trảVề, `Dòng ${l.dòng}: ${lờiHàm(h.tên)} trả về số nguyên, còn giá trị này là số thực (dùng phần_nguyên(...), hay khai hàm trả số thực: hàm ${h.tên}(...): ${W.sốThực})`); bt(l.trảVề); }
         trảKhung(); viết(W.trảVề);
       }
       else if ("in" in l) {                            // các phần ghi liền nhau; phần cuối kèm xuống dòng
@@ -1010,4 +1022,4 @@ function biênDịch(câu, gói) {
   return { tk, ast, hợpNgữ, byte, chặnGọiNgoài: chặnGọiNgoài(ast) };
 }
 
-module.exports = { VAI, câyTừKhóa, tách, phânTích, sinh, biênDịch };
+module.exports = { TÊN_CHẠY_THẲNG, VAI, câyTừKhóa, tách, phânTích, sinh, biênDịch };

@@ -1,0 +1,13 @@
+in("Căn bậc hai của 2: ", căn_bậc_hai(2.0))
+in("Giá trị tuyệt đối của -8: ", giá_trị_tuyệt_đối(-8))
+in("Nhỏ nhất, lớn nhất của 4, 9, 1: ", nhỏ_nhất(4, 9, 1), ", ", lớn_nhất(4, 9, 1))
+in("2 mũ 10 = ", lũy_thừa(2, 10))
+in("Làm tròn 2.5 lên, xuống, thường: ", làm_tròn_lên(2.5), ", ", làm_tròn_xuống(2.5), ", ", làm_tròn(2.5))
+in("12 và_bit 10 = ", và_bit(12, 10), ", 1 dịch_trái 4 = ", dịch_trái(1, 4))
+
+mảng a[4]
+mảng b[4]
+mảng c[4]
+cho i = 0 đến 3 { a[i] = i + 1; b[i] = 10 }
+cộng_mảng(c, a, b)
+in("c = ", c[0], " ", c[1], " ", c[2], " ", c[3], ", tổng = ", tổng_mảng(c))

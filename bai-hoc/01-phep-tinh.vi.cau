@@ -1,0 +1,8 @@
+// Dòng bắt đầu bằng hai dấu gạch chéo là lời ghi chú, máy bỏ qua.
+in("Xin chào!")
+in("1 + 1 = ", 1 + 1)
+in("7 - 10 = ", 7 - 10)
+in("6 x 7 = ", 6 * 7)
+in("7 chia 2 được ", 7 / 2, ", dư ", 7 % 2)
+in("(2 + 3) x 4 = ", (2 + 3) * 4)
+in("2 + 3 x 4 = ", 2 + 3 * 4)

@@ -2380,5 +2380,50 @@ console.log("28. Mảng khai trong hàm: mỗi lần gọi hàm một mảng ri�
     BÀI_LỖI.every((m, k) => { const r = lệnh(tệp(`l${k}.vi.cau`, m), "chính"); if (!r.startsWith("LỖI Lỗi: ")) throw new Error(`bài ${k} không báo lỗi: ${r.slice(0, 100)}`); return thuầnViệt(r); }));
   fs.rmSync(tạm, { recursive: true });
 }
+// Bước 24: bài chạy thẳng (lệnh viết ngoài hàm, như in(1 + 1)) và bài học bai-hoc/:
+// mã trong bài học phải y như tệp mẫu, chữ in ra ghi trong bài học phải y như chạy thật
+{
+  const { TÊN_CHẠY_THẲNG } = require("./cau.js");
+  const chạyThẳng = (m, vào = "") => { let ra = ""; chạy(biênDịch(m, vi).byte, s => { ra += s; }, vào)[TÊN_CHẠY_THẲNG](); return ra; };
+  const lệnh24 = (vào, ...đ) => { try { return execFileSync(process.execPath, ["chay.js", ...đ], { cwd: thư, encoding: "utf8", input: vào, stdio: "pipe" }); } catch (e) { return e.stdout + e.stderr; } };
+  thử("bài chạy thẳng: in(1 + 1) in ra 2; lệnh xen giữa hàm chạy theo thứ tự; hàm khai sau vẫn gọi được; mảng, hằng, nhập dùng được", () =>
+    bằng(chạyThẳng("in(1 + 1)"), "2\n") && bằng(chạyThẳng("biến x = 3\nin(x)\nhàm f(n) { trả_về n * 2 }\nin(f(x))"), "3\n6\n")
+    && bằng(chạyThẳng("mảng a[2]\nhằng K = 4\na[1] = K\nin(a[1] + nhập())", "5"), "9\n")
+    && bằng(chạyThẳng("cho i = 1 đến 3 { nếu (i == 2) { thoát } in(i) }\nin(\"xong\")"), "1\nxong\n"));
+  thử("bài chỉ có hàm không thêm hàm ẩn; đặt trùng tên hàm ẩn thì báo; lời báo gọi là phần chạy thẳng; dấu lạ ở ngoài hàm báo như cũ", () =>
+    bằng(tháo(biênDịch("hàm f() { trả_về 1 }", vi).byte).map(h => h.tên), ["f"])
+    && bằng(tháo(biênDịch("in(1)\nhàm g() { trả_về 1 }", vi).byte).map(h => h.tên), [TÊN_CHẠY_THẲNG, "g"])
+    && phảiLỗi(() => biênDịch("in(1)\nhàm _() { trả_về 1 }", vi), 'không đặt tên hàm là "_"')
+    && phảiLỗi(() => biênDịch("in(b)", vi), 'Dòng 1: phần chạy thẳng chưa có biến "b"')
+    && phảiLỗi(() => biênDịch("hằng N = 2 + 3\nin(N)", vi), 'Dòng 1: phải bắt đầu bằng từ khai báo hàm (hoặc mảng, hằng), gặp "+"'));
+  thử("chay.js: bài chạy thẳng không ghi tên hàm thì chạy và không in dòng kết quả; ghi tên hàm thì chạy hàm đó; --doc in lệnh tầng 3", () =>
+    bằng(lệnh24("", "bai-hoc/01-mot-cong-mot.vi.cau"), "2\n") && bằng(lệnh24("", "bai-hoc/05-ham.vi.cau", "bìnhPhương", "9"), "bìnhPhương(9) = 81\n")
+    && lệnh24("", "bai-hoc/01-mot-cong-mot.vi.cau", "--doc", "vi").includes(`hàm ${TÊN_CHẠY_THẲNG} 0`));
+  thử("trang chạy thử: nhận in(1 + 1) là câu (tầng 3 thì không), mã nhúng biên dịch và chạy được hàm ẩn", () => {
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8"), { G, C } = trangThử(html);
+    const làCâu = new Function("return " + html.match(/const làCâu = (.*);\n/)[1])();
+    let ra = ""; G.chạy(C.biênDịch("in(1 + 1)", vi).byte, s => { ra += s; })[C.TÊN_CHẠY_THẲNG]();
+    return bằng([làCâu("in(1 + 1)"), làCâu("hàm f 1\n  lấy 0\nhết"), làCâu('dữ_liệu "(=)"\nhàm f 0\nhết')], [true, false, false]) && bằng(ra, "2\n");
+  });
+  const thưBài = path.join(thư, "bai-hoc"), dsBài = fs.readdirSync(thưBài).filter(f => /^\d\d-.*\.md$/.test(f)).sort();
+  const mụcLục = fs.readFileSync(path.join(thưBài, "README.md"), "utf8"), dùng = new Set();
+  thử(`bài học: ${dsBài.length} bài đều có trong mục lục, mục lục có trong README.txt, tệp mẫu nào cũng có bài dùng`, () => {
+    for (const b of dsBài) if (!mụcLục.includes(`](${b})`)) throw new Error(`mục lục thiếu ${b}`);
+    for (const b of dsBài) for (const m of fs.readFileSync(path.join(thưBài, b), "utf8").matchAll(/Tệp `bai-hoc\/([^`]+)`:/g)) dùng.add(m[1]);
+    const thừa = fs.readdirSync(thưBài).filter(f => f.endsWith(".vi.cau") && !dùng.has(f));
+    return bằng(thừa, []) && fs.readFileSync(path.join(thư, "README.txt"), "utf8").includes("bai-hoc/README.md");
+  });
+  for (const b of [...dsBài, "../README.md"]) thử(`bài học ${b}: mã y như tệp mẫu, chạy ra đúng chữ ghi trong bài`, () => {
+    const v = fs.readFileSync(path.join(thưBài, b), "utf8");
+    const mã = [...v.matchAll(/Tệp `bai-hoc\/([^`]+)`:\n\n```\n([\s\S]*?)```/g)], lần = [...v.matchAll(/Chạy: `([^`]+)`\n\n```\n([\s\S]*?)```/g)];
+    if (!mã.length || !lần.length) throw new Error("bài không có mã hay lệnh chạy");
+    for (const [, tệp, chữ] of mã) bằng(chữ, fs.readFileSync(path.join(thưBài, tệp), "utf8"));
+    for (const [, l, mong] of lần) {
+      const m = l.match(/^(?:echo "([^"]*)" \| )?node chay\.js (.+)$/); if (!m) throw new Error(`lệnh lạ: ${l}`);
+      bằng(lệnh24(m[1] === undefined ? "" : m[1] + "\n", ...m[2].split(" ")), mong);
+    }
+    return true;
+  });
+}
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);
 if (hỏng.length) { console.log("Hỏng:", hỏng.join(" | ")); process.exit(1); }

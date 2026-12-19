@@ -1,0 +1,21 @@
+// cho: đếm từ số đầu đến số cuối (tính cả số cuối)
+cho i = 1 đến 5 {
+  in("Lần thứ ", i)
+}
+
+// khi: lặp lại chừng nào điều kiện còn đúng
+biến tổng = 0
+biến k = 1
+khi (k <= 100) {
+  tổng = tổng + k
+  k = k + 1
+}
+in("1 + 2 + ... + 100 = ", tổng)
+
+// thoát: ra khỏi vòng ngay
+cho n = 2 đến 1000 {
+  nếu (n * n > 200) {
+    in("Số nhỏ nhất có bình phương lớn hơn 200 là ", n)
+    thoát
+  }
+}

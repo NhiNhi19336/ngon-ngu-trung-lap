@@ -1,0 +1,9 @@
+// nhập() lấy số nguyên kế tiếp, nhập_thực() lấy số thực kế tiếp
+biến n = nhập()
+biến tổng = 0
+cho i = 1 đến n {
+  tổng = tổng + nhập()
+}
+in("Tổng ", n, " số: ", tổng)
+biến cân = nhập_thực()
+in("Cân nặng: ", cân, " kg")

@@ -37,14 +37,13 @@ Bắt đầu nhanh
 -------------
 1. Cài Node.js bản 18 trở lên (nodejs.org). Không cần cài thêm thư viện nào, không cần npm install.
 2. Tải kho về (nút Code > Download ZIP trên GitHub, hoặc git clone), giải nén, mở cửa sổ lệnh trong thư mục đó.
-3. Viết bài đầu tiên vào tệp chao.vi.cau (lưu dạng UTF-8):
-     hàm chính() {
-       in("Xin chào! 6 x 7 = ", 6 * 7)
-       trả_về 0
-     }
-4. Chạy:  node chay.js chao.vi.cau chính
-   Máy in:  Xin chào! 6 x 7 = 42  rồi dòng  chính() = 0  (số hàm trả về).
-5. Xem thêm 17 bài mẫu trong vi-du/*.vi.cau (vòng lặp, mảng, số thực, nhập số, hàm toán...).
+3. Viết bài đầu tiên vào tệp chao.vi.cau (lưu dạng UTF-8), chỉ một dòng:
+     in("Xin chào! 6 x 7 = ", 6 * 7)
+4. Chạy:  node chay.js chao.vi.cau
+   Máy in:  Xin chào! 6 x 7 = 42
+   Lệnh viết thẳng ngoài hàm chạy từ trên xuống. Bài có hàm thì gọi một hàm:  node chay.js bai.vi.cau tênHàm số...
+5. Học từ đầu, từng bước: bai-hoc/README.md (11 bài, có mã mẫu chạy được).
+6. Xem thêm 17 bài mẫu trong vi-du/*.vi.cau (vòng lặp, mảng, số thực, nhập số, hàm toán...).
    Không muốn cài gì: mở choi-thu.html bằng trình duyệt, gõ bài và bấm chạy ngay trên trang.
 Viết sai thì máy báo bằng tiếng Việt, kèm số dòng, ví dụ:  Lỗi: Dòng 2: hàm "chính" chưa có biến "y".
 
@@ -94,6 +93,8 @@ choi-thu.html   trang chạy thử: mở bằng trình duyệt, gõ câu bằng 
                 xem tầng 3 và mã máy (hex/bit), dán mã máy để đọc ngược. Không cần mạng.
 trang-mau.html  khuôn của trang; tao-trang.js nhúng ghep.js, cau.js, goi/ vào để ra choi-thu.html
                 (sửa bộ ghép hay thêm gói xong thì chạy lại: node tao-trang.js)
+bai-hoc/      bài học cho người mới (README.md là mục lục), mỗi bài có mã mẫu .vi.cau, bài thử chạy lại hết
+README.md     trang giới thiệu trên GitHub; anh/ là tranh vẽ bằng mã (SVG)
 vi-du/        bài mẫu: giai thừa + Fibonacci bằng 13 tiếng, bài tầng 3, bài viết bằng @số lệnh,
               in-ra.vi.cau (in số nguyên tố, dãy Fibonacci), chao.vi.cau (in câu chữ: bảng nhân, lời chào),
               mang.vi.cau (mảng: sàng số nguyên tố, sắp xếp nổi bọt), nhap.vi.cau (nhập số),
@@ -488,6 +489,11 @@ Nhật ký
   (cộng_4_nguyên, cộng_2_thực) để đọc là biết làm mấy số một lần; 128 là số bit của lệnh. Không dùng "khối" (đã là block),
   "gói" (dễ lẫn với gói tiếng trong goi/).
   Đối chiếu @_x sau bước này: 80/437 lệnh máy, không lệch.
+- Nhánh thuan-viet, bước 24 (19/12/2026): bài chạy thẳng và bài học. Lệnh viết ngoài mọi hàm (ví dụ chỉ một dòng
+  in(1 + 1)) được gom theo thứ tự vào một hàm ẩn tên "_" (không thuộc tiếng nào); chay.js không ghi tên hàm thì chạy
+  phần đó và không in dòng kết quả; trang chạy thử mở sẵn bài in(1 + 1). Bài chỉ có hàm giữ y byte như cũ.
+  Thêm bai-hoc/: 11 bài học cho người mới, mỗi bài có mã mẫu .vi.cau; bài thử kiểm mã trong bài học y như tệp mẫu
+  và chữ in ra ghi trong bài y như chạy thật. Thêm README.md (trình bày trên GitHub) và tranh vẽ bằng mã trong anh/.
 
 
 Bốn tầng

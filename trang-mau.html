@@ -149,7 +149,8 @@ gói["@"] = {};   // không tiếng nào: mọi nghĩa hiện bằng số lệnh
 const traVai = Object.fromEntries(Object.keys(gói).map(g => [g, C.câyTừKhóa(gói[g])]));
 const vaiCủa = (g, w) => traVai[g](w);
 const từVai = (g, v) => G.từCủa(gói[g], ...C.VAI[v]);
-const làCâu = t => t.includes("{");
+// Câu có ngoặc nhọn, ngoặc tròn hay dấu = (bài chạy thẳng như in(1 + 1) không có ngoặc nhọn); tầng 3 không có các dấu đó
+const làCâu = t => /[{(=]/.test(t.replace(/\/\/[^\n]*|#[^\n]*|"(?:[^"\\\n]|\\.)*"/g, ""));
 const $ = id => document.getElementById(id);
 
 // Đổi tiếng cho văn bản: câu thì đổi từ khóa câu, lệnh tầng 3 thì đổi chữ đầu mỗi dòng
@@ -164,6 +165,8 @@ function đổiTiếng(t, từ, sang) {
 }
 
 const MẪU = [
+  { tên: "Bài 1: in(1 + 1)", chạy: ["_", []], mã: `in(1 + 1)
+` },
   { tên: "Giai thừa và Fibonacci", chạy: ["fib", [10]], mã:
 `hàm giaiThừa(n) {
   biến kq = 1
@@ -954,7 +957,9 @@ function chạy() {
   const hiện = (to, nhỏ) => { if (số !== lầnChạy) return; kq.innerHTML = `${esc(to)}<small>${esc(nhỏ)}</small>`; kq.classList.remove("mới"); void kq.offsetWidth; kq.classList.add("mới"); };
   const hh = dsHàm.find(x => x.tên === h) || { thamSố: 0, kiểuTham: [], trảThực: false };
   // số thực viết như chay.js: 3.0, -0.0, inf, nan
-  const viếtKq = x => G.viếtGiáTrị(x, hh.trảThực ? G.SỐ_THỰC : 0), gọiChữ = () => `${h}(${a.map((x, k) => G.viếtGiáTrị(x, hh.kiểuTham[k])).join(", ")})`;
+  // Phần viết thẳng ngoài hàm (hàm ẩn "_"): không có kết quả để xem, chỉ báo đã chạy xong và chữ in ra
+  const thẳng = h === C.TÊN_CHẠY_THẲNG;
+  const viếtKq = x => thẳng ? "Đã chạy xong" : G.viếtGiáTrị(x, hh.trảThực ? G.SỐ_THỰC : 0), gọiChữ = () => thẳng ? "chạy thẳng từ trên xuống" : `${h}(${a.map((x, k) => G.viếtGiáTrị(x, hh.kiểuTham[k])).join(", ")})`;
   if (chặn[h]) { hiện("Lỗi", chặn[h]); return; }
   try { a = G.đốiSố(giữĐối(), hh.thamSố, h, hh.kiểuTham); } catch (e) { hiện("Lỗi", e.message); return; }
   try { w = new Worker(urlWorker); } catch {

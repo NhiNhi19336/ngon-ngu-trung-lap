@@ -1,0 +1,17 @@
+// Chuỗi là chữ đặt trong ngoặc kép. Cất vào biến, in ra, đếm số chữ bằng độ_dài.
+biến tên = "Tuệ Nhi"
+biến quê = "Cần Thơ"
+in("Chào ", tên, " ở ", quê, "!")
+in("Tên có ", độ_dài(tên), " chữ (chữ có dấu tính là một chữ)")
+
+// Tham số chuỗi viết : chuỗi, hàm trả chuỗi viết ): chuỗi
+hàm buổi(giờ): chuỗi {
+  nếu (giờ < 11) { trả_về "buổi sáng" }
+  nếu (giờ < 18) { trả_về "buổi chiều" }
+  trả_về "buổi tối"
+}
+hàm chào(ai: chuỗi, giờ) {
+  in("Chào ", buổi(giờ), ", ", ai)
+}
+chào(tên, 9)
+chào("Minh", 20)

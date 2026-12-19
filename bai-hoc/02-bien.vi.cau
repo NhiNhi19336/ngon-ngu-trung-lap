@@ -1,0 +1,9 @@
+biến giá = 25000
+biến sốLy = 3
+biến tiền = giá * sốLy
+in("Ba ly cà phê: ", tiền, " đồng")
+
+// Gán lại: biến nhận giá trị mới, giá trị cũ mất đi
+sốLy = sốLy + 2
+tiền = giá * sốLy
+in("Năm ly cà phê: ", tiền, " đồng")

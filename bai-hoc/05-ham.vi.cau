@@ -1,0 +1,18 @@
+// hàm: đặt tên cho một việc, đưa số vào (tham số), trả_về kết quả
+hàm bìnhPhương(x) {
+  trả_về x * x
+}
+
+hàm lớnHơn(a, b) {
+  nếu (a > b) { trả_về a }
+  trả_về b
+}
+
+// Hàm không cần trả_về thì cứ làm việc rồi thôi (máy tự trả về 0)
+hàm chào(lần) {
+  cho i = 1 đến lần { in("Chào lần ", i) }
+}
+
+in("5 bình phương = ", bìnhPhương(5))
+in("Lớn hơn giữa 8 và 13: ", lớnHơn(8, 13))
+chào(2)

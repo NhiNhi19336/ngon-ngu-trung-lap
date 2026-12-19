@@ -2,7 +2,8 @@
 // Chạy một bài viết bằng bất kỳ gói nào. Gói tự nhận ra từ chữ đầu tiên (hàm / fn / 関数 / 함수 / fonction ...).
 //   node chay.js <tệp> [tên_hàm số...]       chạy một hàm
 //   echo "3 5" | node chay.js <tệp> tên_hàm   số cho nhập() lấy từ đầu vào chuẩn (gõ phím hoặc dẫn ống), cần tới đâu đọc tới đó
-//   node chay.js <tệp>                        in lệnh tầng 3, danh sách hàm và mã máy (hex)
+//   node chay.js <tệp>                        bài có lệnh viết thẳng ngoài hàm: chạy từ trên xuống;
+//                                             bài chỉ có hàm: in lệnh tầng 3, danh sách hàm và mã máy (hex)
 //   node chay.js <tệp> --may                  chỉ in mã máy: hex và bit
 //   node chay.js <tệp> --doc en               in lệnh tầng 3 bằng gói khác (đọc ngược từ byte)
 //   node chay.js <tệp> --doc @                in bằng tên trung lập: chỉ có số lệnh, không thuộc tiếng nào
@@ -29,15 +30,16 @@ function khúcĐầuVào() {
   };
 }
 const { đốiSố, viếtGiáTrị, SỐ_THỰC, lỗiChạy, ghép, nạpGói, góiCóSẵn, đọcNgược, đọcMãMáy, tháo, hex, bit, chạy, chuẩn, tra } = require("./ghep.js");
-const { biênDịch } = require("./cau.js");
+const { biênDịch, TÊN_CHẠY_THẲNG } = require("./cau.js");
 const lấyGói = g => g === "@" ? {} : nạpGói(g);       // "@" = không gói nào, mọi nghĩa hiện bằng số lệnh
 
 const đối = process.argv.slice(2);
 const CÁCH_DÙNG = `Cách dùng: node chay.js <tệp> [tên_hàm số...] [--may] [--doc gói|@] [--ra bai.wasm]
+  node chay.js bai.vi.cau              bài có lệnh viết thẳng ngoài hàm: chạy từ trên xuống
   node chay.js bai.vi.cau chính        chạy hàm chính (số đưa vào hàm viết tiếp sau tên hàm)
-  node chay.js bai.vi.cau              in lệnh tầng 3, danh sách hàm và mã máy
+  node chay.js bai.vi.cau              bài chỉ có hàm: in lệnh tầng 3, danh sách hàm và mã máy
   --may                                chỉ in mã máy (hex và bit)
-  --doc en                             in lệnh tầng 3 bằng gói khác; --doc @ in bằng số lệnh
+  --doc en                             in lệnh tầng 3 bằng gói khác (cả với bài chạy thẳng); --doc @ in bằng số lệnh
   --ra bai.wasm                        ghi mã máy ra tệp`;
 const báo = lời => { console.error("Lỗi:", lời); process.exit(1); };
 const cờ = tên => { const k = đối.indexOf(tên); if (k < 0) return null; const v = đối[k + 1]; if (v === undefined || v.startsWith("--")) báo(`sau ${tên} cần viết thêm một chữ\n${CÁCH_DÙNG}`); đối.splice(k, 2); return v; };
@@ -64,6 +66,16 @@ try {
     const chữĐầu = chuẩn(vănBản.replace(/\/\/[^\n]*|#[^\n]*/g, "").trim().split(/[\s(\[]/)[0]);
     const mởĐầu = m => !!m && ((m[0] === 0 && m[1] !== 2) || (m[0] === 2 && (m[1] === 2 || m[1] === 16)));
     tênGói = chữĐầu[0] === "@" ? (mởĐầu(tra({}, chữĐầu)) ? "@" : null) : góiCóSẵn().find(g => mởĐầu(nạpGói(g)[chữĐầu]));
+    // Bài câu chạy thẳng (lệnh ngoài hàm, ví dụ chỉ một dòng in(1 + 1)): nhận gói theo từ khóa đầu tiên trong bài;
+    // từ có ở nhiều gói thì chọn gói nhận ra nhiều chữ của bài nhất
+    if (!tênGói && tệp.endsWith(".cau")) {
+      const chữ = (vănBản.replace(/\/\/[^\n]*|"(?:[^"\\\n]|\\.)*"/g, " ").match(/[\p{L}_][\p{L}\p{M}\p{N}_]*/gu) || []).map(chuẩn);
+      const từKhóa = chữ.find(w => góiCóSẵn().some(g => nạpGói(g)[w]));
+      if (từKhóa) {
+        const điểm = g => { const gg = nạpGói(g); return chữ.filter(w => gg[w]).length; };
+        tênGói = góiCóSẵn().filter(g => nạpGói(g)[từKhóa]).sort((a, b) => điểm(b) - điểm(a))[0];
+      }
+    }
     if (!tênGói) throw new Error(`Không gói nào có "${chữĐầu}" là từ mở đầu bài (khai báo hàm, mảng, hằng, dữ liệu, cỡ bộ nhớ). Gói có: ${góiCóSẵn().join(", ")}, hoặc tên trung lập @0:1, @0:3, @0:4, @2:2, @2:16`);
     if (tệp.endsWith(".cau")) ({ byte, chặnGọiNgoài: chặn } = biênDịch(vănBản, lấyGói(tênGói))); else byte = ghép(vănBản, lấyGói(tênGói));
   }
@@ -71,15 +83,17 @@ try {
 
   if (tệpRa) { quaTệp("ghi", tệpRa, () => fs.writeFileSync(tệpRa, byte)); console.log(`Đã ghi ${byte.length} byte vào ${tệpRa}`); }
   if (chỉMãMáy) { console.log(`${byte.length} byte\nhex: ${hex(byte)}\nbit: ${bit(byte)}`); }
-  else if (tênHàm) {
+  else if (tênHàm || (!tệpRa && !góiĐọc && tháo(byte).some(h => h.tên === TÊN_CHẠY_THẲNG))) {
+    const thẳng = !tênHàm;                            // không ghi tên hàm: chạy phần viết thẳng ngoài hàm, không in dòng kết quả
+    const tên = thẳng ? TÊN_CHẠY_THẲNG : tênHàm;
     let cuốiChữ = "\n";                               // bài ghi dở một dòng thì xuống dòng trước khi in kết quả
-    const f = chạy(byte, c => { if (c) { process.stdout.write(c); cuốiChữ = c[c.length - 1]; } }, khúcĐầuVào())[chuẩn(tênHàm)], h = tháo(byte).find(x => x.tên === chuẩn(tênHàm));
-    if (!f || !h) throw new Error(`Không có hàm "${tênHàm}" (có: ${tháo(byte).map(h => h.tên).join(", ")})`);
+    const f = chạy(byte, c => { if (c) { process.stdout.write(c); cuốiChữ = c[c.length - 1]; } }, khúcĐầuVào())[chuẩn(tên)], h = tháo(byte).find(x => x.tên === chuẩn(tên));
+    if (!f || !h) throw new Error(`Không có hàm "${tên}" (có: ${tháo(byte).map(h => h.tên).join(", ")})`);
     if (chặn[h.tên]) throw new Error(chặn[h.tên]);
-    const đối = đốiSố(số, h.thamSố, tênHàm, h.kiểuTham);
+    const đối = đốiSố(số, h.thamSố, tên, h.kiểuTham);
     let kq; try { kq = f(...đối); } catch (e) { if (cuốiChữ !== "\n") process.stdout.write("\n"); throw new Error("khi chạy: " + lỗiChạy(e)); }
     if (cuốiChữ !== "\n") process.stdout.write("\n");
-    console.log(`${tênHàm}(${đối.map((x, k) => viếtGiáTrị(x, h.kiểuTham[k])).join(", ")}) = ${viếtGiáTrị(kq, h.trảThực ? SỐ_THỰC : 0)}`);
+    if (!thẳng) console.log(`${tên}(${đối.map((x, k) => viếtGiáTrị(x, h.kiểuTham[k])).join(", ")}) = ${viếtGiáTrị(kq, h.trảThực ? SỐ_THỰC : 0)}`);
   } else if (!tệpRa) {
     const gốc = tênGói === "mã máy" ? "vi" : tênGói;
     console.log(`gói: ${tênGói} | ${byte.length} byte | hàm: ${tháo(byte).map(h => `${h.tên}(${h.thamSố})`).join(", ")}`);

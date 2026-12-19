@@ -1,0 +1,18 @@
+biến điểm = 7
+nếu (điểm >= 5) {
+  in("Đậu")
+} không_thì {
+  in("Rớt")
+}
+
+biến nhiệt = 33
+nếu (nhiệt >= 35) { in("Nắng gắt, nhớ uống nước") }
+không_thì nếu (nhiệt >= 28) { in("Trời nóng") }
+không_thì { in("Trời mát") }
+
+// Ghép điều kiện: và, hoặc, không
+biến tuổi = 20
+biến cóBằngLái = 1
+nếu (tuổi >= 18 và cóBằngLái == 1) { in("Được lái xe máy") }
+nếu (tuổi < 6 hoặc tuổi > 60) { in("Được miễn vé") } không_thì { in("Mua vé thường") }
+nếu (không (tuổi == 20)) { in("Không phải 20 tuổi") } không_thì { in("Đúng 20 tuổi") }

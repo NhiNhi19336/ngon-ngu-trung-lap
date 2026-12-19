@@ -1,0 +1,93 @@
+<p align="center"><img src="anh/banner.svg" alt="Ngôn ngữ trung lập: viết code bằng tiếng Việt" width="100%"></p>
+
+<p align="center"><b>Ngôn ngữ lập trình gõ bằng tiếng Việt, dịch thẳng ra mã máy WebAssembly.</b><br>
+Lõi là các số lệnh của máy, tiếng Việt và các tiếng khác chỉ là lớp chữ ngang hàng nhau.</p>
+
+<p align="center"><a href="bai-hoc/README.md">Học từ đầu</a> · <a href="#bắt-đầu-nhanh">Bắt đầu nhanh</a> · <a href="README.txt">Tài liệu đầy đủ</a></p>
+
+## Thử một chút
+
+Tệp `bai-hoc/01-mot-cong-mot.vi.cau`:
+
+```
+in(1 + 1)
+```
+
+Chạy: `node chay.js bai-hoc/01-mot-cong-mot.vi.cau`
+
+```
+2
+```
+
+Dài hơn một chút, có hàm và vòng lặp:
+
+Tệp `bai-hoc/05-ham.vi.cau`:
+
+```
+// hàm: đặt tên cho một việc, đưa số vào (tham số), trả_về kết quả
+hàm bìnhPhương(x) {
+  trả_về x * x
+}
+
+hàm lớnHơn(a, b) {
+  nếu (a > b) { trả_về a }
+  trả_về b
+}
+
+// Hàm không cần trả_về thì cứ làm việc rồi thôi (máy tự trả về 0)
+hàm chào(lần) {
+  cho i = 1 đến lần { in("Chào lần ", i) }
+}
+
+in("5 bình phương = ", bìnhPhương(5))
+in("Lớn hơn giữa 8 và 13: ", lớnHơn(8, 13))
+chào(2)
+```
+
+Chạy: `node chay.js bai-hoc/05-ham.vi.cau`
+
+```
+5 bình phương = 25
+Lớn hơn giữa 8 và 13: 13
+Chào lần 1
+Chào lần 2
+```
+
+<p align="center"><img src="anh/vach-chia.svg" alt="" width="100%"></p>
+
+## Bắt đầu nhanh
+
+1. Cài Node.js bản 18 trở lên (nodejs.org). Không cần cài thêm thư viện nào.
+2. Tải kho về (Code > Download ZIP, hoặc `git clone`), mở cửa sổ lệnh trong thư mục kho.
+3. Viết `in(1 + 1)` vào tệp `bai.vi.cau` (lưu dạng UTF-8), rồi chạy `node chay.js bai.vi.cau`.
+4. Không muốn cài gì: mở `choi-thu.html` bằng trình duyệt, gõ và chạy ngay trên trang.
+
+Chạy toàn bộ bài thử: `node chay-tat-ca.js`. Viết sai thì máy báo bằng tiếng Việt, kèm số dòng.
+
+## Có gì
+
+- Từ khóa tiếng Việt: `biến`, `nếu`, `không_thì`, `khi`, `cho ... đến`, `hàm`, `trả_về`, `in`, `nhập`...
+- Số nguyên, số thực, số dài 64 bit, chuỗi, mảng (cả mảng khai trong hàm), hằng.
+- Hàm có sẵn: căn bậc hai, lũy thừa, làm tròn, nhỏ nhất, lớn nhất, phép bit, cộng và nhân mảng chạy song song.
+- Ra mã máy WebAssembly thật, chạy ở Node.js hay trình duyệt. Xem được từng tầng: câu, lệnh chữ, byte.
+- Cùng một bài viết bằng tiếng nào cũng ra đúng một dãy byte (13 gói tiếng trong `goi/`).
+- Lời báo lỗi, tài liệu, bài mẫu đều bằng tiếng Việt.
+
+## Học từ đầu
+
+[11 bài học](bai-hoc/README.md) cho người chưa từng lập trình: in ra, biến, nếu, vòng lặp, hàm, mảng, số thực, nhập số, chuỗi, số dài, hàm có sẵn.
+Mã trong bài học được chạy lại mỗi lần chạy bài thử, nên luôn khớp với trình dịch.
+
+<p align="center"><img src="anh/vach-chia.svg" alt="" width="100%"></p>
+
+## Lời cảm ơn
+
+Dự án là một bản nháp để học và thử ý tưởng, không nhằm thay thế ngôn ngữ hay công cụ nào.
+Xin cảm ơn WebAssembly, Unicode, Node.js và những người đã đưa lập trình về tiếng mẹ đẻ:
+Hedy, Scratch, 易语言, 文言, قلب, எழில், Portugol, PSeInt và nhiều dự án khác. Lời cảm ơn đầy đủ trong [README.txt](README.txt).
+
+Tranh trong `anh/` vẽ bằng mã, theo cảm hứng bầu trời đêm có sao xoáy.
+
+## Giấy phép
+
+MIT, xem [LICENSE](LICENSE).

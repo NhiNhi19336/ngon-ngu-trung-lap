@@ -2425,5 +2425,55 @@ console.log("28. Mảng khai trong hàm: mỗi lần gọi hàm một mảng ri�
     return true;
   });
 }
+// Bước 25: thư viện chuẩn thu-vien/ (viết bằng chính ngôn ngữ này). mang.vi.cau sinh từ khuôn: tệp phải y như đầu ra
+// tao-mang.js. Mỗi hàm chạy trên dữ liệu ngẫu nhiên (hạt giống cố định) và so với kết quả tính bằng JavaScript.
+{
+  const { viếtSốThực } = require("./ghep.js"), { tạo } = require("./thu-vien/tao-mang.js");
+  const thưViện = t => fs.readFileSync(path.join(thư, "thu-vien", t), "utf8");
+  const chạyKèm = (bài, ...tv) => { let ra = ""; chạy(biênDịch([bài, ...tv.map(thưViện)].join("\n"), vi).byte, s => { ra += s; }, "")["_"](); return ra; };
+  let hạt = 2024; const ngẫu = n => (hạt = (hạt * 1103515245 + 12345) % 2147483648) % n;
+  thử("thư viện mảng: thu-vien/mang.vi.cau y như đầu ra của thu-vien/tao-mang.js (sửa khuôn rồi chạy lại, không sửa tay)", () => bằng(thưViện("mang.vi.cau"), tạo()));
+  for (const thực of [false, true]) thử(`thư viện mảng, bản số ${thực ? "thực" : "nguyên"}: 10 hàm trên 25 mảng ngẫu nhiên khớp với JavaScript`, () => {
+    const S = thực ? "Thực" : "", viết = x => thực ? viếtSốThực(x) : String(x), bài = [], mong = [];
+    for (let k = 0; k < 25; k++) {
+      const n = 1 + ngẫu(12), d = Array.from({ length: n }, () => (ngẫu(21) - 10) / (thực ? 4 : 1)), x = (ngẫu(21) - 10) / (thực ? 4 : 1);
+      const kiểu = thực ? ": số_thực" : "", sx = v => thực ? (Number.isInteger(v) ? v.toFixed(1) : String(v)) : String(v);
+      bài.unshift(`mảng a${k}[${n}]${kiểu}`, `mảng b${k}[${n}]${kiểu}`);
+      bài.push(d.map((v, i) => `a${k}[${i}] = ${sx(v)}`).join("; "));
+      const tênA = `a${k}`, tênB = `b${k}`, các = i => Array.from({ length: n }, (_, j) => `${tênB}[${j}]`).join(', " ", ');
+      bài.push(`in(lớnNhấtMảng${S}(${tênA}), " ", nhỏNhấtMảng${S}(${tênA}), " ", vịTríLớnNhất${S}(${tênA}), " ", tìm${S}(${tênA}, ${sx(x)}), " ", đếm${S}(${tênA}, ${sx(x)}), " ", trungBình${S}(${tênA}))`);
+      bài.push(`in(chépMảng${S}(${tênB}, ${tênA}))`, `sắpXếp${S}(${tênB})`, `in(${các()})`);
+      bài.push(`biến t${k} = tìmNhịPhân${S}(${tênB}, ${sx(x)})`, `nếu (t${k} >= 0) { in("có ", ${tênB}[t${k}]) } không_thì { in("không") }`);
+      bài.push(`đảoMảng${S}(${tênB})`, `in(${các()})`);
+      const lớn = Math.max(...d), nhỏ = Math.min(...d), xếp = [...d].sort((p, q) => p - q);
+      mong.push([viết(lớn), viết(nhỏ), d.indexOf(lớn), d.indexOf(x), d.filter(v => v === x).length, viếtSốThực(d.reduce((p, q) => p + q, 0) / n)].join(" "));
+      mong.push(String(n), xếp.map(viết).join(" "), xếp.includes(x) ? "có " + viết(x) : "không", [...xếp].reverse().map(viết).join(" "));
+    }
+    return bằng(chạyKèm(bài.join("\n"), "mang.vi.cau"), mong.join("\n") + "\n");
+  });
+  thử("thư viện số học: ƯCLN, BCNN, số nguyên tố, tổng chữ số, đảo số, giai thừa, lũy thừa chia dư khớp với JavaScript (có số âm, 0)", () => {
+    const ucln = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+    const nt = n => { if (n < 2) return 0; for (let d = 2; d * d <= n; d++) if (n % d === 0) return 0; return 1; };
+    const đảo = n => (n < 0 ? -1 : 1) * Number(String(Math.abs(n)).split("").reverse().join(""));
+    const gt = n => { let t = 1n; for (let i = 2n; i <= BigInt(n); i++) t *= i; return t; };
+    const lt = (a, b, m) => { let k = 1n % m; a = ((a % m) + m) % m; while (b > 0n) { if (b % 2n) k = k * a % m; a = a * a % m; b /= 2n; } return k; };
+    const bài = [], mong = [];
+    for (let k = 0; k < 60; k++) {
+      const a = ngẫu(2001) - 1000, b = ngẫu(2001) - 1000, n = ngẫu(3000), f = ngẫu(21);
+      const la = BigInt(ngẫu(2000000000)) - 1000000000n, lb = BigInt(ngẫu(1000000)), m = BigInt(1 + ngẫu(2000000000));
+      bài.push(`in(ướcChungLớnNhất(${a}, ${b}), " ", bộiChungNhỏNhất(${a}, ${b}), " ", làSốNguyênTố(${n}), " ", tổngChữSố(${a}), " ", đảoSố(${a}), " ", giaiThừa(${f}), " ", lũyThừaDư(số_dài(${la}), số_dài(${lb}), số_dài(${m})))`);
+      mong.push([ucln(a, b), a && b ? Math.abs(a / ucln(a, b) * b) : 0, nt(n), String(Math.abs(a)).split("").reduce((p, q) => p + +q, 0), đảo(a), gt(f), lt(la, lb, m)].join(" "));
+    }
+    bài.push("in(làSốNguyênTố(2147483647), làSốNguyênTố(2147483646), làSốNguyênTố(-7), làSốNguyênTố(1), làSốNguyênTố(2))"); mong.push("10001");
+    return bằng(chạyKèm(bài.join("\n"), "so-hoc.vi.cau"), mong.join("\n") + "\n");
+  });
+  thử("chay.js --kem: ghép thư viện sau bài (kèm nhiều tệp được); thiếu tệp hay kèm vào bài không phải câu thì báo", () => {
+    const l = (...đ) => { try { return execFileSync(process.execPath, ["chay.js", ...đ], { cwd: thư, encoding: "utf8", input: "", stdio: "pipe" }); } catch (e) { return e.stdout + e.stderr; } };
+    return bằng(l("bai-hoc/12-thu-vien.vi.cau", "--kem", "thu-vien/so-hoc.vi.cau", "--kem", "thu-vien/mang.vi.cau").split("\n")[0], "ƯCLN(84, 36) = 12")
+      && bằng(l("bai-hoc/12-thu-vien.vi.cau", "--kem", "khong-co.vi.cau").trim(), 'Lỗi: không đọc được "khong-co.vi.cau": không có tệp hay thư mục này')
+      && bằng(l("vi-du/cong.vi.lenh", "--kem", "thu-vien/so-hoc.vi.cau").trim(), "Lỗi: --kem chỉ dùng với bài câu (.cau)")
+      && phảiLỗi(() => biênDịch("hàm f() { trả_về 1 }\nhàm g() { trả_về 2 }\n\nhàm f() { trả_về 3 }", vi), 'Dòng 4: hàm "f" đã khai ở dòng 1, hai hàm không được trùng tên');
+  });
+}
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);
 if (hỏng.length) { console.log("Hỏng:", hỏng.join(" | ")); process.exit(1); }

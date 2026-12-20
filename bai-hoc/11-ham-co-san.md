@@ -1,6 +1,6 @@
 # Bài 11: Hàm có sẵn
 
-[Mục lục](README.md) · [Bài trước](10-so-dai.md)
+[Mục lục](README.md) · [Bài trước](10-so-dai.md) · [Bài sau: Dùng thư viện](12-thu-vien.md)
 
 Những hàm này có sẵn, gọi là dùng được, không cần tự viết.
 

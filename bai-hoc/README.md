@@ -27,5 +27,6 @@ Không muốn cài gì: mở `choi-thu.html` bằng trình duyệt, chép mã m�
 9. [Chuỗi](09-chuoi.md): chữ, tên, lời chào
 10. [Số dài](10-so-dai.md): số nguyên thật lớn
 11. [Hàm có sẵn](11-ham-co-san.md): căn bậc hai, lũy thừa, làm tròn, phép bit, chạy song song
+12. [Dùng thư viện](12-thu-vien.md): sắp xếp, tìm kiếm, ước chung, số nguyên tố viết sẵn
 
 Học xong, xem thêm bài mẫu dài hơn trong `vi-du/` và bảng đủ mọi từ trong `README.txt`.

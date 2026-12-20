@@ -93,6 +93,8 @@ choi-thu.html   trang chạy thử: mở bằng trình duyệt, gõ câu bằng 
                 xem tầng 3 và mã máy (hex/bit), dán mã máy để đọc ngược. Không cần mạng.
 trang-mau.html  khuôn của trang; tao-trang.js nhúng ghep.js, cau.js, goi/ vào để ra choi-thu.html
                 (sửa bộ ghép hay thêm gói xong thì chạy lại: node tao-trang.js)
+thu-vien/     thư viện chuẩn viết bằng chính ngôn ngữ này: so-hoc.vi.cau, mang.vi.cau (sinh từ khuôn trong tao-mang.js).
+              Dùng: node chay.js bai.vi.cau --kem thu-vien/mang.vi.cau
 bai-hoc/      bài học cho người mới (README.md là mục lục), mỗi bài có mã mẫu .vi.cau, bài thử chạy lại hết
 README.md     trang giới thiệu trên GitHub; anh/ là tranh vẽ bằng mã (SVG)
 vi-du/        bài mẫu: giai thừa + Fibonacci bằng 13 tiếng, bài tầng 3, bài viết bằng @số lệnh,
@@ -494,6 +496,12 @@ Nhật ký
   phần đó và không in dòng kết quả; trang chạy thử mở sẵn bài in(1 + 1). Bài chỉ có hàm giữ y byte như cũ.
   Thêm bai-hoc/: 11 bài học cho người mới, mỗi bài có mã mẫu .vi.cau; bài thử kiểm mã trong bài học y như tệp mẫu
   và chữ in ra ghi trong bài y như chạy thật. Thêm README.md (trình bày trên GitHub) và tranh vẽ bằng mã trong anh/.
+- Nhánh thuan-viet, bước 25 (20/12/2026): thư viện chuẩn trong thu-vien/, viết bằng chính ngôn ngữ này.
+  so-hoc.vi.cau: ướcChungLớnNhất, bộiChungNhỏNhất, làSốNguyênTố, tổngChữSố, đảoSố, giaiThừa, lũyThừaDư.
+  mang.vi.cau: lớnNhấtMảng, nhỏNhấtMảng, vịTríLớnNhất, tìm, đếm, trungBình, đảoMảng, sắpXếp, tìmNhịPhân, chépMảng,
+  mỗi hàm có bản cho mảng số thực (tên thêm Thực). Hai bản sinh từ một khuôn trong tao-mang.js; bài thử kiểm tệp
+  y như đầu ra khuôn và so từng hàm với JavaScript trên dữ liệu ngẫu nhiên. chay.js có --kem tệp (ghép thư viện
+  vào sau bài, kèm nhiều tệp được). Hai hàm trùng tên nay báo lỗi kèm dòng đã khai. Bài học 12: dùng thư viện.
 
 
 Bốn tầng

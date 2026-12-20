@@ -1,0 +1,65 @@
+// Thư viện số học. Dùng kèm bài của bạn:  node chay.js bai.vi.cau --kem thu-vien/so-hoc.vi.cau
+
+// Ước chung lớn nhất (thuật toán Ơ-clít). Số âm tính theo giá trị tuyệt đối; ước chung của 0 và 0 là 0.
+hàm ướcChungLớnNhất(a, b) {
+  a = giá_trị_tuyệt_đối(a)
+  b = giá_trị_tuyệt_đối(b)
+  khi (b != 0) { biến r = a % b; a = b; b = r }
+  trả_về a
+}
+
+// Bội chung nhỏ nhất; có một số bằng 0 thì là 0.
+hàm bộiChungNhỏNhất(a, b) {
+  nếu (a == 0 hoặc b == 0) { trả_về 0 }
+  trả_về giá_trị_tuyệt_đối(a / ướcChungLớnNhất(a, b) * b)
+}
+
+// 1 nếu n là số nguyên tố, 0 nếu không.
+hàm làSốNguyênTố(n) {
+  nếu (n < 2) { trả_về 0 }
+  nếu (n < 4) { trả_về 1 }
+  nếu (n % 2 == 0) { trả_về 0 }
+  biến d = 3
+  khi (d <= n / d) {
+    nếu (n % d == 0) { trả_về 0 }
+    d = d + 2
+  }
+  trả_về 1
+}
+
+// Tổng các chữ số của n (bỏ dấu âm).
+hàm tổngChữSố(n) {
+  n = giá_trị_tuyệt_đối(n)
+  biến tổng = 0
+  khi (n > 0) { tổng = tổng + n % 10; n = n / 10 }
+  trả_về tổng
+}
+
+// Viết ngược các chữ số: 1230 thành 321, -45 thành -54.
+hàm đảoSố(n) {
+  biến âm = n < 0
+  n = giá_trị_tuyệt_đối(n)
+  biến kq = 0
+  khi (n > 0) { kq = kq * 10 + n % 10; n = n / 10 }
+  trả_về nếu (âm) { 0 - kq } không_thì { kq }
+}
+
+// n! bằng số dài (đúng tới 20!).
+hàm giaiThừa(n): số_dài {
+  biến tích = số_dài(1)
+  cho i = 2 đến n { tích = tích * i }
+  trả_về tích
+}
+
+// a mũ b chia lấy dư cho m (m từ 1 tới 3037000499 để tích không tràn số dài), b không âm.
+hàm lũyThừaDư(a: số_dài, b: số_dài, m: số_dài): số_dài {
+  biến kq = số_dài(1) % m
+  a = a % m
+  nếu (a < 0) { a = a + m }
+  khi (b > 0) {
+    nếu (b % 2 == 1) { kq = kq * a % m }
+    a = a * a % m
+    b = b / 2
+  }
+  trả_về kq
+}

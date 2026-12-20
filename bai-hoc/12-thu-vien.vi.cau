@@ -1,0 +1,10 @@
+// Bài này dùng hàm của thư viện, nên chạy kèm hai tệp trong thu-vien/
+mảng điểm[6]
+điểm[0] = 7; điểm[1] = 10; điểm[2] = 5; điểm[3] = 8; điểm[4] = 10; điểm[5] = 6
+
+in("ƯCLN(84, 36) = ", ướcChungLớnNhất(84, 36))
+in("97 là số nguyên tố? ", làSốNguyênTố(97))
+in("Điểm cao nhất: ", lớnNhấtMảng(điểm), ", có ", đếm(điểm, 10), " bạn được 10")
+sắpXếp(điểm)
+in("Sau khi sắp xếp: ", điểm[0], " ", điểm[1], " ", điểm[2], " ", điểm[3], " ", điểm[4], " ", điểm[5])
+in("Trung bình: ", trungBình(điểm))

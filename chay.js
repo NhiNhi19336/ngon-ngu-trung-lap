@@ -8,6 +8,7 @@
 //   node chay.js <tệp> --doc en               in lệnh tầng 3 bằng gói khác (đọc ngược từ byte)
 //   node chay.js <tệp> --doc @                in bằng tên trung lập: chỉ có số lệnh, không thuộc tiếng nào
 //   node chay.js <tệp> --ra bai.wasm          ghi byte ra tệp .wasm
+//   node chay.js <tệp> --kem thu-vien/mang.vi.cau   ghép thêm thư viện vào sau bài (được kèm nhiều lần)
 // Loại tệp:  .cau = câu (tầng 1)   .wasm = byte   .hex / .bit = mã máy viết bằng chữ số   còn lại = lệnh chữ (tầng 3)
 // Mã máy đưa vào thì được đọc ngược ra chữ (mặc định gói vi, đổi bằng --doc).
 const fs = require("fs");
@@ -40,11 +41,13 @@ const CÁCH_DÙNG = `Cách dùng: node chay.js <tệp> [tên_hàm số...] [--ma
   node chay.js bai.vi.cau              bài chỉ có hàm: in lệnh tầng 3, danh sách hàm và mã máy
   --may                                chỉ in mã máy (hex và bit)
   --doc en                             in lệnh tầng 3 bằng gói khác (cả với bài chạy thẳng); --doc @ in bằng số lệnh
-  --ra bai.wasm                        ghi mã máy ra tệp`;
+  --ra bai.wasm                        ghi mã máy ra tệp
+  --kem thu-vien/so-hoc.vi.cau         ghép thêm thư viện vào sau bài (viết --kem nhiều lần để kèm nhiều tệp)`;
 const báo = lời => { console.error("Lỗi:", lời); process.exit(1); };
 const cờ = tên => { const k = đối.indexOf(tên); if (k < 0) return null; const v = đối[k + 1]; if (v === undefined || v.startsWith("--")) báo(`sau ${tên} cần viết thêm một chữ\n${CÁCH_DÙNG}`); đối.splice(k, 2); return v; };
 const cờĐơn = tên => { const k = đối.indexOf(tên); if (k < 0) return false; đối.splice(k, 1); return true; };
 const góiĐọc = cờ("--doc"), tệpRa = cờ("--ra"), chỉMãMáy = cờĐơn("--may");
+const kèm = []; for (let k; (k = cờ("--kem")) !== null;) kèm.push(k);   // tệp thư viện ghép thêm vào sau bài
 const cờLạ = đối.find(d => d.startsWith("--"));
 if (cờLạ) báo(`không biết tùy chọn "${cờLạ}"\n${CÁCH_DÙNG}`);
 const [tệp, tênHàm, ...số] = đối;
@@ -77,7 +80,10 @@ try {
       }
     }
     if (!tênGói) throw new Error(`Không gói nào có "${chữĐầu}" là từ mở đầu bài (khai báo hàm, mảng, hằng, dữ liệu, cỡ bộ nhớ). Gói có: ${góiCóSẵn().join(", ")}, hoặc tên trung lập @0:1, @0:3, @0:4, @2:2, @2:16`);
-    if (tệp.endsWith(".cau")) ({ byte, chặnGọiNgoài: chặn } = biênDịch(vănBản, lấyGói(tênGói))); else byte = ghép(vănBản, lấyGói(tênGói));
+    if (kèm.length && !tệp.endsWith(".cau")) throw new Error("--kem chỉ dùng với bài câu (.cau)");
+    // Thư viện ghép vào SAU bài, nên số dòng trong lời báo lỗi của bài vẫn đúng như trong tệp bài
+    const cảBài = [vănBản, ...kèm.map(t => đọcTệp(t, "utf8"))].join("\n");
+    if (tệp.endsWith(".cau")) ({ byte, chặnGọiNgoài: chặn } = biênDịch(cảBài, lấyGói(tênGói))); else byte = ghép(vănBản, lấyGói(tênGói));
   }
   if (!WebAssembly.validate(byte)) throw new Error("Dãy byte không phải mô-đun WebAssembly hợp lệ");
 

@@ -359,7 +359,7 @@ function phânTích(tk, gói = {}) {
     if (k === CHUỖI || k === DÀI) throw new Error(`Dòng ${d}: bản này chưa có mảng ${k === CHUỖI ? "chuỗi" : "số dài"} (mảng "${tên}" chứa số nguyên, hay số thực khi ghi : ${từSốThực})`);
     return { tên, dài: t.k === "tên" ? { hằng: t.v } : t.v, thực: k === THỰC, dòng: d };
   };
-  const dsHàm = [], dsMảng = [], dsHằng = [], chạyThẳng = [];
+  const dsHàm = [], dsMảng = [], dsHằng = [], chạyThẳng = [], dòngCủaHàm = new Map();
   while (xem()) {
     if (làKhóa("mảng")) { dsMảng.push(đọcMảng()); if (là(";")) lấy(); continue; }
     if (làKhóa("hằng")) {                             // hằng tên = số, hay = -số
@@ -374,7 +374,9 @@ function phânTích(tk, gói = {}) {
       if (xem().k === "dấu") throw new Error(`${chỗ()}: phải bắt đầu bằng từ khai báo hàm (hoặc mảng, hằng), gặp "${xem().v}"`);
       chạyThẳng.push(lệnh()); continue;
     }
-    lấy(); const tên = cầnTên(), thamSố = []; cần("(");
+    const dòngHàm = lấy().dòng, tên = cầnTên(), thamSố = []; cần("(");
+    if (dòngCủaHàm.has(tên)) throw new Error(`Dòng ${dòngHàm}: hàm "${tên}" đã khai ở dòng ${dòngCủaHàm.get(tên)}, hai hàm không được trùng tên`);
+    dòngCủaHàm.set(tên, dòngHàm);
     while (!là(")")) {
       const tên = cầnTên();
       if (là("[")) {                                  // tham số mảng: tên[]

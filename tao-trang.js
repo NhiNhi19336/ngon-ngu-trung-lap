@@ -16,7 +16,10 @@ ${bọc("./ghep.js", đọc("ghep.js"))}
 ${bọc("./cau.js", đọc("cau.js"))}`;
 for (const xấu of ["</script", "<script", "<!--"]) if (môĐun.includes(xấu)) throw new Error(`mã nhúng có ${xấu}`);
 // Nhúng một lần, dưới dạng chuỗi: trang chạy chuỗi này, Worker của trang cũng chạy đúng chuỗi này (không chép tay hàm nào)
-const trang = đọc("trang-mau.html").replace("/*MÔ-ĐUN*/", () =>
+// Thư viện thu-vien/*.vi.cau và bài học 12 (mẫu dùng thư viện) nhúng nguyên văn
+const thưViện = Object.fromEntries(fs.readdirSync(path.join(__dirname, "thu-vien")).filter(f => f.endsWith(".vi.cau")).sort().map(f => [f.slice(0, -7), đọc("thu-vien/" + f)]));
+const chữNhúng = x => JSON.stringify(x).replace(/</g, "\\u003c");
+const trang = đọc("trang-mau.html").replace("/*THƯ-VIỆN*/{}", () => chữNhúng(thưViện)).replace("/*BÀI-12*/``", () => chữNhúng(đọc("bai-hoc/12-thu-vien.vi.cau"))).replace("/*MÔ-ĐUN*/", () =>
   `const NGUỒN_MÔ_ĐUN = ${JSON.stringify(môĐun)};\nconst mod = new Function(NGUỒN_MÔ_ĐUN + "\\nreturn mod;")();`);
 fs.writeFileSync(path.join(__dirname, "choi-thu.html"), trang);
 console.log(`Đã tạo choi-thu.html (${trang.length} ký tự). Mở bằng trình duyệt là chạy, không cần mạng (trừ phông chữ).`);

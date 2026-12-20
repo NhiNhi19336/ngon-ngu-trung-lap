@@ -37,6 +37,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .hàng{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
 h2{font-size:20px;line-height:1.2;margin:0}
 label{font-size:14px;color:var(--mờ)}
+.kèm{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:8px;font-size:14px;color:var(--mờ)}.kèm label{display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer}.kèm input{width:20px;height:20px}
 select,input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--viền);background:var(--bg);color:var(--ink)}
 textarea{width:100%;min-height:420px;resize:vertical;font-size:15px;line-height:1.6;padding:14px;border-radius:10px;border:1px solid var(--viền);background:var(--bg);color:var(--ink);tab-size:2}
 .trạngthái{margin-top:10px;font-size:15px;min-height:1.6em}
@@ -87,8 +88,11 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
         </div>
       </div>
       <textarea id="mã" dir="ltr" spellcheck="false" aria-label="Mã chương trình"></textarea>
+      <div class="kèm" id="kèm"><span>Kèm thư viện:</span>
+        <label><input type="checkbox" id="kèm-so-hoc"> số học</label>
+        <label><input type="checkbox" id="kèm-mang"> mảng</label></div>
       <div class="trạngthái" id="trạngthái" role="status"></div>
-      <p class="ghi">Có ngoặc { } là câu (tầng 1); không có là lệnh chữ (tầng 3), mỗi dòng một lệnh. Đổi tiếng thì từ khóa đổi theo, tên hàm và tên biến giữ nguyên.</p>
+      <p class="ghi">Có ngoặc { } hay ( ) là câu (tầng 1); không có là lệnh chữ (tầng 3), mỗi dòng một lệnh. Kèm thư viện thì hàm trong thu-vien/ (ướcChungLớnNhất, sắpXếp...) dùng được như --kem của chay.js. Đổi tiếng thì từ khóa đổi theo, tên hàm và tên biến giữ nguyên.</p>
     </section>
 
     <section class="thẻ chạy">
@@ -151,6 +155,15 @@ const traVai = Object.fromEntries(Object.keys(gói).map(g => [g, C.câyTừKhóa
 const vaiCủa = (g, w) => traVai[g](w);
 const từVai = (g, v) => G.từCủa(gói[g], ...C.VAI[v]);
 // Câu có ngoặc nhọn, ngoặc tròn hay dấu = (bài chạy thẳng như in(1 + 1) không có ngoặc nhọn); tầng 3 không có các dấu đó
+// Thư viện thu-vien/*.vi.cau nhúng bởi tao-trang.js. Kèm thì ghép vào SAU bài (như chay.js --kem), số dòng của bài giữ nguyên;
+// hàm của thư viện không hiện trong danh sách hàm để chạy
+const THƯ_VIỆN = {"mang":"// Thư viện mảng, SINH TỰ ĐỘNG bởi thu-vien/tao-mang.js (sửa khuôn trong đó rồi chạy lại, đừng sửa tay tệp này).\n// Dùng kèm bài của bạn:  node chay.js bai.vi.cau --kem thu-vien/mang.vi.cau\n// Mỗi hàm có bản cho mảng số nguyên và bản cho mảng số thực (tên thêm \"Thực\", ví dụ sắpXếp và sắpXếpThực).\n\n// ---- Bản cho mảng số nguyên ----\n// Giá trị lớn nhất trong mảng (mảng phải có ít nhất một phần tử)\nhàm lớnNhấtMảng(d[]) {\n  biến kq = d[0]\n  cho i = 1 đến độ_dài(d) - 1 { nếu (d[i] > kq) { kq = d[i] } }\n  trả_về kq\n}\n\n// Giá trị nhỏ nhất trong mảng (mảng phải có ít nhất một phần tử)\nhàm nhỏNhấtMảng(d[]) {\n  biến kq = d[0]\n  cho i = 1 đến độ_dài(d) - 1 { nếu (d[i] \u003c kq) { kq = d[i] } }\n  trả_về kq\n}\n\n// Chỉ số của phần tử lớn nhất; bằng nhau thì lấy chỉ số nhỏ nhất\nhàm vịTríLớnNhất(d[]) {\n  biến vt = 0\n  cho i = 1 đến độ_dài(d) - 1 { nếu (d[i] > d[vt]) { vt = i } }\n  trả_về vt\n}\n\n// Chỉ số đầu tiên có giá trị x, không có thì -1\nhàm tìm(d[], x) {\n  cho i = 0 đến độ_dài(d) - 1 { nếu (d[i] == x) { trả_về i } }\n  trả_về -1\n}\n\n// Có bao nhiêu phần tử bằng x\nhàm đếm(d[], x) {\n  biến n = 0\n  cho i = 0 đến độ_dài(d) - 1 { nếu (d[i] == x) { n = n + 1 } }\n  trả_về n\n}\n\n// Trung bình cộng (luôn là số thực)\nhàm trungBình(d[]): số_thực {\n  biến tổng = 0\n  cho i = 0 đến độ_dài(d) - 1 { tổng = tổng + d[i] }\n  trả_về tổng / (độ_dài(d) * 1.0)\n}\n\n// Đảo ngược thứ tự các phần tử ngay trong mảng\nhàm đảoMảng(d[]) {\n  biến i = 0\n  biến j = độ_dài(d) - 1\n  khi (i \u003c j) { biến t = d[i]; d[i] = d[j]; d[j] = t; i = i + 1; j = j - 1 }\n}\n\n// Sắp xếp tăng dần ngay trong mảng (sắp xếp chèn)\nhàm sắpXếp(d[]) {\n  cho i = 1 đến độ_dài(d) - 1 {\n    biến x = d[i]\n    biến j = i - 1\n    khi (j >= 0 và d[j] > x) { d[j + 1] = d[j]; j = j - 1 }\n    d[j + 1] = x\n  }\n}\n\n// Tìm x trong mảng đã sắp tăng dần bằng cách chia đôi; trả về một chỉ số có giá trị x, không có thì -1\nhàm tìmNhịPhân(d[], x) {\n  biến đầu = 0\n  biến cuối = độ_dài(d) - 1\n  khi (đầu \u003c= cuối) {\n    biến giữa = (đầu + cuối) / 2\n    nếu (d[giữa] == x) { trả_về giữa }\n    không_thì nếu (d[giữa] \u003c x) { đầu = giữa + 1 }\n    không_thì { cuối = giữa - 1 }\n  }\n  trả_về -1\n}\n\n// Chép phần tử từ nguồn sang đích (chép theo mảng ngắn hơn); trả về số phần tử đã chép\nhàm chépMảng(đích[], nguồn[]) {\n  biến n = nhỏ_nhất(độ_dài(đích), độ_dài(nguồn))\n  cho i = 0 đến n - 1 { đích[i] = nguồn[i] }\n  trả_về n\n}\n\n// ---- Bản cho mảng số thực ----\n// Giá trị lớn nhất trong mảng (mảng phải có ít nhất một phần tử)\nhàm lớnNhấtMảngThực(d[]: số_thực): số_thực {\n  biến kq = d[0]\n  cho i = 1 đến độ_dài(d) - 1 { nếu (d[i] > kq) { kq = d[i] } }\n  trả_về kq\n}\n\n// Giá trị nhỏ nhất trong mảng (mảng phải có ít nhất một phần tử)\nhàm nhỏNhấtMảngThực(d[]: số_thực): số_thực {\n  biến kq = d[0]\n  cho i = 1 đến độ_dài(d) - 1 { nếu (d[i] \u003c kq) { kq = d[i] } }\n  trả_về kq\n}\n\n// Chỉ số của phần tử lớn nhất; bằng nhau thì lấy chỉ số nhỏ nhất\nhàm vịTríLớnNhấtThực(d[]: số_thực) {\n  biến vt = 0\n  cho i = 1 đến độ_dài(d) - 1 { nếu (d[i] > d[vt]) { vt = i } }\n  trả_về vt\n}\n\n// Chỉ số đầu tiên có giá trị x, không có thì -1\nhàm tìmThực(d[]: số_thực, x: số_thực) {\n  cho i = 0 đến độ_dài(d) - 1 { nếu (d[i] == x) { trả_về i } }\n  trả_về -1\n}\n\n// Có bao nhiêu phần tử bằng x\nhàm đếmThực(d[]: số_thực, x: số_thực) {\n  biến n = 0\n  cho i = 0 đến độ_dài(d) - 1 { nếu (d[i] == x) { n = n + 1 } }\n  trả_về n\n}\n\n// Trung bình cộng (luôn là số thực)\nhàm trungBìnhThực(d[]: số_thực): số_thực {\n  biến tổng = 0.0\n  cho i = 0 đến độ_dài(d) - 1 { tổng = tổng + d[i] }\n  trả_về tổng / (độ_dài(d) * 1.0)\n}\n\n// Đảo ngược thứ tự các phần tử ngay trong mảng\nhàm đảoMảngThực(d[]: số_thực) {\n  biến i = 0\n  biến j = độ_dài(d) - 1\n  khi (i \u003c j) { biến t = d[i]; d[i] = d[j]; d[j] = t; i = i + 1; j = j - 1 }\n}\n\n// Sắp xếp tăng dần ngay trong mảng (sắp xếp chèn)\nhàm sắpXếpThực(d[]: số_thực) {\n  cho i = 1 đến độ_dài(d) - 1 {\n    biến x = d[i]\n    biến j = i - 1\n    khi (j >= 0 và d[j] > x) { d[j + 1] = d[j]; j = j - 1 }\n    d[j + 1] = x\n  }\n}\n\n// Tìm x trong mảng đã sắp tăng dần bằng cách chia đôi; trả về một chỉ số có giá trị x, không có thì -1\nhàm tìmNhịPhânThực(d[]: số_thực, x: số_thực) {\n  biến đầu = 0\n  biến cuối = độ_dài(d) - 1\n  khi (đầu \u003c= cuối) {\n    biến giữa = (đầu + cuối) / 2\n    nếu (d[giữa] == x) { trả_về giữa }\n    không_thì nếu (d[giữa] \u003c x) { đầu = giữa + 1 }\n    không_thì { cuối = giữa - 1 }\n  }\n  trả_về -1\n}\n\n// Chép phần tử từ nguồn sang đích (chép theo mảng ngắn hơn); trả về số phần tử đã chép\nhàm chépMảngThực(đích[]: số_thực, nguồn[]: số_thực) {\n  biến n = nhỏ_nhất(độ_dài(đích), độ_dài(nguồn))\n  cho i = 0 đến n - 1 { đích[i] = nguồn[i] }\n  trả_về n\n}\n","so-hoc":"// Thư viện số học. Dùng kèm bài của bạn:  node chay.js bai.vi.cau --kem thu-vien/so-hoc.vi.cau\n\n// Ước chung lớn nhất (thuật toán Ơ-clít). Số âm tính theo giá trị tuyệt đối; ước chung của 0 và 0 là 0.\nhàm ướcChungLớnNhất(a, b) {\n  a = giá_trị_tuyệt_đối(a)\n  b = giá_trị_tuyệt_đối(b)\n  khi (b != 0) { biến r = a % b; a = b; b = r }\n  trả_về a\n}\n\n// Bội chung nhỏ nhất; có một số bằng 0 thì là 0.\nhàm bộiChungNhỏNhất(a, b) {\n  nếu (a == 0 hoặc b == 0) { trả_về 0 }\n  trả_về giá_trị_tuyệt_đối(a / ướcChungLớnNhất(a, b) * b)\n}\n\n// 1 nếu n là số nguyên tố, 0 nếu không.\nhàm làSốNguyênTố(n) {\n  nếu (n \u003c 2) { trả_về 0 }\n  nếu (n \u003c 4) { trả_về 1 }\n  nếu (n % 2 == 0) { trả_về 0 }\n  biến d = 3\n  khi (d \u003c= n / d) {\n    nếu (n % d == 0) { trả_về 0 }\n    d = d + 2\n  }\n  trả_về 1\n}\n\n// Tổng các chữ số của n (bỏ dấu âm).\nhàm tổngChữSố(n) {\n  n = giá_trị_tuyệt_đối(n)\n  biến tổng = 0\n  khi (n > 0) { tổng = tổng + n % 10; n = n / 10 }\n  trả_về tổng\n}\n\n// Viết ngược các chữ số: 1230 thành 321, -45 thành -54.\nhàm đảoSố(n) {\n  biến âm = n \u003c 0\n  n = giá_trị_tuyệt_đối(n)\n  biến kq = 0\n  khi (n > 0) { kq = kq * 10 + n % 10; n = n / 10 }\n  trả_về nếu (âm) { 0 - kq } không_thì { kq }\n}\n\n// n! bằng số dài (đúng tới 20!).\nhàm giaiThừa(n): số_dài {\n  biến tích = số_dài(1)\n  cho i = 2 đến n { tích = tích * i }\n  trả_về tích\n}\n\n// a mũ b chia lấy dư cho m (m từ 1 tới 3037000499 để tích không tràn số dài), b không âm.\nhàm lũyThừaDư(a: số_dài, b: số_dài, m: số_dài): số_dài {\n  biến kq = số_dài(1) % m\n  a = a % m\n  nếu (a \u003c 0) { a = a + m }\n  khi (b > 0) {\n    nếu (b % 2 == 1) { kq = kq * a % m }\n    a = a * a % m\n    b = b / 2\n  }\n  trả_về kq\n}\n"};
+const tênThưViện = Object.fromEntries(Object.entries(THƯ_VIỆN).map(([k, v]) => [k, new Set([...v.matchAll(/^hàm ([^\s(]+)\(/gmu)].map(m => m[1]))]));
+const kèmĐang = () => Object.keys(THƯ_VIỆN).filter(k => document.getElementById("kèm-" + k)?.checked);
+// Bài kèm các thư viện (thư viện viết bằng gói vi, đổi sang tiếng đang chọn)
+const ghépKèm = (t, ds, đổi) => [t, ...ds.map(k => đổi(THƯ_VIỆN[k]))].join("\n");
+// Lời báo thiếu hàm mà hàm đó có trong thư viện chưa kèm: nhắc bật ô kèm
+const nhắcKèm = (lời, ds) => { const k = Object.keys(THƯ_VIỆN).find(k => !ds.includes(k) && [...tênThưViện[k]].some(h => lời.includes(`"${h}"`))); return k ? `${lời} (hàm này có trong thư viện ${k === "mang" ? "mảng" : "số học"}: bật ô Kèm thư viện)` : lời; };
 const làCâu = t => /[{(=]/.test(t.replace(/\/\/[^\n]*|#[^\n]*|"(?:[^"\\\n]|\\.)*"/g, ""));
 const $ = id => document.getElementById(id);
 
@@ -168,6 +181,7 @@ function đổiTiếng(t, từ, sang) {
 const MẪU = [
   { tên: "Bài 1: in(1 + 1)", chạy: ["_", []], mã: `in(1 + 1)
 ` },
+  { tên: "Bài 12: dùng thư viện", chạy: ["_", []], kèm: ["so-hoc", "mang"], mã: "// Bài này dùng hàm của thư viện, nên chạy kèm hai tệp trong thu-vien/\nmảng điểm[6]\nđiểm[0] = 7; điểm[1] = 10; điểm[2] = 5; điểm[3] = 8; điểm[4] = 10; điểm[5] = 6\n\nin(\"ƯCLN(84, 36) = \", ướcChungLớnNhất(84, 36))\nin(\"97 là số nguyên tố? \", làSốNguyênTố(97))\nin(\"Điểm cao nhất: \", lớnNhấtMảng(điểm), \", có \", đếm(điểm, 10), \" bạn được 10\")\nsắpXếp(điểm)\nin(\"Sau khi sắp xếp: \", điểm[0], \" \", điểm[1], \" \", điểm[2], \" \", điểm[3], \" \", điểm[4], \" \", điểm[5])\nin(\"Trung bình: \", trungBình(điểm))\n" },
   { tên: "Giai thừa và Fibonacci", chạy: ["fib", [10]], mã:
 `hàm giaiThừa(n) {
   biến kq = 1
@@ -906,10 +920,12 @@ function hiệnĐối(tênHàm, mặcĐịnh = []) {
 function dịchLại(chọn) {
   const t = $("mã").value; lưu("mã", t);
   try {
-    chặn = {}; if (làCâu(t)) ({ byte, chặnGọiNgoài: chặn } = C.biênDịch(t, gói[tiếng])); else byte = G.ghép(t, gói[tiếng]);
+    chặn = {}; const ds = làCâu(t) ? kèmĐang() : [];
+    if (làCâu(t)) ({ byte, chặnGọiNgoài: chặn } = C.biênDịch(ghépKèm(t, ds, v => đổiTiếng(v, "vi", tiếng)), gói[tiếng])); else byte = G.ghép(t, gói[tiếng]);
     if (!WebAssembly.validate(byte)) throw new Error("Dãy byte sinh ra không hợp lệ");
     const cũ = $("hàm").value;
-    dsHàm = G.tháo(byte);
+    const ẩn = new Set(ds.flatMap(k => [...tênThưViện[k]]));
+    dsHàm = G.tháo(byte).filter(h => !ẩn.has(h.tên));
     $("hàm").innerHTML = dsHàm.map(h => `<option>${esc(h.tên)}</option>`).join("");
     const muốn = chọn?.[0] ?? (dsHàm.some(h => h.tên === cũ) ? cũ : dsHàm[0].tên);
     $("hàm").value = muốn; hiệnĐối(muốn, chọn?.[1] ?? giữĐối());
@@ -918,7 +934,7 @@ function dịchLại(chọn) {
     $("trạngthái").textContent = `Hợp lệ: ${byte.length} byte, ${dsHàm.length} hàm.`;
     vẽTầng3(); vẽBăng(); chạy();
   } catch (e) {
-    $("trạngthái").className = "trạngthái sai"; $("trạngthái").textContent = "Lỗi: " + e.message;
+    $("trạngthái").className = "trạngthái sai"; $("trạngthái").textContent = "Lỗi: " + nhắcKèm(e.message, làCâu(t) ? kèmĐang() : []);
   }
 }
 function giữĐối() { return [...$("đối").querySelectorAll("input")].map(i => i.value); }
@@ -977,7 +993,8 @@ let hẹnGõ;
 $("mã").addEventListener("input", () => { clearTimeout(hẹnGõ); hẹnGõ = setTimeout(() => dịchLại(), 300); });
 $("mã").addEventListener("keydown", e => { if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); document.execCommand("insertText", false, "  "); } });
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) đặtTiếng(b.dataset.t); });
-$("mẫu").addEventListener("change", () => { const m = MẪU[$("mẫu").value]; if (m.nhập != null) { $("nhập").value = m.nhập; lưu("nhập", m.nhập); } $("mã").value = đổiTiếng(m.mã, "vi", tiếng); dịchLại(m.chạy); });
+for (const k of Object.keys(THƯ_VIỆN)) $("kèm-" + k).addEventListener("change", () => { lưu("kèm", kèmĐang().join(",")); dịchLại(); });
+$("mẫu").addEventListener("change", () => { const m = MẪU[$("mẫu").value]; for (const k of Object.keys(THƯ_VIỆN)) $("kèm-" + k).checked = (m.kèm ?? []).includes(k); lưu("kèm", kèmĐang().join(",")); if (m.nhập != null) { $("nhập").value = m.nhập; lưu("nhập", m.nhập); } $("mã").value = đổiTiếng(m.mã, "vi", tiếng); dịchLại(m.chạy); });
 $("hàm").addEventListener("change", () => { hiệnĐối($("hàm").value); chạy(); });
 $("đối").addEventListener("input", () => { clearTimeout(hẹnGõ); hẹnGõ = setTimeout(chạy, 250); });
 $("nhập").addEventListener("input", () => { lưu("nhập", $("nhập").value); clearTimeout(hẹnGõ); hẹnGõ = setTimeout(chạy, 250); });
@@ -1003,6 +1020,7 @@ $("nútdán").addEventListener("click", () => {
 
 // Mở trang: lấy lại bài đang viết dở, nếu không có thì bài mẫu đầu tiên
 const tiếngCũ = đọc("tiếng"), mãCũ = đọc("mã"), nhậpCũ = đọc("nhập");
+for (const k of (đọc("kèm") ?? "").split(",")) if (THƯ_VIỆN[k]) $("kèm-" + k).checked = true;
 $("nhập").value = nhậpCũ ?? MẪU.find(m => m.nhập != null).nhập;
 if (tiếngCũ && gói[tiếngCũ]) { tiếng = tiếngCũ; for (const b of $("tabs").children) b.setAttribute("aria-pressed", b.dataset.t === tiếng); $("đọcbằng").value = tiếng; }
 else $("đọcbằng").value = "vi";

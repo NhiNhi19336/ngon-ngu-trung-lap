@@ -2475,5 +2475,28 @@ console.log("28. Mảng khai trong hàm: mỗi lần gọi hàm một mảng ri�
       && phảiLỗi(() => biênDịch("hàm f() { trả_về 1 }\nhàm g() { trả_về 2 }\n\nhàm f() { trả_về 3 }", vi), 'Dòng 4: hàm "f" đã khai ở dòng 1, hai hàm không được trùng tên');
   });
 }
+// Bước 26: trang chạy thử dùng được thư viện (ô Kèm thư viện), như chay.js --kem: thư viện nhúng y nguyên tệp,
+// ghép sau bài, hàm thư viện không hiện trong danh sách chạy, thiếu thì nhắc bật ô; đổi tiếng vẫn ra cùng byte
+{
+  const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8"), { G, C, đổiTiếng } = trangThử(html);
+  const khối = html.slice(html.indexOf("const THƯ_VIỆN = "), html.indexOf("const làCâu = "));
+  const { THƯ_VIỆN, tênThưViện, ghépKèm, nhắcKèm } = new Function(khối + "\nreturn { THƯ_VIỆN, tênThưViện, ghépKèm, nhắcKèm };")();
+  const bài12 = fs.readFileSync(path.join(thư, "bai-hoc/12-thu-vien.vi.cau"), "utf8"), ds = ["so-hoc", "mang"];
+  thử("trang: thư viện nhúng y như thu-vien/*.vi.cau, mẫu bài 12 y như bai-hoc/12-thu-vien.vi.cau", () =>
+    bằng(Object.keys(THƯ_VIỆN), ["mang", "so-hoc"]) && bằng(THƯ_VIỆN["so-hoc"], fs.readFileSync(path.join(thư, "thu-vien/so-hoc.vi.cau"), "utf8"))
+    && bằng(THƯ_VIỆN.mang, fs.readFileSync(path.join(thư, "thu-vien/mang.vi.cau"), "utf8")) && html.includes(JSON.stringify(bài12).replace(/</g, "\\u003c")));
+  thử("trang: kèm hai thư viện, bài 12 chạy ra y như chay.js --kem; hàm thư viện nằm trong danh sách ẩn; đổi sang tiếng Anh vẫn ra cùng byte", () => {
+    const b = C.biênDịch(ghépKèm(bài12, ds, v => v), vi).byte; let ra = ""; G.chạy(b, s => { ra += s; })["_"]();
+    const thật = execFileSync(process.execPath, ["chay.js", "bai-hoc/12-thu-vien.vi.cau", "--kem", "thu-vien/so-hoc.vi.cau", "--kem", "thu-vien/mang.vi.cau"], { cwd: thư, encoding: "utf8" });
+    const en = C.biênDịch(ghépKèm(đổiTiếng(bài12, "vi", "en"), ds, v => đổiTiếng(v, "vi", "en")), nạpGói("en")).byte;
+    return bằng(ra, thật) && tênThưViện.mang.has("sắpXếpThực") && tênThưViện["so-hoc"].has("ướcChungLớnNhất") && tênThưViện.mang.size === 20 && giống(en, b);
+  });
+  thử("trang: dùng hàm thư viện mà chưa kèm thì lời báo nhắc bật ô Kèm thư viện đúng thư viện", () => {
+    let lời = ""; try { C.biênDịch("in(sắpXếp(1))", vi); } catch (e) { lời = e.message; }
+    let lời2 = ""; try { C.biênDịch("in(ướcChungLớnNhất(4, 6))", vi); } catch (e) { lời2 = e.message; }
+    return nhắcKèm(lời, []).endsWith("(hàm này có trong thư viện mảng: bật ô Kèm thư viện)") && nhắcKèm(lời2, ["mang"]).includes("thư viện số học")
+      && bằng(nhắcKèm(lời2, ["so-hoc"]), lời2) && bằng(nhắcKèm("Dòng 1: lỗi khác", []), "Dòng 1: lỗi khác");
+  });
+}
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);
 if (hỏng.length) { console.log("Hỏng:", hỏng.join(" | ")); process.exit(1); }

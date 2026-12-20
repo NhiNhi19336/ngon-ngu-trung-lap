@@ -502,6 +502,9 @@ Nhật ký
   mỗi hàm có bản cho mảng số thực (tên thêm Thực). Hai bản sinh từ một khuôn trong tao-mang.js; bài thử kiểm tệp
   y như đầu ra khuôn và so từng hàm với JavaScript trên dữ liệu ngẫu nhiên. chay.js có --kem tệp (ghép thư viện
   vào sau bài, kèm nhiều tệp được). Hai hàm trùng tên nay báo lỗi kèm dòng đã khai. Bài học 12: dùng thư viện.
+- Nhánh thuan-viet, bước 26 (20/12/2026): trang chạy thử dùng được thư viện. Dưới ô soạn có ô Kèm thư viện (số học, mảng);
+  bật thì thư viện ghép vào sau bài như --kem, hàm thư viện không hiện trong danh sách chạy, đổi tiếng thì thư viện đổi theo.
+  Dùng hàm thư viện mà chưa bật ô thì lời báo nhắc bật. Thư viện nhúng y nguyên tệp trong thu-vien/ (tao-trang.js), có mẫu bài 12.
 
 
 Bốn tầng

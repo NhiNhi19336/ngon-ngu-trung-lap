@@ -37,6 +37,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .hàng{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
 h2{font-size:20px;line-height:1.2;margin:0}
 label{font-size:14px;color:var(--mờ)}
+.kèm{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:8px;font-size:14px;color:var(--mờ)}.kèm label{display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer}.kèm input{width:20px;height:20px}
 select,input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--viền);background:var(--bg);color:var(--ink)}
 textarea{width:100%;min-height:420px;resize:vertical;font-size:15px;line-height:1.6;padding:14px;border-radius:10px;border:1px solid var(--viền);background:var(--bg);color:var(--ink);tab-size:2}
 .trạngthái{margin-top:10px;font-size:15px;min-height:1.6em}
@@ -87,8 +88,11 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
         </div>
       </div>
       <textarea id="mã" dir="ltr" spellcheck="false" aria-label="Mã chương trình"></textarea>
+      <div class="kèm" id="kèm"><span>Kèm thư viện:</span>
+        <label><input type="checkbox" id="kèm-so-hoc"> số học</label>
+        <label><input type="checkbox" id="kèm-mang"> mảng</label></div>
       <div class="trạngthái" id="trạngthái" role="status"></div>
-      <p class="ghi">Có ngoặc { } là câu (tầng 1); không có là lệnh chữ (tầng 3), mỗi dòng một lệnh. Đổi tiếng thì từ khóa đổi theo, tên hàm và tên biến giữ nguyên.</p>
+      <p class="ghi">Có ngoặc { } hay ( ) là câu (tầng 1); không có là lệnh chữ (tầng 3), mỗi dòng một lệnh. Kèm thư viện thì hàm trong thu-vien/ (ướcChungLớnNhất, sắpXếp...) dùng được như --kem của chay.js. Đổi tiếng thì từ khóa đổi theo, tên hàm và tên biến giữ nguyên.</p>
     </section>
 
     <section class="thẻ chạy">
@@ -150,6 +154,15 @@ const traVai = Object.fromEntries(Object.keys(gói).map(g => [g, C.câyTừKhóa
 const vaiCủa = (g, w) => traVai[g](w);
 const từVai = (g, v) => G.từCủa(gói[g], ...C.VAI[v]);
 // Câu có ngoặc nhọn, ngoặc tròn hay dấu = (bài chạy thẳng như in(1 + 1) không có ngoặc nhọn); tầng 3 không có các dấu đó
+// Thư viện thu-vien/*.vi.cau nhúng bởi tao-trang.js. Kèm thì ghép vào SAU bài (như chay.js --kem), số dòng của bài giữ nguyên;
+// hàm của thư viện không hiện trong danh sách hàm để chạy
+const THƯ_VIỆN = /*THƯ-VIỆN*/{};
+const tênThưViện = Object.fromEntries(Object.entries(THƯ_VIỆN).map(([k, v]) => [k, new Set([...v.matchAll(/^hàm ([^\s(]+)\(/gmu)].map(m => m[1]))]));
+const kèmĐang = () => Object.keys(THƯ_VIỆN).filter(k => document.getElementById("kèm-" + k)?.checked);
+// Bài kèm các thư viện (thư viện viết bằng gói vi, đổi sang tiếng đang chọn)
+const ghépKèm = (t, ds, đổi) => [t, ...ds.map(k => đổi(THƯ_VIỆN[k]))].join("\n");
+// Lời báo thiếu hàm mà hàm đó có trong thư viện chưa kèm: nhắc bật ô kèm
+const nhắcKèm = (lời, ds) => { const k = Object.keys(THƯ_VIỆN).find(k => !ds.includes(k) && [...tênThưViện[k]].some(h => lời.includes(`"${h}"`))); return k ? `${lời} (hàm này có trong thư viện ${k === "mang" ? "mảng" : "số học"}: bật ô Kèm thư viện)` : lời; };
 const làCâu = t => /[{(=]/.test(t.replace(/\/\/[^\n]*|#[^\n]*|"(?:[^"\\\n]|\\.)*"/g, ""));
 const $ = id => document.getElementById(id);
 
@@ -167,6 +180,7 @@ function đổiTiếng(t, từ, sang) {
 const MẪU = [
   { tên: "Bài 1: in(1 + 1)", chạy: ["_", []], mã: `in(1 + 1)
 ` },
+  { tên: "Bài 12: dùng thư viện", chạy: ["_", []], kèm: ["so-hoc", "mang"], mã: /*BÀI-12*/`` },
   { tên: "Giai thừa và Fibonacci", chạy: ["fib", [10]], mã:
 `hàm giaiThừa(n) {
   biến kq = 1
@@ -905,10 +919,12 @@ function hiệnĐối(tênHàm, mặcĐịnh = []) {
 function dịchLại(chọn) {
   const t = $("mã").value; lưu("mã", t);
   try {
-    chặn = {}; if (làCâu(t)) ({ byte, chặnGọiNgoài: chặn } = C.biênDịch(t, gói[tiếng])); else byte = G.ghép(t, gói[tiếng]);
+    chặn = {}; const ds = làCâu(t) ? kèmĐang() : [];
+    if (làCâu(t)) ({ byte, chặnGọiNgoài: chặn } = C.biênDịch(ghépKèm(t, ds, v => đổiTiếng(v, "vi", tiếng)), gói[tiếng])); else byte = G.ghép(t, gói[tiếng]);
     if (!WebAssembly.validate(byte)) throw new Error("Dãy byte sinh ra không hợp lệ");
     const cũ = $("hàm").value;
-    dsHàm = G.tháo(byte);
+    const ẩn = new Set(ds.flatMap(k => [...tênThưViện[k]]));
+    dsHàm = G.tháo(byte).filter(h => !ẩn.has(h.tên));
     $("hàm").innerHTML = dsHàm.map(h => `<option>${esc(h.tên)}</option>`).join("");
     const muốn = chọn?.[0] ?? (dsHàm.some(h => h.tên === cũ) ? cũ : dsHàm[0].tên);
     $("hàm").value = muốn; hiệnĐối(muốn, chọn?.[1] ?? giữĐối());
@@ -917,7 +933,7 @@ function dịchLại(chọn) {
     $("trạngthái").textContent = `Hợp lệ: ${byte.length} byte, ${dsHàm.length} hàm.`;
     vẽTầng3(); vẽBăng(); chạy();
   } catch (e) {
-    $("trạngthái").className = "trạngthái sai"; $("trạngthái").textContent = "Lỗi: " + e.message;
+    $("trạngthái").className = "trạngthái sai"; $("trạngthái").textContent = "Lỗi: " + nhắcKèm(e.message, làCâu(t) ? kèmĐang() : []);
   }
 }
 function giữĐối() { return [...$("đối").querySelectorAll("input")].map(i => i.value); }
@@ -976,7 +992,8 @@ let hẹnGõ;
 $("mã").addEventListener("input", () => { clearTimeout(hẹnGõ); hẹnGõ = setTimeout(() => dịchLại(), 300); });
 $("mã").addEventListener("keydown", e => { if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); document.execCommand("insertText", false, "  "); } });
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) đặtTiếng(b.dataset.t); });
-$("mẫu").addEventListener("change", () => { const m = MẪU[$("mẫu").value]; if (m.nhập != null) { $("nhập").value = m.nhập; lưu("nhập", m.nhập); } $("mã").value = đổiTiếng(m.mã, "vi", tiếng); dịchLại(m.chạy); });
+for (const k of Object.keys(THƯ_VIỆN)) $("kèm-" + k).addEventListener("change", () => { lưu("kèm", kèmĐang().join(",")); dịchLại(); });
+$("mẫu").addEventListener("change", () => { const m = MẪU[$("mẫu").value]; for (const k of Object.keys(THƯ_VIỆN)) $("kèm-" + k).checked = (m.kèm ?? []).includes(k); lưu("kèm", kèmĐang().join(",")); if (m.nhập != null) { $("nhập").value = m.nhập; lưu("nhập", m.nhập); } $("mã").value = đổiTiếng(m.mã, "vi", tiếng); dịchLại(m.chạy); });
 $("hàm").addEventListener("change", () => { hiệnĐối($("hàm").value); chạy(); });
 $("đối").addEventListener("input", () => { clearTimeout(hẹnGõ); hẹnGõ = setTimeout(chạy, 250); });
 $("nhập").addEventListener("input", () => { lưu("nhập", $("nhập").value); clearTimeout(hẹnGõ); hẹnGõ = setTimeout(chạy, 250); });
@@ -1002,6 +1019,7 @@ $("nútdán").addEventListener("click", () => {
 
 // Mở trang: lấy lại bài đang viết dở, nếu không có thì bài mẫu đầu tiên
 const tiếngCũ = đọc("tiếng"), mãCũ = đọc("mã"), nhậpCũ = đọc("nhập");
+for (const k of (đọc("kèm") ?? "").split(",")) if (THƯ_VIỆN[k]) $("kèm-" + k).checked = true;
 $("nhập").value = nhậpCũ ?? MẪU.find(m => m.nhập != null).nhập;
 if (tiếngCũ && gói[tiếngCũ]) { tiếng = tiếngCũ; for (const b of $("tabs").children) b.setAttribute("aria-pressed", b.dataset.t === tiếng); $("đọcbằng").value = tiếng; }
 else $("đọcbằng").value = "vi";

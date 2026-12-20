@@ -36,4 +36,6 @@ Có những gì:
 - `thu-vien/mang.vi.cau`: `lớnNhấtMảng`, `nhỏNhấtMảng`, `vịTríLớnNhất`, `tìm` (không có thì -1), `đếm`, `trungBình`, `đảoMảng`, `sắpXếp`, `tìmNhịPhân`, `chépMảng`.
   Mảng số thực dùng bản có chữ `Thực` ở cuối tên: `sắpXếpThực`, `trungBìnhThực`...
 
+Trên trang chạy thử `choi-thu.html`: bật ô Kèm thư viện (số học, mảng) dưới ô soạn là dùng được, có sẵn bài mẫu "Bài 12: dùng thư viện".
+
 Mở tệp thư viện ra đọc là học được cách viết từng hàm. Đặt tên hàm trong bài trùng tên hàm thư viện thì máy báo trùng.

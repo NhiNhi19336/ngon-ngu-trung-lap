@@ -48,7 +48,7 @@ Chạy toàn bộ bài thử: `node chay-tat-ca.js`.
 - Câu có hàm, biến, nếu / không_thì, vòng khi, so sánh, gọi hàm, đệ quy.
 - Đi qua từng tầng: câu, lệnh chữ, byte. Đọc ngược mã máy ra chữ bằng tiếng nào cũng được.
 - Đổi từ khóa sang tiếng khác, mã máy vẫn y nguyên; viết bằng số lệnh (@33) cũng được.
-
+EX game  maybe ≈ 10% code: https://claude.ai/code/artifact/c47a0769-77ec-4a78-b5ee-26a03fb2ca3d
 ## Nhánh thuan-viet
 
 Bản lớn dần với tiếng Việt làm mẫu chính: viết thẳng `in(1 + 1)` là chạy, có số thực, số dài, chuỗi, mảng, nhập số,

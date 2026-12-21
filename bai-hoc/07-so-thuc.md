@@ -37,3 +37,4 @@ Làm tròn: 20.0, phần nguyên: 19
 - `làm_tròn(x)` làm tròn như trong sách (từ .5 trở lên thì lên), kết quả vẫn là số thực.
 - `phần_nguyên(x)` bỏ phần lẻ, cho ra số nguyên.
 - Tham số và kết quả số thực khai bằng `: số_thực`.
+- Cần gọn hơn (mảng rất lớn) thì có số thực 32 bit: `số_thực_32(0.1)`, khai `: số_thực_32`. Nó chỉ giữ khoảng 7 chữ số đúng (bài mẫu `vi-du/so-thuc-32.vi.cau`).

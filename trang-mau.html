@@ -798,6 +798,7 @@ hàm chính() {
   trả_về 0
 }` },
   { tên: "Mảng số dài: Fibonacci thứ 90, giai thừa, thành tiền", chạy: ["chính", []], mã: /*VÍ_DỤ:mang-dai*/`` },
+  { tên: "Số thực 32 bit: gọn hơn, ít chữ số hơn", chạy: ["chính", []], mã: /*VÍ_DỤ:so-thuc-32*/`` },
   { tên: "Đưa mảng khai trong hàm vào hàm khác: sắp xếp trộn", chạy: ["chính", []], mã:
 `// Đưa mảng khai trong hàm vào hàm khác: hàm nhận đọc, ghi thẳng vào mảng đó, như với mảng khai ngoài hàm.
 // Gọi đệ quy cũng được: mỗi lần gọi có mảng riêng, đưa đi đâu cũng là mảng của đúng lần gọi đó.
@@ -916,7 +917,7 @@ function hiệnĐối(tênHàm, mặcĐịnh = []) {
   const h = dsHàm.find(x => x.tên === tênHàm); if (!h) { $("đối").innerHTML = ""; return; }
   // tham số số thực: ô nhận số có phần lẻ (step any); số nguyên: step 1
   $("đối").innerHTML = Array.from({ length: h.thamSố }, (_, i) =>
-    `<label for="đ${i}">đối ${i + 1}${h.kiểuTham[i] === G.SỐ_THỰC ? " (số thực)" : ""}</label><input id="đ${i}" type="number" step="${h.kiểuTham[i] === G.SỐ_THỰC ? "any" : "1"}" value="${mặcĐịnh[i] ?? 10}">`).join("");
+    `<label for="đ${i}">đối ${i + 1}${h.kiểuTham[i] === G.SỐ_THỰC ? " (số thực)" : h.kiểuTham[i] === G.SỐ_THỰC_32 ? " (số thực 32 bit)" : ""}</label><input id="đ${i}" type="number" step="${h.kiểuTham[i] === G.SỐ_THỰC || h.kiểuTham[i] === G.SỐ_THỰC_32 ? "any" : "1"}" value="${mặcĐịnh[i] ?? 10}">`).join("");
 }
 
 function dịchLại(chọn) {
@@ -974,11 +975,11 @@ function chạy() {
   const h = $("hàm").value, số = ++lầnChạy;
   const kq = $("kq"); let w, a;
   const hiện = (to, nhỏ) => { if (số !== lầnChạy) return; kq.innerHTML = `${esc(to)}<small>${esc(nhỏ)}</small>`; kq.classList.remove("mới"); void kq.offsetWidth; kq.classList.add("mới"); };
-  const hh = dsHàm.find(x => x.tên === h) || { thamSố: 0, kiểuTham: [], trảThực: false };
+  const hh = dsHàm.find(x => x.tên === h) || { thamSố: 0, kiểuTham: [], trảThực: false, kiểuTrả: 0 };
   // số thực viết như chay.js: 3.0, -0.0, inf, nan
   // Phần viết thẳng ngoài hàm (hàm ẩn "_"): không có kết quả để xem, chỉ báo đã chạy xong và chữ in ra
   const thẳng = h === C.TÊN_CHẠY_THẲNG;
-  const viếtKq = x => thẳng ? "Đã chạy xong" : G.viếtGiáTrị(x, hh.trảThực ? G.SỐ_THỰC : 0), gọiChữ = () => thẳng ? "chạy thẳng từ trên xuống" : `${h}(${a.map((x, k) => G.viếtGiáTrị(x, hh.kiểuTham[k])).join(", ")})`;
+  const viếtKq = x => thẳng ? "Đã chạy xong" : G.viếtGiáTrị(x, hh.kiểuTrả), gọiChữ = () => thẳng ? "chạy thẳng từ trên xuống" : `${h}(${a.map((x, k) => G.viếtGiáTrị(x, hh.kiểuTham[k])).join(", ")})`;
   if (chặn[h]) { hiện("Lỗi", chặn[h]); return; }
   try { a = G.đốiSố(giữĐối(), hh.thamSố, h, hh.kiểuTham); } catch (e) { hiện("Lỗi", e.message); return; }
   try { w = new Worker(urlWorker); } catch {

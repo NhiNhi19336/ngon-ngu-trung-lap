@@ -99,7 +99,7 @@ try {
     const đối = đốiSố(số, h.thamSố, tên, h.kiểuTham);
     let kq; try { kq = f(...đối); } catch (e) { if (cuốiChữ !== "\n") process.stdout.write("\n"); throw new Error("khi chạy: " + lỗiChạy(e)); }
     if (cuốiChữ !== "\n") process.stdout.write("\n");
-    if (!thẳng) console.log(`${tên}(${đối.map((x, k) => viếtGiáTrị(x, h.kiểuTham[k])).join(", ")}) = ${viếtGiáTrị(kq, h.trảThực ? SỐ_THỰC : 0)}`);
+    if (!thẳng) console.log(`${tên}(${đối.map((x, k) => viếtGiáTrị(x, h.kiểuTham[k])).join(", ")}) = ${viếtGiáTrị(kq, h.kiểuTrả)}`);
   } else if (!tệpRa) {
     const gốc = tênGói === "mã máy" ? "vi" : tênGói;
     console.log(`gói: ${tênGói} | ${byte.length} byte | hàm: ${tháo(byte).map(h => `${h.tên}(${h.thamSố})`).join(", ")}`);

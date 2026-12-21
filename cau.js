@@ -37,10 +37,15 @@
 //                                  nguyên viết sẵn hay một hằng số nguyên; khai ở ngoài hàm thì mọi hàm dùng chung (khai trong
 //                                  hàm: xem lệnh); chỉ số từ 0 đến số phần tử - 1,
 //                                  ngoài khoảng đó thì dừng và báo lỗi
-//   hàm       := HÀM tên ( tham_số, ... ) [ : SỐ_THỰC ] { lệnh* }
+//   hàm       := HÀM tên ( tham_số, ... ) [ : SỐ_THỰC | : SỐ_THỰC_32 | : SỐ_DÀI | : CHUỖI ] { lệnh* }
 //                                  ": số_thực" sau ngoặc: hàm trả về số thực (trả_về số nguyên thì đổi sang số thực;
 //                                  chưa trả về gì thì trả 0.0). Không ghi thì hàm trả về số nguyên như trước.
-//   tham_số   := tên [ : SỐ_THỰC | : CHUỖI ] | tên [ ] [ : SỐ_THỰC ]
+//   tham_số   := tên [ : SỐ_THỰC | : SỐ_THỰC_32 | : SỐ_DÀI | : CHUỖI ] | tên [ ] [ : SỐ_THỰC | : SỐ_THỰC_32 | : SỐ_DÀI ]
+//              Số thực 32 bit (số_thực_32): biến x = số_thực_32(0.1) (số_thực_32(x) đổi số nguyên, số dài, số thực sang 32 bit,
+//              làm tròn về số gần nhất); x: số_thực_32, hàm f(): số_thực_32, mảng a[n]: số_thực_32. Phép tính có một vế số thực
+//              32 bit: vế kia là số nguyên, số dài hay số viết sẵn thì tính bằng 32 bit; là số thực 64 bit thì tính bằng 64 bit.
+//              Gán vào chỗ 32 bit thì làm tròn về 32 bit. in ghi cách viết ngắn nhất (0.1, 0.33333334). Hàm toán (trừ
+//              căn_bậc_hai, nhận và cho ra số thực 64 bit) chưa dùng cho số thực 32 bit.
 //                                  tên: số_thực là tham số số thực (gọi bằng số nguyên thì đổi sang số thực);
 //                                  không ghi thì là số nguyên. tên[] là tham số mảng: hàm nhận cả một mảng (dài bao nhiêu cũng được), gọi bằng
 //                                  tên mảng: tổng(dãy). Hàm đọc, ghi thẳng vào mảng đó (không chép ra bản khác).
@@ -122,7 +127,7 @@ const VAI = { hàm: [0, 1], biến: [0, 2], nếu: [1, [4, 127]], không_thì: [
   làm_tròn: [2, 14], làm_tròn_lên: [1, 155], làm_tròn_xuống: [1, 156], lũy_thừa: [2, 15], hằng: [2, 16], chuỗi: [2, 17], số_dài: [2, 18], nhập_dài: [3, 12], cộng_mảng: [2, 19], nhân_mảng: [2, 20], tổng_mảng: [2, 21], chuỗi_số: [2, 22],
   và_bit: [1, 113], hoặc_bit: [1, 114], hoặc_loại_trừ: [1, 115], dịch_trái: [1, 116], dịch_phải: [1, 117],
   dịch_phải_không_dấu: [1, 118], chia_không_dấu: [1, 110], dư_không_dấu: [1, 112], nhỏ_hơn_không_dấu: [1, 73], lớn_hơn_không_dấu: [1, 75],
-  nhỏ_hơn_bằng_không_dấu: [1, 77], lớn_hơn_bằng_không_dấu: [1, 79], số_dài_không_dấu: [2, 23] };
+  nhỏ_hơn_bằng_không_dấu: [1, 77], lớn_hơn_bằng_không_dấu: [1, 79], số_dài_không_dấu: [2, 23], số_thực_32: [2, 24] };
 // phép trên hai số nguyên, mỗi phép đúng một lệnh máy: phép bit, rồi phép không dấu (32 bit xem như số từ 0 đến 2^32 - 1)
 const PHÉP_BIT = { và_bit: 113, hoặc_bit: 114, hoặc_loại_trừ: 115, dịch_trái: 116, dịch_phải: 117,
   dịch_phải_không_dấu: 118, chia_không_dấu: 110, dư_không_dấu: 112, nhỏ_hơn_không_dấu: 73, lớn_hơn_không_dấu: 75, nhỏ_hơn_bằng_không_dấu: 77, lớn_hơn_bằng_không_dấu: 79 };
@@ -187,7 +192,7 @@ function phânTích(tk, gói = {}) {
   const là = (v, t = xem()) => t && t.k === "dấu" && t.v === v;
   const làKhóa = (vai, t = xem()) => t && t.k === "khóa" && t.vai === vai;
   const từSốThực = tk.find(t => t.k === "khóa" && t.vai === "số_thực")?.v ?? "số_thực";
-  const từChuỗi = từCủa(gói, ...VAI.chuỗi), từSốDài = từCủa(gói, ...VAI.số_dài);
+  const từChuỗi = từCủa(gói, ...VAI.chuỗi), từSốDài = từCủa(gói, ...VAI.số_dài), từSốThực32 = từCủa(gói, ...VAI.số_thực_32);
   const từCho = từCủa(gói, ...VAI.cho), từĐến = từCủa(gói, ...VAI.đến);   // tên trong gói, dùng trong lời báo lỗi
   const lờiSốThực = w => `"${w}" chỉ dùng để khai tham số hay kết quả của hàm là số thực, ví dụ hàm f(x: ${w}): ${w} { ... }`;
   const cần = v => { if (!là(v)) throw new Error(`${chỗ()}: cần "${v}"${xem() ? `, gặp "${xem().v}"` : ""}`); lấy(); };
@@ -237,6 +242,10 @@ function phânTích(tk, gói = {}) {
       const thực = làKhóa("nhập_thực"), dài = làKhóa("nhập_dài"); lấy(); cần("(");
       if (!là(")")) throw new Error(`${chỗ()}: "${t.v}" không nhận đối, viết ${t.v}()`);
       lấy(); return dài ? { nhập: true, thực, dài } : { nhập: true, thực };
+    }
+    if (làKhóa("số_thực_32")) {                       // số_thực_32(x): đổi sang số thực 32 bit (làm tròn về số gần nhất)
+      if (!là("(", tk[i + 1])) throw new Error(`${chỗ()}: "${t.v}" đổi một số sang số thực 32 bit: ${t.v}(1.5), hay khai tham số, kết quả của hàm: hàm f(x: ${t.v}): ${t.v} { ... }`);
+      return { đổiT32: đốiHàmToán(1)[0], từ: t.v, dòng: t.dòng };
     }
     if (làKhóa("số_dài_không_dấu")) {                // số_dài_không_dấu(x): 32 bit của x xem như số không âm, đổi sang số dài
       if (!là("(", tk[i + 1])) throw new Error(`${chỗ()}: "${t.v}" đổi một số nguyên sang số dài, xem 32 bit như số không âm: ${t.v}(-1) ra 4294967295`);
@@ -345,6 +354,7 @@ function phânTích(tk, gói = {}) {
     else if (làKhóa("hằng")) throw new Error(`Dòng ${d}: hằng khai báo ở ngoài hàm (mọi hàm dùng chung), không khai trong hàm`);
     else if (làKhóa("nhập")) throw new Error(`Dòng ${d}: "${t.v}" cho ra một số, cần cất vào đâu đó, ví dụ: biến n = ${t.v}()`);
     else if (làKhóa("nhập_dài")) throw new Error(`Dòng ${d}: "${t.v}" cho ra một số dài, cần cất vào đâu đó, ví dụ: biến n = ${t.v}()`);
+    else if (làKhóa("số_thực_32")) throw new Error(`Dòng ${d}: "${t.v}" cho ra một số thực 32 bit, cần cất vào đâu đó, ví dụ: biến x = ${t.v}(1.5)`);
     else if (làKhóa("số_dài_không_dấu")) throw new Error(`Dòng ${d}: "${t.v}" cho ra một số dài, cần cất vào đâu đó, ví dụ: biến n = ${t.v}(-1)`);
     else if (làKhóa("số_dài")) throw new Error(`Dòng ${d}: "${t.v}" cho ra một số dài, cần cất vào đâu đó, ví dụ: biến n = ${t.v}(1)`);
     else if (làKhóa("nhập_thực")) throw new Error(`Dòng ${d}: "${t.v}" cho ra một số thực, cần cất vào đâu đó, ví dụ: biến x = ${t.v}()`);
@@ -368,7 +378,8 @@ function phânTích(tk, gói = {}) {
     lấy();
     if (làKhóa("chuỗi")) { lấy(); return CHUỖI; }
     if (làKhóa("số_dài")) { lấy(); return DÀI; }
-    if (!làKhóa("số_thực")) throw new Error(`${chỗ()}: sau dấu ":" của ${của} chỉ viết ${từSốThực}, ${từSốDài} hay ${từChuỗi} (số nguyên thì không ghi gì)${xem() ? `, gặp "${xem().v}"` : ""}`);
+    if (làKhóa("số_thực_32")) { lấy(); return T32; }
+    if (!làKhóa("số_thực")) throw new Error(`${chỗ()}: sau dấu ":" của ${của} chỉ viết ${từSốThực}, ${từSốThực32}, ${từSốDài} hay ${từChuỗi} (số nguyên thì không ghi gì)${xem() ? `, gặp "${xem().v}"` : ""}`);
     lấy(); return THỰC;
   };
   // MẢNG tên [ số hay hằng ] [ : số_thực | : số_dài ] (ngoài hàm hay trong hàm, cùng một cách viết)
@@ -407,12 +418,12 @@ function phânTích(tk, gói = {}) {
         const k = kiểuSau(`tham số mảng "${tên}"`);
         if (k === CHUỖI) throw new Error(`${chỗ()}: bản này chưa có mảng chuỗi (tham số mảng "${tên}")`);
         thamSố.push({ tên, mảng: true, thực: k === THỰC, lm: k || NGUYÊN });
-      } else { const k = kiểuSau(`tham số "${tên}"`); thamSố.push({ tên, mảng: false, thực: k === THỰC, chuỗi: k === CHUỖI, dài: k === DÀI }); }
+      } else { const k = kiểuSau(`tham số "${tên}"`); thamSố.push({ tên, mảng: false, thực: k === THỰC, chuỗi: k === CHUỖI, dài: k === DÀI, t32: k === T32 }); }
       if (là(",")) lấy(); else break;
     }
     cần(")");
     const kt = kiểuSau(`hàm "${tên}"`);
-    dsHàm.push({ tên, thamSố, trảThực: kt === THỰC, trảChuỗi: kt === CHUỖI, trảDài: kt === DÀI, thân: khốiLệnh() });
+    dsHàm.push({ tên, thamSố, trảThực: kt === THỰC, trảChuỗi: kt === CHUỖI, trảDài: kt === DÀI, trảT32: kt === T32, thân: khốiLệnh() });
   }
   if (chạyThẳng.length) {
     if (dsHàm.some(h => h.tên === TÊN_CHẠY_THẲNG)) throw new Error(`Bài có lệnh viết thẳng ngoài hàm thì không đặt tên hàm là "${TÊN_CHẠY_THẲNG}" (tên này dành cho phần chạy thẳng)`);
@@ -428,7 +439,8 @@ const PHÉP = { "+": 106, "-": 107, "*": 108, "/": 109, "%": 111, "==": 70, "!="
 const PHÉP_DÀI = { "+": 124, "-": 125, "*": 126, "/": 127, "%": 129, "==": 81, "!=": 82, "<": 83, ">": 85, "<=": 87, ">=": 89 };
 const PHÉP_THỰC = { "+": 160, "-": 161, "*": 162, "/": 163, "==": 97, "!=": 98, "<": 99, ">": 100, "<=": 101, ">=": 102 };
 const SO_SÁNH = new Set(["==", "!=", "<", ">", "<=", ">="]);
-const NGUYÊN = "nguyên", THỰC = "thực", CHUỖI = "chuỗi", DÀI = "dài", VÉC = "128";   // 128: chỗ giữ 128 bit (lệnh song song), chỉ trình dịch dùng   // dài: số nguyên 64 bit (i64)   // chuỗi: trong máy là số nguyên chỉ chỗ [số chữ, số byte, byte UTF-8]
+const NGUYÊN = "nguyên", THỰC = "thực", CHUỖI = "chuỗi", DÀI = "dài", VÉC = "128", T32 = "thực32";   // thực32: số thực 32 bit (f32)
+const PHÉP_T32 = { "+": 146, "-": 147, "*": 148, "/": 149, "==": 91, "!=": 92, "<": 93, ">": 94, "<=": 95, ">=": 96 };   // 128: chỗ giữ 128 bit (lệnh song song), chỉ trình dịch dùng   // dài: số nguyên 64 bit (i64)   // chuỗi: trong máy là số nguyên chỉ chỗ [số chữ, số byte, byte UTF-8]
 const VÙNG_MẢNG_TRONG = 1 << 20, VÙNG_CHUỖI = 1 << 20;   // vùng chuỗi mới: ít nhất 1 MiB                     // vùng mảng khai trong hàm: ít nhất 1 MiB
 
 function sinh(dsHàm, gói) {
@@ -446,12 +458,14 @@ function sinh(dsHàm, gói) {
     đọcÔ128: từ(1, [253, 0]), lưuÔ128: từ(1, [253, 11]), biến128: từ(0, 11), báoKhácSốPhầnTử: từ(3, 13),
     nếuDài: từ(1, [4, 126]), ghiSốDài: từ(3, 11), nhậpDài: từ(3, 12), biếnDài: từ(0, 10), thamSốDài: từ(0, 8), kếtQuảDài: từ(0, 9), ghiSốThực: từ(3, 6), cộng: từ(1, 106), báoKhôngCóMảng: từ(3, 7), bỏ: từ(1, 26),
     thamSốThực: từ(0, 6), kếtQuảThực: từ(0, 7), sốThực: từ(2, 5),
-    đọcÔThực: từ(1, 43), lưuÔThực: từ(1, 57), báoKhôngCóMảngThực: từ(3, 9), lưuÔDài: từ(1, 55), báoKhôngCóMảngDài: từ(3, 15), mảng: từ(2, 2),
+    đọcÔThực: từ(1, 43), lưuÔThực: từ(1, 57), báoKhôngCóMảngThực: từ(3, 9), lưuÔDài: từ(1, 55), báoKhôngCóMảngDài: từ(3, 15), lưuÔThực32: từ(1, 56), báoKhôngCóMảngThực32: từ(3, 17),
+    nạpThực32: từ(1, 67), đổiThựcThực32: từ(1, 187), đổiThực32Thực: từ(1, 182), đổiThực32: từ(1, 178), đổiThực32Dài: từ(1, 180), đổiDấuThực32: từ(1, 140),
+    làmTrònXuốngThực32: từ(1, 142), đổiNguyênThực32: từ(1, 168), nếuThực32: từ(1, [4, 125]), ghiSốThực32: từ(3, 16), thamSốThực32: từ(0, 12), kếtQuảThực32: từ(0, 13), biếnThực32: từ(0, 14), sốThực32: từ(...VAI.số_thực_32), mảng: từ(2, 2),
     cănBậcHai: từ(1, 159), giáTrịTuyệtĐốiThực: từ(1, 153), nhỏNhấtThực: từ(1, 164), lớnNhấtThực: từ(1, 165),
     làmTrònLên: từ(1, 155), chépDấu: từ(1, 166), nếuThực: từ(1, [4, 124]), báoHếtChỗMảng: từ(3, 10),
     và: từ(...VAI.và), hoặc: từ(...VAI.hoặc), khôngCâu: từ(...VAI.không), độDài: từ(...VAI.độ_dài),
   };
-  const kiểuTrả = new Map(dsHàm.map(h => [h.tên, h.trảThực ? THỰC : h.trảChuỗi ? CHUỖI : h.trảDài ? DÀI : NGUYÊN]));      // hàm trả số thực hay số nguyên
+  const kiểuTrả = new Map(dsHàm.map(h => [h.tên, h.trảThực ? THỰC : h.trảChuỗi ? CHUỖI : h.trảDài ? DÀI : h.trảT32 ? T32 : NGUYÊN]));      // hàm trả số thực hay số nguyên
   const thamCủa = new Map(dsHàm.map(h => [h.tên, h.thamSố]));
   const sốThamSố = new Map(dsHàm.map(h => [h.tên, h.thamSố.length]));
   const thamMảngCủa = new Map(dsHàm.map(h => [h.tên, h.thamSố.map(t => t.mảng)]));   // đối thứ k của hàm là mảng hay số
@@ -472,7 +486,7 @@ function sinh(dsHàm, gói) {
     };
     đi(h.thân); return có;
   });
-  const KIỂM = { [NGUYÊN]: 0x1B4D6E29, [THỰC]: 0x2F3A5C71, [DÀI]: 0x3C6E1A57 }, CỠ_MÔ_TẢ = 12;   // số kiểm của mô tả mảng động, theo loại mảng
+  const KIỂM = { [NGUYÊN]: 0x1B4D6E29, [THỰC]: 0x2F3A5C71, [DÀI]: 0x3C6E1A57, [T32]: 0x4A1D7B63 }, CỠ_MÔ_TẢ = 12;   // số kiểm của mô tả mảng động, theo loại mảng
   // Mảng: mỗi phần tử 4 byte (số nguyên) hay 8 byte (số thực); nền (vị trí đầu) chỉ biết được sau khi xếp xong chuỗi,
   // nên lệnh đọc/lưu ô ghi trễ
   // Hằng: tên -> số viết sẵn. Trình dịch thay mỗi chỗ dùng tên hằng bằng chính số đó (như viết số thẳng), nên hằng
@@ -484,7 +498,7 @@ function sinh(dsHàm, gói) {
     if (!c.thực && (c.số < -2147483648 || c.số > 2147483647)) throw new Error(`Dòng ${c.dòng}: hằng "${c.tên}" = ${c.số} vượt quá số nguyên 32 bit (từ -2147483648 đến 2147483647)`);
     hằng.set(c.tên, c);
   }
-  const mảng = new Map(), cỡPT = lm => lm === NGUYÊN ? 4 : 8;
+  const mảng = new Map(), cỡPT = lm => lm === NGUYÊN || lm === T32 ? 4 : 8;
   const sốPhầnTử = m => {                            // số phần tử của một khai báo mảng (ngoài hàm hay trong hàm)
     if (typeof m.dài === "object") {                 // số phần tử là tên hằng
       const c = hằng.get(m.dài.hằng);
@@ -508,15 +522,16 @@ function sinh(dsHàm, gói) {
   // hàm nhận mảng loại này không bao giờ nhận nhầm mảng loại khác. Bảng và bộ nhớ xếp mảng số nguyên trước, rồi mảng số
   // thực, rồi mảng số dài (vị trí chia hết cho 8). Bài không có hàm nhận mảng thì không có bảng; bài không có mảng số thực,
   // số dài thì byte y như trước.
-  const LOẠI_MẢNG = [NGUYÊN, THỰC, DÀI], xếp = LOẠI_MẢNG.flatMap(lm => [...mảng.entries()].filter(([, m]) => m.lm === lm));
+  const LOẠI_MẢNG = [NGUYÊN, THỰC, DÀI, T32], xếp = LOẠI_MẢNG.flatMap(lm => [...mảng.entries()].filter(([, m]) => m.lm === lm));
   const sốMảngLoại = Object.fromEntries(LOẠI_MẢNG.map(lm => [lm, xếp.filter(([, m]) => m.lm === lm).length]));
   const trướcLoại = lm => LOẠI_MẢNG.slice(0, LOẠI_MẢNG.indexOf(lm)).reduce((s, l) => s + sốMảngLoại[l], 0);   // số mảng xếp trước loại lm
   const sốThứTự = new Map(xếp.map(([t, m], k) => [t, k - trướcLoại(m.lm)])), cóBảng = cóThamMảng && mảng.size > 0;
-  const tênLoại = lm => ({ [NGUYÊN]: "mảng số nguyên", [THỰC]: "mảng số thực", [DÀI]: "mảng số dài" })[lm];
+  const tênLoại = lm => ({ [NGUYÊN]: "mảng số nguyên", [THỰC]: "mảng số thực", [DÀI]: "mảng số dài", [T32]: "mảng số thực 32 bit" })[lm];
   // Lệnh theo loại phần tử: đọc, ghi một ô; lệnh song song (số làn, cộng, nhân, lấy làn) và phép cộng, nhân thường
   const LỆNH_MẢNG = { [NGUYÊN]: { đọc: 40, lưu: 54, làn: 4, cộng128: 174, nhân128: 181, lấyLàn: 27, cộng: 106, nhân: 108 },
     [THỰC]: { đọc: 43, lưu: 57, làn: 2, cộng128: 240, nhân128: 242, lấyLàn: 33, cộng: 160, nhân: 162 },
-    [DÀI]: { đọc: 41, lưu: 55, làn: 2, cộng128: 206, nhân128: 213, lấyLàn: 29, cộng: 124, nhân: 126 } };
+    [DÀI]: { đọc: 41, lưu: 55, làn: 2, cộng128: 206, nhân128: 213, lấyLàn: 29, cộng: 124, nhân: 126 },
+    [T32]: { đọc: 42, lưu: 56, làn: 4, cộng128: 228, nhân128: 230, lấyLàn: 31, cộng: 146, nhân: 148 } };
   // Chuỗi của cả bài xếp nối tiếp vào bộ nhớ từ vị trí 0, chuỗi giống nhau dùng chung một chỗ
   const chỗChuỗi = new Map(), dsChuỗi = []; let đỉnh = cóBảng ? 8 * mảng.size : 0;   // chuỗi xếp sau bảng mảng
   const xếpByte = (khóa, b, dài) => { if (!chỗChuỗi.has(khóa)) { chỗChuỗi.set(khóa, [đỉnh, dài]); dsChuỗi.push(b); đỉnh += b.length; } return chỗChuỗi.get(khóa); };
@@ -540,7 +555,7 @@ function sinh(dsHàm, gói) {
       if (mảng.has(t)) throw new Error(`Hàm "${h.tên}": tham số "${t}" trùng tên một mảng`);
       if (hằng.has(t)) throw new Error(`Hàm "${h.tên}": tham số "${t}" trùng tên một hằng`);
       const ts = h.thamSố.find(x => x.tên === t);
-      if (làMảng) thamMảng.set(t, { st: cấpChỗ(NGUYÊN), thực: ts.thực, lm: ts.lm }); else phạmVi[0].set(t, cấpChỗ(ts.thực ? THỰC : ts.chuỗi ? CHUỖI : ts.dài ? DÀI : NGUYÊN));
+      if (làMảng) thamMảng.set(t, { st: cấpChỗ(NGUYÊN), thực: ts.thực, lm: ts.lm }); else phạmVi[0].set(t, cấpChỗ(ts.thực ? THỰC : ts.chuỗi ? CHUỖI : ts.dài ? DÀI : ts.t32 ? T32 : NGUYÊN));
     });
     for (const m of thamMảng.values()) { m.nền = cấpChỗ(NGUYÊN); m.dài = cấpChỗ(NGUYÊN); }
     // Thay tên hằng trong thân hàm bằng số của nó (nút tên { tên, dòng } thành nút số { số, thực, dòng })
@@ -698,10 +713,11 @@ function sinh(dsHàm, gói) {
     const kiểu = n => {
       if ("số" in n) return n.thực ? THỰC : làSốDài(n) ? DÀI : NGUYÊN;
       if ("chuỗiGT" in n) return CHUỖI;
-      if ("chuỗiSố" in n) { const k = kiểu(n.chuỗiSố); if (k !== NGUYÊN && k !== DÀI) throw new Error(`Dòng ${n.dòng}: ${n.từ}(...) đổi số nguyên hay số dài ra chuỗi; giá trị này là ${k === THỰC ? "số thực (dùng phần_nguyên(...) trước)" : "chuỗi"}`); return CHUỖI; }
+      if ("chuỗiSố" in n) { const k = kiểu(n.chuỗiSố); if (k !== NGUYÊN && k !== DÀI) throw new Error(`Dòng ${n.dòng}: ${n.từ}(...) đổi số nguyên hay số dài ra chuỗi; giá trị này là ${k === THỰC ? "số thực (dùng phần_nguyên(...) trước)" : k === T32 ? "số thực 32 bit (dùng phần_nguyên(...) trước)" : "chuỗi"}`); return CHUỖI; }
       if ("tổngMảng" in n) { cóMảng(n.tổngMảng, n.dòng, n.từ); return loạiMảng(n.tổngMảng); }
-      if ("đổiDài" in n && n.khôngDấu) { const k = kiểu(n.đổiDài); if (k !== NGUYÊN) throw new Error(`Dòng ${n.dòng}: ${n.từ}(...) đổi một số nguyên 32 bit; giá trị này là ${k === THỰC ? "số thực (dùng phần_nguyên(...) trước)" : k === DÀI ? "số dài rồi" : "chuỗi"}`); return DÀI; }
-      if ("đổiDài" in n) { const k = kiểu(n.đổiDài); if (k !== NGUYÊN && k !== DÀI) throw new Error(`Dòng ${n.dòng}: ${n.từ}(...) đổi một số nguyên sang số dài; giá trị này là ${k === THỰC ? "số thực (dùng phần_nguyên(...) trước)" : "chuỗi"}`); return DÀI; }
+      if ("đổiT32" in n) { const k = kiểu(n.đổiT32); if (k === CHUỖI) throw new Error(`Dòng ${n.dòng}: ${n.từ}(...) đổi một số sang số thực 32 bit; giá trị này là chuỗi`); return T32; }
+      if ("đổiDài" in n && n.khôngDấu) { const k = kiểu(n.đổiDài); if (k !== NGUYÊN) throw new Error(`Dòng ${n.dòng}: ${n.từ}(...) đổi một số nguyên 32 bit; giá trị này là ${k === THỰC ? "số thực (dùng phần_nguyên(...) trước)" : k === T32 ? "số thực 32 bit (dùng phần_nguyên(...) trước)" : k === DÀI ? "số dài rồi" : "chuỗi"}`); return DÀI; }
+      if ("đổiDài" in n) { const k = kiểu(n.đổiDài); if (k !== NGUYÊN && k !== DÀI) throw new Error(`Dòng ${n.dòng}: ${n.từ}(...) đổi một số nguyên sang số dài; giá trị này là ${k === THỰC ? "số thực (dùng phần_nguyên(...) trước)" : k === T32 ? "số thực 32 bit (dùng phần_nguyên(...) trước)" : "chuỗi"}`); return DÀI; }
       if ("toán" in n && n.đối.some(x => kiểu(x) === DÀI)) throw new Error(`Dòng ${n.dòng}: ${n.từ} bản này chưa dùng cho số dài`);
       if ("phầnNguyên" in n && kiểu(n.phầnNguyên) === DÀI) throw new Error(`Dòng ${n.dòng ?? "?"}: bản này chưa đổi số dài sang số nguyên 32 bit (phần_nguyên chỉ dùng cho số thực, số nguyên)`);
       if ("op" in n) { const a = kiểu(n.trái), b = kiểu(n.phải);   // chuỗi: nối bằng +, so sánh bằng == hay !=
@@ -714,20 +730,28 @@ function sinh(dsHàm, gói) {
       else if ("phầnNguyên" in n) khôngChuỗi(n, n.phầnNguyên); else if ("phủ" in n) khôngChuỗi(n, n.phủ); else if ("logic" in n) khôngChuỗi(n, n.trái, n.phải);
       if ("tên" in n) return kiểuChỗ[tìm(n.tên, n.dòng)];
       if ("âm" in n) return kiểu(n.âm);
-      if ("op" in n) { if (SO_SÁNH.has(n.op)) return NGUYÊN; const a = kiểu(n.trái), b = kiểu(n.phải); return a === THỰC || b === THỰC ? THỰC : a === DÀI || b === DÀI ? DÀI : NGUYÊN; }
+      if ("op" in n) { if (SO_SÁNH.has(n.op)) return NGUYÊN; return loạiTính(n); }
       if ("gọi" in n) return kiểuTrả.get(n.gọi) ?? NGUYÊN;
       if ("nhập" in n) return n.thực ? THỰC : n.dài ? DÀI : NGUYÊN;
       if ("phầnTử" in n) return (mảngTrong(n.phầnTử) || thamMảng.has(n.phầnTử) || mảng.has(n.phầnTử)) ? loạiMảng(n.phầnTử) : NGUYÊN;
+      if ("toán" in n && n.toán !== "căn_bậc_hai" && !(n.toán in PHÉP_BIT) && n.đối.some(x => kiểu(x) === T32)) throw new Error(`Dòng ${n.dòng}: ${n.từ} bản này chưa dùng cho số thực 32 bit; gán vào một biến số thực trước (biến y = 0.0 rồi y = x)`);
       if ("toán" in n) return n.toán in PHÉP_BIT ? NGUYÊN : n.toán === "căn_bậc_hai" || (n.toán === "lũy_thừa" ? kiểu(n.đối[0]) === THỰC : n.đối.some(x => kiểu(x) === THỰC)) ? THỰC : NGUYÊN;
       if ("chọn" in n) {
         const a = kiểu(n.có), b = kiểu(n.không);
         if ((a === CHUỖI) !== (b === CHUỖI)) throw new Error(`Dòng ${n.dòng ?? "?"}: hai nhánh của "${W.nếu}" phải cùng là chuỗi, hay cùng là số`);
-        return a === CHUỖI ? CHUỖI : a === THỰC || b === THỰC ? THỰC : a === DÀI || b === DÀI ? DÀI : NGUYÊN;
+        return a === CHUỖI ? CHUỖI : hợpKiểu(n.có, n.không);
       }
       return NGUYÊN;                                   // nếu dùng như giá trị, phần_nguyên, độ_dài
     };
     const lờiCầnSố = (lời, cần = "một số") => `${lời.slice(0, lời.indexOf(": "))}: chỗ này cần ${cần}, còn giá trị là chuỗi`;
-    const cầnNguyên = (n, lời) => { const k = kiểu(n); if (k === CHUỖI) throw new Error(lờiCầnSố(lời, "một số nguyên")); if (k === DÀI) throw new Error(`${lời.slice(0, lời.indexOf(": "))}: chỗ này cần một số nguyên 32 bit, còn giá trị là số dài (64 bit)`); if (k === THỰC) throw new Error(lời); };
+    const cầnNguyên = (n, lời) => { const k = kiểu(n); if (k === CHUỖI) throw new Error(lờiCầnSố(lời, "một số nguyên")); if (k === DÀI) throw new Error(`${lời.slice(0, lời.indexOf(": "))}: chỗ này cần một số nguyên 32 bit, còn giá trị là số dài (64 bit)`); if (k === THỰC || k === T32) throw new Error(lời); };
+    // Kiểu khi tính hai vế (phép tính hay hai nhánh của nếu): có số thực 32 bit thì tính bằng số thực 32 bit, trừ khi vế kia là
+    // số thực 64 bit không viết sẵn (thì tính bằng số thực 64 bit); số thực viết sẵn đi với số thực 32 bit thì thành số thực 32 bit
+    const hợpKiểu = (x, y) => { const a = kiểu(x), b = kiểu(y);
+      if (a === T32 || b === T32) return (a === THỰC && !("số" in x)) || (b === THỰC && !("số" in y)) ? THỰC : T32;
+      return a === THỰC || b === THỰC ? THỰC : a === DÀI || b === DÀI ? DÀI : NGUYÊN; };
+    const loạiTính = n => hợpKiểu(n.trái, n.phải);
+    const lờiT32 = (x, lời) => { const k = kiểu(x); if (k === CHUỖI) throw new Error(`${lời}, còn giá trị đưa vào là chuỗi`); };
     // Số nguyên viết sẵn ngoài khoảng 32 bit là số dài; ngoài khoảng 64 bit thì báo
     const DÀI_NHỎ = -(2n ** 63n), DÀI_LỚN = 2n ** 63n - 1n;
     const làSốDài = n => !n.thực && n.thô !== undefined && (BigInt(n.thô) < -2147483648n || BigInt(n.thô) > 2147483647n);
@@ -735,7 +759,7 @@ function sinh(dsHàm, gói) {
     // Sinh n là số dài: số nguyên thì đổi sang số dài; số viết sẵn thì nạp thẳng
     const btDài = n => {
       const k = kiểu(n);
-      if (k === THỰC || k === CHUỖI) throw new Error(`Dòng ${n.dòng ?? "?"}: chỗ này cần một số dài (số nguyên), còn giá trị là ${k === THỰC ? "số thực (dùng phần_nguyên(...))" : "chuỗi"}`);
+      if (k === THỰC || k === T32 || k === CHUỖI) throw new Error(`Dòng ${n.dòng ?? "?"}: chỗ này cần một số dài (số nguyên), còn giá trị là ${k === CHUỖI ? "chuỗi" : `${k === T32 ? "số thực 32 bit" : "số thực"} (dùng phần_nguyên(...))`}`);
       if ("số" in n) { viết(`${W.nạpDài} ${sốDàiViết(n)}`); return; }
       bt(n); if (k === NGUYÊN) viết(W.đổiDài);
     };
@@ -748,7 +772,14 @@ function sinh(dsHàm, gói) {
     const btThực = n => {
       if (kiểu(n) === CHUỖI) throw new Error(`Dòng ${n.dòng ?? "?"}: chỗ này cần một số thực, còn giá trị là chuỗi`);
       if ("số" in n && !n.thực) { viết(`${W.nạpThực} ${viếtSốThực(sốNguyênViết(n))}`); return; }
-      bt(n); if (kiểu(n) === NGUYÊN) viết(W.đổiThực); else if (kiểu(n) === DÀI) viết(W.đổiThựcDài);
+      bt(n); if (kiểu(n) === NGUYÊN) viết(W.đổiThực); else if (kiểu(n) === DÀI) viết(W.đổiThựcDài); else if (kiểu(n) === T32) viết(W.đổiThựcThực32);
+    };
+    // Sinh n là số thực 32 bit: số viết sẵn thì nạp thẳng (làm tròn về 32 bit); số nguyên, số dài, số thực 64 bit thì đổi
+    // (số thực 64 bit làm tròn về số thực 32 bit gần nhất, như số_thực_32(...))
+    const btT32 = n => {
+      lờiT32(n, `Dòng ${n.dòng ?? "?"}: chỗ này cần một số thực 32 bit`);
+      if ("số" in n) { const x = n.thực ? n.số : Number(n.thô ?? n.số); if (Number.isFinite(x) && !Number.isFinite(Math.fround(x))) throw new Error(`Dòng ${n.dòng ?? "?"}: số ${n.thô ?? n.số} vượt giới hạn số thực 32 bit (khoảng 3.4e+38)`); viết(`${W.nạpThực32} ${viếtSốThực(Math.fround(x))}`); return; }
+      const k = kiểu(n); bt(n); if (k === NGUYÊN) viết(W.đổiThực32); else if (k === DÀI) viết(W.đổiThực32Dài); else if (k === THỰC) viết(W.đổiThực32Thực);
     };
     const bt = n => {
       if ("số" in n) {
@@ -767,7 +798,7 @@ function sinh(dsHàm, gói) {
         const lm = kiểu(n), M = LỆNH_MẢNG[lm], L = M.làn, C = cỡPT(lm);
         const sốPT = cấpChỗ(NGUYÊN), i = cấpChỗ(NGUYÊN), p = cấpChỗ(NGUYÊN), s = cấpChỗ(lm), gom = cấpChỗ(VÉC);
         dàiMảng(n.tổngMảng); viết(`${W.gán} ${sốPT}`); nềnMảng(n.tổngMảng); viết(`${W.gán} ${p}`);
-        viết(lm === THỰC ? `${W.nạpThực} 0.0` : lm === DÀI ? `${W.nạpDài} 0` : `${W.nạp} 0`); viết(`${W.gán} ${s}`); viết(`${W.nạp} 0`); viết(`${W.gán} ${i}`);
+        viết(lm === THỰC ? `${W.nạpThực} 0.0` : lm === DÀI ? `${W.nạpDài} 0` : lm === T32 ? `${W.nạpThực32} 0.0` : `${W.nạp} 0`); viết(`${W.gán} ${s}`); viết(`${W.nạp} 0`); viết(`${W.gán} ${i}`);
         viết(`${W.lấy} ${sốPT}`); viết(`${W.nạp} ${L}`); viết(từ(1, PHÉP[">="])); mở(W.nếuLàm);
         viết(`${W.lấy} ${p}`); viết(`${W.đọcÔ128} 0`); viết(`${W.gán} ${gom}`); viết(`${W.nạp} ${L}`); viết(`${W.gán} ${i}`);
         vòngSongSong(i, sốPT, L, () => { viết(`${W.lấy} ${gom}`); ôThứ(p, i, C); viết(`${W.đọcÔ128} 0`); viết(từ(1, [253, M.cộng128])); viết(`${W.gán} ${gom}`); });
@@ -778,16 +809,19 @@ function sinh(dsHàm, gói) {
       }
       else if ("độDàiChuỗi" in n) { cầnChuỗi(n.độDàiChuỗi, `Dòng ${n.dòng}: "${n.từ}" nhận tên một mảng hay một chuỗi`); bt(n.độDàiChuỗi); viết(`${W.đọcÔ} 0`); }
       else if ("nhập" in n) viết(n.thực ? W.nhậpThực : n.dài ? W.nhậpDài : W.nhập);
+      else if ("đổiT32" in n) { kiểu(n); btT32(n.đổiT32); }
       else if ("đổiDài" in n && n.khôngDấu) { kiểu(n); bt(n.đổiDài); viết(W.đổiDàiKhôngDấu); }
       else if ("đổiDài" in n) { kiểu(n); btDài(n.đổiDài); }
       else if ("âm" in n) {
         if (kiểu(n.âm) === THỰC) { bt(n.âm); viết(W.đổiDấuThực); }
+        else if (kiểu(n.âm) === T32) { bt(n.âm); viết(W.đổiDấuThực32); }
         else if (kiểu(n.âm) === DÀI) { viết(`${W.nạpDài} 0`); bt(n.âm); viết(từ(1, PHÉP_DÀI["-"])); }
         else { viết(`${W.nạp} 0`); bt(n.âm); viết(từ(1, PHÉP["-"])); }
       }
       else if ("phầnNguyên" in n) {                    // số nguyên thì giữ nguyên; số thực: làm tròn xuống rồi đổi sang số nguyên
         bt(n.phầnNguyên);
         if (kiểu(n.phầnNguyên) === THỰC) { viết(W.làmTrònXuống); viết(W.đổiNguyên); }
+        else if (kiểu(n.phầnNguyên) === T32) { viết(W.làmTrònXuốngThực32); viết(W.đổiNguyênThực32); }
       }
       else if ("toán" in n) {
         const [x] = n.đối;
@@ -884,12 +918,13 @@ function sinh(dsHàm, gói) {
           }
           if (tênMảng(x)) throw new Error(`Dòng ${n.dòng}: đối ${k + 1} của hàm "${n.gọi}" là số, còn "${x.tên}" là mảng (muốn đưa một phần tử thì viết ${x.tên}[...])`);
           const ts = thamCủa.get(n.gọi)[k];
-          if (ts.dài) { const kx = kiểu(x); if (kx === THỰC || kx === CHUỖI) throw new Error(`Dòng ${n.dòng}: đối ${k + 1} của hàm "${n.gọi}" (tham số "${ts.tên}") là số dài, còn giá trị đưa vào là ${kx === THỰC ? "số thực (dùng phần_nguyên(...))" : "chuỗi"}`); return; }
+          if (ts.dài) { const kx = kiểu(x); if (kx === THỰC || kx === T32 || kx === CHUỖI) throw new Error(`Dòng ${n.dòng}: đối ${k + 1} của hàm "${n.gọi}" (tham số "${ts.tên}") là số dài, còn giá trị đưa vào là ${kx === CHUỖI ? "chuỗi" : `${kx === T32 ? "số thực 32 bit" : "số thực"} (dùng phần_nguyên(...))`}`); return; }
+          if (ts.t32) { lờiT32(x, `Dòng ${n.dòng}: đối ${k + 1} của hàm "${n.gọi}" (tham số "${ts.tên}") là số thực 32 bit`); return; }
           if (ts.chuỗi) { cầnChuỗi(x, `Dòng ${n.dòng}: đối ${k + 1} của hàm "${n.gọi}" (tham số "${ts.tên}") là chuỗi, còn giá trị đưa vào là số`); return; }
           if (!ts.thực) cầnNguyên(x, `Dòng ${n.dòng}: đối ${k + 1} của hàm "${n.gọi}" (tham số "${ts.tên}") là số nguyên, còn giá trị đưa vào là số thực (dùng phần_nguyên(...), hay khai ${ts.tên}: ${W.sốThực})`);
         });
         n.đối.forEach((x, k) => {                      // mảng đưa bằng số thứ tự: mảng khai ngoài hàm thì nạp số, tham số mảng thì chuyển tiếp
-          if (!làMảng[k]) { const ts = thamCủa.get(n.gọi)[k]; if (ts.thực) btThực(x); else if (ts.dài) btDài(x); else bt(x); }
+          if (!làMảng[k]) { const ts = thamCủa.get(n.gọi)[k]; if (ts.thực) btThực(x); else if (ts.dài) btDài(x); else if (ts.t32) btT32(x); else bt(x); }
           else if (mảngTrong(x.tên)) {                 // mảng khai trong hàm: đưa -(chỗ của mô tả)
             const mt = mảngTrong(x.tên); viết(`${W.nạp} 0`); viết(`${W.lấy} ${khung}`); viết(từ(1, PHÉP["-"])); viết(() => `${W.nạp} ${đáyVùng + mt.lệchMô}`); viết(từ(1, PHÉP["-"]));
           }
@@ -908,8 +943,13 @@ function sinh(dsHàm, gói) {
       }
       else if ("chọn" in n) {
         cầnNguyên(n.chọn, `Dòng ${n.dòng}: điều kiện là số thực; điều kiện phải là phép so sánh hay số nguyên, ví dụ x > 0.0`);
-        const nhánh = kiểu(n) === THỰC ? btThực : kiểu(n) === DÀI ? btDài : bt;   // một nhánh số thực (số dài): cả hai nhánh cho ra số thực (số dài)
-        bt(n.chọn); mở(kiểu(n) === THỰC ? W.nếuThực : kiểu(n) === DÀI ? W.nếuDài : W.nếu); nhánh(n.có); thụt--; mở(W.khôngThì); nhánh(n.không); đóng();
+        const nhánh = kiểu(n) === THỰC ? btThực : kiểu(n) === DÀI ? btDài : kiểu(n) === T32 ? btT32 : bt;   // một nhánh số thực (số dài): cả hai nhánh cho ra số thực (số dài)
+        bt(n.chọn); mở(kiểu(n) === THỰC ? W.nếuThực : kiểu(n) === DÀI ? W.nếuDài : kiểu(n) === T32 ? W.nếuThực32 : W.nếu); nhánh(n.có); thụt--; mở(W.khôngThì); nhánh(n.không); đóng();
+      }
+      else if (kiểu(n.trái) === T32 || kiểu(n.phải) === T32) {   // một vế số thực 32 bit
+        if (n.op === "%") throw new Error(`Dòng ${n.dòng}: phép % (chia lấy dư) chỉ dùng cho số nguyên`);
+        if (loạiTính(n) === THỰC) { btThực(n.trái); btThực(n.phải); viết(từ(1, PHÉP_THỰC[n.op])); }
+        else { btT32(n.trái); btT32(n.phải); viết(từ(1, PHÉP_T32[n.op])); }
       }
       else if (kiểu(n.trái) === THỰC || kiểu(n.phải) === THỰC) {   // một vế số thực: cả hai vế tính bằng số thực
         if (n.op === "%") throw new Error(`Dòng ${n.dòng}: phép % (chia lấy dư) chỉ dùng cho số nguyên`);
@@ -937,6 +977,7 @@ function sinh(dsHàm, gói) {
         if (chỉĐọc.has(k)) throw new Error(`Dòng ${l.dòng}: "${l.gán}" là biến đếm của vòng ${W.cho}, không gán được (mỗi vòng tự tăng thêm 1; muốn dừng sớm thì dùng ${W.thoát})`);
         if (kiểuChỗ[k] === THỰC) btThực(l.giáTrị);
         else if (kiểuChỗ[k] === DÀI) btDài(l.giáTrị);
+        else if (kiểuChỗ[k] === T32) btT32(l.giáTrị);
         else if (kiểuChỗ[k] === CHUỖI) { cầnChuỗi(l.giáTrị, `Dòng ${l.dòng}: biến "${l.gán}" là chuỗi, không gán số được`); bt(l.giáTrị); }
         else { cầnNguyên(l.giáTrị, `Dòng ${l.dòng}: biến "${l.gán}" là số nguyên, không gán số thực được (dùng phần_nguyên(...), hoặc khai báo bằng số thực: biến ${l.gán} = 0.0)`); bt(l.giáTrị); }
         viết(`${W.gán} ${k}`);
@@ -945,6 +986,7 @@ function sinh(dsHàm, gói) {
         const lệch = địaChỉ(l.gánPhầnTử, l.chỉSố, l.dòng);
         if (làMảngThực(l.gánPhầnTử)) { btThực(l.giáTrị); viết(() => `${W.lưuÔThực} ${lệch()}`); }
         else if (loạiMảng(l.gánPhầnTử) === DÀI) { btDài(l.giáTrị); viết(() => `${W.lưuÔDài} ${lệch()}`); }
+        else if (loạiMảng(l.gánPhầnTử) === T32) { btT32(l.giáTrị); viết(() => `${W.lưuÔThực32} ${lệch()}`); }
         else {
           cầnNguyên(l.giáTrị, `Dòng ${l.dòng}: mảng "${l.gánPhầnTử}" chứa số nguyên, không gán số thực được (dùng phần_nguyên(...), hay khai mảng số thực: ${W.mảng} ${l.gánPhầnTử}[...]: ${W.sốThực})`);
           bt(l.giáTrị); viết(() => `${W.lưuÔ} ${lệch()}`);
@@ -989,6 +1031,7 @@ function sinh(dsHàm, gói) {
       else if ("trảVề" in l) {
         if (h.trảThực) btThực(l.trảVề);
         else if (h.trảDài) btDài(l.trảVề);
+        else if (h.trảT32) btT32(l.trảVề);
         else if (h.trảChuỗi) { cầnChuỗi(l.trảVề, `Dòng ${l.dòng}: ${lờiHàm(h.tên)} trả về chuỗi, còn giá trị này là số`); bt(l.trảVề); }
         else if (kiểu(l.trảVề) === DÀI) throw new Error(`Dòng ${l.dòng}: ${lờiHàm(h.tên)} trả về số nguyên, còn giá trị này là số dài (khai hàm trả số dài: ${W.hàm} ${h.tên}(...): ${W.sốDài} { ... })`);
         else if (kiểu(l.trảVề) === CHUỖI) throw new Error(`Dòng ${l.dòng}: ${lờiHàm(h.tên)} trả về số nguyên, còn giá trị này là chuỗi (khai hàm trả chuỗi: ${W.hàm} ${h.tên}(...): ${W.chuỗi} { ... })`);
@@ -1015,8 +1058,8 @@ function sinh(dsHàm, gói) {
             bt(p); viết(`${W.gánGiữ} ${tạmChuỗi}`); viết(`${W.nạp} 8`); viết(W.cộng); viết(`${W.lấy} ${tạmChuỗi}`); viết(`${W.đọcÔ} 4`); viết(W.ghiChuỗi);
             if (cuối) { const [vt, dài] = đặtChuỗi("\n"); viết(`${W.nạp} ${vt}`); viết(`${W.nạp} ${dài}`); viết(W.ghiChuỗi); }
           }
-          else if (kiểu(p) === THỰC) {                 // số thực: ghi số, phần cuối thì ghi thêm chuỗi xuống dòng
-            bt(p); viết(W.ghiSốThực);
+          else if (kiểu(p) === THỰC || kiểu(p) === T32) {   // số thực: ghi số, phần cuối thì ghi thêm chuỗi xuống dòng
+            bt(p); viết(kiểu(p) === T32 ? W.ghiSốThực32 : W.ghiSốThực);
             if (cuối) { const [vt, dài] = đặtChuỗi("\n"); viết(`${W.nạp} ${vt}`); viết(`${W.nạp} ${dài}`); viết(W.ghiChuỗi); }
           }
           else { bt(p); viết(cuối ? W.in : W.ghiSố); }
@@ -1056,7 +1099,7 @@ function sinh(dsHàm, gói) {
     // số phần tử. Trong bảng mảng số thực nằm sau mảng số nguyên, mảng số dài sau cả hai, nên độ lệch khi tra cộng thêm
     // 8 * số mảng xếp trước loại đó.
     for (const m of thamMảng.values()) {
-      const sốMảng = sốMảngLoại[m.lm], báo = { [NGUYÊN]: W.báoKhôngCóMảng, [THỰC]: W.báoKhôngCóMảngThực, [DÀI]: W.báoKhôngCóMảngDài }[m.lm], lệch = 8 * trướcLoại(m.lm);
+      const sốMảng = sốMảngLoại[m.lm], báo = { [NGUYÊN]: W.báoKhôngCóMảng, [THỰC]: W.báoKhôngCóMảngThực, [DÀI]: W.báoKhôngCóMảngDài, [T32]: W.báoKhôngCóMảngThực32 }[m.lm], lệch = 8 * trướcLoại(m.lm);
       if (mảngĐộng) {                                  // số âm: mảng khai trong hàm của hàm gọi, đọc theo mô tả ở chỗ -st
         const sai = () => { mở(W.nếuLàm); viết(`${W.lấy} ${m.st}`); viết(`${W.nạp} ${sốMảng}`); viết(báo); viết(W.dừng); đóng(); };
         viết(`${W.lấy} ${m.st}`); viết(`${W.nạp} 0`); viết(từ(1, PHÉP["<"])); mở(W.nếuLàm);
@@ -1084,13 +1127,13 @@ function sinh(dsHàm, gói) {
     }
     h.thân.forEach(lệnh);
     const cuối = h.thân[h.thân.length - 1];
-    if (!cuối || !("trảVề" in cuối)) { trảKhung(); viết(h.trảThực ? `${W.nạpThực} ${viếtSốThực(0)}` : h.trảChuỗi ? `${W.nạp} ${đặtChuỗiGT("")}` : h.trảDài ? `${W.nạpDài} 0` : `${W.nạp} 0`); }  // chưa trả về gì thì trả 0 (0.0, chuỗi rỗng)
+    if (!cuối || !("trảVề" in cuối)) { trảKhung(); viết(h.trảThực ? `${W.nạpThực} ${viếtSốThực(0)}` : h.trảChuỗi ? `${W.nạp} ${đặtChuỗiGT("")}` : h.trảDài ? `${W.nạpDài} 0` : h.trảT32 ? `${W.nạpThực32} 0.0` : `${W.nạp} 0`); }  // chưa trả về gì thì trả 0 (0.0, chuỗi rỗng)
     dòng.push(W.hết);
     // Biến cục bộ: các nhóm liền nhau cùng kiểu, theo thứ tự cấp chỗ (toàn số nguyên thì chỉ một dòng "biến n" như trước)
     const nhóm = [];
     for (const k of kiểuChỗ.slice(h.thamSố.length).map(k => k === CHUỖI ? NGUYÊN : k)) { const c = nhóm[nhóm.length - 1]; if (c && c[0] === k) c[1]++; else nhóm.push([k, 1]); }
     ra.push(`${W.hàm} ${h.tên} ${h.thamSố.length}`,
-      ...h.thamSố.flatMap((t, k) => t.mảng ? [] : t.thực ? [`  ${W.thamSốThực} ${k}`] : t.dài ? [`  ${W.thamSốDài} ${k}`] : []), ...(h.trảThực ? [`  ${W.kếtQuảThực}`] : h.trảDài ? [`  ${W.kếtQuảDài}`] : []), ...nhóm.map(([k, n]) => `  ${k === THỰC ? W.biếnThực : k === DÀI ? W.biếnDài : k === VÉC ? W.biến128 : W.biến} ${n}`), ...dòng);
+      ...h.thamSố.flatMap((t, k) => t.mảng ? [] : t.thực ? [`  ${W.thamSốThực} ${k}`] : t.dài ? [`  ${W.thamSốDài} ${k}`] : t.t32 ? [`  ${W.thamSốThực32} ${k}`] : []), ...(h.trảThực ? [`  ${W.kếtQuảThực}`] : h.trảDài ? [`  ${W.kếtQuảDài}`] : h.trảT32 ? [`  ${W.kếtQuảThực32}`] : []), ...nhóm.map(([k, n]) => `  ${k === THỰC ? W.biếnThực : k === DÀI ? W.biếnDài : k === VÉC ? W.biến128 : k === T32 ? W.biếnThực32 : W.biến} ${n}`), ...dòng);
   }
   // Mảng xếp sau chuỗi: mảng số nguyên trước (nền chia hết cho 4), mảng số thực sau (nền chia hết cho 8);
   // bộ nhớ chưa đủ chỗ thì ghi cỡ bộ nhớ (bài không có mảng: không đổi gì)

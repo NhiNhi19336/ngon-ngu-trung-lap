@@ -540,6 +540,22 @@ Nhật ký
   trong mảng, thành tiền). Trang có thêm bài mẫu này. Bài thử so 120 bộ mảng ngẫu nhiên với BigInt. Bài cũ giữ y byte.
   6 nghĩa mới: @41 đọc_ô_dài, @55 lưu_ô_dài, @3:15 báo_không_có_mảng_dài, @253.206 cộng_2_dài, @253.213 nhân_2_dài,
   @253.29 lấy_làn_dài. Tên theo lối đã có (đọc_ô_thực, cộng_2_thực, lấy_làn_thực), đuôi _dài như mọi lệnh số dài.
+- Nhánh thuan-viet, bước 30 (21/12/2026): số thực 32 bit, gọn hơn số thực thường (4 byte) nhưng chỉ giữ khoảng 7 chữ số
+  đúng; hợp cho mảng rất lớn. biến x = số_thực_32(0.1) (số_thực_32(x) đổi số nguyên, số dài, số thực sang 32 bit, làm tròn
+  về số gần nhất), tham số x: số_thực_32, hàm f(): số_thực_32, mảng a[n]: số_thực_32, tham số mảng d[]: số_thực_32.
+  + - * / và so sánh y như chuẩn IEEE 32 bit. Phép tính có một vế số thực 32 bit: vế kia là số nguyên, số dài hay số viết sẵn
+  thì tính bằng 32 bit (x + 0.5 vẫn là 32 bit); là biến số thực 64 bit thì tính bằng 64 bit. Gán vào chỗ 32 bit thì làm tròn
+  về 32 bit. in ghi cách viết ngắn nhất (0.1 chứ không 0.10000000149011612; 1/3 ra 0.33333334). phần_nguyên dùng được.
+  nếu dùng như giá trị có nhánh 32 bit thì ra 32 bit. cộng_mảng, nhân_mảng, tổng_mảng chạy song song 4 số một lần.
+  chay.js và trang nhận đối số 32 bit (làm tròn như máy), in kết quả 32 bit. Mảng số thực 32 bit đánh số riêng (loại thứ tư).
+  Bản này chưa dùng hàm toán cho số thực 32 bit (trừ căn_bậc_hai, tính bằng 64 bit), chưa có nhập_thực_32: dùng thì báo.
+  Bài mẫu: vi-du/so-thuc-32.vi.cau (1/3, cộng 0.1 mười lần, 2^24 + 1, điểm trung bình). Trang có thêm bài mẫu này.
+  Bài học 7 có thêm một dòng. Bài thử so 2000 cặp số ngẫu nhiên với Math.fround. Bài cũ giữ y byte.
+  30 nghĩa mới (bảng từ ở dưới). Vì sao chọn từ: sách Tin học gọi kiểu này là số thực đơn (single); ghi thẳng số bit
+  (số_thực_32) cho rõ nghĩa, không thêm chữ "đơn" dễ lẫn. Tầng 3 thêm đuôi _thực_32 theo lối _thực, _dài; lệnh đổi kiểu
+  theo lối đổi_<kiểu đích>_<kiểu nguồn> đã có (đổi_thực_dài, đổi_nguyên_dài): đổi_thực_32, đổi_thực_32_dài,
+  đổi_thực_32_thực, đổi_thực_thực_32, đổi_nguyên_thực_32.
+  Đối chiếu @_x sau bước này: 118/437 lệnh máy; chỉ có @252.10 (chép_vùng) là lệnh @_x chưa ghi trong bảng.
 
 
 Bốn tầng
@@ -652,10 +668,10 @@ Bảng từ của các gói
 Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu,
 3 = hàm có sẵn của máy chủ (máy chạy bài cung cấp, ví dụ in ra màn hình).
 Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
-tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 148 từ; 12 gói còn lại có 30 từ (chưa có tên cho 118 từ mới của nhánh này: in, dữ_liệu,
+tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 178 từ; 12 gói còn lại có 30 từ (chưa có tên cho 148 từ mới của nhánh này: in, dữ_liệu,
 ghi_chuỗi, ghi_số, mảng, đọc_ô, lưu_ô, lớn_hơn_bằng_không_dấu, dừng, bộ_nhớ, báo_ngoài_mảng, nhập,
 18 từ số thực, độ_dài, báo_không_có_mảng, tham_số_thực, kết_quả_thực, số_thực, nhập_thực, và, hoặc, không, căn_bậc_hai, giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất và ba lệnh _thực của chúng, đọc_ô_thực, lưu_ô_thực,
-báo_không_có_mảng_thực, cho, đến, làm_tròn, làm_tròn_lên, chép_dấu, nếu_thực, lũy_thừa, hằng, báo_hết_chỗ_mảng, chuỗi, và_bit, hoặc_bit, hoặc_loại_trừ, dịch_trái, dịch_phải, 21 từ số dài, 13 từ chạy song song, 6 từ nối chuỗi, 8 từ không dấu và 6 từ mảng số dài).
+báo_không_có_mảng_thực, cho, đến, làm_tròn, làm_tròn_lên, chép_dấu, nếu_thực, lũy_thừa, hằng, báo_hết_chỗ_mảng, chuỗi, và_bit, hoặc_bit, hoặc_loại_trừ, dịch_trái, dịch_phải, 21 từ số dài, 13 từ chạy song song, 6 từ nối chuỗi, 8 từ không dấu, 6 từ mảng số dài và 30 từ số thực 32 bit).
 Gói chưa có tên cho nghĩa nào thì hiện tên trung lập (@3:5, @2:3) và viết bằng tên đó cũng được:
 bài tiếng Anh viết @2:3(x) cho phần_nguyên(x), ra cùng byte với bản vi.
 
@@ -772,6 +788,29 @@ số_dài_không_dấu            @2:23                       chỉ dùng trong 
 báo_không_có_mảng_dài       @3:15                       hàm có sẵn: báo số thứ tự mảng số dài sai
 cộng_2_dài nhân_2_dài       @253.206 @253.213           i64x2.add, i64x2.mul
 lấy_làn_dài                 @253.29                     i64x2.extract_lane (làn 0 hay 1)
+số_thực_32                  @2:24                       chỉ dùng trong câu: x: số_thực_32, số_thực_32(x) đổi sang số thực 32 bit
+tham_số_thực_32             @0:12                       tham số thứ k là số thực 32 bit (f32)
+kết_quả_thực_32 biến_thực_32 @0:13 @0:14                kết quả của hàm là số thực 32 bit / một nhóm biến số thực 32 bit
+nạp_thực_32                 @67                         f32.const (4 byte)
+cộng_thực_32 trừ_thực_32    @146 @147                   f32.add, f32.sub
+nhân_thực_32 chia_thực_32   @148 @149                   f32.mul, f32.div
+bằng_thực_32 khác_thực_32   @91 @92                     f32.eq, f32.ne
+nhỏ_hơn_thực_32             @93                         f32.lt
+lớn_hơn_thực_32             @94                         f32.gt
+nhỏ_hơn_bằng_thực_32        @95                         f32.le
+lớn_hơn_bằng_thực_32        @96                         f32.ge
+đổi_dấu_thực_32             @140                        f32.neg
+làm_tròn_xuống_thực_32      @142                        f32.floor
+đổi_nguyên_thực_32          @168                        i32.trunc_f32_s (số thực 32 bit sang số nguyên)
+đổi_thực_32 đổi_thực_32_dài @178 @180                   f32.convert_i32_s, f32.convert_i64_s
+đổi_thực_32_thực            @182                        f32.demote_f64 (số thực sang số thực 32 bit)
+đổi_thực_thực_32            @187                        f64.promote_f32 (số thực 32 bit sang số thực)
+nếu_thực_32                 @4.125                      if có giá trị số thực 32 bit
+ghi_số_thực_32              @3:16                       hàm có sẵn: ghi một số thực 32 bit (cách viết ngắn nhất)
+báo_không_có_mảng_thực_32   @3:17                       hàm có sẵn: báo số thứ tự mảng số thực 32 bit sai
+đọc_ô_thực_32 lưu_ô_thực_32 @42 @56                     f32.load, f32.store (4 byte, canh lề 2^2)
+cộng_4_thực_32 nhân_4_thực_32 @253.228 @253.230         f32x4.add, f32x4.mul
+lấy_làn_thực_32             @253.31                     f32x4.extract_lane (làn 0 đến 3)
 
 6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):
 

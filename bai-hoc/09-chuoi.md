@@ -38,4 +38,38 @@ Chào buổi tối, Minh
 - `độ_dài(tên)` đếm số chữ. Chữ có dấu như `ệ` tính là một chữ.
 - Tham số chuỗi viết `ai: chuỗi`, hàm trả chuỗi viết `hàm buổi(giờ): chuỗi`.
 - Trong ngoặc kép: `\"` là dấu ngoặc kép, `\n` là xuống dòng.
-- Bản này chưa có nối hai chuỗi, so sánh chuỗi hay lấy từng chữ. Muốn in nối thì dùng dấu phẩy trong `in`.
+
+## Nối và so sánh chuỗi
+
+Dấu `+` nối hai chuỗi thành chuỗi mới. `==` và `!=` so hai chuỗi: bằng nhau khi giống hệt từng chữ (chữ hoa khác chữ thường).
+
+Tệp `bai-hoc/09-noi-chuoi.vi.cau`:
+
+```
+// Nối chuỗi bằng +, so sánh bằng == hay !=. chuỗi_số(n) đổi số nguyên ra chuỗi để nối.
+biến họ = "Lê"
+biến tên = "Tuệ Nhi"
+biến đầyĐủ = họ + " " + tên
+in(đầyĐủ, " có ", độ_dài(đầyĐủ), " chữ")
+
+biến dãy = ""
+cho i = 1 đến 5 { dãy = dãy + chuỗi_số(i * i) + " " }
+in("Bình phương: ", dãy)
+
+biến mậtKhẩu = "cần thơ"
+in(nếu (mậtKhẩu == "cần thơ") { "Đúng mật khẩu" } không_thì { "Sai mật khẩu" })
+in("Hai chuỗi khác nhau: ", "Nhi" != "nhi")
+```
+
+Chạy: `node chay.js bai-hoc/09-noi-chuoi.vi.cau`
+
+```
+Lê Tuệ Nhi có 10 chữ
+Bình phương: 1 4 9 16 25 
+Đúng mật khẩu
+Hai chuỗi khác nhau: 1
+```
+
+- Nối chuỗi với số thì đổi số trước: `"Có " + chuỗi_số(n) + " bạn"`. Nối thẳng `"a" + 1` thì máy báo lỗi.
+- `in("Chào " + tên)` in thẳng từng vế, không tốn chỗ cho chuỗi mới.
+- Chuỗi chỉ so sánh `==`, `!=`; chưa có `<`, `>` cho chuỗi, chưa lấy từng chữ.

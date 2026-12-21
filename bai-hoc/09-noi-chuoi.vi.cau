@@ -1,0 +1,13 @@
+// Nối chuỗi bằng +, so sánh bằng == hay !=. chuỗi_số(n) đổi số nguyên ra chuỗi để nối.
+biến họ = "Lê"
+biến tên = "Tuệ Nhi"
+biến đầyĐủ = họ + " " + tên
+in(đầyĐủ, " có ", độ_dài(đầyĐủ), " chữ")
+
+biến dãy = ""
+cho i = 1 đến 5 { dãy = dãy + chuỗi_số(i * i) + " " }
+in("Bình phương: ", dãy)
+
+biến mậtKhẩu = "cần thơ"
+in(nếu (mậtKhẩu == "cần thơ") { "Đúng mật khẩu" } không_thì { "Sai mật khẩu" })
+in("Hai chuỗi khác nhau: ", "Nhi" != "nhi")

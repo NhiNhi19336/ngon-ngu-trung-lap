@@ -505,6 +505,16 @@ Nhật ký
 - Nhánh thuan-viet, bước 26 (20/12/2026): trang chạy thử dùng được thư viện. Dưới ô soạn có ô Kèm thư viện (số học, mảng);
   bật thì thư viện ghép vào sau bài như --kem, hàm thư viện không hiện trong danh sách chạy, đổi tiếng thì thư viện đổi theo.
   Dùng hàm thư viện mà chưa bật ô thì lời báo nhắc bật. Thư viện nhúng y nguyên tệp trong thu-vien/ (tao-trang.js), có mẫu bài 12.
+- Nhánh thuan-viet, bước 27 (21/12/2026): nối và so sánh chuỗi. họ + " " + tên nối chuỗi; a == b, a != b ra 1/0 (giống
+  khi cùng từng byte, chữ hoa chữ thường khác nhau); chuỗi_số(n) đổi số nguyên hay số dài ra chuỗi để nối với chữ.
+  Nối chuỗi với số, hay dùng - * / < > cho chuỗi thì báo khi dịch, kèm số dòng và cách sửa. in("Tổng: " + chuỗi_số(n))
+  ghi y như in("Tổng: ", n). Bài học 9 có thêm phần nối và so sánh (bai-hoc/09-noi-chuoi.vi.cau), trang có mẫu bài này.
+  Trong máy: chuỗi mới nằm trong vùng chuỗi (ít nhất 1 MiB, sau mọi vùng khác), cấp chồng dần, không trả lại; hết chỗ thì
+  dừng và báo (thường do nối trong vòng lặp quá nhiều lần). Chép byte bằng một lệnh máy (memory.copy, tiền tố 252).
+  Bài không nối chuỗi, không dùng chuỗi_số thì byte y như trước (bài thử ghim mã băm). Thử trên Node 18.20.4: đạt hết.
+  6 nghĩa mới: @2:22 chuỗi_số, @252.10 chép_vùng, @45 đọc_byte, @58 lưu_byte, @167 đổi_nguyên_dài, @3:14 báo_hết_chỗ_chuỗi.
+  Vì sao chọn từ: dùng + và == như số để người mới khỏi nhớ thêm từ; chuỗi_số đọc là "chuỗi của số", cùng lối số_dài(x),
+  phần_nguyên(x). Tầng 3: "vùng" là một đoạn bộ nhớ (chép_vùng), "byte" giữ nguyên vì sách Tin học dùng chữ này.
 
 
 Bốn tầng
@@ -617,10 +627,10 @@ Bảng từ của các gói
 Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu,
 3 = hàm có sẵn của máy chủ (máy chạy bài cung cấp, ví dụ in ra màn hình).
 Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
-tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 128 từ; 12 gói còn lại có 30 từ (chưa có tên cho 98 từ mới của nhánh này: in, dữ_liệu,
+tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 134 từ; 12 gói còn lại có 30 từ (chưa có tên cho 104 từ mới của nhánh này: in, dữ_liệu,
 ghi_chuỗi, ghi_số, mảng, đọc_ô, lưu_ô, lớn_hơn_bằng_không_dấu, dừng, bộ_nhớ, báo_ngoài_mảng, nhập,
 18 từ số thực, độ_dài, báo_không_có_mảng, tham_số_thực, kết_quả_thực, số_thực, nhập_thực, và, hoặc, không, căn_bậc_hai, giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất và ba lệnh _thực của chúng, đọc_ô_thực, lưu_ô_thực,
-báo_không_có_mảng_thực, cho, đến, làm_tròn, làm_tròn_lên, chép_dấu, nếu_thực, lũy_thừa, hằng, báo_hết_chỗ_mảng, chuỗi, và_bit, hoặc_bit, hoặc_loại_trừ, dịch_trái, dịch_phải, 21 từ số dài và 13 từ chạy song song).
+báo_không_có_mảng_thực, cho, đến, làm_tròn, làm_tròn_lên, chép_dấu, nếu_thực, lũy_thừa, hằng, báo_hết_chỗ_mảng, chuỗi, và_bit, hoặc_bit, hoặc_loại_trừ, dịch_trái, dịch_phải, 21 từ số dài, 13 từ chạy song song và 6 từ nối chuỗi).
 Gói chưa có tên cho nghĩa nào thì hiện tên trung lập (@3:5, @2:3) và viết bằng tên đó cũng được:
 bài tiếng Anh viết @2:3(x) cho phần_nguyên(x), ra cùng byte với bản vi.
 
@@ -721,6 +731,11 @@ cộng_4_nguyên nhân_4_nguyên @253.174 @253.181           i32x4.add, i32x4.mu
 cộng_2_thực nhân_2_thực     @253.240 @253.242           f64x2.add, f64x2.mul
 lấy_làn_nguyên lấy_làn_thực @253.27 @253.33             i32x4.extract_lane, f64x2.extract_lane (số làn: một byte)
 báo_khác_số_phần_tử         @3:13                       hàm có sẵn: báo hai mảng khác số phần tử
+chuỗi_số                    @2:22                       chỉ dùng trong câu: đổi số nguyên, số dài ra chuỗi
+chép_vùng                   @252.10                     memory.copy (đích, nguồn, số byte)
+đọc_byte lưu_byte           @45 @58                     i32.load8_u, i32.store8 (canh lề 2^0)
+đổi_nguyên_dài              @167                        i32.wrap_i64 (số dài về số nguyên, giữ 32 bit thấp)
+báo_hết_chỗ_chuỗi           @3:14                       hàm có sẵn: báo vùng chuỗi hết chỗ
 
 6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):
 

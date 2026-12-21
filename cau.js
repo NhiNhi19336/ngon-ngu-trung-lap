@@ -60,7 +60,8 @@
 //   chuỗi     := "..." với \" \\ \n \t
 //              Chuỗi là giá trị: biến s = "Cần Thơ", gán lại s = "...", tham số tên: chuỗi, hàm f(): chuỗi (chưa trả về gì
 //              thì trả chuỗi rỗng), in(s), độ_dài(s) = số chữ (chữ có dấu tính là một chữ), nếu (...) { "a" } không_thì { "b" }.
-//              Bản này chuỗi không cộng nối, không so sánh, không lấy từng chữ, chưa có mảng chuỗi.
+//              a + b nối hai chuỗi; a == b, a != b so từng byte (ra 1/0); chuỗi_số(n) đổi số nguyên, số dài ra chuỗi.
+//              Bản này chưa lấy từng chữ, chưa so lớn nhỏ, chưa có mảng chuỗi.
 //              Trong máy: chuỗi là số nguyên chỉ chỗ trong bộ nhớ, ở đó có [số chữ, số byte] (mỗi số 4 byte) rồi byte UTF-8.
 //              Hàm nhận hay trả chuỗi chỉ gọi từ trong bài (chay.js, trang không đưa chuỗi vào được).
 //   bt        := và ( HOẶC và )*      đúng (1) khi có ít nhất một vế đúng; vế trước đúng thì vế sau không tính
@@ -109,7 +110,7 @@ const { ghép, từCủa, chuẩn, tra: traTừ, viếtChuỗi, viếtSốThực
 
 const VAI = { hàm: [0, 1], biến: [0, 2], nếu: [1, [4, 127]], không_thì: [1, 5], trả_về: [1, 15], khi: [2, 1], in: [3, 1], mảng: [2, 2], nhập: [3, 5], phần_nguyên: [2, 3], độ_dài: [2, 4], số_thực: [2, 5], nhập_thực: [3, 8], và: [2, 6], hoặc: [2, 7], không: [2, 8],
   căn_bậc_hai: [1, 159], giá_trị_tuyệt_đối: [2, 9], nhỏ_nhất: [2, 10], lớn_nhất: [2, 11], cho: [2, 12], đến: [2, 13], thoát: [1, 12],
-  làm_tròn: [2, 14], làm_tròn_lên: [1, 155], làm_tròn_xuống: [1, 156], lũy_thừa: [2, 15], hằng: [2, 16], chuỗi: [2, 17], số_dài: [2, 18], nhập_dài: [3, 12], cộng_mảng: [2, 19], nhân_mảng: [2, 20], tổng_mảng: [2, 21],
+  làm_tròn: [2, 14], làm_tròn_lên: [1, 155], làm_tròn_xuống: [1, 156], lũy_thừa: [2, 15], hằng: [2, 16], chuỗi: [2, 17], số_dài: [2, 18], nhập_dài: [3, 12], cộng_mảng: [2, 19], nhân_mảng: [2, 20], tổng_mảng: [2, 21], chuỗi_số: [2, 22],
   và_bit: [1, 113], hoặc_bit: [1, 114], hoặc_loại_trừ: [1, 115], dịch_trái: [1, 116], dịch_phải: [1, 117] };
 const PHÉP_BIT = { và_bit: 113, hoặc_bit: 114, hoặc_loại_trừ: 115, dịch_trái: 116, dịch_phải: 117 };   // phép bit số nguyên: đúng hai đối, là lệnh máy
 const HÀM_TOÁN = ["căn_bậc_hai", "giá_trị_tuyệt_đối", "nhỏ_nhất", "lớn_nhất", "làm_tròn", "làm_tròn_lên", "làm_tròn_xuống", "lũy_thừa", ...Object.keys(PHÉP_BIT)];
@@ -231,6 +232,7 @@ function phânTích(tk, gói = {}) {
     if (làKhóa("phần_nguyên")) return { phầnNguyên: đốiHàmToán(1)[0], dòng: t.dòng };
     const toán = HÀM_TOÁN.find(v => làKhóa(v));
     if (toán) return { toán, từ: t.v, đối: toán === "nhỏ_nhất" || toán === "lớn_nhất" ? đốiHàmToán(2) : đốiHàmToán(HAI_ĐỐI.has(toán) ? 2 : 1, HAI_ĐỐI.has(toán) ? 2 : 1), dòng: t.dòng };
+    if (làKhóa("chuỗi_số")) return { chuỗiSố: đốiHàmToán(1)[0], từ: t.v, dòng: t.dòng };   // chuỗi_số(n): số nguyên, số dài ra chuỗi
     if (làKhóa("tổng_mảng")) {                        // tổng_mảng(tên mảng)
       lấy(); cần("("); const u = lấy();
       if (!u || u.k !== "tên" || !là(")")) throw new Error(`${chỗ()}: "${t.v}" nhận tên một mảng, ví dụ ${t.v}(dãy)`);
@@ -305,7 +307,7 @@ function phânTích(tk, gói = {}) {
     else if (làKhóa("đến")) throw new Error(`Dòng ${d}: "${t.v}" chỉ dùng trong vòng đếm: ${từCho} i = 1 ${t.v} 10 { ... }`);
     else if (làKhóa("in")) {
       lấy(); cần("("); const phần = [];
-      do { const t = xem(); phần.push(t && t.k === "chuỗi" ? { chuỗi: lấy().v } : biểuThức()); } while (là(",") && lấy());
+      do { const t = xem(); phần.push(t && t.k === "chuỗi" && (là(",", tk[i + 1]) || là(")", tk[i + 1])) ? { chuỗi: lấy().v } : biểuThức()); } while (là(",") && lấy());
       cần(")"); kq = { in: phần };
     }
     else if (t.k === "tên" && là("[", tk[i + 1])) {
@@ -320,6 +322,7 @@ function phânTích(tk, gói = {}) {
       }
       cần(")"); kq = { phépMảng: làKhóa("cộng_mảng", t) ? "+" : "*", đích: tên[0], a: tên[1], b: tên[2], từ: t.v, dòng: d };
     }
+    else if (làKhóa("chuỗi_số")) throw new Error(`Dòng ${d}: "${t.v}" cho ra một chuỗi, cần cất vào đâu đó, ví dụ: biến s = ${t.v}(n)`);
     else if (làKhóa("tổng_mảng")) throw new Error(`Dòng ${d}: "${t.v}" cho ra một số, cần cất vào đâu đó, ví dụ: biến s = ${t.v}(dãy)`);
     else if (làKhóa("mảng")) kq = { khaiMảng: đọcMảng() };   // mảng khai trong hàm: mỗi lần gọi hàm một mảng riêng
     else if (làKhóa("hằng")) throw new Error(`Dòng ${d}: hằng khai báo ở ngoài hàm (mọi hàm dùng chung), không khai trong hàm`);
@@ -408,7 +411,7 @@ const PHÉP_DÀI = { "+": 124, "-": 125, "*": 126, "/": 127, "%": 129, "==": 81,
 const PHÉP_THỰC = { "+": 160, "-": 161, "*": 162, "/": 163, "==": 97, "!=": 98, "<": 99, ">": 100, "<=": 101, ">=": 102 };
 const SO_SÁNH = new Set(["==", "!=", "<", ">", "<=", ">="]);
 const NGUYÊN = "nguyên", THỰC = "thực", CHUỖI = "chuỗi", DÀI = "dài", VÉC = "128";   // 128: chỗ giữ 128 bit (lệnh song song), chỉ trình dịch dùng   // dài: số nguyên 64 bit (i64)   // chuỗi: trong máy là số nguyên chỉ chỗ [số chữ, số byte, byte UTF-8]
-const VÙNG_MẢNG_TRONG = 1 << 20;                     // vùng mảng khai trong hàm: ít nhất 1 MiB
+const VÙNG_MẢNG_TRONG = 1 << 20, VÙNG_CHUỖI = 1 << 20;   // vùng chuỗi mới: ít nhất 1 MiB                     // vùng mảng khai trong hàm: ít nhất 1 MiB
 
 function sinh(dsHàm, gói) {
   const từ = (loại, mã) => từCủa(gói, loại, mã);
@@ -421,6 +424,7 @@ function sinh(dsHàm, gói) {
     lớnHơn: từ(1, 74), bằng: từ(1, 70), cho: từ(...VAI.cho), khiCâu: từ(...VAI.khi), lớnHơnBằngKD: từ(1, 79), dừng: từ(1, 0), báoNgoàiMảng: từ(3, 4), nhập: từ(3, 5), nhậpThực: từ(3, 8),
     biếnThực: từ(0, 5), nạpThực: từ(1, 68), đổiDấuThực: từ(1, 154), làmTrònXuống: từ(1, 156), đổiThực: từ(1, 183),
     đổiNguyên: từ(1, 170), chuỗi: từ(...VAI.chuỗi), sốDài: từ(...VAI.số_dài), nạpDài: từ(1, 66), đổiDài: từ(1, 172), đổiThựcDài: từ(1, 185),
+    chuỗiSố: từ(...VAI.chuỗi_số), chépVùng: từ(1, [252, 10]), đọcByte: từ(1, 45), lưuByte: từ(1, 58), đổiNguyênDài: từ(1, 167), báoHếtChỗChuỗi: từ(3, 14),
     đọcÔ128: từ(1, [253, 0]), lưuÔ128: từ(1, [253, 11]), biến128: từ(0, 11), báoKhácSốPhầnTử: từ(3, 13),
     nếuDài: từ(1, [4, 126]), ghiSốDài: từ(3, 11), nhậpDài: từ(3, 12), biếnDài: từ(0, 10), thamSốDài: từ(0, 8), kếtQuảDài: từ(0, 9), ghiSốThực: từ(3, 6), cộng: từ(1, 106), báoKhôngCóMảng: từ(3, 7), bỏ: từ(1, 26),
     thamSốThực: từ(0, 6), kếtQuảThực: từ(0, 7), sốThực: từ(2, 5),
@@ -500,6 +504,7 @@ function sinh(dsHàm, gói) {
   // đầu 0 như mọi ô) giữ số byte đang dùng; đáy là chỗ khung đầu tiên bắt đầu; giới là số byte vùng có. Ba số này chỉ biết
   // khi xếp xong bộ nhớ, nên lệnh dùng chúng ghi trễ.
   let ôVùng = null, đáyVùng = null, giớiVùng = null, khungLớnNhất = 0;
+  let dùngVùngChuỗi = false, ôChuỗi = null, đáyChuỗi = null, giớiChuỗi = null;   // vùng chuỗi mới (nối chuỗi, chuỗi_số)
   const ra = [];
   for (const h of dsHàm) {
     // Phạm vi theo khối: biến khai báo trong { } chỉ sống trong khối đó, khối khác dùng lại tên được
@@ -586,7 +591,7 @@ function sinh(dsHàm, gói) {
 
     // Kiểu của một biểu thức, biết trước khi sinh lệnh (để đổi số nguyên sang số thực đúng chỗ)
     // Chuỗi không dùng trong phép tính: đối của phép tính, hàm toán, và / hoặc / không phải là số
-    const khôngChuỗi = (n, ...con) => { if (con.some(x => kiểu(x) === CHUỖI)) throw new Error(`Dòng ${n.dòng ?? "?"}: chuỗi không dùng trong phép tính (+ - * / %, so sánh, ${W.và}, ${W.hoặc}, ${W.khôngCâu}, hàm toán); bản này chuỗi chỉ để cất vào biến, đưa vào hàm, trả về, in và lấy ${W.độDài}`); };
+    const khôngChuỗi = (n, ...con) => { if (con.some(x => kiểu(x) === CHUỖI)) throw new Error(`Dòng ${n.dòng ?? "?"}: chuỗi không dùng trong phép tính này (- * / %, ${W.và}, ${W.hoặc}, ${W.khôngCâu}, hàm toán); chuỗi chỉ nối bằng +, so sánh bằng == hay !=, lấy ${W.độDài}`); };
     // Mảng cho lệnh song song: kiểm có mảng tên đó; vị trí đầu (tuyệt đối) và số phần tử để lên ngăn xếp
     const cóMảng = (tên, d, từ) => {
       if (mảngTrong(tên) || thamMảng.has(tên) || mảng.has(tên)) return;
@@ -612,15 +617,74 @@ function sinh(dsHàm, gói) {
       thân(); viết(`${W.lấy} ${i}`); viết(`${W.nạp} 1`); viết(W.cộng); viết(`${W.gán} ${i}`); viết(`${W.thoát} 0`);
       đóng(); đóng();
     };
+    // Vùng chuỗi (chỉ có khi bài nối chuỗi hay dùng chuỗi_số): ô đầu giữ số byte đã dùng; cấp thêm theo kiểu chồng dần,
+    // không trả lại. Hết chỗ thì báo rồi dừng. cấpChuỗi: số byte cần ở chỗ cần, vị trí đầu chuỗi mới vào chỗ p
+    const cấpChuỗi = (cần, p) => {
+      dùngVùngChuỗi = true; const cũ = cấpChỗ(NGUYÊN);
+      viết(`${W.nạp} 0`); viết(() => `${W.đọcÔ} ${ôChuỗi}`); viết(`${W.gán} ${cũ}`);
+      viết(`${W.lấy} ${cũ}`); viết(`${W.lấy} ${cần}`); viết(W.cộng); viết(() => `${W.nạp} ${giớiChuỗi}`); viết(W.lớnHơn);
+      mở(W.nếuLàm); viết(`${W.lấy} ${cần}`); viết(() => `${W.nạp} ${giớiChuỗi}`); viết(W.báoHếtChỗChuỗi); viết(W.dừng); đóng();
+      viết(`${W.nạp} 0`); viết(`${W.lấy} ${cũ}`); viết(`${W.lấy} ${cần}`); viết(W.cộng); viết(() => `${W.lưuÔ} ${ôChuỗi}`);
+      viết(`${W.lấy} ${cũ}`); viết(() => `${W.nạp} ${đáyChuỗi}`); viết(W.cộng); viết(`${W.gán} ${p}`);
+    };
+    const cầnTròn = (cần, ...thêm) => { thêm.forEach((t, k) => { viết(`${W.lấy} ${t}`); if (k) viết(W.cộng); }); viết(`${W.nạp} 11`); viết(W.cộng); viết(`${W.nạp} -4`); viết(từ(1, 113)); viết(`${W.gán} ${cần}`); };   // (8 + byte + 3) làm tròn bội 4
+    const nốiChuỗi = n => {                            // [số chữ a + số chữ b, byte a + byte b] rồi chép byte a, byte b
+      const ta = cấpChỗ(NGUYÊN), tb = cấpChỗ(NGUYÊN), da = cấpChỗ(NGUYÊN), db = cấpChỗ(NGUYÊN), cần = cấpChỗ(NGUYÊN), p = cấpChỗ(NGUYÊN);
+      bt(n.trái); viết(`${W.gán} ${ta}`); bt(n.phải); viết(`${W.gán} ${tb}`);
+      viết(`${W.lấy} ${ta}`); viết(`${W.đọcÔ} 4`); viết(`${W.gán} ${da}`); viết(`${W.lấy} ${tb}`); viết(`${W.đọcÔ} 4`); viết(`${W.gán} ${db}`);
+      cầnTròn(cần, da, db); cấpChuỗi(cần, p);
+      viết(`${W.lấy} ${p}`); viết(`${W.lấy} ${ta}`); viết(`${W.đọcÔ} 0`); viết(`${W.lấy} ${tb}`); viết(`${W.đọcÔ} 0`); viết(W.cộng); viết(`${W.lưuÔ} 0`);
+      viết(`${W.lấy} ${p}`); viết(`${W.lấy} ${da}`); viết(`${W.lấy} ${db}`); viết(W.cộng); viết(`${W.lưuÔ} 4`);
+      viết(`${W.lấy} ${p}`); viết(`${W.nạp} 8`); viết(W.cộng); viết(`${W.lấy} ${ta}`); viết(`${W.nạp} 8`); viết(W.cộng); viết(`${W.lấy} ${da}`); viết(W.chépVùng);
+      viết(`${W.lấy} ${p}`); viết(`${W.nạp} 8`); viết(W.cộng); viết(`${W.lấy} ${da}`); viết(W.cộng); viết(`${W.lấy} ${tb}`); viết(`${W.nạp} 8`); viết(W.cộng); viết(`${W.lấy} ${db}`); viết(W.chépVùng);
+      viết(`${W.lấy} ${p}`);
+    };
+    const soChuỗi = n => {                             // bằng nhau khi cùng số byte và từng byte giống nhau
+      const ta = cấpChỗ(NGUYÊN), tb = cấpChỗ(NGUYÊN), kq = cấpChỗ(NGUYÊN), dài = cấpChỗ(NGUYÊN), i = cấpChỗ(NGUYÊN);
+      bt(n.trái); viết(`${W.gán} ${ta}`); bt(n.phải); viết(`${W.gán} ${tb}`); viết(`${W.nạp} 0`); viết(`${W.gán} ${kq}`);
+      viết(`${W.lấy} ${ta}`); viết(`${W.đọcÔ} 4`); viết(`${W.gánGiữ} ${dài}`); viết(`${W.lấy} ${tb}`); viết(`${W.đọcÔ} 4`); viết(W.bằng); mở(W.nếuLàm);
+      viết(`${W.nạp} 1`); viết(`${W.gán} ${kq}`); viết(`${W.nạp} 0`); viết(`${W.gán} ${i}`); mở(W.khối); mở(W.lặp);
+      viết(`${W.lấy} ${i}`); viết(`${W.lấy} ${dài}`); viết(từ(1, PHÉP[">="])); viết(`${W.thoátNếu} 1`);
+      viết(`${W.lấy} ${ta}`); viết(`${W.lấy} ${i}`); viết(W.cộng); viết(`${W.đọcByte} 8`); viết(`${W.lấy} ${tb}`); viết(`${W.lấy} ${i}`); viết(W.cộng); viết(`${W.đọcByte} 8`);
+      viết(từ(1, PHÉP["!="])); mở(W.nếuLàm); viết(`${W.nạp} 0`); viết(`${W.gán} ${kq}`); viết(`${W.thoát} 2`); đóng();
+      viết(`${W.lấy} ${i}`); viết(`${W.nạp} 1`); viết(W.cộng); viết(`${W.gán} ${i}`); viết(`${W.thoát} 0`); đóng(); đóng(); đóng();
+      viết(`${W.lấy} ${kq}`); if (n.op === "!=") viết(W.bằngKhông);
+    };
+    const chuỗiSố = n => {                             // viết số ra chữ số thập phân: tính trên số không dương (khỏi tràn ở số nhỏ nhất)
+      const dài = kiểu(n.chuỗiSố) === DÀI, K = dài ? DÀI : NGUYÊN, nạp = dài ? W.nạpDài : W.nạp;
+      const chia = từ(1, dài ? 127 : 109), dư = từ(1, dài ? 129 : 111), trừ = từ(1, dài ? 125 : 107), nhỏHơn = từ(1, dài ? 83 : 72), bằng = từ(1, dài ? 81 : 70);
+      const v = cấpChỗ(K), m = cấpChỗ(K), t = cấpChỗ(K), số = cấpChỗ(NGUYÊN), cần = cấpChỗ(NGUYÊN), p = cấpChỗ(NGUYÊN), vt = cấpChỗ(NGUYÊN);
+      bt(n.chuỗiSố); viết(`${W.gánGiữ} ${v}`); viết(`${nạp} 0`); viết(nhỏHơn); mở(dài ? W.nếuDài : W.nếu); viết(`${W.lấy} ${v}`); thụt--; mở(W.khôngThì); viết(`${nạp} 0`); viết(`${W.lấy} ${v}`); viết(trừ); đóng(); viết(`${W.gán} ${m}`);
+      viết(`${W.lấy} ${v}`); viết(`${nạp} 0`); viết(nhỏHơn); viết(`${W.gán} ${số}`);   // dấu trừ: 1 chữ
+      viết(`${W.lấy} ${m}`); viết(`${W.gán} ${t}`); mở(W.khối); mở(W.lặp);          // đếm chữ số: ít nhất 1
+      viết(`${W.lấy} ${số}`); viết(`${W.nạp} 1`); viết(W.cộng); viết(`${W.gán} ${số}`); viết(`${W.lấy} ${t}`); viết(`${nạp} 10`); viết(chia); viết(`${W.gánGiữ} ${t}`);
+      viết(`${nạp} 0`); viết(bằng); viết(`${W.thoátNếu} 1`); viết(`${W.thoát} 0`); đóng(); đóng();
+      cầnTròn(cần, số); cấpChuỗi(cần, p);
+      viết(`${W.lấy} ${p}`); viết(`${W.lấy} ${số}`); viết(`${W.lưuÔ} 0`); viết(`${W.lấy} ${p}`); viết(`${W.lấy} ${số}`); viết(`${W.lưuÔ} 4`);
+      viết(`${W.lấy} ${v}`); viết(`${nạp} 0`); viết(nhỏHơn); mở(W.nếuLàm); viết(`${W.lấy} ${p}`); viết(`${W.nạp} 45`); viết(`${W.lưuByte} 8`); đóng();
+      viết(`${W.lấy} ${p}`); viết(`${W.lấy} ${số}`); viết(W.cộng); viết(`${W.nạp} 7`); viết(W.cộng); viết(`${W.gán} ${vt}`);   // chữ số cuối ở p + 8 + số - 1
+      mở(W.khối); mở(W.lặp);
+      viết(`${W.lấy} ${vt}`); viết(`${W.nạp} 48`); viết(`${nạp} 0`); viết(`${W.lấy} ${m}`); viết(`${nạp} 10`); viết(dư); viết(trừ); if (dài) viết(W.đổiNguyênDài); viết(W.cộng); viết(`${W.lưuByte} 0`);
+      viết(`${W.lấy} ${vt}`); viết(`${W.nạp} 1`); viết(từ(1, PHÉP["-"])); viết(`${W.gán} ${vt}`);
+      viết(`${W.lấy} ${m}`); viết(`${nạp} 10`); viết(chia); viết(`${W.gánGiữ} ${m}`); viết(`${nạp} 0`); viết(bằng); viết(`${W.thoátNếu} 1`); viết(`${W.thoát} 0`); đóng(); đóng();
+      viết(`${W.lấy} ${p}`);
+    };
     const ôThứ = (p, i, C) => { viết(`${W.lấy} ${p}`); viết(`${W.lấy} ${i}`); viết(`${W.nạp} ${C}`); viết(W.nhân); viết(W.cộng); };   // p + i * C
     const kiểu = n => {
       if ("số" in n) return n.thực ? THỰC : làSốDài(n) ? DÀI : NGUYÊN;
       if ("chuỗiGT" in n) return CHUỖI;
+      if ("chuỗiSố" in n) { const k = kiểu(n.chuỗiSố); if (k !== NGUYÊN && k !== DÀI) throw new Error(`Dòng ${n.dòng}: ${n.từ}(...) đổi số nguyên hay số dài ra chuỗi; giá trị này là ${k === THỰC ? "số thực (dùng phần_nguyên(...) trước)" : "chuỗi"}`); return CHUỖI; }
       if ("tổngMảng" in n) { cóMảng(n.tổngMảng, n.dòng, n.từ); return làMảngThực(n.tổngMảng) ? THỰC : NGUYÊN; }
       if ("đổiDài" in n) { const k = kiểu(n.đổiDài); if (k !== NGUYÊN && k !== DÀI) throw new Error(`Dòng ${n.dòng}: ${n.từ}(...) đổi một số nguyên sang số dài; giá trị này là ${k === THỰC ? "số thực (dùng phần_nguyên(...) trước)" : "chuỗi"}`); return DÀI; }
       if ("toán" in n && n.đối.some(x => kiểu(x) === DÀI)) throw new Error(`Dòng ${n.dòng}: ${n.từ} bản này chưa dùng cho số dài`);
       if ("phầnNguyên" in n && kiểu(n.phầnNguyên) === DÀI) throw new Error(`Dòng ${n.dòng ?? "?"}: bản này chưa đổi số dài sang số nguyên 32 bit (phần_nguyên chỉ dùng cho số thực, số nguyên)`);
-      if ("op" in n) khôngChuỗi(n, n.trái, n.phải); else if ("âm" in n) khôngChuỗi(n, n.âm); else if ("toán" in n) khôngChuỗi(n, ...n.đối);
+      if ("op" in n) { const a = kiểu(n.trái), b = kiểu(n.phải);   // chuỗi: nối bằng +, so sánh bằng == hay !=
+        if (a === CHUỖI || b === CHUỖI) {
+          if (!["+", "==", "!="].includes(n.op)) throw new Error(`Dòng ${n.dòng ?? "?"}: chuỗi chỉ nối bằng + và so sánh bằng == hay != (không có ${n.op} cho chuỗi)`);
+          if (a !== b) throw new Error(`Dòng ${n.dòng ?? "?"}: ${n.op === "+" ? "nối" : "so sánh"} chuỗi với số; đổi số ra chuỗi bằng ${W.chuỗiSố}(n) trước`);
+          return n.op === "+" ? CHUỖI : NGUYÊN;
+        } }
+      else if ("âm" in n) khôngChuỗi(n, n.âm); else if ("toán" in n) khôngChuỗi(n, ...n.đối);
       else if ("phầnNguyên" in n) khôngChuỗi(n, n.phầnNguyên); else if ("phủ" in n) khôngChuỗi(n, n.phủ); else if ("logic" in n) khôngChuỗi(n, n.trái, n.phải);
       if ("tên" in n) return kiểuChỗ[tìm(n.tên, n.dòng)];
       if ("âm" in n) return kiểu(n.âm);
@@ -671,6 +735,8 @@ function sinh(dsHàm, gói) {
       }
       else if ("tên" in n) viết(`${W.lấy} ${tìm(n.tên, n.dòng)}`);
       else if ("chuỗiGT" in n) viết(`${W.nạp} ${đặtChuỗiGT(n.chuỗiGT)}`);
+      else if ("chuỗiSố" in n) { kiểu(n); chuỗiSố(n); }
+      else if ("op" in n && kiểu(n.trái) === CHUỖI) { kiểu(n); if (n.op === "+") nốiChuỗi(n); else soChuỗi(n); }
       else if ("tổngMảng" in n) {                      // tổng: cộng song song theo làn, gộp các làn, rồi cộng phần dư lần lượt
         const thực = kiểu(n) === THỰC, L = thực ? 2 : 4, C = thực ? 8 : 4;
         const sốPT = cấpChỗ(NGUYÊN), i = cấpChỗ(NGUYÊN), p = cấpChỗ(NGUYÊN), s = cấpChỗ(thực ? THỰC : NGUYÊN), gom = cấpChỗ(VÉC);
@@ -903,7 +969,9 @@ function sinh(dsHàm, gói) {
       }
       else if ("in" in l) {                            // các phần ghi liền nhau; phần cuối kèm xuống dòng
         const phần = [];
-        for (const p of l.in) {                        // gộp các chuỗi đứng cạnh nhau
+        // Nối chuỗi trong in: in từng vế (không cấp chuỗi mới); chữ chuỗi thành phần chữ để gộp với phần cạnh nó
+        const trải = p => "op" in p && p.op === "+" && kiểu(p) === CHUỖI ? [...trải(p.trái), ...trải(p.phải)] : "chuỗiGT" in p ? [{ chuỗi: p.chuỗiGT }] : [p];
+        for (const p of l.in.flatMap(trải)) {          // gộp các chuỗi đứng cạnh nhau
           if ("chuỗi" in p && phần.length && "chuỗi" in phần[phần.length - 1]) phần[phần.length - 1] = { chuỗi: phần[phần.length - 1].chuỗi + p.chuỗi };
           else phần.push(p);
         }
@@ -1008,8 +1076,14 @@ function sinh(dsHàm, gói) {
     cuối = Math.min(TRANG * TRANG_TỐI_ĐA, Math.ceil((đáyVùng + Math.max(VÙNG_MẢNG_TRONG, khungLớnNhất)) / TRANG) * TRANG);
     giớiVùng = cuối - đáyVùng;
   }
+  if (dùngVùngChuỗi) {                                 // vùng chuỗi sau cùng: ô đếm 8 byte, rồi ít nhất 1 MiB, tròn trang, tối đa 16 MiB
+    ôChuỗi = Math.ceil(cuối / 8) * 8; đáyChuỗi = ôChuỗi + 8;
+    if (đáyChuỗi + 4096 > TRANG * TRANG_TỐI_ĐA) throw new Error(`Chuỗi và mảng cần quá bộ nhớ tối đa 16 MiB, không còn chỗ cho chuỗi mới`);
+    cuối = Math.min(TRANG * TRANG_TỐI_ĐA, Math.ceil((đáyChuỗi + VÙNG_CHUỖI) / TRANG) * TRANG);
+    giớiChuỗi = cuối - đáyChuỗi;
+  }
   const cầnTrang = Math.ceil(cuối / TRANG), tựTrang = Math.max(1, Math.ceil(đỉnh / TRANG));
-  return [...((mảng.size || khungLớnNhất) && cầnTrang > tựTrang ? [`${W.bộNhớ} ${cầnTrang}`] : []),
+  return [...((mảng.size || khungLớnNhất || dùngVùngChuỗi) && cầnTrang > tựTrang ? [`${W.bộNhớ} ${cầnTrang}`] : []),
     ...(cóBảng ? [`${W.dữLiệu} ${viếtChuỗi(xếp.flatMap(([, m]) => [m.nền, m.dài]).flatMap(x => [x & 255, (x >>> 8) & 255, (x >>> 16) & 255, x >>> 24]))}`] : []),
     ...dsChuỗi.map(b => `${W.dữLiệu} ${viếtChuỗi([...b])}`),
     ...ra.map(x => typeof x === "function" ? x() : x)].join("\n");

@@ -55,6 +55,8 @@
 //     @124 @125 @126 @127 @129 = cộng trừ nhân chia dư   @81 @82 @83 @85 @87 @89 = so sánh == != < > <= >=
 //     @172 = đổi số nguyên sang số dài   @185 = đổi số dài sang số thực   @4.126 = nếu có giá trị số dài
 //     @3:11 = ghi số dài   @3:12 = nhập một số dài   @2:18 = chữ số_dài trong câu
+//   Chuỗi nối, so sánh: @252.10 = chép vùng nhớ (memory.copy)   @45 = đọc một byte   @58 = lưu một byte   @3:14 = báo hết chỗ chuỗi
+//     @167 = đổi số dài sang số nguyên (giữ 32 bit thấp)   @2:22 = chuỗi_số (đổi số nguyên, số dài ra chuỗi, chỉ trong câu)
 //   Chạy song song (SIMD, 128 bit một lần): @0:11 = nhóm biến 128 bit   @253.0 = đọc 16 byte   @253.11 = lưu 16 byte
 //     @253.174 @253.181 = cộng, nhân 4 số nguyên cùng lúc   @253.240 @253.242 = cộng, nhân 2 số thực cùng lúc
 //     @253.27 @253.33 = lấy một làn số nguyên / số thực   @3:13 = báo hai mảng khác số phần tử
@@ -82,6 +84,7 @@ const LÕI = [
   [1, 113, 0], [1, 114, 0], [1, 115, 0], [1, 116, 0], [1, 117, 0],
   [0, 8, 1], [0, 9, 0], [0, 10, 0], [1, 66, 1], [1, 124, 0], [1, 125, 0], [1, 126, 0], [1, 127, 0], [1, 129, 0],
   [1, 81, 0], [1, 82, 0], [1, 83, 0], [1, 85, 0], [1, 87, 0], [1, 89, 0], [1, 172, 0], [1, 185, 0], [1, [4, 126], 0],
+  [1, [252, 10], 0], [1, 45, 1], [1, 58, 1], [1, 167, 0], [2, 22, 0], [3, 14, 0],
   [0, 11, 0], [1, [253, 0], 1], [1, [253, 11], 1], [1, [253, 174], 0], [1, [253, 181], 0], [1, [253, 240], 0], [1, [253, 242], 0], [1, [253, 27], 1], [1, [253, 33], 1],
   [2, 1, 0], [2, 2, 0], [2, 3, 0], [2, 4, 0], [2, 5, 0], [2, 6, 0], [2, 7, 0], [2, 8, 0], [2, 9, 0], [2, 10, 0], [2, 11, 0], [2, 12, 0], [2, 13, 0], [2, 14, 0], [2, 15, 0], [2, 16, 0], [2, 17, 0], [2, 18, 0], [2, 19, 0], [2, 20, 0], [2, 21, 0],
   [3, 1, 0], [3, 2, 0], [3, 3, 0], [3, 4, 0], [3, 5, 0], [3, 6, 0], [3, 7, 0], [3, 8, 0], [3, 9, 0], [3, 10, 0], [3, 11, 0], [3, 12, 0], [3, 13, 0],
@@ -91,7 +94,7 @@ const SỐ_NGUYÊN = 0x7F, SỐ_THỰC = 0x7C, SỐ_DÀI = 0x7E, SỐ_128 = 0x7B
 const HÀM_SẴN = { 1: { thamSố: 1, trả: false }, 2: { thamSố: 2, trả: false }, 3: { thamSố: 1, trả: false }, 4: { thamSố: 2, trả: false },
   5: { thamSố: 0, trả: true }, 6: { thamSố: 1, kiểu: [0x7C], trả: false }, 7: { thamSố: 2, trả: false },
   8: { thamSố: 0, trả: true, kiểuTrả: 0x7C }, 9: { thamSố: 2, trả: false }, 10: { thamSố: 2, trả: false },
-  11: { thamSố: 1, kiểu: [0x7E], trả: false }, 12: { thamSố: 0, trả: true, kiểuTrả: 0x7E }, 13: { thamSố: 2, trả: false } };
+  11: { thamSố: 1, kiểu: [0x7E], trả: false }, 12: { thamSố: 0, trả: true, kiểuTrả: 0x7E }, 13: { thamSố: 2, trả: false }, 14: { thamSố: 2, trả: false } };
 const kiểuThamSốSẵn = m => HÀM_SẴN[m].kiểu ?? Array(HÀM_SẴN[m].thamSố).fill(0x7F);
 const MÔ_ĐUN_SẴN = "@", tênNhập = mã => `3:${mã}`;
 const tênTrungLập = (loại, mã) => loại === 1 ? "@" + [].concat(mã).join(".") : `@${loại}:${mã}`;
@@ -188,9 +191,11 @@ function chữSốThực(byte8) {                          // 8 byte -> chữ t�
   return viếtSốThực(x);
 }
 // Lệnh đọc / lưu ô và byte canh lề của nó: i32.load, i32.store canh 2^2 = 4 byte; f64.load, f64.store canh 2^3 = 8 byte
-const CANH_Ô = { "40": 2, "54": 2, "43": 3, "57": 3, "[253,0]": 4, "[253,11]": 4 };   // theo khóa lệnh; 16 byte canh 2^4
+const CANH_Ô = { "40": 2, "54": 2, "43": 3, "57": 3, "45": 0, "58": 0, "[253,0]": 4, "[253,11]": 4 };   // theo khóa lệnh; 16 byte canh 2^4
 const LÀN = { "[253,27]": 4, "[253,33]": 2 };    // lấy một làn: số làn (4 số nguyên hay 2 số thực), một byte chỉ làn đi sau lệnh
 const TIỀN_TỐ = 253;                             // lệnh song song: byte 253 rồi số lệnh (LEB128 không dấu)
+const TIỀN_TỐ_NHỚ = 252;                         // lệnh bộ nhớ khối: byte 252 rồi số lệnh; chép_vùng (252 10) có thêm hai byte 0
+const HAI_BYTE_0 = new Set(["[252,10]"]);
 const TRANG = 65536, TRANG_TỐI_ĐA = 256;            // một trang bộ nhớ 64 KiB; tối đa 16 MiB
 const khóa = mã => JSON.stringify(mã);              // 65 -> "65", [4,127] -> "[4,127]"
 
@@ -307,7 +312,7 @@ function ghép(vănBản, gói) {
     }
     if (loại !== 1) throw new Error(`${chỗ}: "${từ[0]}" chỉ dùng trong câu (tầng 1), không phải lệnh tầng 3`);
     if (đối.length !== nHạng) throw new Error(`${chỗ}: "${từ[0]}" cần ${nHạng} số đi kèm`);
-    if (Array.isArray(mã) && mã[0] === TIỀN_TỐ) hàm.thân.push(TIỀN_TỐ, ...uleb(mã[1])); else hàm.thân.push(...[].concat(mã));   // mã có thể là một dãy byte
+    if (Array.isArray(mã) && (mã[0] === TIỀN_TỐ || mã[0] === TIỀN_TỐ_NHỚ)) hàm.thân.push(mã[0], ...uleb(mã[1]), ...(HAI_BYTE_0.has(khóa(mã)) ? [0, 0] : [])); else hàm.thân.push(...[].concat(mã));   // mã có thể là một dãy byte
     if (Object.hasOwn(CANH_Ô, khóa(mã))) { hàm.thân.push(CANH_Ô[khóa(mã)], ...uleb(sốNguyên(đối[0], chỗ))); dùngÔ = true; }
     else if (Object.hasOwn(LÀN, khóa(mã))) { const l = sốNguyên(đối[0], chỗ); if (l >= LÀN[khóa(mã)]) throw new Error(`${chỗ}: "${từ[0]}" chỉ có làn 0 đến ${LÀN[khóa(mã)] - 1}`); hàm.thân.push(l); }
     else if (mã === MÃ_GỌI) hàm.thân.push({ gọi: đối[0], chỗ });   // tên hàm, ghép xong mới đổi ra số
@@ -434,7 +439,10 @@ function đọcNgược(byte, gói) {
     while (i < b.length) {
       let op = b[i++];
       if (op >= 2 && op <= 4) op = [op, b[i++]];       // khối / lặp / nếu mang theo kiểu khối
-      else if (op === TIỀN_TỐ) { let s; [s, i] = đọcUleb(b, i); op = [TIỀN_TỐ, s]; }   // lệnh song song
+      else if (op === TIỀN_TỐ || op === TIỀN_TỐ_NHỚ) {   // lệnh song song, lệnh bộ nhớ khối
+        let s; [s, i] = đọcUleb(b, i); op = [op, s];
+        if (HAI_BYTE_0.has(khóa(op))) { if (b[i] !== 0 || b[i + 1] !== 0) throw new Error(`Lệnh ${khóa(op)} cần hai byte 0 theo sau`); i += 2; }
+      }
       const m = theoMã[khóa(op)];
       if (!m) throw new Error(`Mã ${khóa(op)} không có trong lõi`);
       const [w, nHạng] = m, đối = [];
@@ -460,7 +468,7 @@ function đọcNgược(byte, gói) {
       if (op === MÃ_NẠP) vừaNạp.push(đối[0]); else vừaNạp.length = 0;
       if (op === 11 || op === 5) thụt--;              // hết, không_thì lùi vào
       sauDữLiệu.push("  ".repeat(Math.max(thụt, 0)) + [w, ...đối].join(" "));
-      if ((Array.isArray(op) && op[0] !== TIỀN_TỐ) || op === 5) thụt++;   // khối, lặp, nếu, không_thì thụt vào
+      if ((Array.isArray(op) && op[0] !== TIỀN_TỐ && op[0] !== TIỀN_TỐ_NHỚ) || op === 5) thụt++;   // khối, lặp, nếu, không_thì thụt vào
     }
   }
   // cỡ bộ nhớ chỉ ghi ra khi khác với cỡ ghép() tự chọn
@@ -553,6 +561,7 @@ const lờiKhôngCóMảng = (st, n, thực = false) => { const loại = thực 
   if (st < 0) return `không có ${loại} ở chỗ ${-st} (số thứ tự âm chỉ dùng khi bài tự đưa mảng khai trong hàm vào hàm khác)`;
   return `không có ${loại} số thứ tự ${st} (${n ? `bài có ${n} ${loại}, số thứ tự từ 0 đến ${n - 1}, theo thứ tự khai` : `bài chưa khai ${loại} nào`})`; };
 const lờiKhácSốPhầnTử = (a, b) => `hai mảng khác số phần tử (${a} và ${b}); cộng_mảng, nhân_mảng cần các mảng cùng số phần tử`;
+const lờiHếtChỗChuỗi = (cần, có) => `hết chỗ cho chuỗi mới (cần thêm ${cần} byte, vùng chuỗi có ${có} byte; thường do nối chuỗi trong vòng lặp quá nhiều lần)`;
 const lờiHếtChỗMảng = (cần, có) => `hết chỗ cho mảng khai trong hàm (cần ${cần} byte, vùng này có ${có} byte; thường do hàm gọi lồng nhau quá sâu)`;
 const ghiMặcĐịnh = typeof process !== "undefined" && process.stdout ? s => process.stdout.write(s) : s => console.log(s);
 function chạy(byte, ghiRa = ghiMặcĐịnh, nguồnNhập = "") {
@@ -568,7 +577,7 @@ function chạy(byte, ghiRa = ghiMặcĐịnh, nguồnNhập = "") {
     [tênNhập(4)]: (cs, n) => { throw new Error(lờiNgoàiMảng(cs, n)); }, [tênNhập(5)]: () => nhập(),
     [tênNhập(6)]: x => { ghiRa(viếtSốThực(x)); }, [tênNhập(7)]: (st, n) => { throw new Error(lờiKhôngCóMảng(st, n)); }, [tênNhập(8)]: () => nhập.thực(),
     [tênNhập(9)]: (st, n) => { throw new Error(lờiKhôngCóMảng(st, n, true)); }, [tênNhập(10)]: (cần, có) => { throw new Error(lờiHếtChỗMảng(cần, có)); },
-    [tênNhập(11)]: x => { ghiRa(String(x)); }, [tênNhập(12)]: () => nhập.dài(), [tênNhập(13)]: (a, b) => { throw new Error(lờiKhácSốPhầnTử(a, b)); },
+    [tênNhập(11)]: x => { ghiRa(String(x)); }, [tênNhập(12)]: () => nhập.dài(), [tênNhập(13)]: (a, b) => { throw new Error(lờiKhácSốPhầnTử(a, b)); }, [tênNhập(14)]: (cần, có) => { throw new Error(lờiHếtChỗChuỗi(cần, có)); },
   } }).exports;
   bộNhớ = xuất["@"] instanceof WebAssembly.Memory ? xuất["@"] : null;
   const ra = {};
@@ -577,4 +586,4 @@ function chạy(byte, ghiRa = ghiMặcĐịnh, nguồnNhập = "") {
 }
 const giống = (a, b) => a.length === b.length && [...a].every((x, i) => x === b[i]);
 
-module.exports = { viếtGiáTrị, viếtSốThực, byteSốThực, chữSốThực, SỐ_NGUYÊN, SỐ_THỰC, SỐ_DÀI, SỐ_128, lờiSốDàiNhậpSai, lờiKhácSốPhầnTử, tạoNhập, lờiHếtNhập, lờiSốNhậpSai, lờiSốThựcNhậpSai, lờiNgoàiMảng, lờiKhôngCóMảng, lờiHếtChỗMảng, TRANG, TRANG_TỐI_ĐA, đốiSố, lỗiChạy, LÕI, HÀM_SẴN, tháoĐủ, đọcChuỗi, viếtChuỗi, tra, tênTrungLập, ghép, nạpGói, góiCóSẵn, tháo, đọcNgược, đổiVỏ, đọcMãMáy, bit, từCủa, uleb, sleb, đọcUleb, đọcSleb, hex, chạy, giống, chuẩn };
+module.exports = { viếtGiáTrị, viếtSốThực, byteSốThực, chữSốThực, SỐ_NGUYÊN, SỐ_THỰC, SỐ_DÀI, SỐ_128, lờiSốDàiNhậpSai, lờiKhácSốPhầnTử, lờiHếtChỗChuỗi, tạoNhập, lờiHếtNhập, lờiSốNhậpSai, lờiSốThựcNhậpSai, lờiNgoàiMảng, lờiKhôngCóMảng, lờiHếtChỗMảng, TRANG, TRANG_TỐI_ĐA, đốiSố, lỗiChạy, LÕI, HÀM_SẴN, tháoĐủ, đọcChuỗi, viếtChuỗi, tra, tênTrungLập, ghép, nạpGói, góiCóSẵn, tháo, đọcNgược, đổiVỏ, đọcMãMáy, bit, từCủa, uleb, sleb, đọcUleb, đọcSleb, hex, chạy, giống, chuẩn };

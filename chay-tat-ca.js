@@ -157,7 +157,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 128 nghĩa, không trùng", () => bằng(khóaLõi.size, 128) && bằng(LÕI.length, 128));
+  thử("LÕI có đủ 134 nghĩa, không trùng", () => bằng(khóaLõi.size, 134) && bằng(LÕI.length, 134));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@41\n@11", {}), "không biết từ"));
@@ -334,8 +334,8 @@ console.log("13. Chuỗi chữ (dữ_liệu = @0:3, ghi_chuỗi = @3:2, ghi_số
   thử("báo lỗi: chuỗi chưa đóng", () => phảiLỗi(() => biênDịch('hàm f() { in("abc) }', vi), "chuỗi chưa đóng"));
   thử("báo lỗi: chuỗi không được xuống dòng thật", () => phảiLỗi(() => biênDịch('hàm f() { in("ab\ncd") }', vi), "chuỗi chưa đóng"));
   thử("báo lỗi: thoát lạ \\q", () => phảiLỗi(() => biênDịch('hàm f() { in("a\\qb") }', vi), "không dùng được trong chuỗi"));
-  thử("báo lỗi: chuỗi trong phép tính", () => phảiLỗi(() => biênDịch('hàm f() { biến x = "a" - 1 }', vi), "chuỗi không dùng trong phép tính"));
-  thử("báo lỗi: cộng chuỗi với số", () => phảiLỗi(() => biênDịch('hàm f() { in("a" + 1) }', vi), 'cần ")"'));
+  thử("báo lỗi: chuỗi trong phép tính", () => phảiLỗi(() => biênDịch('hàm f() { biến x = "a" - 1 }', vi), "chuỗi chỉ nối bằng + và so sánh bằng == hay != (không có - cho chuỗi)"));
+  thử("báo lỗi: nối chuỗi với số", () => phảiLỗi(() => biênDịch('hàm f() { in("a" + 1) }', vi), "Dòng 1: nối chuỗi với số; đổi số ra chuỗi bằng chuỗi_số(n) trước"));
   thử("báo lỗi: hai chuỗi thiếu dấu phẩy", () => phảiLỗi(() => biênDịch('hàm f() { in("a" "b") }', vi), 'cần ")"'));
   thử("báo lỗi tầng 3: dữ_liệu thiếu ngoặc kép", () => phảiLỗi(() => ghép("dữ_liệu abc\nhàm f 0\nnạp 0\nhết", vi), "ngoặc kép"));
   thử("báo lỗi tầng 3: chữ thừa sau chuỗi", () => phảiLỗi(() => ghép('dữ_liệu "a" b\nhàm f 0\nnạp 0\nhết', vi), "chỉ được có chú thích"));
@@ -2042,7 +2042,7 @@ console.log("28. Mảng khai trong hàm: mỗi lần gọi hàm một mảng ri�
     });
   }
   thử("lỗi chuỗi: phép tính, điều kiện, gán lẫn kiểu, đối sai kiểu, trả về sai kiểu, hai nhánh khác kiểu, mảng chuỗi, lấy từng chữ, chữ chuỗi đứng sai chỗ", () =>
-    lỗi19('hàm f() { biến x = "a" + 1 }', "Dòng 1: chuỗi không dùng trong phép tính") && lỗi19('hàm f() { biến s = "a"\nbiến b = s == s }', "Dòng 2: chuỗi không dùng trong phép tính")
+    lỗi19('hàm f() { biến x = "a" + 1 }', "Dòng 1: nối chuỗi với số") && lỗi19('hàm f() { biến s = "a"\nbiến b = s < s }', "Dòng 2: chuỗi chỉ nối bằng + và so sánh bằng == hay !=")
     && lỗi19('hàm f() { in(-"a") }', "chuỗi không dùng trong phép tính") && lỗi19('hàm f() { biến s = "a" và 1 }', "chuỗi không dùng trong phép tính")
     && lỗi19('hàm f() { biến x = căn_bậc_hai("a") }', "chuỗi không dùng trong phép tính")
     && lỗi19('hàm f() { biến s = "a"\nnếu (s) { trả_về 1 } }', "Dòng 2: chỗ này cần một số nguyên, còn giá trị là chuỗi")
@@ -2348,6 +2348,54 @@ console.log("28. Mảng khai trong hàm: mỗi lần gọi hàm một mảng ri�
     }
     const bm = b23(mẫu);
     return [...góiCóSẵn(), "@"].every(g => { const gg = g === "@" ? {} : nạpGói(g); return giống(ghép(đọcNgược(bm, gg), gg), bm); });
+  });
+}
+// Bước 27: nối chuỗi (+), so sánh chuỗi (== !=), chuỗi_số(n); vùng chuỗi mới cấp chồng dần; tầng 3 có chép_vùng, đọc_byte, lưu_byte
+{
+  const G = require("./ghep.js");
+  const b27 = mã => biênDịch(mã, vi).byte, hợp27 = mã => biênDịch(mã, vi).hợpNgữ;
+  const ra27 = (mã, tên, ...đ) => { let chữ = ""; try { return { kq: G.chạy(b27(mã), c => { chữ += c; })[tên](...đ), chữ }; } catch (e) { return { lỗi: G.lỗiChạy(e), chữ }; } };
+  thử("nối chuỗi: độ_dài đếm chữ của chuỗi mới; nối trong hàm, trả về, nối rỗng; so sánh == != (giống từng byte, hoa khác thường)", () =>
+    bằng(ra27('hàm ghép(a: chuỗi, b: chuỗi): chuỗi { trả_về a + "-" + b }\nhàm f() { biến s = ghép("Cần", "Thơ")\nin(s, " ", độ_dài(s), " ", độ_dài(s + ""), " ", độ_dài("" + ""))\nin(s == "Cần-Thơ", s != "Cần-Thơ", "a" == "A", "" == "", "ab" == "abc", s == ghép("Cần", "Thơ"))\ntrả_về độ_dài(ghép(s, s)) }', "f"),
+      { kq: 15, chữ: "Cần-Thơ 7 7 0\n100101\n" }));
+  thử("chuỗi_số: số nguyên và số dài ra đúng chữ số, cả số âm nhỏ nhất; nối trong vòng lặp", () =>
+    bằng(ra27("hàm f() { in(chuỗi_số(0) + \" \" + chuỗi_số(-2147483648) + \" \" + chuỗi_số(2147483647) + \" \" + chuỗi_số(-9223372036854775808) + \" \" + chuỗi_số(số_dài(10) * 1000000000000))\nbiến s = \"\"\ncho i = 1 đến 12 { s = s + chuỗi_số(i % 10) }\nin(s, \" \", độ_dài(s)) }", "f").chữ,
+      "0 -2147483648 2147483647 -9223372036854775808 10000000000000\n123456789012 12\n"));
+  // 400 số ngẫu nhiên (nguyên và dài): chuỗi_số ra y như String của JavaScript; so sánh chuỗi ngẫu nhiên y như ===
+  { let hạt = 27; const ngẫu = n => { hạt = (hạt * 1103515245 + 12345) % 2147483648; return hạt % n; };
+    thử("400 số ngẫu nhiên: chuỗi_số y như String của JavaScript (số nguyên, số dài); 300 cặp chuỗi ngẫu nhiên: == y như ===", () => {
+      const sn = Array.from({ length: 200 }, (_, k) => k % 9 === 0 ? [0, -1, 1, 2147483647, -2147483648][k % 5] : (ngẫu(2) ? 1 : -1) * ngẫu(2147483647));
+      const sd = Array.from({ length: 200 }, (_, k) => BigInt.asIntN(64, (BigInt(ngẫu(2147483647)) << 33n) ^ BigInt(ngẫu(2147483647))) >> BigInt(ngẫu(60)));
+      const f = G.chạy(b27("hàm a(n) { in(chuỗi_số(n)) }\nhàm d(n: số_dài) { in(chuỗi_số(n)) }"), c => ra += c); let ra = "";
+      sn.forEach(x => f.a(x)); sd.forEach(x => f.d(x));
+      if (ra !== [...sn, ...sd].map(x => String(x) + "\n").join("")) return "chuỗi_số khác String";
+      const CHỮ = ["a", "b", "ă", "ơ", "😀", " "], ds = Array.from({ length: 300 }, () => [0, 1].map(() => Array.from({ length: ngẫu(4) }, () => CHỮ[ngẫu(CHỮ.length)]).join("")));
+      const bài = "hàm f() {\n" + ds.map(([x, y]) => `  in(${JSON.stringify(x)} == ${JSON.stringify(y)}, ${JSON.stringify(x)} != ${JSON.stringify(y)})`).join("\n") + "\n}";
+      return bằng(ra27(bài, "f").chữ, ds.map(([x, y]) => `${+(x === y)}${+(x !== y)}\n`).join(""));
+    });
+  }
+  thử("in(\"a\" + s) in thẳng từng vế, không cấp chuỗi mới; bài chỉ có chuỗi cũ thì không có vùng chuỗi (byte y như trước)", () => {
+    const h = hợp27('hàm f(s: chuỗi) { in("Chào " + s + "!") }'), h2 = hợp27('hàm f() { biến s = "a" + "b"\nin(s) }');
+    return !h.includes("chép_vùng") && !h.includes("bộ_nhớ") && h2.includes("chép_vùng") && h2.includes("báo_hết_chỗ_chuỗi") && h2.startsWith("bộ_nhớ 17");
+  });
+  thử("nối quá nhiều (hết vùng chuỗi 1 MiB) thì dừng và báo bằng lời thường", () =>
+    bằng(ra27('hàm f() { biến s = "abcdefghij"\ncho i = 1 đến 30 { s = s + s }\ntrả_về độ_dài(s) }', "f").lỗi.startsWith("hết chỗ cho chuỗi mới (cần thêm "), true));
+  thử("lỗi nối, so sánh chuỗi: nối với số, so sánh với số, < > - với chuỗi, chuỗi_số của số thực, chuỗi, đứng một mình", () =>
+    phảiLỗi(() => b27('hàm f() { biến s = "a" + 1 }'), "Dòng 1: nối chuỗi với số; đổi số ra chuỗi bằng chuỗi_số(n) trước")
+    && phảiLỗi(() => b27('hàm f() { biến s = 1 == "a" }'), "Dòng 1: so sánh chuỗi với số")
+    && phảiLỗi(() => b27('hàm f() { biến s = "a" < "b" }'), "chuỗi chỉ nối bằng + và so sánh bằng == hay != (không có < cho chuỗi)")
+    && phảiLỗi(() => b27("hàm f() { biến s = chuỗi_số(1.5) }"), "chuỗi_số(...) đổi số nguyên hay số dài ra chuỗi; giá trị này là số thực")
+    && phảiLỗi(() => b27('hàm f() { biến s = chuỗi_số("a") }'), "giá trị này là chuỗi")
+    && phảiLỗi(() => b27("hàm f() { chuỗi_số(1) }"), 'Dòng 1: "chuỗi_số" cho ra một chuỗi, cần cất vào đâu đó'));
+  thử("tầng 3: chép_vùng ghép ra 252 10 0 0, đọc_byte / lưu_byte canh lề 2^0; đọc ngược qua 13 gói và @ ra đúng byte; gói chưa có tên hiện @252.10; trang có bài 9 nối chuỗi chạy đúng", () => {
+    const t = 'dữ_liệu "abcd"\nhàm f 0\n  nạp 4\n  nạp 0\n  nạp 2\n  chép_vùng\n  nạp 5\n  đọc_byte 0\n  nạp 6\n  nạp 90\n  lưu_byte 0\n  nạp 6\n  đọc_byte 0\n  cộng\nhết';
+    const b = ghép(t, vi), s = [...b].map(x => x.toString(16).padStart(2, "0")).join(" "), bm = b27(fs.readFileSync(path.join(thư, "bai-hoc/09-noi-chuoi.vi.cau"), "utf8"));
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8"), { G: GT, C } = trangThử(html);
+    const mẫuT = JSON.parse(html.match(/tên: "Bài 9: nối và so sánh chuỗi", chạy: \["_", \[\]\], mã: ("(?:[^"\\]|\\.)*")/)[1]);
+    let a = ""; GT.chạy(C.biênDịch(mẫuT, vi).byte, c => a += c)._();
+    return s.includes("fc 0a 00 00") && s.includes("2d 00 00") && s.includes("3a 00 00") && bằng(chạy(b).f(), 188) && đọcNgược(b, nạpGói("en")).includes("@252.10")
+      && [...góiCóSẵn(), "@"].every(g => { const gg = g === "@" ? {} : nạpGói(g); return giống(ghép(đọcNgược(bm, gg), gg), bm) || (() => { throw new Error(g); })(); })
+      && bằng(a, "Lê Tuệ Nhi có 10 chữ\nBình phương: 1 4 9 16 25 \nĐúng mật khẩu\nHai chuỗi khác nhau: 1\n");
   });
 }
 // Thuần Việt khi dùng: mọi lời chay.js in ra (cả lỗi tệp của Node) là tiếng Việt, không lọt chữ tiếng Anh

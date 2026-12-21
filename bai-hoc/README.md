@@ -25,7 +25,7 @@ Không muốn cài gì: mở `choi-thu.html` bằng trình duyệt, chép mã m�
 7. [Số thực](07-so-thuc.md): số có phần lẻ, làm tròn
 8. [Nhập số](08-nhap.md): đọc số người dùng gõ vào
 9. [Chuỗi](09-chuoi.md): chữ, tên, lời chào
-10. [Số dài](10-so-dai.md): số nguyên thật lớn
+10. [Số dài](10-so-dai.md): số nguyên thật lớn, số lớn 128 và 256 bit
 11. [Hàm có sẵn](11-ham-co-san.md): căn bậc hai, lũy thừa, làm tròn, phép bit, chạy song song
 12. [Dùng thư viện](12-thu-vien.md): sắp xếp, tìm kiếm, ước chung, số nguyên tố viết sẵn
 

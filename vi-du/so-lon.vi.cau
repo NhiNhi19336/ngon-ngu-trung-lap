@@ -1,0 +1,36 @@
+// Số lớn: số nguyên 128 bit (khoảng 39 chữ số) và 256 bit (khoảng 77 chữ số), khi số dài 64 bit (19 chữ số) chưa đủ.
+// số_lớn_128(x), số_lớn_256(x) đổi số nguyên, số dài sang số lớn; ": số_lớn_128" khai tham số hay kết quả của hàm.
+// Phép tính có một vế số lớn thì vế kia đổi sang số lớn; số viết sẵn quá số dài tự là số lớn.
+// + - * / % và so sánh đều có; tràn thì quay vòng như số nguyên thường; chia cho 0 thì dừng và báo lỗi.
+
+// n! tới 33! vẫn vừa 128 bit, tới 57! vừa 256 bit
+hàm giaiThừa(n): số_lớn_256 {
+  biến tích = số_lớn_256(1)
+  cho i = 2 đến n { tích = tích * i }
+  trả_về tích
+}
+
+// Số Fibonacci thứ n (số thứ 184 là số lớn nhất còn vừa 128 bit)
+hàm fib(n): số_lớn_128 {
+  biến a = số_lớn_128(0)
+  biến b = số_lớn_128(1)
+  cho i = 1 đến n { biến c = a + b; a = b; b = c }
+  trả_về a
+}
+
+// Tổng các chữ số: lấy dư cho 10 rồi chia 10 dần
+hàm tổngChữSố(x: số_lớn_256): số_lớn_256 {
+  biến s = số_lớn_256(0)
+  khi (x > 0) { s = s + x % 10; x = x / 10 }
+  trả_về s
+}
+
+hàm chính() {
+  in("50! = ", giaiThừa(50))
+  in("Số Fibonacci thứ 184: ", fib(184))
+  in("Tổng chữ số của 50!: ", tổngChữSố(giaiThừa(50)))
+  biến lớnNhất = 170141183460469231731687303715884105727
+  in("Số lớn 128 bit lớn nhất: ", lớnNhất, ", cộng 1 quay vòng thành ", lớnNhất + 1)
+  in("2^100 = ", số_lớn_128(1024) * 1024 * 1024 * 1024 * 1024 * 1024 * 1024 * 1024 * 1024 * 1024)
+  in("-7 / 2 = ", số_lớn_128(-7) / 2, ", -7 % 2 = ", số_lớn_128(-7) % 2, " (bỏ phần lẻ về phía 0, như số nguyên)")
+}

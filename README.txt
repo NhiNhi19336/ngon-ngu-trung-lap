@@ -556,6 +556,27 @@ Nhật ký
   theo lối đổi_<kiểu đích>_<kiểu nguồn> đã có (đổi_thực_dài, đổi_nguyên_dài): đổi_thực_32, đổi_thực_32_dài,
   đổi_thực_32_thực, đổi_thực_thực_32, đổi_nguyên_thực_32.
   Đối chiếu @_x sau bước này: 118/437 lệnh máy; chỉ có @252.10 (chép_vùng) là lệnh @_x chưa ghi trong bảng.
+- Nhánh thuan-viet, bước 31 (21/12/2026): số lớn 128 bit và 256 bit, khi số dài 64 bit (19 chữ số) chưa đủ.
+  biến a = số_lớn_128(1) (số_lớn_128(x), số_lớn_256(x) đổi số nguyên, số dài, số lớn hẹp hơn sang số lớn), tham số
+  x: số_lớn_256, hàm f(): số_lớn_128. Số viết sẵn lấy kiểu nhỏ nhất vừa nó: quá số dài thì là số lớn 128 bit, quá nữa
+  là 256 bit, quá 256 bit thì báo. + - * / % và 6 phép so sánh; đổi dấu -x. Một vế số lớn thì vế kia (số nguyên, số dài,
+  số lớn hẹp hơn) đổi lên. Mọi phép ra đúng kết quả toán học rồi quay vòng trong 128 (256) bit, như số nguyên thường
+  quay vòng trong 32 bit (số nhỏ nhất / -1 ra chính nó); chia bỏ phần lẻ về phía 0, số dư cùng dấu số bị chia; chia
+  cho 0 thì dừng và báo. in ghi đủ chữ số. Hàm nhận hay trả số lớn chỉ gọi từ trong bài (chay.js, trang chưa đưa vào được).
+  Bản này chưa có mảng số lớn, chưa đổi số lớn về số dài, số nguyên hay số thực, chưa có chuỗi_số, hàm toán, nhập số lớn,
+  chưa dùng số lớn trong nếu dạng giá trị: dùng thì báo rõ. Bài mẫu: vi-du/so-lon.vi.cau (50!, Fibonacci 184, tổng chữ số).
+  Bài học 10 có thêm mục số lớn. Bài thử so 600 cặp số ngẫu nhiên với BigInt. Bài cũ giữ y byte.
+  Trong máy: số lớn là 2 (hay 4) số 64 bit, mảnh thấp trước, bù hai; biến số lớn là 2 (4) biến số dài liền nhau. Phép
+  tính làm bằng hàm phụ trình dịch tự thêm, chỉ những hàm bài dùng: _.+128 _.-128 _.*128 _./128 (thương và số dư)
+  _.<>128 (so ra -1, 0, 1) _.10.128 (viết chữ số thập phân), và bản 256. Tên có dấu chấm nên không trùng tên người
+  viết; dấu phép tính là chung cho mọi tiếng nên tên hàm phụ không thuộc tiếng nào. Hàm phụ ghi kết quả vào một ô
+  144 byte trong bộ nhớ rồi trả 0; nơi gọi đọc ngay. Không thêm hàm có sẵn nào của máy chủ: in số lớn chỉ cần ghi_chuỗi.
+  13 nghĩa mới: số_lớn_128 @2:25, số_lớn_256 @2:26 và 11 lệnh máy số dài trình dịch cần: bằng_không_dài @80,
+  nhỏ_hơn_không_dấu_dài @84, lớn_hơn_không_dấu_dài @86, chia_không_dấu_dài @128, dư_không_dấu_dài @130, và_bit_dài @131,
+  hoặc_bit_dài @132, hoặc_loại_trừ_dài @133, dịch_trái_dài @134, dịch_phải_dài @135, dịch_phải_không_dấu_dài @136.
+  Vì sao chọn từ: người dùng gọi là "số lớn"; ghi thẳng số bit cho rõ cỡ (theo lối số_thực_32). Lệnh tầng 3 lấy tên
+  lệnh số nguyên đã có rồi thêm đuôi _dài (dịch_trái -> dịch_trái_dài), một từ một nghĩa. Câu chưa dùng phép bit,
+  phép không dấu cho số dài (chỉ trình dịch dùng ở tầng 3).
 
 
 Bốn tầng
@@ -617,6 +638,10 @@ Câu (tầng 1)
                       số viết sẵn quá 2147483647 tự là số dài. i * i với i là số nguyên vẫn tính bằng 32 bit (tràn
                       thì quay vòng): viết số_dài(i) * i. Chưa có mảng số dài, chưa dùng hàm toán, phép bit, phần_nguyên.
                       Bài mẫu: vi-du/so-dai.vi.cau
+  - biến a = số_lớn_128(1)   hàm f(x: số_lớn_256): số_lớn_256 { ... }
+                      số lớn: số nguyên 128 bit (khoảng 39 chữ số) hay 256 bit (khoảng 77 chữ số). + - * / % và so sánh;
+                      tràn thì quay vòng, chia cho 0 thì báo. Số viết sẵn quá số dài tự là số lớn. Chưa có mảng số lớn,
+                      chưa đổi về số dài, số thực. Bài mẫu: vi-du/so-lon.vi.cau
   - cộng_mảng(đích, a, b)  nhân_mảng(đích, a, b)  tổng_mảng(a)
                       chạy song song: 4 số nguyên hay 2 số thực một lần (lệnh 128 bit của máy), phần dư từng phần tử.
                       Ba mảng cùng loại, cùng số phần tử (khác thì dừng và báo); đích trùng a hay b cũng được.
@@ -811,6 +836,17 @@ báo_không_có_mảng_thực_32   @3:17                       hàm có sẵn: b
 đọc_ô_thực_32 lưu_ô_thực_32 @42 @56                     f32.load, f32.store (4 byte, canh lề 2^2)
 cộng_4_thực_32 nhân_4_thực_32 @253.228 @253.230         f32x4.add, f32x4.mul
 lấy_làn_thực_32             @253.31                     f32x4.extract_lane (làn 0 đến 3)
+số_lớn_128 số_lớn_256       @2:25 @2:26                 chỉ dùng trong câu: x: số_lớn_128, số_lớn_256(x) đổi số nguyên sang số lớn
+bằng_không_dài              @80                         i64.eqz
+nhỏ_hơn_không_dấu_dài       @84                         i64.lt_u
+lớn_hơn_không_dấu_dài       @86                         i64.gt_u
+chia_không_dấu_dài          @128                        i64.div_u
+dư_không_dấu_dài            @130                        i64.rem_u
+và_bit_dài hoặc_bit_dài     @131 @132                   i64.and, i64.or
+hoặc_loại_trừ_dài           @133                        i64.xor
+dịch_trái_dài               @134                        i64.shl
+dịch_phải_dài               @135                        i64.shr_s (giữ dấu)
+dịch_phải_không_dấu_dài     @136                        i64.shr_u
 
 6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):
 

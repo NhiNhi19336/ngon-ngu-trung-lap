@@ -157,7 +157,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 178 nghĩa, không trùng", () => bằng(khóaLõi.size, 178) && bằng(LÕI.length, 178));
+  thử("LÕI có đủ 191 nghĩa, không trùng", () => bằng(khóaLõi.size, 191) && bằng(LÕI.length, 191));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@47\n@11", {}), "không biết từ"));
@@ -973,8 +973,8 @@ console.log("18. Hàm dùng số thực (x: số_thực, hàm f(...): số_thự
   thử("lỗi: kết quả số thực làm điều kiện, gán vào biến số nguyên, vào mảng", () => lỗi7("hàm g(): số_thực { trả_về 1 }\nhàm f() { nếu (g()) { trả_về 1 } }", "Dòng 2: điều kiện là số thực")
     && lỗi7("hàm g(): số_thực { trả_về 1 }\nhàm f() { biến n = 0\n n = g() }", `biến "n" là số nguyên, không gán số thực được`)
     && lỗi7("mảng a[2]\nhàm g(): số_thực { trả_về 1 }\nhàm f() { a[0] = g() }", `mảng "a" chứa số nguyên, không gán số thực được`));
-  thử("lỗi: sau dấu : chỉ có số_thực", () => lỗi7("hàm f(x: số_nguyên) { trả_về 1 }", `Dòng 1: sau dấu ":" của tham số "x" chỉ viết số_thực, số_thực_32, số_dài hay chuỗi (số nguyên thì không ghi gì), gặp "số_nguyên"`)
-    && lỗi7("hàm f(x:) { trả_về 1 }", `gặp ")"`) && lỗi7("hàm f(): { trả_về 1 }", `Dòng 1: sau dấu ":" của hàm "f" chỉ viết số_thực, số_thực_32, số_dài hay chuỗi (số nguyên thì không ghi gì), gặp "{"`));
+  thử("lỗi: sau dấu : chỉ có số_thực", () => lỗi7("hàm f(x: số_nguyên) { trả_về 1 }", `Dòng 1: sau dấu ":" của tham số "x" chỉ viết số_thực, số_thực_32, số_dài, số_lớn_128, số_lớn_256 hay chuỗi (số nguyên thì không ghi gì), gặp "số_nguyên"`)
+    && lỗi7("hàm f(x:) { trả_về 1 }", `gặp ")"`) && lỗi7("hàm f(): { trả_về 1 }", `Dòng 1: sau dấu ":" của hàm "f" chỉ viết số_thực, số_thực_32, số_dài, số_lớn_128, số_lớn_256 hay chuỗi (số nguyên thì không ghi gì), gặp "{"`));
   thử("lỗi: biến ghi kiểu", () => lỗi7("hàm f() { biến x: số_thực = 1 }", "Dòng 1: biến mang kiểu của giá trị đầu, không ghi kiểu: viết biến x = 0.0 cho số thực, biến x = 0 cho số nguyên"));
   thử("lỗi: số_thực đứng ở chỗ khác", () => lỗi7("hàm f() { số_thực }", `Dòng 1: "số_thực" chỉ dùng để khai tham số hay kết quả của hàm là số thực, ví dụ hàm f(x: số_thực): số_thực { ... }`)
     && lỗi7("hàm f() { biến a = số_thực + 1 }", `"số_thực" chỉ dùng để khai tham số hay kết quả`));
@@ -1461,7 +1461,7 @@ console.log("23. Mảng số thực (vectơ): mảng a[n]: số_thực, tham s�
     && phảiLỗi(() => b12("mảng a[2]: số_thực\nhàm f() { biến n = 0\nn = a[0] }"), `Dòng 3: biến "n" là số nguyên, không gán số thực được`)
     && phảiLỗi(() => b12("mảng a[3]: số_thực\nhàm f() { biến x = a[1.0] }"), `Dòng 2: chỉ số của mảng "a" là số thực; chỉ số phải là số nguyên`)
     && phảiLỗi(() => b12("mảng a[3]: số_thực\nhàm f() { a = 1.0 }"), `"a" là mảng, viết kèm chỉ số`)
-    && phảiLỗi(() => b12("mảng a[3]: số_nguyên\nhàm f() { trả_về 1 }"), `Dòng 1: sau dấu ":" của mảng "a" chỉ viết số_thực, số_thực_32, số_dài hay chuỗi (số nguyên thì không ghi gì), gặp "số_nguyên"`)
+    && phảiLỗi(() => b12("mảng a[3]: số_nguyên\nhàm f() { trả_về 1 }"), `Dòng 1: sau dấu ":" của mảng "a" chỉ viết số_thực, số_thực_32, số_dài, số_lớn_128, số_lớn_256 hay chuỗi (số nguyên thì không ghi gì), gặp "số_nguyên"`)
     && phảiLỗi(() => b12("hàm f(d[]:) { trả_về 1 }"), `sau dấu ":" của tham số mảng "d" chỉ viết số_thực`)
     && phảiLỗi(() => b12("mảng a[2097153]: số_thực\nhàm f() { trả_về 1 }"), `mảng "a" có 2097153 phần tử, quá bộ nhớ tối đa 16 MiB`));
   thử("số thứ tự từ ngoài: mảng số nguyên và mảng số thực đánh số riêng, mỗi loại từ 0; số sai thì dừng và báo đúng loại", () => {
@@ -2196,7 +2196,7 @@ console.log("28. Mảng khai trong hàm: mỗi lần gọi hàm một mảng ri�
     && lỗi21("hàm f() { biến d = số_dài(1)\nbiến x = và_bit(d, 1) }", "và_bit bản này chưa dùng cho số dài")
     && lỗi21("hàm f() { biến d = số_dài(1)\nbiến x = phần_nguyên(d) }", "bản này chưa đổi số dài sang số nguyên 32 bit")
     && lỗi21("mảng a[3]: chuỗi\nhàm f() { trả_về 0 }", "bản này chưa có mảng chuỗi") && lỗi21("hàm f(d[]: chuỗi) { trả_về 0 }", "bản này chưa có mảng chuỗi")
-    && lỗi21("hàm f() { biến d = 99999999999999999999 }", "Dòng 1: số 99999999999999999999 vượt giới hạn số dài (từ -9223372036854775808 đến 9223372036854775807)")
+    && lỗi21("hàm f(): số_dài { trả_về 99999999999999999999 }", "Dòng 1: số 99999999999999999999 vượt giới hạn số dài (từ -9223372036854775808 đến 9223372036854775807)")
     && lỗi21("hàm f() { số_dài(1) }", 'Dòng 1: "số_dài" cho ra một số dài, cần cất vào đâu đó') && lỗi21("hàm f() { nhập_dài() }", '"nhập_dài" cho ra một số dài, cần cất vào đâu đó')
     && lỗi21("hàm f() { biến x = số_dài }", '"số_dài" đổi một số nguyên sang số dài: số_dài(1)')
     && lỗi21("hàm f() { trả_về 5000000000 }", 'Dòng 1: hàm "f" trả về số nguyên, còn giá trị này là số dài (khai hàm trả số dài: hàm f(...): số_dài { ... })')
@@ -2719,6 +2719,82 @@ thử("tro-choi: kiem-tra.js đạt hết; game.wasm, game.html khớp với gam
     let lời2 = ""; try { C.biênDịch("in(ướcChungLớnNhất(4, 6))", vi); } catch (e) { lời2 = e.message; }
     return nhắcKèm(lời, []).endsWith("(hàm này có trong thư viện mảng: bật ô Kèm thư viện)") && nhắcKèm(lời2, ["mang"]).includes("thư viện số học")
       && bằng(nhắcKèm(lời2, ["so-hoc"]), lời2) && bằng(nhắcKèm("Dòng 1: lỗi khác", []), "Dòng 1: lỗi khác");
+  });
+}
+// Bước 31: số lớn 128 bit, 256 bit (số_lớn_128 = @2:25, số_lớn_256 = @2:26); tầng 3 thêm phép số dài không dấu, phép bit số dài
+{
+  const G = require("./ghep.js");
+  const b31 = mã => biênDịch(mã, vi).byte;
+  const ra31 = (mã, tên = "_", ...đ) => { let chữ = ""; try { return { kq: G.chạy(b31(mã), c => { chữ += c; })[tên](...đ), chữ }; } catch (e) { return { lỗi: G.lỗiChạy(e), chữ }; } };
+  const lỗi31 = (mã, mẩu) => phảiLỗi(() => b31(mã), mẩu);
+  for (const B of [128, 256]) {
+    const T = `số_lớn_${B}`, NHỎ = -(2n ** BigInt(B - 1)), LỚN = 2n ** BigInt(B - 1) - 1n, q = x => BigInt.asIntN(B, x);
+    let hạt = B; const ngẫu = n => { hạt = (hạt * 1103515245 + 12345) % 2147483648; return hạt % n; };
+    const MÉP = [0n, 1n, -1n, 2n, -2n, 10n, NHỎ, LỚN, NHỎ + 1n, LỚN - 1n, 2n ** 32n, 2n ** 63n, -(2n ** 63n), 2n ** 64n - 1n, 2n ** 64n, -(2n ** 64n), 2n ** 127n - 1n, -(2n ** 127n)].map(q);
+    const lấy = () => { if (ngẫu(4) === 0) return MÉP[ngẫu(MÉP.length)]; let x = 0n; const bit = 1 + ngẫu(B); for (let k = 0; k < bit; k += 30) x = (x << 30n) | BigInt(ngẫu(1 << 30)); x &= (1n << BigInt(bit)) - 1n; return q(ngẫu(2) ? -x : x); };
+    thử(`300 cặp số ${B} bit ngẫu nhiên (có số nhỏ nhất, lớn nhất, quanh 2^64): + - * / % và 6 phép so sánh, đổi dấu, in, y như BigInt quay vòng ${B} bit`, () => {
+      const cặp = Array.from({ length: 300 }, () => [lấy(), lấy()]);
+      const mã = `hàm f(a: ${T}, b: ${T}) { in(a + b, " ", a - b, " ", a * b, " ", -a, " ", (a < b) * 1 + (a == b) * 2 + (a > b) * 4 + (a <= b) * 8 + (a >= b) * 16 + (a != b) * 32) }\n`
+        + `hàm g(a: ${T}, b: ${T}) { in(a / b, " ", a % b) }\nhàm chính() {\n${cặp.map(([a, b]) => `f(${a}, ${b})${b ? `; g(${a}, ${b})` : ""}`).join("\n")}\n}`;
+      const mong = cặp.map(([a, b]) => `${q(a + b)} ${q(a - b)} ${q(a * b)} ${q(-a)} ${(a < b) * 1 + (a == b) * 2 + (a > b) * 4 + (a <= b) * 8 + (a >= b) * 16 + (a != b) * 32}\n${b ? `${q(a / b)} ${a % b}\n` : ""}`).join("");
+      return bằng(ra31(mã, "chính").chữ, mong);
+    });
+  }
+  thử("đổi và trộn kiểu: số nguyên, số dài, số lớn 128 bit đi với số lớn 256 bit ra 256 bit (nối dấu đúng); số viết sẵn lấy kiểu nhỏ nhất vừa nó; số nhỏ nhất viết thẳng được", () =>
+    bằng(ra31('biến a = số_lớn_256(-1)\nbiến b = số_lớn_128(-5)\nbiến c = số_lớn_256(b)\nbiến d = số_lớn_256(số_dài(-9223372036854775807) - 1)\n'
+      + 'in(a, " ", c, " ", d, " ", c * a, " ", b + 3, " ", số_dài(4000000000) * b, " ", b < c * 2, " ", số_lớn_128(7) == số_lớn_256(7))\n'
+      + 'in(1180591620717411303424, " ", 1180591620717411303424 * 1180591620717411303424 * 1180591620717411303424, " ", -170141183460469231731687303715884105728 - 1)\n'
+      + 'in(-57896044618658097711785492504343953926634992332820282019728792003956564819968, " ", 57896044618658097711785492504343953926634992332820282019728792003956564819967 + 1)').chữ,
+      `-1 -5 -9223372036854775808 5 -2 -20000000000 0 1\n1180591620717411303424 0 170141183460469231731687303715884105727\n${-(2n ** 255n)} ${-(2n ** 255n)}\n`));
+  thử("hàm nhận, trả số lớn: đệ quy, gọi làm lệnh (bỏ kết quả), chưa trả về gì thì ra 0, trả số nguyên thì đổi sang số lớn, gán số nguyên vào biến số lớn", () =>
+    bằng(ra31('hàm fib(n): số_lớn_128 { nếu (n < 2) { trả_về n }\ntrả_về fib(n - 1) + fib(n - 2) }\nhàm khôngGì(): số_lớn_256 { biến x = 1 }\n'
+      + 'hàm cộng(a: số_lớn_256, b: số_lớn_128, k): số_lớn_256 { trả_về a + b * k }\nhàm chính() { biến x = số_lớn_128(0)\nx = -7\nfib(5)\n'
+      + 'in(fib(20), " ", khôngGì(), " ", x, " ", cộng(2, -3, 4), " ", cộng(số_lớn_256(1) * 18446744073709551616 * 18446744073709551616 * 18446744073709551616, 1, 1)) }', "chính").chữ,
+      `6765 0 -7 -10 ${2n ** 192n + 1n}\n`));
+  thử("chia, chia lấy dư số lớn cho 0 thì dừng, báo chia cho 0; hàm nhận số lớn gọi từ ngoài thì báo; hàm phụ không hiện trong danh sách hàm của trang", () => {
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8");
+    return bằng(ra31("biến a = số_lớn_128(5)\nin(a / (a - a))").lỗi, "chia cho 0") && bằng(ra31("biến a = số_lớn_256(5)\nin(a % (a * 0))").lỗi, "chia cho 0")
+      && bằng(biênDịch("hàm f(a: số_lớn_128) { trả_về 1 }\nhàm g(): số_lớn_256 { trả_về 1 }", vi).chặnGọiNgoài, { f: 'Hàm "f" nhận hay trả số lớn; bản này chỉ gọi được hàm đó từ trong bài (gọi trong một hàm khác rồi in kết quả)', g: 'Hàm "g" nhận hay trả số lớn; bản này chỉ gọi được hàm đó từ trong bài (gọi trong một hàm khác rồi in kết quả)' })
+      && html.includes('!h.tên.startsWith("_.")');
+  });
+  thử("lỗi số lớn: trộn số thực, mảng số lớn, chỉ số, điều kiện, gán vào số nguyên, số dài; hàm toán, chuỗi_số, nếu giá trị, thu 256 về 128, đứng một mình, quá 256 bit, trả về sai kiểu", () =>
+    lỗi31("biến a = số_lớn_128(1) + 1.5", "số lớn chưa tính chung với số thực")
+    && lỗi31("mảng a[3]: số_lớn_128", 'bản này chưa có mảng số lớn (mảng "a")')
+    && lỗi31("hàm f(d[]: số_lớn_256) { trả_về 0 }", 'bản này chưa có mảng số lớn (tham số mảng "d")')
+    && lỗi31("mảng a[3]\nin(a[số_lớn_128(1)])", "chỗ này cần một số nguyên 32 bit, còn giá trị là số lớn 128 bit")
+    && lỗi31("nếu (số_lớn_256(1)) { in(1) }", "còn giá trị là số lớn 256 bit")
+    && lỗi31("biến n = 1\nn = số_lớn_128(2)", "còn giá trị là số lớn 128 bit")
+    && lỗi31("biến n = số_dài(1)\nn = số_lớn_128(2)", "chỗ này cần một số dài (64 bit), còn giá trị là số lớn 128 bit")
+    && lỗi31("biến x = 0.5\nx = số_lớn_128(2)", "chỗ này cần một số thực, còn giá trị là số lớn 128 bit")
+    && lỗi31("in(giá_trị_tuyệt_đối(số_lớn_128(-2)))", "giá_trị_tuyệt_đối bản này chưa dùng cho số lớn")
+    && lỗi31("in(chuỗi_số(số_lớn_128(2)))", "bản này chưa đổi số lớn ra chuỗi")
+    && lỗi31("in(số_dài(số_lớn_128(2)))", "bản này chưa đổi số lớn về số dài")
+    && lỗi31("in(nếu (1) { số_lớn_128(2) } không_thì { 3 })", "chưa cho ra số lớn")
+    && lỗi31("in(số_lớn_128(số_lớn_256(2)))", "không thu số lớn 256 bit về 128 bit")
+    && lỗi31("hàm f(a: số_lớn_128) { trả_về 0 }\nf(số_lớn_256(1))", 'tham số "a") là số lớn 128 bit, còn giá trị đưa vào là số lớn 256 bit')
+    && lỗi31("in(số_lớn_128(1.5))", "đổi một số nguyên sang số lớn; giá trị này là số thực")
+    && lỗi31("số_lớn_128(1)", '"số_lớn_128" cho ra một số lớn, cần cất vào đâu đó')
+    && lỗi31("biến x = số_lớn_256", "đổi một số nguyên sang số lớn")
+    && lỗi31(`in(${2n ** 255n})`, `vượt giới hạn số lớn 256 bit`)
+    && lỗi31(`in(số_lớn_128(${2n ** 127n}))`, `vượt giới hạn số lớn 128 bit`)
+    && lỗi31("hàm f() { trả_về số_lớn_128(1) }", "trả về số nguyên, còn giá trị này là số lớn 128 bit (khai hàm trả số lớn: hàm f(...): số_lớn_128 { ... })"));
+  thử("tầng 3: hàm phụ _.+128, _./256, ... chỉ có khi bài dùng; đọc ngược rồi ghép lại đúng byte; tên trung lập @2:25 dịch ra cùng byte; phép mới số dài (dịch, và/hoặc bit, không dấu) chạy đúng", () => {
+    const mã = "biến a = số_lớn_128(3)\nbiến b = số_lớn_256(a)\nin(a * a, b / 2)", bb = b31(mã), tên = G.tháo(bb).map(h => h.tên);
+    const t = "hàm f 2\n  tham_số_dài 0\n  tham_số_dài 1\n  kết_quả_dài\n  lấy 0\n  nạp_dài 60\n  dịch_trái_dài\n  lấy 1\n  dịch_phải_không_dấu_dài\n  lấy 1\n  nạp_dài 1\n  dịch_phải_dài\n  hoặc_bit_dài\n  nạp_dài 255\n  và_bit_dài\n  lấy 1\n  hoặc_loại_trừ_dài\nhết\n"
+      + "hàm g 2\n  tham_số_dài 0\n  tham_số_dài 1\n  lấy 0\n  lấy 1\n  nhỏ_hơn_không_dấu_dài\n  lấy 0\n  lấy 1\n  lớn_hơn_không_dấu_dài\n  nạp 2\n  nhân\n  cộng\n  lấy 0\n  bằng_không_dài\n  nạp 4\n  nhân\n  cộng\nhết\nhàm h 2\n  tham_số_dài 0\n  tham_số_dài 1\n  kết_quả_dài\n  lấy 0\n  lấy 1\n  chia_không_dấu_dài\n  lấy 0\n  lấy 1\n  dư_không_dấu_dài\n  cộng_dài\nhết";
+    const m = G.chạy(ghép(t, vi)), x = -12345678901234567n, y = 7n, U = v => BigInt.asUintN(64, v);
+    return bằng(tên, ["_", "_.*128", "_./256", "_.10.128", "_.10.256"]) && giống(ghép(đọcNgược(bb, vi), vi), bb)
+      && giống(b31(mã.replace(/số_lớn_128/g, "@2:25").replace(/số_lớn_256/g, "@2:26")), bb)
+      && bằng(G.tháo(b31("in(số_dài(1) + 1)")).map(h => h.tên), ["_"])
+      && bằng(m.f(x, y), BigInt.asIntN(64, (((U(x << 60n) >> y) | (y >> 1n)) & 255n) ^ y))
+      && bằng(m.g(-1n, 1n), 2) && bằng(m.g(0n, 1n), 5) && bằng(m.h(x, y), BigInt.asIntN(64, U(x) / 7n + U(x) % 7n));
+  });
+  thử("bài mẫu vi-du/so-lon.vi.cau chạy đúng ở chay.js và ở trang chạy thử", () => {
+    const đúng = "50! = 30414093201713378043612608166064768844377641568960512000000000000\nSố Fibonacci thứ 184: 127127879743834334146972278486287885163\nTổng chữ số của 50!: 216\n"
+      + "Số lớn 128 bit lớn nhất: 170141183460469231731687303715884105727, cộng 1 quay vòng thành -170141183460469231731687303715884105728\n2^100 = 1267650600228229401496703205376\n-7 / 2 = -3, -7 % 2 = -1 (bỏ phần lẻ về phía 0, như số nguyên)\n";
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8"), { G: GT, C } = trangThử(html), mẫu = fs.readFileSync(path.join(thư, "vi-du/so-lon.vi.cau"), "utf8");
+    let ra = ""; GT.chạy(C.biênDịch(mẫu, vi).byte, s => { ra += s; }).chính();
+    return bằng(node("chay.js", "vi-du/so-lon.vi.cau", "chính"), đúng + "chính() = 0\n") && bằng(ra, đúng);
   });
 }
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);

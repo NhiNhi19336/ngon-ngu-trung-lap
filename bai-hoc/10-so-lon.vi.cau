@@ -1,0 +1,11 @@
+// Số dài chỉ tới 9223372036854775807 (19 chữ số). Cần hơn nữa thì dùng số lớn.
+biến lớn = số_lớn_128(9223372036854775807)
+in("Số lớn 128 bit: ", lớn * lớn)
+
+hàm lũyThừa2(n): số_lớn_256 {
+  biến kq = số_lớn_256(1)
+  cho i = 1 đến n { kq = kq * 2 }
+  trả_về kq
+}
+in("2 mũ 200 = ", lũyThừa2(200))
+in("Chia 3 dư ", lũyThừa2(200) % 3)

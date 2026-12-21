@@ -799,6 +799,7 @@ hàm chính() {
 }` },
   { tên: "Mảng số dài: Fibonacci thứ 90, giai thừa, thành tiền", chạy: ["chính", []], mã: /*VÍ_DỤ:mang-dai*/`` },
   { tên: "Số thực 32 bit: gọn hơn, ít chữ số hơn", chạy: ["chính", []], mã: /*VÍ_DỤ:so-thuc-32*/`` },
+  { tên: "Số lớn 128 và 256 bit: 50!, Fibonacci", chạy: ["chính", []], mã: /*VÍ_DỤ:so-lon*/`` },
   { tên: "Đưa mảng khai trong hàm vào hàm khác: sắp xếp trộn", chạy: ["chính", []], mã:
 `// Đưa mảng khai trong hàm vào hàm khác: hàm nhận đọc, ghi thẳng vào mảng đó, như với mảng khai ngoài hàm.
 // Gọi đệ quy cũng được: mỗi lần gọi có mảng riêng, đưa đi đâu cũng là mảng của đúng lần gọi đó.
@@ -928,7 +929,7 @@ function dịchLại(chọn) {
     if (!WebAssembly.validate(byte)) throw new Error("Dãy byte sinh ra không hợp lệ");
     const cũ = $("hàm").value;
     const ẩn = new Set(ds.flatMap(k => [...tênThưViện[k]]));
-    dsHàm = G.tháo(byte).filter(h => !ẩn.has(h.tên));
+    dsHàm = G.tháo(byte).filter(h => !ẩn.has(h.tên) && !h.tên.startsWith("_."));   // "_.": hàm phụ số lớn trình dịch tự thêm
     $("hàm").innerHTML = dsHàm.map(h => `<option>${esc(h.tên)}</option>`).join("");
     const muốn = chọn?.[0] ?? (dsHàm.some(h => h.tên === cũ) ? cũ : dsHàm[0].tên);
     $("hàm").value = muốn; hiệnĐối(muốn, chọn?.[1] ?? giữĐối());

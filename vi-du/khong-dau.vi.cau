@@ -1,0 +1,23 @@
+// Phép không dấu: xem 32 bit của một số nguyên như số từ 0 đến 4294967295 (không có số âm).
+// Hay dùng khi làm với bit (mã băm, màu, mặt nạ) hay khi kiểm 0 <= i < n chỉ bằng một phép so sánh.
+
+// Trộn bit của x để ra mã băm: dịch phải không dấu đưa bit 0 vào bên trái
+hàm trộn(x) {
+  x = hoặc_loại_trừ(x, dịch_phải_không_dấu(x, 16))
+  x = x * 73244475
+  x = hoặc_loại_trừ(x, dịch_phải_không_dấu(x, 16))
+  trả_về x
+}
+
+hàm chính() {
+  in("-1 dịch phải 28 chỗ, giữ dấu: ", dịch_phải(-1, 28), ", không dấu: ", dịch_phải_không_dấu(-1, 28))
+  in("-1 xem như không dấu: ", số_dài_không_dấu(-1))
+  in("-1 chia không dấu cho 2: ", chia_không_dấu(-1, 2))
+  in("-7 dư không dấu khi chia 10: ", dư_không_dấu(-7, 10))
+  in("-1 < 5 có dấu: ", -1 < 5, ", không dấu: ", nhỏ_hơn_không_dấu(-1, 5))
+  // số âm xem như không dấu thì rất lớn, nên một phép nhỏ_hơn_không_dấu(i, 10) kiểm luôn cả i >= 0 và i < 10
+  cho i = -2 đến 11 {
+    nếu (nhỏ_hơn_không_dấu(i, 10) == 0) { in(i, " nằm ngoài 0..9") }
+  }
+  in("Mã băm của 1, 2, 3: ", số_dài_không_dấu(trộn(1)), " ", số_dài_không_dấu(trộn(2)), " ", số_dài_không_dấu(trộn(3)))
+}

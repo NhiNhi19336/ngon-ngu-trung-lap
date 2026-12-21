@@ -515,6 +515,19 @@ Nhật ký
   6 nghĩa mới: @2:22 chuỗi_số, @252.10 chép_vùng, @45 đọc_byte, @58 lưu_byte, @167 đổi_nguyên_dài, @3:14 báo_hết_chỗ_chuỗi.
   Vì sao chọn từ: dùng + và == như số để người mới khỏi nhớ thêm từ; chuỗi_số đọc là "chuỗi của số", cùng lối số_dài(x),
   phần_nguyên(x). Tầng 3: "vùng" là một đoạn bộ nhớ (chép_vùng), "byte" giữ nguyên vì sách Tin học dùng chữ này.
+- Nhánh thuan-viet, bước 28 (21/12/2026): phép không dấu. 32 bit của số nguyên xem như số từ 0 đến 4294967295 (không có
+  số âm), hay dùng khi làm với bit (mã băm, màu, mặt nạ). dịch_phải_không_dấu(a, k) thêm 0 bên trái (như >>> của
+  JavaScript); chia_không_dấu(a, b), dư_không_dấu(a, b) (chia cho 0 thì báo như chia thường); nhỏ_hơn_không_dấu,
+  lớn_hơn_không_dấu, nhỏ_hơn_bằng_không_dấu, lớn_hơn_bằng_không_dấu ra 1/0: -1 lớn hơn mọi số khác, nên
+  nhỏ_hơn_không_dấu(i, n) kiểm luôn cả i >= 0 và i < n. Mỗi phép đúng một lệnh máy, cùng từ ở câu và tầng 3 (như phép bit).
+  Kết quả vẫn là số nguyên 32 bit (từ 2^31 trở lên in ra số âm); muốn in hay tính tiếp không dấu thì viết
+  số_dài_không_dấu(x): số_dài_không_dấu(-1) = 4294967295. Bản này chưa có phép không dấu cho số dài: dùng thì báo khi dịch.
+  Bài mẫu: vi-du/khong-dau.vi.cau (kiểm khoảng bằng một phép, mã băm trộn bit). Trang có thêm bài mẫu này. Bài thử so
+  2000 cặp số ngẫu nhiên với JavaScript. Bài cũ giữ y byte.
+  8 nghĩa mới (bảng từ ở dưới); lớn_hơn_bằng_không_dấu (@79) có từ bước 3 ở tầng 3, nay dùng được cả trong câu.
+  Vì sao chọn từ: sách Tin học gọi là số nguyên không dấu (unsigned); đuôi _không_dấu theo đúng lớn_hơn_bằng_không_dấu
+  đã có, nên một từ một nghĩa. số_dài_không_dấu theo lối số_dài(x); tầng 3 là đổi_dài_không_dấu theo lối đổi_dài.
+  Đối chiếu @_x sau bước này: 90/437 lệnh máy; chỉ có @252.10 (chép_vùng, bước 27) là lệnh @_x chưa ghi trong bảng.
 
 
 Bốn tầng
@@ -627,10 +640,10 @@ Bảng từ của các gói
 Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu,
 3 = hàm có sẵn của máy chủ (máy chạy bài cung cấp, ví dụ in ra màn hình).
 Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
-tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 134 từ; 12 gói còn lại có 30 từ (chưa có tên cho 104 từ mới của nhánh này: in, dữ_liệu,
+tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 142 từ; 12 gói còn lại có 30 từ (chưa có tên cho 112 từ mới của nhánh này: in, dữ_liệu,
 ghi_chuỗi, ghi_số, mảng, đọc_ô, lưu_ô, lớn_hơn_bằng_không_dấu, dừng, bộ_nhớ, báo_ngoài_mảng, nhập,
 18 từ số thực, độ_dài, báo_không_có_mảng, tham_số_thực, kết_quả_thực, số_thực, nhập_thực, và, hoặc, không, căn_bậc_hai, giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất và ba lệnh _thực của chúng, đọc_ô_thực, lưu_ô_thực,
-báo_không_có_mảng_thực, cho, đến, làm_tròn, làm_tròn_lên, chép_dấu, nếu_thực, lũy_thừa, hằng, báo_hết_chỗ_mảng, chuỗi, và_bit, hoặc_bit, hoặc_loại_trừ, dịch_trái, dịch_phải, 21 từ số dài, 13 từ chạy song song và 6 từ nối chuỗi).
+báo_không_có_mảng_thực, cho, đến, làm_tròn, làm_tròn_lên, chép_dấu, nếu_thực, lũy_thừa, hằng, báo_hết_chỗ_mảng, chuỗi, và_bit, hoặc_bit, hoặc_loại_trừ, dịch_trái, dịch_phải, 21 từ số dài, 13 từ chạy song song, 6 từ nối chuỗi và 8 từ không dấu).
 Gói chưa có tên cho nghĩa nào thì hiện tên trung lập (@3:5, @2:3) và viết bằng tên đó cũng được:
 bài tiếng Anh viết @2:3(x) cho phần_nguyên(x), ra cùng byte với bản vi.
 
@@ -736,6 +749,13 @@ chép_vùng                   @252.10                     memory.copy (đích, n
 đọc_byte lưu_byte           @45 @58                     i32.load8_u, i32.store8 (canh lề 2^0)
 đổi_nguyên_dài              @167                        i32.wrap_i64 (số dài về số nguyên, giữ 32 bit thấp)
 báo_hết_chỗ_chuỗi           @3:14                       hàm có sẵn: báo vùng chuỗi hết chỗ
+dịch_phải_không_dấu         @118                        i32.shr_u (dịch phải thêm 0 bên trái)
+chia_không_dấu dư_không_dấu @110 @112                   i32.div_u, i32.rem_u
+nhỏ_hơn_không_dấu           @73                         i32.lt_u
+lớn_hơn_không_dấu           @75                         i32.gt_u
+nhỏ_hơn_bằng_không_dấu      @77                         i32.le_u
+số_dài_không_dấu            @2:23                       chỉ dùng trong câu: 32 bit xem như không dấu, đổi sang số dài
+đổi_dài_không_dấu           @173                        i64.extend_i32_u
 
 6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):
 

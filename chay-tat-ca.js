@@ -157,7 +157,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 134 nghĩa, không trùng", () => bằng(khóaLõi.size, 134) && bằng(LÕI.length, 134));
+  thử("LÕI có đủ 142 nghĩa, không trùng", () => bằng(khóaLõi.size, 142) && bằng(LÕI.length, 142));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@41\n@11", {}), "không biết từ"));
@@ -2396,6 +2396,52 @@ console.log("28. Mảng khai trong hàm: mỗi lần gọi hàm một mảng ri�
     return s.includes("fc 0a 00 00") && s.includes("2d 00 00") && s.includes("3a 00 00") && bằng(chạy(b).f(), 188) && đọcNgược(b, nạpGói("en")).includes("@252.10")
       && [...góiCóSẵn(), "@"].every(g => { const gg = g === "@" ? {} : nạpGói(g); return giống(ghép(đọcNgược(bm, gg), gg), bm) || (() => { throw new Error(g); })(); })
       && bằng(a, "Lê Tuệ Nhi có 10 chữ\nBình phương: 1 4 9 16 25 \nĐúng mật khẩu\nHai chuỗi khác nhau: 1\n");
+  });
+}
+// Bước 28: phép không dấu (32 bit xem như số từ 0 đến 2^32 - 1), mỗi phép đúng một lệnh máy; số_dài_không_dấu(x)
+{
+  const G = require("./ghep.js");
+  const b28 = mã => biênDịch(mã, vi).byte, hợp28 = mã => biênDịch(mã, vi).hợpNgữ;
+  const PHÉP28 = { dịch_phải_không_dấu: [118, (a, b) => (a >>> b) | 0], chia_không_dấu: [110, (a, b) => ((a >>> 0) / (b >>> 0)) | 0], dư_không_dấu: [112, (a, b) => ((a >>> 0) % (b >>> 0)) | 0],
+    nhỏ_hơn_không_dấu: [73, (a, b) => +((a >>> 0) < (b >>> 0))], lớn_hơn_không_dấu: [75, (a, b) => +((a >>> 0) > (b >>> 0))],
+    nhỏ_hơn_bằng_không_dấu: [77, (a, b) => +((a >>> 0) <= (b >>> 0))], lớn_hơn_bằng_không_dấu: [79, (a, b) => +((a >>> 0) >= (b >>> 0))] };
+  { let hạt = 28; const ngẫu = n => { hạt = (hạt * 1103515245 + 12345) % 2147483648; return hạt % n; };
+    thử("7 phép không dấu: mỗi phép đúng một lệnh máy; 2000 cặp số ngẫu nhiên y như >>> của JavaScript; số_dài_không_dấu y như x >>> 0", () => {
+      const tên = Object.keys(PHÉP28), f = G.chạy(b28(tên.map((t, k) => `hàm p${k}(a, b) { trả_về ${t}(a, b) }`).join("\n") + "\nhàm d(x): số_dài { trả_về số_dài_không_dấu(x) }"));
+      const SỐ = [0, 1, -1, 2, 31, 32, 33, 2147483647, -2147483648, 10];
+      for (let k = 0; k < 2000; k++) {
+        const a = k % 5 === 0 ? SỐ[ngẫu(SỐ.length)] : ngẫu(2147483647) * (ngẫu(2) ? 1 : -1), b = (k % 3 === 0 ? SỐ[ngẫu(SỐ.length)] : ngẫu(2147483647) * (ngẫu(2) ? 1 : -1)) || 1;
+        for (const [i, t] of tên.entries()) if (f["p" + i](a, b) !== PHÉP28[t][1](a, b)) return `${t}(${a}, ${b})`;
+        if (f.d(a) !== BigInt(a >>> 0)) return `số_dài_không_dấu(${a})`;
+      }
+      return tên.every(t => hợp28(`hàm f(a, b) { trả_về ${t}(a, b) }`).split("\n").filter(d => d.trim() === t).length === 1);
+    });
+  }
+  thử("chia_không_dấu, dư_không_dấu cho 0 thì báo chia cho 0; số_dài_không_dấu(-1) = 4294967295 in được, cộng với số dài được", () => {
+    const f = G.chạy(b28("hàm c(a, b) { trả_về chia_không_dấu(a, b) }\nhàm r(a, b) { trả_về dư_không_dấu(a, b) }\nhàm d(): số_dài { trả_về số_dài_không_dấu(-1) + 1 }"));
+    const lỗi = g => { try { g(); return ""; } catch (e) { return G.lỗiChạy(e); } };
+    return lỗi(() => f.c(5, 0)).includes("chia cho 0") && lỗi(() => f.r(-5, 0)).includes("chia cho 0") && bằng(f.d(), 4294967296n);
+  });
+  thử("lỗi phép không dấu: số thực, chuỗi, số dài đưa vào; đứng một mình; số_dài_không_dấu của số thực, số dài, thiếu ngoặc", () =>
+    phảiLỗi(() => b28("hàm f() { biến x = chia_không_dấu(1.5, 2) }"), "Dòng 1: chia_không_dấu chỉ dùng cho số nguyên; đối 1 là số thực")
+    && phảiLỗi(() => b28('hàm f() { biến x = nhỏ_hơn_không_dấu(1, "a") }'), "Dòng 1:")
+    && phảiLỗi(() => b28("hàm f() { biến x = dư_không_dấu(số_dài(1), 2) }"), "Dòng 1: dư_không_dấu bản này chưa dùng cho số dài")
+    && phảiLỗi(() => b28("hàm f() { dịch_phải_không_dấu(1, 2) }"), 'Dòng 1: "dịch_phải_không_dấu" cho ra một số, cần cất vào đâu đó')
+    && phảiLỗi(() => b28("hàm f() { biến x = số_dài_không_dấu(1.5) }"), "Dòng 1: số_dài_không_dấu(...) đổi một số nguyên 32 bit; giá trị này là số thực")
+    && phảiLỗi(() => b28("hàm f() { biến x = số_dài_không_dấu(số_dài(1)) }"), "giá trị này là số dài rồi")
+    && phảiLỗi(() => b28("hàm f() { số_dài_không_dấu(1) }"), 'Dòng 1: "số_dài_không_dấu" cho ra một số dài, cần cất vào đâu đó')
+    && phảiLỗi(() => b28("hàm f() { biến x = số_dài_không_dấu }"), "đổi một số nguyên sang số dài, xem 32 bit như số không âm"));
+  thử("bài mẫu khong-dau chạy đúng ở chay.js và trên trang; đọc ngược qua 13 gói và @ ra đúng byte; gói chưa có tên hiện @118 @173", () => {
+    const mẫu = fs.readFileSync(path.join(thư, "vi-du/khong-dau.vi.cau"), "utf8"), bm = b28(mẫu);
+    const đúng = "-1 dịch phải 28 chỗ, giữ dấu: -1, không dấu: 15\n-1 xem như không dấu: 4294967295\n-1 chia không dấu cho 2: 2147483647\n-7 dư không dấu khi chia 10: 9\n-1 < 5 có dấu: 1, không dấu: 0\n-2 nằm ngoài 0..9\n-1 nằm ngoài 0..9\n10 nằm ngoài 0..9\n11 nằm ngoài 0..9\n";
+    const trộn = x => { x ^= x >>> 16; x = Math.imul(x, 73244475); x ^= x >>> 16; return x >>> 0; };
+    const đủ = đúng + `Mã băm của 1, 2, 3: ${trộn(1)} ${trộn(2)} ${trộn(3)}\n`;
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8"), { G: GT, C } = trangThử(html);
+    const mẫuT = JSON.parse(html.match(/tên: "Phép không dấu: dịch, chia, so sánh, mã băm", chạy: \["chính", \[\]\], mã: ("(?:[^"\\]|\\.)*")/)[1]);
+    let a = ""; GT.chạy(C.biênDịch(mẫuT, vi).byte, c => a += c).chính();
+    const en = đọcNgược(bm, nạpGói("en"));
+    return bằng(node("chay.js", "vi-du/khong-dau.vi.cau", "chính"), đủ + "chính() = 0\n") && bằng(a, đủ) && en.includes("@118") && en.includes("@173")
+      && [...góiCóSẵn(), "@"].every(g => { const gg = g === "@" ? {} : nạpGói(g); return giống(ghép(đọcNgược(bm, gg), gg), bm) || (() => { throw new Error(g); })(); });
   });
 }
 // Thuần Việt khi dùng: mọi lời chay.js in ra (cả lỗi tệp của Node) là tiếng Việt, không lọt chữ tiếng Anh

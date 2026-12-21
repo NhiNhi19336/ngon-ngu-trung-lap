@@ -1,0 +1,142 @@
+// ============================================================================
+// GAME TIẾNG VIỆT - toàn bộ luật chơi viết bằng ngôn ngữ trung lập (gói vi).
+// Biên dịch:  node tro-choi/xay.js   (cau.js + ghep.js -> byte WebAssembly, game.wasm)
+// Game chỉ dùng số nguyên 32 bit: cả bàn cờ / cả lưới là MỘT con số.
+// ============================================================================
+// Bàn cờ ca-rô là một số hệ 3: ô thứ i là chữ số thứ i (0 trống, 1 X, 2 O).
+// Luật: ba ô liền nhau trên một hàng, cột hoặc đường chéo cùng của một người thì người đó thắng.
+// Máy khó thử mọi nước đi đến hết ván (minimax đệ quy) nên không bao giờ thua.
+hàm lũy3(i) {
+  biến p = 1
+  khi (i > 0) { p = p * 3; i = i - 1 }
+  trả_về p
+}
+hàm ô(b, i) { trả_về b / lũy3(i) % 3 }
+hàm bộBa(b, x, y, z) {
+  biến c = ô(b, x)
+  biến kq = 0
+  nếu (c != 0) {
+    nếu (c == ô(b, y)) {
+      nếu (c == ô(b, z)) { kq = c }
+    }
+  }
+  trả_về kq
+}
+hàm ngườiThắng(b) {
+  biến k = bộBa(b, 0, 1, 2)
+  nếu (k == 0) { k = bộBa(b, 3, 4, 5) }
+  nếu (k == 0) { k = bộBa(b, 6, 7, 8) }
+  nếu (k == 0) { k = bộBa(b, 0, 3, 6) }
+  nếu (k == 0) { k = bộBa(b, 1, 4, 7) }
+  nếu (k == 0) { k = bộBa(b, 2, 5, 8) }
+  nếu (k == 0) { k = bộBa(b, 0, 4, 8) }
+  nếu (k == 0) { k = bộBa(b, 2, 4, 6) }
+  trả_về k
+}
+hàm đầy(b) {
+  biến i = 0; biến n = 0
+  khi (i < 9) { nếu (ô(b, i) != 0) { n = n + 1 }; i = i + 1 }
+  trả_về nếu (n == 9) { 1 } không_thì { 0 }
+}
+// Giá trị cho người sắp đi: 0 thua, 1 hòa, 2 thắng (người trước vừa thắng thì mình thua).
+hàm giáTrị(b, lượt) {
+  biến tốt = 0
+  nếu (ngườiThắng(b) != 0) { tốt = 0 } không_thì {
+    nếu (đầy(b) == 1) { tốt = 1 } không_thì {
+      biến i = 0
+      khi (i < 9) {
+        nếu (ô(b, i) == 0) {
+          biến v = 2 - giáTrị(b + lượt * lũy3(i), 3 - lượt)
+          nếu (v > tốt) { tốt = v }
+        }
+        i = i + 1
+      }
+    }
+  }
+  trả_về tốt
+}
+hàm nướcĐi(b, lượt) {
+  biến tốt = 0 - 1; biến chọn = 0; biến i = 0
+  khi (i < 9) {
+    nếu (ô(b, i) == 0) {
+      biến v = 2 - giáTrị(b + lượt * lũy3(i), 3 - lượt)
+      nếu (v > tốt) { tốt = v; chọn = i }
+    }
+    i = i + 1
+  }
+  trả_về chọn
+}
+// Dòng thắng: 1-3 hàng, 4-6 cột, 7 chéo chính, 8 chéo phụ; 0 là chưa ai thắng.
+hàm dòng(b) {
+  biến d = 0
+  nếu (bộBa(b, 0, 1, 2) != 0) { d = 1 }
+  nếu (d == 0) { nếu (bộBa(b, 3, 4, 5) != 0) { d = 2 } }
+  nếu (d == 0) { nếu (bộBa(b, 6, 7, 8) != 0) { d = 3 } }
+  nếu (d == 0) { nếu (bộBa(b, 0, 3, 6) != 0) { d = 4 } }
+  nếu (d == 0) { nếu (bộBa(b, 1, 4, 7) != 0) { d = 5 } }
+  nếu (d == 0) { nếu (bộBa(b, 2, 5, 8) != 0) { d = 6 } }
+  nếu (d == 0) { nếu (bộBa(b, 0, 4, 8) != 0) { d = 7 } }
+  nếu (d == 0) { nếu (bộBa(b, 2, 4, 6) != 0) { d = 8 } }
+  trả_về d
+}
+hàm ôDòng(d, j) {
+  biến kq = 0
+  nếu (d <= 3) { kq = (d - 1) * 3 + j }
+  nếu (d >= 4) { nếu (d <= 6) { kq = d - 4 + j * 3 } }
+  nếu (d == 7) { kq = j * 4 }
+  nếu (d == 8) { kq = 2 + j * 2 }
+  trả_về kq
+}
+// 1 nếu ô i nằm trên dòng thắng (để tô sáng).
+hàm ôThắng(b, i) {
+  biến d = dòng(b); biến kq = 0
+  nếu (d != 0) {
+    biến j = 0
+    khi (j < 3) { nếu (ôDòng(d, j) == i) { kq = 1 }; j = j + 1 }
+  }
+  trả_về kq
+}
+// Mức dễ: chọn ô trống thứ (hạt mod số ô trống). Gọi khi bàn còn ô trống.
+hàm nướcDễ(b, hạt) {
+  biến trống = 0; biến i = 0
+  khi (i < 9) { nếu (ô(b, i) == 0) { trống = trống + 1 }; i = i + 1 }
+  biến k = hạt % trống; biến chọn = 0
+  i = 0
+  khi (i < 9) {
+    nếu (ô(b, i) == 0) { nếu (k == 0) { chọn = i }; k = k - 1 }
+    i = i + 1
+  }
+  trả_về chọn
+}
+
+// Game of Life: lưới 5 cột x 6 hàng cuộn tròn, mỗi ô là một bit của một số 30 bit.
+// Luật mỗi bước, tính theo 8 ô xung quanh: ô sống có 2 hoặc 3 ô sống bao quanh thì giữ sống;
+// ô chết có đúng 3 ô sống bao quanh thì sống lại; còn lại thì chết.
+hàm lũy2(i) {
+  biến p = 1
+  khi (i > 0) { p = p * 2; i = i - 1 }
+  trả_về p
+}
+hàm bit(b, i) { trả_về b / lũy2(i) % 2 }
+hàm sống(b, x, y) { trả_về bit(b, y % 6 * 5 + x % 5) }
+hàm bước(b) {
+  biến kq = 0; biến i = 0
+  khi (i < 30) {
+    biến x = i % 5; biến y = i / 5
+    biến n = sống(b, x + 4, y + 5) + sống(b, x + 5, y + 5) + sống(b, x + 6, y + 5)
+    n = n + sống(b, x + 4, y + 6) + sống(b, x + 6, y + 6)
+    n = n + sống(b, x + 4, y + 7) + sống(b, x + 5, y + 7) + sống(b, x + 6, y + 7)
+    biến mới = 0
+    nếu (n == 3) { mới = 1 }
+    nếu (n == 2) { mới = bit(b, i) }
+    kq = kq + mới * lũy2(i)
+    i = i + 1
+  }
+  trả_về kq
+}
+
+hàm đếmSống(b) {
+  biến n = 0; biến i = 0
+  khi (i < 30) { n = n + bit(b, i); i = i + 1 }
+  trả_về n
+}

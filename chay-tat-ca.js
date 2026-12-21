@@ -2444,6 +2444,12 @@ console.log("28. Mảng khai trong hàm: mỗi lần gọi hàm một mảng ri�
       && [...góiCóSẵn(), "@"].every(g => { const gg = g === "@" ? {} : nạpGói(g); return giống(ghép(đọcNgược(bm, gg), gg), bm) || (() => { throw new Error(g); })(); });
   });
 }
+// Trò chơi mẫu tro-choi/: cờ ca-rô (máy không thua) và Game of Life viết bằng tiếng Việt
+thử("tro-choi: kiem-tra.js đạt hết; game.wasm, game.html khớp với game.vi.cau; game.wasm ghim mã băm (byte y như trình dịch bản đầu)", () => {
+  const b = fs.readFileSync(path.join(thư, "tro-choi/game.wasm"));
+  return node("tro-choi/kiem-tra.js").trim().endsWith("Tất cả đạt") && node("tro-choi/xay.js", "--kiem").includes("khớp với game.vi.cau")
+    && bằng(require("crypto").createHash("sha1").update(b).digest("hex").slice(0, 12), "9194289a993e");
+});
 // Thuần Việt khi dùng: mọi lời chay.js in ra (cả lỗi tệp của Node) là tiếng Việt, không lọt chữ tiếng Anh
 {
   const os = require("os"), tạm = fs.mkdtempSync(path.join(os.tmpdir(), "tv-"));

@@ -528,6 +528,10 @@ Nhật ký
   Vì sao chọn từ: sách Tin học gọi là số nguyên không dấu (unsigned); đuôi _không_dấu theo đúng lớn_hơn_bằng_không_dấu
   đã có, nên một từ một nghĩa. số_dài_không_dấu theo lối số_dài(x); tầng 3 là đổi_dài_không_dấu theo lối đổi_dài.
   Đối chiếu @_x sau bước này: 90/437 lệnh máy; chỉ có @252.10 (chép_vùng, bước 27) là lệnh @_x chưa ghi trong bảng.
+- Nhánh thuan-viet (21/12/2026): trò chơi mẫu trong tro-choi/ (của Chillvibes): cờ ca-rô 3x3 (máy khó dùng minimax, không
+  thể thua; có mức dễ) và Game of Life lưới 5x6, luật chơi viết bằng tiếng Việt (game.vi.cau), trang game.html chơi không
+  cần mạng. Game viết từ bản đầu của ngôn ngữ; trình dịch bây giờ dịch ra đúng từng byte như bản đầu (bài thử ghim mã băm).
+  node tro-choi/kiem-tra.js duyệt hết mọi ván để chắc máy khó không thua; node tro-choi/xay.js --kiem kiểm trang còn khớp.
 
 
 Bốn tầng

@@ -72,6 +72,7 @@ Chạy toàn bộ bài thử: `node chay-tat-ca.js`. Viết sai thì máy báo b
 - Ra mã máy WebAssembly thật, chạy ở Node.js hay trình duyệt. Xem được từng tầng: câu, lệnh chữ, byte.
 - Cùng một bài viết bằng tiếng nào cũng ra đúng một dãy byte (13 gói tiếng trong `goi/`).
 - Thư viện chuẩn viết bằng chính ngôn ngữ này (`thu-vien/`): sắp xếp, tìm kiếm, ước chung, số nguyên tố... dùng bằng `--kem`.
+- Trò chơi mẫu (`tro-choi/`): cờ ca-rô 3x3 với máy không thể thua và Game of Life, luật chơi viết bằng tiếng Việt, mở `game.html` là chơi.
 - Lời báo lỗi, tài liệu, bài mẫu đều bằng tiếng Việt.
 
 ## Học từ đầu

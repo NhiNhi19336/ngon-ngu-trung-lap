@@ -34,3 +34,4 @@ Số dài + 1: 2147483648
 - Số nguyên thường vượt giới hạn thì quay vòng sang số âm, không báo lỗi. Thấy số âm lạ là dấu hiệu cần số dài.
 - `số_dài(x)` đổi sang số dài. Phép tính có một vế số dài thì kết quả là số dài.
 - Tham số và kết quả số dài khai bằng `: số_dài`.
+- Mảng số dài khai bằng `mảng a[10]: số_dài`, tham số mảng số dài viết `d[]: số_dài` (bài mẫu `vi-du/mang-dai.vi.cau`).

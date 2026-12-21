@@ -532,6 +532,14 @@ Nhật ký
   thể thua; có mức dễ) và Game of Life lưới 5x6, luật chơi viết bằng tiếng Việt (game.vi.cau), trang game.html chơi không
   cần mạng. Game viết từ bản đầu của ngôn ngữ; trình dịch bây giờ dịch ra đúng từng byte như bản đầu (bài thử ghim mã băm).
   node tro-choi/kiem-tra.js duyệt hết mọi ván để chắc máy khó không thua; node tro-choi/xay.js --kiem kiểm trang còn khớp.
+- Nhánh thuan-viet, bước 29 (21/12/2026): mảng số dài. mảng a[n]: số_dài (ngoài hàm hay trong hàm), tham số d[]: số_dài,
+  a[i] đọc ghi số nguyên 64 bit, gán số nguyên vào thì tự đổi sang số dài; độ_dài, đưa mảng trong hàm sang hàm khác, đệ quy
+  dùng như hai loại mảng kia. cộng_mảng, nhân_mảng, tổng_mảng chạy song song cho số dài (2 số một lần), quay vòng 64 bit.
+  Mảng số dài đánh số riêng như mảng số thực (bảng xếp mảng số nguyên, rồi số thực, rồi số dài), đưa nhầm loại thì báo khi
+  dịch; gọi từ ngoài với số sai thì báo không có mảng số dài. Bài mẫu: vi-du/mang-dai.vi.cau (Fibonacci thứ 90, giai thừa
+  trong mảng, thành tiền). Trang có thêm bài mẫu này. Bài thử so 120 bộ mảng ngẫu nhiên với BigInt. Bài cũ giữ y byte.
+  6 nghĩa mới: @41 đọc_ô_dài, @55 lưu_ô_dài, @3:15 báo_không_có_mảng_dài, @253.206 cộng_2_dài, @253.213 nhân_2_dài,
+  @253.29 lấy_làn_dài. Tên theo lối đã có (đọc_ô_thực, cộng_2_thực, lấy_làn_thực), đuôi _dài như mọi lệnh số dài.
 
 
 Bốn tầng
@@ -644,10 +652,10 @@ Bảng từ của các gói
 Mỗi mục trong gói là [loại, mã, số toán hạng].  loại 0 = chỉ thị, 1 = lệnh máy, 2 = từ chỉ dùng trong câu,
 3 = hàm có sẵn của máy chủ (máy chạy bài cung cấp, ví dụ in ra màn hình).
 Tên thật của mỗi nghĩa là số lệnh (cột giữa). Cột trái là tên trong gói vi, cột phải là tên trong
-tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 142 từ; 12 gói còn lại có 30 từ (chưa có tên cho 112 từ mới của nhánh này: in, dữ_liệu,
+tài liệu WebAssembly, chỉ để tra. Gói vi có đủ 148 từ; 12 gói còn lại có 30 từ (chưa có tên cho 118 từ mới của nhánh này: in, dữ_liệu,
 ghi_chuỗi, ghi_số, mảng, đọc_ô, lưu_ô, lớn_hơn_bằng_không_dấu, dừng, bộ_nhớ, báo_ngoài_mảng, nhập,
 18 từ số thực, độ_dài, báo_không_có_mảng, tham_số_thực, kết_quả_thực, số_thực, nhập_thực, và, hoặc, không, căn_bậc_hai, giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất và ba lệnh _thực của chúng, đọc_ô_thực, lưu_ô_thực,
-báo_không_có_mảng_thực, cho, đến, làm_tròn, làm_tròn_lên, chép_dấu, nếu_thực, lũy_thừa, hằng, báo_hết_chỗ_mảng, chuỗi, và_bit, hoặc_bit, hoặc_loại_trừ, dịch_trái, dịch_phải, 21 từ số dài, 13 từ chạy song song, 6 từ nối chuỗi và 8 từ không dấu).
+báo_không_có_mảng_thực, cho, đến, làm_tròn, làm_tròn_lên, chép_dấu, nếu_thực, lũy_thừa, hằng, báo_hết_chỗ_mảng, chuỗi, và_bit, hoặc_bit, hoặc_loại_trừ, dịch_trái, dịch_phải, 21 từ số dài, 13 từ chạy song song, 6 từ nối chuỗi, 8 từ không dấu và 6 từ mảng số dài).
 Gói chưa có tên cho nghĩa nào thì hiện tên trung lập (@3:5, @2:3) và viết bằng tên đó cũng được:
 bài tiếng Anh viết @2:3(x) cho phần_nguyên(x), ra cùng byte với bản vi.
 
@@ -760,6 +768,10 @@ lớn_hơn_không_dấu           @75                         i32.gt_u
 nhỏ_hơn_bằng_không_dấu      @77                         i32.le_u
 số_dài_không_dấu            @2:23                       chỉ dùng trong câu: 32 bit xem như không dấu, đổi sang số dài
 đổi_dài_không_dấu           @173                        i64.extend_i32_u
+đọc_ô_dài lưu_ô_dài         @41 @55                     i64.load, i64.store (8 byte, canh lề 2^3)
+báo_không_có_mảng_dài       @3:15                       hàm có sẵn: báo số thứ tự mảng số dài sai
+cộng_2_dài nhân_2_dài       @253.206 @253.213           i64x2.add, i64x2.mul
+lấy_làn_dài                 @253.29                     i64x2.extract_lane (làn 0 hay 1)
 
 6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):
 

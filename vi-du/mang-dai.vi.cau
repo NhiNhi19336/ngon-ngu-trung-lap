@@ -1,0 +1,29 @@
+// Mảng số dài: mỗi phần tử là số nguyên 64 bit, cho số lớn (tới khoảng 9,2 tỉ tỉ).
+mảng fib[91]: số_dài
+
+// Tổng các phần tử của một mảng số dài bất kỳ
+hàm tổng(d[]: số_dài): số_dài {
+  biến s = số_dài(0)
+  cho i = 0 đến độ_dài(d) - 1 { s = s + d[i] }
+  trả_về s
+}
+
+hàm chính() {
+  fib[1] = 1
+  cho i = 2 đến 90 { fib[i] = fib[i - 1] + fib[i - 2] }
+  in("Số Fibonacci thứ 90: ", fib[90])
+  in("Tổng 91 số đầu: ", tổng(fib), " (đúng bằng số thứ 92 trừ 1)")
+  // giai thừa từ 1 đến 20 trong một mảng khai trong hàm
+  mảng gt[21]: số_dài
+  gt[0] = 1
+  cho i = 1 đến 20 { gt[i] = gt[i - 1] * i }
+  in("20! = ", gt[20])
+  // tiền của 3 đơn hàng (đồng): đơn giá nhân số lượng, chạy song song
+  mảng giá[3]: số_dài
+  mảng sốLượng[3]: số_dài
+  mảng tiền[3]: số_dài
+  giá[0] = 125000; giá[1] = 2500000000; giá[2] = 99000
+  sốLượng[0] = 4; sốLượng[1] = 3; sốLượng[2] = 100000
+  nhân_mảng(tiền, giá, sốLượng)
+  in("Thành tiền: ", tiền[0], " ", tiền[1], " ", tiền[2], ", tổng ", tổng_mảng(tiền))
+}

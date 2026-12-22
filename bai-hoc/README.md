@@ -30,5 +30,6 @@ Không muốn cài gì: mở `choi-thu.html` bằng trình duyệt, chép mã m�
 12. [Dùng thư viện](12-thu-vien.md): sắp xếp, tìm kiếm, ước chung, số nguyên tố viết sẵn
 13. [Toán lý, vectơ, vật lý](13-toan-ly.md): sin, cos, logarit, vectơ 2D và 3D, công thức vật lý
 14. [Cấu trúc](14-cau-truc.md): gom tên, tuổi, tọa độ vào một giá trị
+15. [Danh sách](15-danh-sach.md): mảng tự nới, danh sách chuỗi, danh sách cấu trúc
 
 Học xong, xem thêm bài mẫu dài hơn trong `vi-du/` và bảng đủ mọi từ trong `README.txt`.

@@ -649,6 +649,13 @@ Nhật ký
   khai trước. Trong máy cấu trúc là chỗ trong vùng chuỗi; gán và đưa vào hàm là đưa chỗ. Hàm trả cấu trúc chạy tới cuối mà
   chưa trả về thì máy chủ báo_chưa_trả_về @3:22. Không thêm lệnh máy mới (đọc_ô, lưu_ô các cỡ đã có); @_x lệch 0. Vì sao
   chọn từ: sách tin học Việt Nam gọi struct của C là "kiểu cấu trúc". 2 nghĩa mới, vi 205 từ. Bài học 14. Bài cũ giữ y byte.
+- Nhánh thuan-viet, bước 39 (22/12/2026): danh sách (mảng tự nới). danh_sách(kiểu) @2:34 tạo rỗng (kiểu: không ghi là số
+  nguyên, số_thực, số_dài, chuỗi, tên cấu trúc, danh_sách(...)); thêm_vào(ds, x) @2:35; lấy_cuối(ds) @2:36; ds[i], ds[i] = x,
+  độ_dài(ds); hậu tố lồng nhau (ds[i].x = ..., lưới[i][j] = ...). Có mảng chuỗi, mảng cấu trúc, và cây (cấu trúc chứa
+  danh_sách(chính nó)). Phần đầu 12 byte trong vùng chuỗi, khối dữ liệu nới gấp đôi bằng hàm phụ _.nới _.ô _.bỏ; bài có
+  danh sách thì vùng chuỗi lấy tới 16 MiB. Máy chủ báo_danh_sách_rỗng @3:23, báo_ngoài_danh_sách @3:24. Không thêm lệnh
+  máy mới; @_x lệch 0. Vì sao chọn từ: "danh sách" là cách gọi list quen thuộc; "thêm vào", "lấy cuối" nói đúng việc làm
+  (không chọn "đẩy", "rút" vì khó đoán nghĩa). 5 nghĩa mới, vi 210 từ. Bài học 15. Bài cũ giữ y byte.
   Thêm thu-vien/README.md: mục lục mọi thư viện (tệp, cần kèm gì, ví dụ chạy thật, mọi hàm và lời giải thích), sinh bởi
   thu-vien/tao-muc-luc.js. Đổi tên tham số ngắn của mang.vi.cau, so-hoc.vi.cau (d, a, b, n, x...) sang tên dài vì tham số
   không được trùng tên mảng của bài: trước đây khai mảng a rồi gọi ướcChungLớnNhất sẽ báo lỗi. README có lệnh chạy cho

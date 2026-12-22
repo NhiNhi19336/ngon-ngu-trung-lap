@@ -1,0 +1,20 @@
+// Danh sách là mảng tự nới: tạo rỗng, thêm dần, không cần biết trước có bao nhiêu phần tử.
+cấu_trúc Món { tên: chuỗi, giá }
+
+biến thựcĐơn = danh_sách(Món)
+thêm_vào(thựcĐơn, Món("Hủ tiếu", 35000))
+thêm_vào(thựcĐơn, Món("Bánh xèo", 40000))
+thêm_vào(thựcĐơn, Món("Chè chuối", 15000))
+
+biến tổng = 0
+cho i = 0 đến độ_dài(thựcĐơn) - 1 {
+  in(i + 1, ". ", thựcĐơn[i].tên, ": ", thựcĐơn[i].giá, " đồng")
+  tổng = tổng + thựcĐơn[i].giá
+}
+in("Tổng ", độ_dài(thựcĐơn), " món: ", tổng, " đồng")
+
+// Danh sách số: thêm, sửa, lấy ra phần tử cuối
+biến điểm = danh_sách(số_thực)
+thêm_vào(điểm, 8.5); thêm_vào(điểm, 9); thêm_vào(điểm, 6.0)
+điểm[2] = 7.5
+in("Điểm cuối: ", lấy_cuối(điểm), ", còn ", độ_dài(điểm), " điểm")

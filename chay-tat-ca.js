@@ -159,7 +159,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 205 nghĩa, không trùng", () => bằng(khóaLõi.size, 205) && bằng(LÕI.length, 205));
+  thử("LÕI có đủ 210 nghĩa, không trùng", () => bằng(khóaLõi.size, 210) && bằng(LÕI.length, 210));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@47\n@11", {}), "không biết từ"));
@@ -3235,8 +3235,55 @@ in(diệnTíchHìnhTròn(2.0), " ", chuViHìnhTròn(1.0), " ", diệnTíchMặtC
     && phảiLỗi(() => b38("cấu_trúc E { }\nin(1)"), "cần ít nhất một trường")
     && phảiLỗi(() => b38("cấu_trúc E { x, x }\nin(1)"), 'trường "x" của "E" bị lặp')
     && phảiLỗi(() => b38("cấu_trúc E { x }\nhàm E() { trả_về 1 }"), 'cấu_trúc "E" trùng tên một hàm')
-    && phảiLỗi(() => b38("cấu_trúc E { x }\nmảng a[3]: E\nin(1)"), "chưa có mảng cấu trúc")
+    && phảiLỗi(() => b38("cấu_trúc E { x }\nmảng a[3]: E\nin(1)"), "mảng chỉ chứa số; muốn nhiều cấu trúc thì dùng danh_sách(E)")
     && phảiLỗi(() => b38("cấu_trúc E { x }\nbiến p = E(1)\np.x"), "phải là gán trường"));
+}
+// Bước 39: danh sách (mảng tự nới). danh_sách(kiểu) tạo rỗng; thêm_vào(ds, x), lấy_cuối(ds), ds[i], ds[i] = x, độ_dài(ds).
+// Phần tử: số nguyên, số thực, số dài, chuỗi, cấu trúc, danh sách. Nhờ đó có mảng chuỗi, mảng cấu trúc, cây (cấu trúc chứa
+// danh sách chính nó).
+{
+  const G = require("./ghep.js");
+  const b39 = mã => biênDịch(mã, vi).byte;
+  const ra39 = mã => { let chữ = ""; try { G.chạy(b39(mã), c => { chữ += c; })["_"](); return { chữ }; } catch (e) { return { lỗi: G.lỗiChạy(e) || e.message, chữ }; } };
+  thử("danh sách: số nguyên, chuỗi, cấu trúc, cây, danh sách lồng nhau (lưới[i][j] = ...), đưa vào hàm", () => bằng(ra39("c\u1ea5u_tr\u00fac \u0110i\u1ec3m { x: s\u1ed1_th\u1ef1c, y: s\u1ed1_th\u1ef1c }\nc\u1ea5u_tr\u00fac N\u00fat { t\u00ean: chu\u1ed7i, con: danh_s\u00e1ch(N\u00fat) }\nbi\u1ebfn s\u1ed1 = danh_s\u00e1ch()\ncho i = 1 \u0111\u1ebfn 10 { th\u00eam_v\u00e0o(s\u1ed1, i * i) }\nin(\u0111\u1ed9_d\u00e0i(s\u1ed1), \" \", s\u1ed1[0], \" \", s\u1ed1[9])\ns\u1ed1[2] = 100\nin(l\u1ea5y_cu\u1ed1i(s\u1ed1), \" \", \u0111\u1ed9_d\u00e0i(s\u1ed1), \" \", s\u1ed1[2])\nbi\u1ebfn t\u00ean = danh_s\u00e1ch(chu\u1ed7i)\nth\u00eam_v\u00e0o(t\u00ean, \"Nhi\"); th\u00eam_v\u00e0o(t\u00ean, \"C\u1ea7n Th\u01a1\")\nin(t\u00ean[0] + \" \u1edf \" + t\u00ean[1])\nbi\u1ebfn \u0111 = danh_s\u00e1ch(\u0110i\u1ec3m)\nth\u00eam_v\u00e0o(\u0111, \u0110i\u1ec3m(1, 2)); th\u00eam_v\u00e0o(\u0111, \u0110i\u1ec3m(3.5, 4))\n\u0111[1].y = 9.0\nin(\u0111[0].x + \u0111[1].x, \" \", \u0111[1].y, \" \", \u0111\u1ed9_d\u00e0i(\u0111))\nbi\u1ebfn g\u1ed1c = N\u00fat(\"g\u1ed1c\", danh_s\u00e1ch(N\u00fat))\nth\u00eam_v\u00e0o(g\u1ed1c.con, N\u00fat(\"l\u00e1 1\", danh_s\u00e1ch(N\u00fat)))\nth\u00eam_v\u00e0o(g\u1ed1c.con, N\u00fat(\"l\u00e1 2\", danh_s\u00e1ch(N\u00fat)))\nin(g\u1ed1c.t\u00ean, \" c\u00f3 \", \u0111\u1ed9_d\u00e0i(g\u1ed1c.con), \" con: \", g\u1ed1c.con[1].t\u00ean)\nbi\u1ebfn l\u01b0\u1edbi = danh_s\u00e1ch(danh_s\u00e1ch(s\u1ed1_th\u1ef1c))\ncho i = 0 \u0111\u1ebfn 2 { bi\u1ebfn h\u00e0ng = danh_s\u00e1ch(s\u1ed1_th\u1ef1c)\n  cho j = 0 \u0111\u1ebfn 2 { th\u00eam_v\u00e0o(h\u00e0ng, i * 3 + j) }\n  th\u00eam_v\u00e0o(l\u01b0\u1edbi, h\u00e0ng) }\nl\u01b0\u1edbi[1][2] = 0.5\nin(l\u01b0\u1edbi[2][1], \" \", l\u01b0\u1edbi[1][2])\nh\u00e0m t\u1ed5ng(d: danh_s\u00e1ch()) { bi\u1ebfn s = 0\n  cho i = 0 \u0111\u1ebfn \u0111\u1ed9_d\u00e0i(d) - 1 { s = s + d[i] }\n  tr\u1ea3_v\u1ec1 s }\nin(t\u1ed5ng(s\u1ed1))\n").chữ, "10 1 100\n100 9 100\nNhi ở Cần Thơ\n4.5 9.0 2\ngốc có 2 con: lá 2\n7.0 0.5\n376\n"));
+  thử("danh sách: 3000 thao tác ngẫu nhiên (thêm, lấy cuối, đọc, ghi) trên danh sách số nguyên, số thực, số dài, chuỗi y như mảng JavaScript", () => {
+    let hạt = 39; const ngẫu = n => { hạt = (hạt * 1103515245 + 12345) % 2147483648; return hạt % n; };
+    const LOẠI = [["", x => String(x), () => ngẫu(2000) - 1000], ["số_thực", x => G.viếtSốThực(x), () => (ngẫu(4000) - 2000) / 8], ["số_dài", x => String(x), () => BigInt(ngẫu(1 << 30)) * 1000003n], ["chuỗi", x => `"${x}"`, () => ["", "a", "ă", "Cần Thơ", "😀"][ngẫu(5)]]];
+    const dòng = [], mong = [];
+    for (const [k, viết, tạo] of LOẠI) {
+      const tên = `d${dòng.length}`, js = []; dòng.push(`biến ${tên} = danh_sách(${k})`);
+      const inRa = x => k === "số_thực" ? G.viếtSốThực(x) : String(x);
+      for (let b = 0; b < 750; b++) {
+        const c = js.length ? ngẫu(5) : 0;
+        if (c <= 1) { const x = tạo(); js.push(x); dòng.push(`thêm_vào(${tên}, ${viết(x)})`); }
+        else if (c === 2) { dòng.push(`in(lấy_cuối(${tên}))`); mong.push(inRa(js.pop()) + "\n"); }
+        else if (c === 3) { const i = ngẫu(js.length); dòng.push(`in(${tên}[${i}])`); mong.push(inRa(js[i]) + "\n"); }
+        else { const i = ngẫu(js.length), x = tạo(); js[i] = x; dòng.push(`${tên}[${i}] = ${viết(x)}`); }
+      }
+      dòng.push(`in(độ_dài(${tên}))`); mong.push(js.length + "\n");
+    }
+    const r = ra39(dòng.join("\n")); return bằng(r.lỗi, undefined) && bằng(r.chữ, mong.join(""));
+  });
+  thử("danh sách: 100000 lần thêm vẫn đủ chỗ (khối gấp đôi), tổng đúng; số nguyên thêm vào danh sách số thực thì đổi", () =>
+    bằng(ra39("biến d = danh_sách(số_dài)\ncho i = 1 đến 100000 { thêm_vào(d, i) }\nbiến s = số_dài(0)\ncho i = 0 đến độ_dài(d) - 1 { s = s + d[i] }\nin(s, \" \", độ_dài(d))\nbiến t = danh_sách(số_thực)\nthêm_vào(t, 3)\nin(t[0])").chữ, "5000050000 100000\n3.0\n"));
+  thử("danh sách, lỗi khi chạy: chỉ số ngoài (rỗng, quá cuối, âm), lấy_cuối khi rỗng", () =>
+    bằng(ra39("biến d = danh_sách()\nin(d[0])").lỗi, "chỉ số 0 nằm ngoài danh sách (danh sách đang rỗng)")
+    && bằng(ra39("biến d = danh_sách()\nthêm_vào(d, 1)\nin(d[1])").lỗi, "chỉ số 1 nằm ngoài danh sách (danh sách có 1 phần tử, chỉ số từ 0 đến 0)")
+    && bằng(ra39("biến d = danh_sách()\nthêm_vào(d, 1)\nd[-1] = 2").lỗi, "chỉ số -1 nằm ngoài danh sách (danh sách có 1 phần tử, chỉ số từ 0 đến 0)")
+    && bằng(ra39("biến d = danh_sách()\nin(lấy_cuối(d))").lỗi, G.lờiDanhSáchRỗng));
+  thử("danh sách, lỗi khi dịch: sai kiểu phần tử, in cả danh sách, phép tính, gán khác kiểu, thêm_vào sai chỗ, mảng danh sách", () =>
+    phảiLỗi(() => b39("biến d = danh_sách()\nthêm_vào(d, 1.5)"), "danh sách chứa số nguyên, còn giá trị là số thực")
+    && phảiLỗi(() => b39("biến d = danh_sách(chuỗi)\nthêm_vào(d, 1)"), "danh sách chứa chuỗi, còn giá trị là số nguyên")
+    && phảiLỗi(() => b39("biến d = danh_sách()\nin(d)"), "chưa in được cả danh sách số nguyên")
+    && phảiLỗi(() => b39("biến d = danh_sách()\nin(d == d)"), "danh sách số nguyên không dùng trong phép tính")
+    && phảiLỗi(() => b39("biến d = danh_sách()\nd = danh_sách(số_thực)"), 'biến "d" là danh sách số nguyên, còn giá trị là danh sách số thực')
+    && phảiLỗi(() => b39("biến k = 1\nthêm_vào(k, 2)"), '"thêm_vào" cần một danh sách ở đối đầu')
+    && phảiLỗi(() => b39("biến d = thêm_vào(danh_sách(), 1)"), '"thêm_vào" là lệnh, không cho ra giá trị')
+    && phảiLỗi(() => b39("biến d = danh_sách()\nin(d[0.5])"), "chỉ số của danh sách phải là số nguyên")
+    && phảiLỗi(() => b39("mảng a[3]: danh_sách()\nin(1)"), "mảng chỉ chứa số")
+    && phảiLỗi(() => b39("biến d = danh_sách(số_thực_32)"), "chưa có danh sách số thực 32 bit")
+    && phảiLỗi(() => b39("cấu_trúc A { con: danh_sách(B) }\nin(1)"), 'gặp "B"; viết được cả tên một cấu trúc đã khai hay danh_sách(...)')
+    && phảiLỗi(() => b39("hàm f(d: danh_sách(chuỗi)) { trả_về 1 }\nin(f(danh_sách()))"), "là danh sách chuỗi, còn giá trị là danh sách số nguyên"));
 }
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);
 if (hỏng.length) { console.log("Hỏng:", hỏng.join(" | ")); process.exit(1); }

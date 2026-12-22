@@ -1,6 +1,6 @@
 # Bài 14: Cấu trúc
 
-[Mục lục](README.md) · [Bài trước](13-toan-ly.md)
+[Mục lục](README.md) · [Bài trước](13-toan-ly.md) · [Bài sau](15-danh-sach.md)
 
 Một học sinh có tên, tuổi, chỗ ngồi. Thay vì ba biến rời, gom lại thành một **cấu trúc** (sách C gọi là kiểu cấu trúc,
 sách Pascal gọi là bản ghi):
@@ -41,4 +41,5 @@ Năm sau: 23 tuổi, đổi chỗ, cách bảng 4.0 mét
 - `biến q = p` không chép ra cấu trúc mới: `q` và `p` là cùng một cấu trúc, sửa `q.x` thì `p.x` cũng đổi. Đưa vào hàm cũng vậy.
   Muốn bản riêng thì tạo mới: `biến q = Điểm(p.x, p.y)`.
 - Cấu trúc không so sánh bằng `==`, không in cả khối được: so và in từng trường.
-- Bản này chưa có mảng cấu trúc và cấu trúc tự trỏ tới mình (như danh sách liên kết).
+- Nhiều cấu trúc thì dùng danh sách ([bài 15](15-danh-sach.md)): `danh_sách(Điểm)`. Trường không trỏ thẳng tới chính cấu trúc
+  của nó được, nhưng chứa được danh sách của nó (làm cây).

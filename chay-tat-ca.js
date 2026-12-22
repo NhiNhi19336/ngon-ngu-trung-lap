@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Chạy toàn bộ bài thử:  node chay-tat-ca.js
 // In "đạt" / "hỏng" cho từng bài; có bài hỏng thì thoát với mã 1.
 const fs = require("fs"), path = require("path");

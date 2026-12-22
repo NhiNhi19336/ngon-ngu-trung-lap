@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Sinh thu-vien/README.md: mục lục thư viện (tên, cách kèm, tệp cần kèm thêm, ví dụ một dòng, mọi hàm và lời giải thích).
 // Đọc thẳng từ các tệp .vi.cau và chạy thật từng ví dụ, nên mục lục luôn khớp thư viện.
 //   node thu-vien/tao-muc-luc.js     ghi lại README.md (bài thử kiểm tệp trong kho y như đầu ra này)

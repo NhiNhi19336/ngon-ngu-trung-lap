@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Thư viện chuỗi. Dùng kèm bài của bạn:  node chay.js bai.vi.cau --kem thu-vien/chuoi.vi.cau
 // Viết bằng bốn hàm có sẵn: mã_chữ(s, i), chữ_từ_mã(mã), cắt_chuỗi(s, đầu, cuối), tìm_chuỗi(s, t, từ).
 // Vị trí tính theo chữ (chữ có dấu là một chữ), chữ đầu ở vị trí 0. Chuỗi mới nằm trong vùng chuỗi (không trả lại chỗ),

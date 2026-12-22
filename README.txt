@@ -56,7 +56,7 @@ Chỗ còn chữ tiếng Anh và vì sao
 - Từ khóa JavaScript bên trong trình dịch (function, const...): mã của trình dịch viết bằng JavaScript;
   người viết bài không cần đọc tới. Tên hàm, tên biến trong trình dịch đã là tiếng Việt.
 - Khóa trong package.json (name, version...): Node đọc theo tên cố định.
-- LICENSE: bản pháp lý gốc của giấy phép MIT là tiếng Anh, giữ nguyên để có giá trị.
+- LICENSE: bản pháp lý gốc của giấy phép Apache 2.0 là tiếng Anh, giữ nguyên để có giá trị (NOTICE ghi bằng hai thứ tiếng).
 - Giao diện GitHub, nodejs.org: của nơi khác.
 Mọi lời chay.js và trang chạy thử in ra (cách dùng, lỗi dịch, lỗi khi chạy, lỗi đọc ghi tệp) là tiếng Việt;
 bài thử (node chay-tat-ca.js) dò chữ tiếng Anh lọt ra để không lọt lại.
@@ -982,4 +982,5 @@ Những gì ngày 2 và 3 đã đổi trong file cũ
   Thêm thu-ngau-nhien.js.
 
 
-Giấy phép: MIT (xem LICENSE).
+Giấy phép: Apache 2.0, bản quyền 2026 Lê Nguyễn Tuệ Nhi (xem LICENSE, NOTICE). Từ 22/12/2026 nhánh thuan-viet
+đổi từ MIT sang Apache 2.0 theo ý tác giả; mỗi tệp mã và thư viện có hai dòng đầu ghi bản quyền.

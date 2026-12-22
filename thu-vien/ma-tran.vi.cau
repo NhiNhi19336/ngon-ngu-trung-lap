@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Thư viện ma trận. Dùng kèm bài của bạn:  node chay.js bai.vi.cau --kem thu-vien/ma-tran.vi.cau
 // Ma trận m hàng n cột là mảng số thực m*n ô, xếp theo hàng: phần tử hàng i cột j (đếm từ 0) ở ô i*n + j.
 // Hàm ra ma trận thì ghi vào mảng kết quả đưa vào, phải đủ ô. Định thức, nghịch đảo, giải hệ dùng phép khử Gau-xơ

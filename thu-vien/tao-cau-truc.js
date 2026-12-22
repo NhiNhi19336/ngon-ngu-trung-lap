@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Sinh thu-vien/cau-truc.vi.cau: ngăn xếp, hàng đợi, đống (hàng đợi ưu tiên) dựng trên mảng.
 // Mỗi cấu trúc có bản cho mảng số nguyên và bản cho mảng số thực (tên thêm "Thực"); hai bản chỉ khác kiểu,
 // nên viết một khuôn rồi sinh cả hai, không chép tay hai lần.
@@ -118,7 +120,7 @@ hàm lấyNhỏNhấtĐống@S(vùngĐống[]@T)@T {
 `;
 const BẢN = [{ S: "", T: "", C: x => x }, { S: "Thực", T: ": số_thực", C: x => `phần_nguyên(${x})` }];
 function tạo() {
-  return `// Thư viện cấu trúc dữ liệu, SINH TỰ ĐỘNG bởi thu-vien/tao-cau-truc.js (sửa khuôn trong đó rồi chạy lại, đừng sửa tay tệp này).
+  return `// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi\n// SPDX-License-Identifier: Apache-2.0\n// Thư viện cấu trúc dữ liệu, SINH TỰ ĐỘNG bởi thu-vien/tao-cau-truc.js (sửa khuôn trong đó rồi chạy lại, đừng sửa tay tệp này).
 // Dùng kèm bài của bạn:  node chay.js bai.vi.cau --kem thu-vien/cau-truc.vi.cau
 // Ngăn xếp, hàng đợi, đống dựng trên một mảng bạn khai sẵn (vd mảng ngăn[101] chứa được 100 số), nhớ gọi hàm tạo... trước.
 // Mỗi hàm có bản cho mảng số nguyên và bản cho mảng số thực (tên thêm "Thực", ví dụ đẩyVàoNgăn và đẩyVàoNgănThực).

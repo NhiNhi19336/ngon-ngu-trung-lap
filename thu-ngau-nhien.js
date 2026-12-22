@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Rà soát mã máy bằng phép thử ngẫu nhiên (cùng một hạt giống nên lần nào cũng ra như nhau).
 // So kết quả của mã máy với một bản tính lại bằng JavaScript theo đúng phép tính số nguyên 32 bit.
 // Chạy:  node thu-ngau-nhien.js        (in số phép thử và số hỏng; có hỏng thì thoát với mã 1)

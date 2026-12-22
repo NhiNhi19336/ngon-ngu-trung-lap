@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Ngày 2: số lớn (LEB128) và vòng lặp ở tầng 3 — giai thừa viết tay bằng khối / lặp / thoát_nếu.
 const { ghép, nạpGói, tháo, hex, chạy, uleb, sleb } = require("./ghep.js");
 const vi = nạpGói("vi");

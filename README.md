@@ -108,4 +108,4 @@ Tranh trong `anh/` vẽ bằng mã, theo cảm hứng bầu trời đêm có sao
 
 ## Giấy phép
 
-MIT, xem [LICENSE](LICENSE).
+Apache 2.0, bản quyền 2026 Lê Nguyễn Tuệ Nhi. Xem [LICENSE](LICENSE) và [NOTICE](NOTICE). Mỗi tệp mã và thư viện có hai dòng đầu ghi bản quyền và `SPDX-License-Identifier: Apache-2.0`.

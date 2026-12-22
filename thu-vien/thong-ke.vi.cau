@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Thư viện thống kê. Dùng kèm bài của bạn:  node chay.js bai.vi.cau --kem thu-vien/thong-ke.vi.cau
 // Số liệu là cả mảng số thực (mọi phần tử của mảng). Tính hai lượt (trung bình trước) cho đỡ sai số làm tròn.
 // Trung bình thì dùng trungBìnhThực của mang.vi.cau, hay trungBìnhCộng ở đây (không cần kèm mảng).

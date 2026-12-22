@@ -2,7 +2,7 @@
   "name": "ngon-ngu-trung-lap",
   "version": "0.3.0",
   "description": "Ngôn ngữ lập trình trung lập: lõi là byte WebAssembly, mỗi tiếng chỉ là lớp hiển thị, ngang hàng nhau (13 tiếng)",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "main": "ghep.js",
   "bin": { "trung-lap": "chay.js" },
   "scripts": { "test": "node chay-tat-ca.js" },

@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Sinh thu-vien/mang.vi.cau: mỗi hàm mảng có hai bản, cho mảng số nguyên và mảng số thực (tên thêm "Thực").
 // Hai bản chỉ khác kiểu, nên viết một khuôn rồi sinh cả hai, không chép tay hai lần.
 //   node thu-vien/tao-mang.js        ghi lại mang.vi.cau (bài thử kiểm tệp trong kho y như đầu ra này)
@@ -82,7 +84,7 @@ hàm chépMảng@S(dãyĐích[]@T, dãyNguồn[]@T) {
 `;
 const BẢN = [{ S: "", T: "", Z: "0" }, { S: "Thực", T: ": số_thực", Z: "0.0" }];
 function tạo() {
-  return `// Thư viện mảng, SINH TỰ ĐỘNG bởi thu-vien/tao-mang.js (sửa khuôn trong đó rồi chạy lại, đừng sửa tay tệp này).
+  return `// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi\n// SPDX-License-Identifier: Apache-2.0\n// Thư viện mảng, SINH TỰ ĐỘNG bởi thu-vien/tao-mang.js (sửa khuôn trong đó rồi chạy lại, đừng sửa tay tệp này).
 // Dùng kèm bài của bạn:  node chay.js bai.vi.cau --kem thu-vien/mang.vi.cau
 // Mỗi hàm có bản cho mảng số nguyên và bản cho mảng số thực (tên thêm "Thực", ví dụ sắpXếp và sắpXếpThực).
 ` + BẢN.map(b => `\n// ---- Bản cho mảng số ${b.S ? "thực" : "nguyên"} ----\n` + KHUÔN.replace(/@S/g, b.S).replace(/@T/g, b.T).replace(/@Z/g, b.Z).replace(/^\n/, "")).join("");

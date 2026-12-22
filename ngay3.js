@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Ngày 3: bộ phân tích câu hiểu nếu / không_thì, phép so sánh, vòng khi, biến, gọi hàm.
 const { nạpGói, hex, chạy } = require("./ghep.js");
 const { biênDịch } = require("./cau.js");

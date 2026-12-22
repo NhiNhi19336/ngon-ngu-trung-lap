@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Từ khóa được lưu theo từng ký tự (cây tiền tố), không lưu nguyên chữ "hàm".
 const từ = { "hàm":1, "hằng":2, "biến":3, "khi":4, "chọn":5, "trường_hợp":6, "dừng":7, "trả_về":8, "đúng":9, "sai":10 };
 const gốc = {}; let nút = 0, tổngKýTự = 0;

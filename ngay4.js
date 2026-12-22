@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Ngày 4: một chương trình, mọi vỏ. Cùng một bài viết bằng mọi tiếng có gói (goi/*.json) ra đúng cùng một dãy byte;
 // rồi đọc ngược dãy byte đó ra chữ của từng tiếng, và ra tên trung lập (@số lệnh, không thuộc tiếng nào).
 // Bài của mỗi tiếng không viết tay: lấy bài tiếng Việt, thay 6 từ khóa câu theo nghĩa (số lệnh) của chúng.

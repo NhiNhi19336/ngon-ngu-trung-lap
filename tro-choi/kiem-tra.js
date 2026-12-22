@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Kiểm tra mã tiếng Việt chạy đúng:   node tro-choi/kiem-tra.js
 const fs = require("fs");
 const G = require("../ghep.js"), C = require("../cau.js");

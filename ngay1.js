@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Ngày 1: rẽ nhánh ở tầng 3/4 (nếu ... không_thì ... hết) — chưa cần bộ phân tích.
 const { ghép, nạpGói, tháo, hex } = require("./ghep.js");
 const mã = `hàm lớnNhất 2

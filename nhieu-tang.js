@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 const { ghép, nạpGói } = require("./ghep.js");
 
 // ---- Tầng cao: một câu tiếng Việt ----

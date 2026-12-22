@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Chạy một bài viết bằng bất kỳ gói nào. Gói tự nhận ra từ chữ đầu tiên (hàm / fn / 関数 / 함수 / fonction ...).
 //   node chay.js <tệp> [tên_hàm số...]       chạy một hàm
 //   echo "3 5" | node chay.js <tệp> tên_hàm   số cho nhập() lấy từ đầu vào chuẩn (gõ phím hoặc dẫn ống), cần tới đâu đọc tới đó

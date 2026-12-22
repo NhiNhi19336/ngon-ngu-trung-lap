@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Bảng dịch từ khóa: vỏ tiếng Việt -> JavaScript (tạm thời, làm giàn giáo)
 const bảngDịch = {
   "hàm": "function", "hằng": "const", "biến": "let",

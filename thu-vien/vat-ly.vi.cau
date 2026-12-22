@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Thư viện vật lý: hằng số và công thức cơ bản (đơn vị SI: mét, giây, ki-lô-gam, niu-tơn, jun, oát, vôn, ôm, ampe).
 // Dùng kèm bài của bạn:  node chay.js bai.vi.cau --kem thu-vien/vat-ly.vi.cau --kem thu-vien/toan-ly.vi.cau
 // (ném xiên và con lắc cần sin, SỐ_PI của toan-ly.vi.cau)

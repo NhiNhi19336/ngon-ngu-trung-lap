@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Tầng 1 -> tầng 3: đọc câu (kiểu "hàm tăng(a, b) { trả_về a + b }") và sinh lệnh chữ.
 // Từ khóa câu lấy từ gói, nên cùng một bộ đọc hiểu được mọi tiếng:
 //   khai báo hàm = mục [0,1]   biến = [0,2]   nếu = [1,[4,127]]   không_thì = [1,5]

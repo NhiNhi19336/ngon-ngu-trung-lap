@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Tạo trang chạy thử choi-thu.html từ trang-mau.html, nhúng nguyên ghep.js, cau.js và các gói.
 // Trang dùng đúng mã của bộ ghép, không chép tay. Sửa ghep.js / cau.js / goi/ xong thì chạy lại:  node tao-trang.js
 const fs = require("fs"), path = require("path");

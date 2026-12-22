@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Sinh thu-vien/toan-ly.vi.cau: lượng giác, mũ, logarit viết bằng chính ngôn ngữ này (không gọi hàm ngoài).
 // Cách tính theo fdlibm (thư viện toán tự do của Sun, cũng là gốc của nhiều thư viện C): rút gọn đối số rồi tính đa thức.
 // Hệ số đa thức và các khúc của pi/2, ln 2 viết ở đây một lần, khuôn chép phần rút gọn vào sin, cos, tan; không chép tay.
@@ -57,7 +59,7 @@ const ĐẦU_LƯỢNG_GIÁC = `  nếu (x - x != 0.0) { trả_về x - x }`;   /
 
 
 function tạo() {
-  return `// Thư viện toán lý, SINH TỰ ĐỘNG bởi thu-vien/tao-toan-ly.js (sửa khuôn trong đó rồi chạy lại, đừng sửa tay tệp này).
+  return `// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi\n// SPDX-License-Identifier: Apache-2.0\n// Thư viện toán lý, SINH TỰ ĐỘNG bởi thu-vien/tao-toan-ly.js (sửa khuôn trong đó rồi chạy lại, đừng sửa tay tệp này).
 // Dùng kèm bài của bạn:  node chay.js bai.vi.cau --kem thu-vien/toan-ly.vi.cau
 // Lượng giác, mũ, logarit viết bằng chính ngôn ngữ này, theo cách tính của fdlibm (rút gọn đối số rồi tính đa thức).
 // Mọi hàm nhận và trả số thực, góc tính bằng radian. Sai số so với thư viện C chuẩn: vài đơn vị ở chữ số cuối

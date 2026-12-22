@@ -35,6 +35,8 @@ const GÓI = {"ar":{"دالة":[0,1,0],"متغير":[0,2,0],"اقرأ":[1,32,1],
 const mod = { fs: { readFileSync: p => JSON.stringify(GÓI[p.split("/").pop().replace(/\.json$/, "")]), readdirSync: () => Object.keys(GÓI).map(k => k + ".json") } };
 const yêuCầu = tên => { if (!(tên in mod)) throw new Error("không có " + tên); return mod[tên]; };
 (function (require, module, __dirname) {
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Tầng 3 <-> tầng 4: ghép lệnh chữ thành byte WebAssembly, và đọc ngược byte ra chữ.
 // Gói ngôn ngữ = { từ: [loại, mã, số toán hạng] }
 //   loại 0 = chỉ thị     (mã 1 = khai báo hàm: tên + số tham số; mã 2 = thêm một nhóm biến cục bộ số nguyên (i32);
@@ -677,6 +679,8 @@ module.exports = { lờiSốLớnNhậpSai, viếtGiáTrị, viếtSốThực, v
 })(yêuCầu, mod["./ghep.js"] = { exports: {} }, ".");
 mod["./ghep.js"] = mod["./ghep.js"].exports;
 (function (require, module, __dirname) {
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Tầng 1 -> tầng 3: đọc câu (kiểu "hàm tăng(a, b) { trả_về a + b }") và sinh lệnh chữ.
 // Từ khóa câu lấy từ gói, nên cùng một bộ đọc hiểu được mọi tiếng:
 //   khai báo hàm = mục [0,1]   biến = [0,2]   nếu = [1,[4,127]]   không_thì = [1,5]

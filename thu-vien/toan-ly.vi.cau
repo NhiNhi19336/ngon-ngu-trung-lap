@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Thư viện toán lý, SINH TỰ ĐỘNG bởi thu-vien/tao-toan-ly.js (sửa khuôn trong đó rồi chạy lại, đừng sửa tay tệp này).
 // Dùng kèm bài của bạn:  node chay.js bai.vi.cau --kem thu-vien/toan-ly.vi.cau
 // Lượng giác, mũ, logarit viết bằng chính ngôn ngữ này, theo cách tính của fdlibm (rút gọn đối số rồi tính đa thức).

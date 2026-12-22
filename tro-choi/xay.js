@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Xây game từ mã nguồn tiếng Việt:   node tro-choi/xay.js        (kiểm tệp đã có còn khớp: node tro-choi/xay.js --kiem)
 //   game.vi.cau --(cau.js + ghep.js của kho)--> game.wasm  và  game.html (trang chơi, chạy không cần mạng)
 const fs = require("fs"), path = require("path");

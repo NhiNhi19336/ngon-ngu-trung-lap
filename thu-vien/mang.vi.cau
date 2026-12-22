@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Thư viện mảng, SINH TỰ ĐỘNG bởi thu-vien/tao-mang.js (sửa khuôn trong đó rồi chạy lại, đừng sửa tay tệp này).
 // Dùng kèm bài của bạn:  node chay.js bai.vi.cau --kem thu-vien/mang.vi.cau
 // Mỗi hàm có bản cho mảng số nguyên và bản cho mảng số thực (tên thêm "Thực", ví dụ sắpXếp và sắpXếpThực).

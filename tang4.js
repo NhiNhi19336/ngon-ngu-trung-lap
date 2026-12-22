@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Tầng 4 thật: chỉ có các byte, không có chữ "fn" hay "function" nào.
 // Một mô-đun WebAssembly viết tay, có hàm tên "cộng" (tên lưu bằng UTF-8).
 const byte = [

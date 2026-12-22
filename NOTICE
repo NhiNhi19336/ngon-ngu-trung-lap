@@ -1,0 +1,12 @@
+Ngôn ngữ trung lập (bản thuần Việt, nhánh thuan-viet)
+Copyright 2026 Lê Nguyễn Tuệ Nhi
+
+Sản phẩm này phát hành theo Giấy phép Apache 2.0 (xem LICENSE).
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Mã máy sinh ra theo đặc tả WebAssembly của nhóm cộng đồng W3C.
+Thư viện toan-ly.vi.cau tính sin, cos, exp, log, atan theo cách của fdlibm (Sun Microsystems), viết lại bằng chính ngôn ngữ này.
+Hệ số đa thức và cách rút gọn đối số lấy theo fdlibm, kèm lời ghi của fdlibm:
+  Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+  Developed at SunPro, a Sun Microsystems, Inc. business.
+  Permission to use, copy, modify, and distribute this software is freely granted, provided that this notice is preserved.

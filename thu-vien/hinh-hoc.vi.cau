@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Thư viện hình học. Dùng kèm bài của bạn:
 //   node chay.js bai.vi.cau --kem thu-vien/hinh-hoc.vi.cau --kem thu-vien/toan-ly.vi.cau
 // (luôn kèm cả toan-ly.vi.cau vì cần SỐ_PI và arccos). Điểm trong mặt phẳng viết bằng hai tọa độ (x, y);

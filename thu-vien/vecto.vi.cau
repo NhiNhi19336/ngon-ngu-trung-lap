@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Thư viện vectơ: vectơ là mảng số thực, 2 phần tử cho mặt phẳng (x, y), 3 phần tử cho không gian (x, y, z).
 // Dùng kèm bài của bạn:  node chay.js bai.vi.cau --kem thu-vien/vecto.vi.cau --kem thu-vien/toan-ly.vi.cau
 // (luôn kèm cả toan-ly.vi.cau, vì gócGiữa dùng arccos của tệp đó)

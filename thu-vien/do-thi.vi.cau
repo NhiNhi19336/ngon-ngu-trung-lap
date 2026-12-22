@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Thư viện đồ thị. Dùng kèm bài của bạn:  node chay.js bai.vi.cau --kem thu-vien/do-thi.vi.cau
 // Đồ thị n đỉnh (đánh số 0 tới n - 1) cho bằng ma trận kề: mảng số nguyên n*n, ô u*n + v là cạnh từ u tới v.
 // Không trọng số: 1 là có cạnh, 0 là không. Có trọng số: số dương là độ dài cạnh, 0 hay số âm là không có cạnh.

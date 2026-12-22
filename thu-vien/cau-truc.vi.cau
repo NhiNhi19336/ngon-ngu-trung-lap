@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Thư viện cấu trúc dữ liệu, SINH TỰ ĐỘNG bởi thu-vien/tao-cau-truc.js (sửa khuôn trong đó rồi chạy lại, đừng sửa tay tệp này).
 // Dùng kèm bài của bạn:  node chay.js bai.vi.cau --kem thu-vien/cau-truc.vi.cau
 // Ngăn xếp, hàng đợi, đống dựng trên một mảng bạn khai sẵn (vd mảng ngăn[101] chứa được 100 số), nhớ gọi hàm tạo... trước.

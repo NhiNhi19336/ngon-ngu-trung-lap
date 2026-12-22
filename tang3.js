@@ -1,3 +1,5 @@
+// Ngôn ngữ trung lập · Copyright 2026 Lê Nguyễn Tuệ Nhi
+// SPDX-License-Identifier: Apache-2.0
 // Tầng 3: bộ ghép lệnh. Gói ngôn ngữ = { từ: [loại, mã, số toán hạng] }
 //   loại 0 = chỉ thị (mã 1 = khai báo hàm: tên + số tham số)
 //   loại 1 = lệnh máy (mã là số byte thật)

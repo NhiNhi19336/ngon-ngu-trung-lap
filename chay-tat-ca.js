@@ -159,7 +159,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 203 nghĩa, không trùng", () => bằng(khóaLõi.size, 203) && bằng(LÕI.length, 203));
+  thử("LÕI có đủ 205 nghĩa, không trùng", () => bằng(khóaLõi.size, 205) && bằng(LÕI.length, 205));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@47\n@11", {}), "không biết từ"));
@@ -3189,6 +3189,54 @@ in(diệnTíchHìnhTròn(2.0), " ", chuViHìnhTròn(1.0), " ", diệnTíchMặtC
       'in(chuỗiSangSố("-2147483648"), " ", chuỗiSangSố("2147483648"), " ", chuỗiSangSố("12a"), " ", làSốNguyên("+0"), làSốNguyên(""), làSốNguyên("+"), " ", từThứ(" a  bc d ", 1), "|", từThứ("a", 1), "|")');
     return bằng(ra, "5995 1 1 2000\n-2147483648 -2147483648 0 100 bc||\n");
   });
+}
+// Bước 38: kiểu cấu trúc. cấu_trúc Tên { trường: kiểu, ... }; Tên(giá trị, ...) tạo mới; p.x đọc, p.x = ... gán; tham số
+// và kết quả của hàm; trường là số nguyên, số thực, số dài, chuỗi hay cấu trúc khai trước. Gán, đưa vào hàm là đưa chỗ.
+{
+  const G = require("./ghep.js");
+  const b38 = mã => biênDịch(mã, vi).byte;
+  const ra38 = mã => { let chữ = ""; try { G.chạy(b38(mã), c => { chữ += c; })["_"](); return { chữ }; } catch (e) { return { lỗi: G.lỗiChạy(e) || e.message, chữ }; } };
+  thử("cấu trúc: tạo, đọc, gán trường (cả lồng nhau a.b.c), đưa vào hàm, hàm trả cấu trúc, nếu dùng như giá trị, số nguyên đổi sang số thực", () => bằng(ra38(
+    'cấu_trúc Điểm { x: số_thực, y: số_thực }\ncấu_trúc Người { tên: chuỗi, tuổi, chỗ: Điểm, mã: số_dài }\n' +
+    'hàm khoảngCách(a: Điểm, b: Điểm): số_thực { trả_về căn_bậc_hai((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)) }\n' +
+    'hàm dời(p: Điểm, dx: số_thực): Điểm { trả_về Điểm(p.x + dx, p.y) }\n' +
+    'biến p = Điểm(0, 0)\nbiến q = Điểm(3.0, 4.0)\nin(khoảngCách(p, q), " ", dời(q, 1.5).x, " ", q.x)\n' +
+    'biến n = Người("Nhi", 22, q, 9000000000)\nn.tuổi = n.tuổi + 1\nn.chỗ.y = 10.5\nin(n.tên, " ", n.tuổi, " ", q.y, " ", n.mã, " ", độ_dài(n.tên))\n' +
+    'biến r = p\nr.x = 7.0\nin(p.x, " ", nếu (p.x > 1.0) { p } không_thì { q }.y)').chữ, "5.0 4.5 3.0\nNhi 23 10.5 9000000000 3\n7.0 0.0\n"));
+  thử("cấu trúc: 200 bộ giá trị ngẫu nhiên (số nguyên, số thực, số dài, chuỗi) đi qua tạo, hàm, sửa trường y như JavaScript; đọc lại cả 200 ở cuối vẫn đúng", () => {
+    let hạt = 38; const ngẫu = n => { hạt = (hạt * 1103515245 + 12345) % 2147483648; return hạt % n; };
+    const dòng = ["cấu_trúc B { a, x: số_thực, d: số_dài, s: chuỗi, b }", "hàm đổi(v: B, k): B { v.a = v.a * k; v.b = v.b - k; v.x = v.x * 2.0; trả_về v }"], mong = [];
+    for (let k = 0; k < 200; k++) {
+      const a = ngẫu(2000001) - 1000000, x = (ngẫu(100000) - 50000) / 64, d = BigInt(ngẫu(1 << 30)) * 4294967296n + BigInt(ngẫu(1 << 30)), s = ["", "ăn", "Cần Thơ", "😀"][ngẫu(4)], b = ngẫu(1000), m = ngẫu(7) - 3;
+      dòng.push(`biến v${k} = đổi(B(${a}, ${G.viếtSốThực(x)}, ${d}, "${s}", ${b}), ${m})\nin(v${k}.a, " ", v${k}.x, " ", v${k}.d, " ", v${k}.s, "|", v${k}.b)`);
+      mong.push(`${Math.imul(a, m)} ${G.viếtSốThực(x * 2)} ${d} ${s}|${b - m}\n`);
+    }
+    dòng.push(`in(${Array.from({ length: 200 }, (_, k) => `v${k}.s + "|" + chuỗi_số(v${k}.b)`).join(' + ";" + ')})`);   // đọc lại khi mọi cấu trúc đã tạo: không ô nào đè lên nhau
+    mong.push(mong.map(d => d.split(" ").slice(3).join(" ").trim()).join(";") + "\n");
+    const r = ra38(dòng.join("\n")); return bằng(r.lỗi, undefined) && bằng(r.chữ, mong.join(""));
+  });
+  thử("cấu trúc: hàm nhận hay trả cấu trúc chỉ gọi từ trong bài; hàm trả cấu trúc chạy tới cuối mà chưa trả về thì báo khi chạy", () =>
+    bằng(Object.keys(biênDịch("cấu_trúc E { x }\nhàm f(e: E) { trả_về e.x }\nhàm g(): E { trả_về E(1) }\nhàm h() { trả_về 1 }", vi).chặnGọiNgoài), ["f", "g"])
+    && bằng(ra38("cấu_trúc E { x }\nhàm g(k): E { nếu (k > 0) { trả_về E(k) } }\nin(g(1).x)\nin(g(0).x)").lỗi, G.lờiChưaTrảVề)
+    && bằng(ra38("cấu_trúc E { x }\nhàm g(k): E { nếu (k > 0) { trả_về E(k) } }\nin(g(1).x)\nin(g(0).x)").chữ, "1\n"));
+  thử("cấu trúc, lỗi khi dịch: sai số giá trị, sai kiểu trường, trường lạ, so sánh, in cả cấu trúc, phép tính, gán khác kiểu, khai sai", () =>
+    phảiLỗi(() => b38("cấu_trúc Đ { x: số_thực, y }\nbiến p = Đ(1.0)"), 'cấu trúc "Đ" có 2 trường (x, y), đưa 1 giá trị')
+    && phảiLỗi(() => b38("cấu_trúc Đ { x: số_thực, y }\nbiến p = Đ(1.0, 2.5)"), 'trường "y" của "Đ" là số nguyên, còn giá trị là số thực')
+    && phảiLỗi(() => b38("cấu_trúc Đ { x: số_thực, y }\nbiến p = Đ(1, 2)\nin(p.z)"), 'cấu trúc "Đ" không có trường "z" (có x, y)')
+    && phảiLỗi(() => b38("cấu_trúc Đ { x }\nbiến p = Đ(1)\nin(p == p)"), "cấu trúc Đ không dùng trong phép tính, so sánh hay điều kiện")
+    && phảiLỗi(() => b38("cấu_trúc Đ { x }\nbiến p = Đ(1)\nin(p)"), "chưa in được cả cấu trúc Đ")
+    && phảiLỗi(() => b38("cấu_trúc Đ { x }\nbiến p = Đ(1)\nin(-p)"), "cấu trúc Đ không dùng trong phép tính")
+    && phảiLỗi(() => b38("cấu_trúc Đ { x }\ncấu_trúc F { x }\nbiến p = Đ(1)\np = F(1)"), 'biến "p" là cấu trúc Đ, còn giá trị là cấu trúc F')
+    && phảiLỗi(() => b38("cấu_trúc Đ { x }\nhàm f(e: Đ) { trả_về 1 }\nin(f(3))"), "là cấu trúc Đ, còn giá trị là số nguyên")
+    && phảiLỗi(() => b38("biến k = 3\nin(k.x)"), '".x" chỉ dùng sau một cấu trúc, còn giá trị trước dấu chấm là số nguyên')
+    && phảiLỗi(() => b38("in(3.)"), "số thực viết đủ chữ số hai bên dấu chấm")
+    && phảiLỗi(() => b38("cấu_trúc A { b: B }\ncấu_trúc B { x }\nin(1)"), 'trường "b" có kiểu "B" khai sau')
+    && phảiLỗi(() => b38("cấu_trúc C { c: C }\nin(1)"), "chưa có cấu trúc tự trỏ tới mình")
+    && phảiLỗi(() => b38("cấu_trúc E { }\nin(1)"), "cần ít nhất một trường")
+    && phảiLỗi(() => b38("cấu_trúc E { x, x }\nin(1)"), 'trường "x" của "E" bị lặp')
+    && phảiLỗi(() => b38("cấu_trúc E { x }\nhàm E() { trả_về 1 }"), 'cấu_trúc "E" trùng tên một hàm')
+    && phảiLỗi(() => b38("cấu_trúc E { x }\nmảng a[3]: E\nin(1)"), "chưa có mảng cấu trúc")
+    && phảiLỗi(() => b38("cấu_trúc E { x }\nbiến p = E(1)\np.x"), "phải là gán trường"));
 }
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);
 if (hỏng.length) { console.log("Hỏng:", hỏng.join(" | ")); process.exit(1); }

@@ -643,6 +643,12 @@ Nhật ký
   cong-cu/kiem-cheo-13-tieng.js kiểm chéo với kho 13 tiếng (neutral-language, chỉ đọc): 30/30 nghĩa lõi, 27 lệnh máy cùng
   byte, 13 gói cùng từ, 16 bài mẫu hai trình dịch ra cùng byte. Lần chạy đầu tìm ra gói hi đặt "khi" là जबतक, còn kho 13
   tiếng đã sửa thành जब_तक (11/12/2026); gói hi và bài mẫu hi bên này sửa theo. Byte không đổi.
+- Nhánh thuan-viet, bước 38 (22/12/2026): kiểu cấu trúc. cấu_trúc Điểm { x: số_thực, y: số_thực } (@2:33) khai ở ngoài hàm;
+  Điểm(3.0, 4.0) tạo mới (đủ trường, theo thứ tự khai; số nguyên vào trường số thực thì đổi), p.x đọc, p.x = ... gán, lồng
+  nhau a.b.c; tham số và kết quả của hàm ghi tên cấu trúc sau dấu ":". Trường: số nguyên, số thực, số dài, chuỗi, cấu trúc
+  khai trước. Trong máy cấu trúc là chỗ trong vùng chuỗi; gán và đưa vào hàm là đưa chỗ. Hàm trả cấu trúc chạy tới cuối mà
+  chưa trả về thì máy chủ báo_chưa_trả_về @3:22. Không thêm lệnh máy mới (đọc_ô, lưu_ô các cỡ đã có); @_x lệch 0. Vì sao
+  chọn từ: sách tin học Việt Nam gọi struct của C là "kiểu cấu trúc". 2 nghĩa mới, vi 205 từ. Bài học 14. Bài cũ giữ y byte.
   Thêm thu-vien/README.md: mục lục mọi thư viện (tệp, cần kèm gì, ví dụ chạy thật, mọi hàm và lời giải thích), sinh bởi
   thu-vien/tao-muc-luc.js. Đổi tên tham số ngắn của mang.vi.cau, so-hoc.vi.cau (d, a, b, n, x...) sang tên dài vì tham số
   không được trùng tên mảng của bài: trước đây khai mảng a rồi gọi ướcChungLớnNhất sẽ báo lỗi. README có lệnh chạy cho

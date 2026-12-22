@@ -1,6 +1,6 @@
 # Bài 13: Toán lý, vectơ, vật lý
 
-[Mục lục](README.md) · [Bài trước](12-thu-vien.md)
+[Mục lục](README.md) · [Bài trước](12-thu-vien.md) · [Bài sau](14-cau-truc.md)
 
 Ba thư viện trong `thu-vien/` cho bài toán và bài vật lý, cũng viết bằng chính ngôn ngữ này:
 

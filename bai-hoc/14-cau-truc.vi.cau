@@ -1,0 +1,15 @@
+// Cấu trúc gom nhiều trường vào một giá trị. Khai một lần ở ngoài hàm, rồi tạo bằng Tên(giá trị của từng trường).
+cấu_trúc Điểm { x: số_thực, y: số_thực }
+cấu_trúc HọcSinh { tên: chuỗi, tuổi, chỗNgồi: Điểm }
+
+hàm khoảngCách(a: Điểm, b: Điểm): số_thực {
+  trả_về căn_bậc_hai((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y))
+}
+
+biến bảng = Điểm(0.0, 0.0)
+biến nhi = HọcSinh("Tuệ Nhi", 22, Điểm(3.0, 4.0))
+in(nhi.tên, " ", nhi.tuổi, " tuổi, ngồi cách bảng ", khoảngCách(bảng, nhi.chỗNgồi), " mét")
+
+nhi.tuổi = nhi.tuổi + 1
+nhi.chỗNgồi.x = 0.0
+in("Năm sau: ", nhi.tuổi, " tuổi, đổi chỗ, cách bảng ", khoảngCách(bảng, nhi.chỗNgồi), " mét")

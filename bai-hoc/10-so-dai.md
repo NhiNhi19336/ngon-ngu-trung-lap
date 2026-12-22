@@ -68,5 +68,5 @@ Chia 3 dư 1
 - Số viết sẵn quá giới hạn số dài tự là số lớn.
 - Có đủ `+ - * / %` và so sánh. Tràn thì quay vòng như số nguyên thường, chia cho 0 thì dừng và báo lỗi.
 - Tham số và kết quả số lớn khai bằng `: số_lớn_128` hay `: số_lớn_256`; mảng số lớn khai bằng `mảng a[10]: số_lớn_128`.
-- `nhập_lớn_128()` đọc một số lớn từ dữ liệu nhập. `số_dài(x)` giữ 64 bit thấp; số lớn đi với số thực thì đổi sang số thực gần nhất.
+- `chuỗi_số(x)`, `giá_trị_tuyệt_đối`, `nhỏ_nhất`, `lớn_nhất`, `lũy_thừa(x, n)` dùng được với số lớn. `nhập_lớn_128()` đọc một số lớn từ dữ liệu nhập. `số_dài(x)` giữ 64 bit thấp; số lớn đi với số thực thì đổi sang số thực gần nhất.
 - Bài mẫu dài hơn: `vi-du/so-lon.vi.cau` (50!, số Fibonacci, tổng chữ số).

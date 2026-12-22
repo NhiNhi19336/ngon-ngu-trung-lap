@@ -2757,14 +2757,12 @@ thử("tro-choi: kiem-tra.js đạt hết; game.wasm, game.html khớp với gam
       && bằng(biênDịch("hàm f(a: số_lớn_128) { trả_về 1 }\nhàm g(): số_lớn_256 { trả_về 1 }", vi).chặnGọiNgoài, { f: 'Hàm "f" nhận hay trả số lớn; bản này chỉ gọi được hàm đó từ trong bài (gọi trong một hàm khác rồi in kết quả)', g: 'Hàm "g" nhận hay trả số lớn; bản này chỉ gọi được hàm đó từ trong bài (gọi trong một hàm khác rồi in kết quả)' })
       && html.includes('!h.tên.startsWith("_.")');
   });
-  thử("lỗi số lớn: trộn số thực 32 bit, chỉ số, điều kiện, gán vào số nguyên, số dài; hàm toán, chuỗi_số, nếu giá trị, đứng một mình, quá 256 bit, trả về sai kiểu", () =>
+  thử("lỗi số lớn: trộn số thực 32 bit, chỉ số, điều kiện, gán vào số nguyên, số dài; nếu giá trị, đứng một mình, quá 256 bit, trả về sai kiểu", () =>
     lỗi31("biến a = số_lớn_128(1) + số_thực_32(1.5)", "số lớn chưa tính chung với số thực 32 bit")
     && lỗi31("mảng a[3]\nin(a[số_lớn_128(1)])", "chỗ này cần một số nguyên 32 bit, còn giá trị là số lớn 128 bit")
     && lỗi31("nếu (số_lớn_256(1)) { in(1) }", "còn giá trị là số lớn 256 bit")
     && lỗi31("biến n = 1\nn = số_lớn_128(2)", "còn giá trị là số lớn 128 bit")
     && lỗi31("biến n = số_dài(1)\nn = số_lớn_128(2)", "chỗ này cần một số dài (64 bit), còn giá trị là số lớn 128 bit")
-    && lỗi31("in(giá_trị_tuyệt_đối(số_lớn_128(-2)))", "giá_trị_tuyệt_đối bản này chưa dùng cho số lớn")
-    && lỗi31("in(chuỗi_số(số_lớn_128(2)))", "bản này chưa đổi số lớn ra chuỗi")
     && lỗi31("in(nếu (1) { số_lớn_128(2) } không_thì { 3 })", "chưa cho ra số lớn")
     && lỗi31("hàm f(a: số_lớn_128) { trả_về 0 }\nf(số_lớn_256(1))", 'tham số "a") là số lớn 128 bit, còn giá trị đưa vào là số lớn 256 bit')
     && lỗi31("in(số_lớn_128(1.5))", "đổi một số nguyên sang số lớn; giá trị này là số thực")
@@ -2837,6 +2835,34 @@ thử("tro-choi: kiem-tra.js đạt hết; game.wasm, game.html khớp với gam
     const bb = b32("mảng a[2]: số_lớn_256\na[1] = nhập_lớn_256()\nin(a[1] + 0.5, số_dài(a[1]))");
     return bằng(G.tháo(bb).map(h => h.tên), ["_", "_.~256"]) && giống(ghép(đọcNgược(bb, vi), vi), bb) && bằng(G.tháoĐủ(bb).hàm[1].kiểuTrả, G.SỐ_THỰC);
   });
+}
+// Bước 33: chuỗi_số cho số lớn (hàm phụ _.=10.128 viết chữ số, chép ra vùng chuỗi); hàm toán với số lớn: giá_trị_tuyệt_đối,
+// nhỏ_nhất, lớn_nhất, lũy_thừa (quay vòng), làm_tròn* (giữ nguyên), căn_bậc_hai (qua số thực gần nhất)
+{
+  const G = require("./ghep.js");
+  const b33 = mã => biênDịch(mã, vi).byte;
+  const ra33 = (mã, tên = "_") => { let chữ = ""; try { return { kq: G.chạy(b33(mã), c => { chữ += c; })[tên](), chữ }; } catch (e) { return { lỗi: G.lỗiChạy(e), chữ }; } };
+  for (const B of [128, 256]) {
+    const T = `số_lớn_${B}`, q = x => BigInt.asIntN(B, x), MIN = q(1n << BigInt(B - 1));
+    let hạt = B + 33; const ngẫu = n => { hạt = (hạt * 1103515245 + 12345) % 2147483648; return hạt % n; };
+    const lấy = () => { if (ngẫu(6) === 0) return [0n, 1n, -1n, MIN, -MIN - 1n][ngẫu(5)]; let x = 0n; const bit = 1 + ngẫu(B); for (let k = 0; k < bit; k += 30) x = (x << 30n) | BigInt(ngẫu(1 << 30)); x &= (1n << BigInt(bit)) - 1n; return q(ngẫu(2) ? -x : x); };
+    const lũy = (a, n) => { if (n < 0) { if (a === 0n) return null; a = a === 1n || a === -1n ? a : 0n; n = -n; } let r = 1n; for (let i = 0; i < n; i++) r = q(r * a); return r; };
+    thử(`250 bộ số ${B} bit: chuỗi_số (và độ_dài), giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất (3 đối), lũy_thừa (số mũ -3 đến 300) y như BigInt quay vòng`, () => {
+      const ds = Array.from({ length: 250 }, () => [lấy(), lấy(), lấy(), ngẫu(304) - 3]).map(([a, b, c, n]) => [a, b, c, b === 0n && n < 0 ? 2 : n]);
+      const mã = `hàm f(a: ${T}, b: ${T}, c: ${T}, n) { biến s = chuỗi_số(a)\nin(s, " ", độ_dài(s), " ", giá_trị_tuyệt_đối(a), " ", nhỏ_nhất(a, b, c), " ", lớn_nhất(a, b, c), " ", lũy_thừa(b, n)) }\nhàm chính() {\n${ds.map(([a, b, c, n]) => `f(${a}, ${b}, ${c}, ${n})`).join("\n")}\n}`;
+      const mong = ds.map(([a, b, c, n]) => `${a} ${String(a).length} ${q(a < 0n ? -a : a)} ${[a, b, c].reduce((x, y) => y < x ? y : x)} ${[a, b, c].reduce((x, y) => y > x ? y : x)} ${lũy(b, n)}\n`).join("");
+      return bằng(ra33(mã, "chính").chữ, mong);
+    });
+  }
+  thử("trộn: nhỏ_nhất với số thực ra số thực; căn_bậc_hai qua số thực gần nhất; làm_tròn giữ nguyên; lũy_thừa(0, -1) báo chia cho 0; chuỗi_số nối được, so sánh được", () =>
+    bằng(ra33('biến a = số_lớn_128(10)\nin(nhỏ_nhất(a, 2.5), " ", căn_bậc_hai(lũy_thừa(a, 30)), " ", làm_tròn(a * 3), " ", làm_tròn_lên(-a), " ", chuỗi_số(a) + "!" == "10!")').chữ, "2.5 1000000000000000.0 30 -10 1\n")
+    && bằng(ra33("in(lũy_thừa(số_lớn_256(0), -1))").lỗi, "chia cho 0"));
+  thử("lỗi: phép bit với số lớn, số mũ số lớn, số lớn với số thực 32 bit trong nhỏ_nhất, chuỗi trong hàm toán", () =>
+    phảiLỗi(() => b33("in(và_bit(số_lớn_128(1), 1))"), "và_bit chỉ dùng cho số nguyên 32 bit; bản này chưa có phép bit cho số lớn")
+    && phảiLỗi(() => b33("in(lũy_thừa(2, số_lớn_128(3)))"), "số mũ của lũy_thừa phải là số nguyên 32 bit")
+    && phảiLỗi(() => b33("in(lũy_thừa(số_lớn_128(2), số_lớn_128(3)))"), "số mũ của lũy_thừa phải là số nguyên")
+    && phảiLỗi(() => b33("in(lớn_nhất(số_lớn_128(1), số_thực_32(2)))"), "số lớn chưa tính chung với số thực 32 bit")
+    && phảiLỗi(() => b33('in(nhỏ_nhất(số_lớn_128(1), "a"))'), "chuỗi không dùng trong phép tính này"));
 }
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);
 if (hỏng.length) { console.log("Hỏng:", hỏng.join(" | ")); process.exit(1); }

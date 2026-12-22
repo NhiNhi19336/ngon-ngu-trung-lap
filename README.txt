@@ -588,7 +588,13 @@ Nhật ký
   đếm_0_đầu_dài @121 (i64.clz), đổi_thực_dài_không_dấu @186 (f64.convert_i64_u). 6 nghĩa mới, vi 197 từ.
   Kiểm chéo ngoài kho: 2000 cặp số 128 bit (+ - * / % <, số_dài) khớp từng dòng với C (gcc, __int128) và Rust (i128);
   bài thử trong kho vẫn chỉ cần Node (so BigInt). 655 bài thử, Node 22 và 18. Bài cũ giữ y byte.
-  Chưa: chuỗi_số cho số lớn, hàm toán, cộng_mảng/tổng_mảng cho mảng số lớn, số lớn với số thực 32 bit, gọi hàm số lớn từ chay.js.
+  Chưa: cộng_mảng/tổng_mảng cho mảng số lớn, số lớn với số thực 32 bit, gọi hàm số lớn từ chay.js.
+- Nhánh thuan-viet, bước 33 (22/12/2026): chuỗi_số(x) đổi số lớn ra chuỗi (nối, so sánh, độ_dài được); hàm toán nhận số lớn:
+  giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất (có số thực thì tính bằng số thực), lũy_thừa(x, n) (n là số nguyên 32 bit, quay
+  vòng như phép nhân; số mũ âm như số nguyên: 1 và -1 giữ, số khác ra 0, cơ số 0 thì báo chia cho 0), làm_tròn* giữ
+  nguyên, căn_bậc_hai qua số thực gần nhất. Phép bit, phần_nguyên chưa nhận số lớn. Hàm phụ mới _.=10.128 (viết chữ số,
+  trả vị trí chữ số đầu). Không thêm từ mới. Ngoài kho: 2000 bộ (chuỗi_số, giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất,
+  lũy_thừa) khớp Rust i128. 659 bài thử, Node 22 và 18. Bài cũ giữ y byte.
 
 
 Bốn tầng

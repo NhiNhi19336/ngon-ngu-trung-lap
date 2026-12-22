@@ -1,0 +1,84 @@
+// Thư viện thống kê. Dùng kèm bài của bạn:  node chay.js bai.vi.cau --kem thu-vien/thong-ke.vi.cau
+// Số liệu là cả mảng số thực (mọi phần tử của mảng). Tính hai lượt (trung bình trước) cho đỡ sai số làm tròn.
+// Trung bình thì dùng trungBìnhThực của mang.vi.cau, hay trungBìnhCộng ở đây (không cần kèm mảng).
+
+// Trung bình cộng
+hàm trungBìnhCộng(dữLiệu[]: số_thực): số_thực {
+  biến tổng = 0.0
+  cho chỉSố = 0 đến độ_dài(dữLiệu) - 1 { tổng = tổng + dữLiệu[chỉSố] }
+  trả_về tổng / độ_dài(dữLiệu)
+}
+
+// Tổng bình phương độ lệch so với trung bình
+hàm tổngBìnhPhươngLệch(dữLiệu[]: số_thực): số_thực {
+  biến tb = trungBìnhCộng(dữLiệu)
+  biến tổng = 0.0
+  cho chỉSố = 0 đến độ_dài(dữLiệu) - 1 { tổng = tổng + (dữLiệu[chỉSố] - tb) * (dữLiệu[chỉSố] - tb) }
+  trả_về tổng
+}
+
+// Phương sai tổng thể (chia n) và phương sai mẫu (chia n - 1, cần ít nhất 2 số)
+hàm phươngSai(dữLiệu[]: số_thực): số_thực {
+  trả_về tổngBìnhPhươngLệch(dữLiệu) / độ_dài(dữLiệu)
+}
+
+hàm phươngSaiMẫu(dữLiệu[]: số_thực): số_thực {
+  trả_về tổngBìnhPhươngLệch(dữLiệu) / (độ_dài(dữLiệu) - 1)
+}
+
+// Độ lệch chuẩn tổng thể và độ lệch chuẩn mẫu
+hàm độLệchChuẩn(dữLiệu[]: số_thực): số_thực {
+  trả_về căn_bậc_hai(phươngSai(dữLiệu))
+}
+
+hàm độLệchChuẩnMẫu(dữLiệu[]: số_thực): số_thực {
+  trả_về căn_bậc_hai(phươngSaiMẫu(dữLiệu))
+}
+
+// Trung vị (số đứng giữa khi xếp tăng dần; số phần tử chẵn thì lấy trung bình hai số giữa).
+// Không làm đổi mảng đưa vào; nhận tới 4096 số.
+hàm trungVị(dữLiệu[]: số_thực): số_thực {
+  mảng bảnSao[4096]: số_thực
+  biến cỡ = độ_dài(dữLiệu)
+  cho chỉSố = 0 đến cỡ - 1 { bảnSao[chỉSố] = dữLiệu[chỉSố] }
+  // sắp xếp Shell với bước 1, 4, 13, 40...
+  biến bước = 1
+  khi (bước < cỡ / 3) { bước = 3 * bước + 1 }
+  khi (bước >= 1) {
+    cho chỉSố = bước đến cỡ - 1 {
+      biến giữ = bảnSao[chỉSố]
+      biến vị = chỉSố
+      khi (vị >= bước và bảnSao[vị - bước] > giữ) { bảnSao[vị] = bảnSao[vị - bước]; vị = vị - bước }
+      bảnSao[vị] = giữ
+    }
+    bước = bước / 3
+  }
+  nếu (cỡ % 2 == 1) { trả_về bảnSao[cỡ / 2] }
+  trả_về (bảnSao[cỡ / 2 - 1] + bảnSao[cỡ / 2]) / 2.0
+}
+
+// Hiệp phương sai tổng thể của hai dãy cùng độ dài
+hàm hiệpPhươngSai(dãyX[]: số_thực, dãyY[]: số_thực): số_thực {
+  biến tbX = trungBìnhCộng(dãyX)
+  biến tbY = trungBìnhCộng(dãyY)
+  biến tổng = 0.0
+  cho chỉSố = 0 đến độ_dài(dãyX) - 1 { tổng = tổng + (dãyX[chỉSố] - tbX) * (dãyY[chỉSố] - tbY) }
+  trả_về tổng / độ_dài(dãyX)
+}
+
+// Hệ số tương quan Pearson, trong [-1, 1]; dãy không đổi thì ra nan
+hàm hệSốTươngQuan(dãyX[]: số_thực, dãyY[]: số_thực): số_thực {
+  biến hệSố = hiệpPhươngSai(dãyX, dãyY) / căn_bậc_hai(phươngSai(dãyX) * phươngSai(dãyY))
+  nếu (hệSố > 1.0) { trả_về 1.0 }
+  nếu (hệSố < -1.0) { trả_về -1.0 }
+  trả_về hệSố
+}
+
+// Đường hồi quy tuyến tính y = a.x + b theo bình phương nhỏ nhất: hệ số góc a và tung độ gốc b
+hàm hồiQuyHệSốGóc(dãyX[]: số_thực, dãyY[]: số_thực): số_thực {
+  trả_về hiệpPhươngSai(dãyX, dãyY) / phươngSai(dãyX)
+}
+
+hàm hồiQuyTungĐộGốc(dãyX[]: số_thực, dãyY[]: số_thực): số_thực {
+  trả_về trungBìnhCộng(dãyY) - hồiQuyHệSốGóc(dãyX, dãyY) * trungBìnhCộng(dãyX)
+}

@@ -1,0 +1,125 @@
+// Thư viện hình học. Dùng kèm bài của bạn:
+//   node chay.js bai.vi.cau --kem thu-vien/hinh-hoc.vi.cau --kem thu-vien/toan-ly.vi.cau
+// (luôn kèm cả toan-ly.vi.cau vì cần SỐ_PI và arccos). Điểm trong mặt phẳng viết bằng hai tọa độ (x, y);
+// đa giác là hai mảng số thực cùng độ dài: hoành độ và tung độ các đỉnh theo thứ tự đi vòng.
+
+// Tích có hướng (x2 - x1, y2 - y1) x (x3 - x1, y3 - y1): dương nếu ba điểm đi ngược chiều kim đồng hồ,
+// âm nếu cùng chiều, 0 nếu thẳng hàng
+hàm hướngBaĐiểm(x1: số_thực, y1: số_thực, x2: số_thực, y2: số_thực, x3: số_thực, y3: số_thực): số_thực {
+  trả_về (x2 - x1) * (y3 - y1) - (y2 - y1) * (x3 - x1)
+}
+
+// Diện tích tam giác biết tọa độ ba đỉnh
+hàm diệnTíchTamGiác(x1: số_thực, y1: số_thực, x2: số_thực, y2: số_thực, x3: số_thực, y3: số_thực): số_thực {
+  trả_về giá_trị_tuyệt_đối(hướngBaĐiểm(x1, y1, x2, y2, x3, y3)) / 2.0
+}
+
+// Diện tích tam giác biết ba cạnh (công thức Hê-rông, viết lại cho đỡ sai số); không là tam giác thì ra nan
+hàm diệnTíchHêRông(cạnhA: số_thực, cạnhB: số_thực, cạnhC: số_thực): số_thực {
+  // xếp cạnhA >= cạnhB >= cạnhC
+  biến tạm = 0.0
+  nếu (cạnhA < cạnhB) { tạm = cạnhA; cạnhA = cạnhB; cạnhB = tạm }
+  nếu (cạnhB < cạnhC) { tạm = cạnhB; cạnhB = cạnhC; cạnhC = tạm }
+  nếu (cạnhA < cạnhB) { tạm = cạnhA; cạnhA = cạnhB; cạnhB = tạm }
+  trả_về 0.25 * căn_bậc_hai((cạnhA + (cạnhB + cạnhC)) * (cạnhC - (cạnhA - cạnhB)) * (cạnhC + (cạnhA - cạnhB)) * (cạnhA + (cạnhB - cạnhC)))
+}
+
+// Góc (radian) đối diện cạnh a của tam giác có ba cạnh a, b, c (định lý cô-sin)
+hàm gócĐốiCạnh(cạnhA: số_thực, cạnhB: số_thực, cạnhC: số_thực): số_thực {
+  trả_về arccos((cạnhB * cạnhB + cạnhC * cạnhC - cạnhA * cạnhA) / (2.0 * cạnhB * cạnhC))
+}
+
+// 1 nếu điểm (px, py) nằm trong tam giác hay trên cạnh, 0 nếu ở ngoài
+hàm điểmTrongTamGiác(px: số_thực, py: số_thực, x1: số_thực, y1: số_thực, x2: số_thực, y2: số_thực, x3: số_thực, y3: số_thực) {
+  biến h1 = hướngBaĐiểm(x1, y1, x2, y2, px, py)
+  biến h2 = hướngBaĐiểm(x2, y2, x3, y3, px, py)
+  biến h3 = hướngBaĐiểm(x3, y3, x1, y1, px, py)
+  biến cóÂm = h1 < 0.0 hoặc h2 < 0.0 hoặc h3 < 0.0
+  biến cóDương = h1 > 0.0 hoặc h2 > 0.0 hoặc h3 > 0.0
+  trả_về không (cóÂm và cóDương)
+}
+
+// Khoảng cách từ điểm (px, py) tới đường thẳng qua hai điểm (x1, y1), (x2, y2) khác nhau
+hàm khoảngCáchTớiĐườngThẳng(px: số_thực, py: số_thực, x1: số_thực, y1: số_thực, x2: số_thực, y2: số_thực): số_thực {
+  biến dx = x2 - x1
+  biến dy = y2 - y1
+  trả_về giá_trị_tuyệt_đối(hướngBaĐiểm(x1, y1, x2, y2, px, py)) / căn_bậc_hai(dx * dx + dy * dy)
+}
+
+// Giao điểm của đường thẳng qua (x1, y1), (x2, y2) và đường thẳng qua (x3, y3), (x4, y4): ghi (x, y) vào
+// mảng điểmRa (2 phần tử), trả về 1; hai đường song song hay trùng nhau thì trả về 0, điểmRa không đổi
+hàm giaoĐiểm(x1: số_thực, y1: số_thực, x2: số_thực, y2: số_thực, x3: số_thực, y3: số_thực, x4: số_thực, y4: số_thực, điểmRa[]: số_thực) {
+  biến mẫu = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4)
+  nếu (mẫu == 0.0) { trả_về 0 }
+  biến tỉ = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / mẫu
+  điểmRa[0] = x1 + tỉ * (x2 - x1)
+  điểmRa[1] = y1 + tỉ * (y2 - y1)
+  trả_về 1
+}
+
+// 1 nếu đoạn thẳng (x1, y1)-(x2, y2) và đoạn (x3, y3)-(x4, y4) có điểm chung (kể cả chạm đầu mút), 0 nếu không
+hàm haiĐoạnCắtNhau(x1: số_thực, y1: số_thực, x2: số_thực, y2: số_thực, x3: số_thực, y3: số_thực, x4: số_thực, y4: số_thực) {
+  biến h1 = hướngBaĐiểm(x3, y3, x4, y4, x1, y1)
+  biến h2 = hướngBaĐiểm(x3, y3, x4, y4, x2, y2)
+  biến h3 = hướngBaĐiểm(x1, y1, x2, y2, x3, y3)
+  biến h4 = hướngBaĐiểm(x1, y1, x2, y2, x4, y4)
+  nếu (((h1 > 0.0 và h2 < 0.0) hoặc (h1 < 0.0 và h2 > 0.0)) và ((h3 > 0.0 và h4 < 0.0) hoặc (h3 < 0.0 và h4 > 0.0))) { trả_về 1 }
+  nếu (h1 == 0.0 và nằmTrongHộp(x1, y1, x3, y3, x4, y4) == 1) { trả_về 1 }
+  nếu (h2 == 0.0 và nằmTrongHộp(x2, y2, x3, y3, x4, y4) == 1) { trả_về 1 }
+  nếu (h3 == 0.0 và nằmTrongHộp(x3, y3, x1, y1, x2, y2) == 1) { trả_về 1 }
+  nếu (h4 == 0.0 và nằmTrongHộp(x4, y4, x1, y1, x2, y2) == 1) { trả_về 1 }
+  trả_về 0
+}
+
+// 1 nếu (px, py) nằm trong hình chữ nhật nhận (x1, y1), (x2, y2) làm hai góc đối nhau
+hàm nằmTrongHộp(px: số_thực, py: số_thực, x1: số_thực, y1: số_thực, x2: số_thực, y2: số_thực) {
+  trả_về px >= nhỏ_nhất(x1, x2) và px <= lớn_nhất(x1, x2) và py >= nhỏ_nhất(y1, y2) và py <= lớn_nhất(y1, y2)
+}
+
+// Diện tích và chu vi đa giác (đỉnh theo thứ tự đi vòng, không tự cắt), công thức dây giày
+hàm diệnTíchĐaGiác(hoành[]: số_thực, tung[]: số_thực): số_thực {
+  biến cỡ = độ_dài(hoành)
+  biến tổng = 0.0
+  cho chỉSố = 0 đến cỡ - 1 {
+    biến kế = (chỉSố + 1) % cỡ
+    tổng = tổng + hoành[chỉSố] * tung[kế] - hoành[kế] * tung[chỉSố]
+  }
+  trả_về giá_trị_tuyệt_đối(tổng) / 2.0
+}
+
+hàm chuViĐaGiác(hoành[]: số_thực, tung[]: số_thực): số_thực {
+  biến cỡ = độ_dài(hoành)
+  biến tổng = 0.0
+  cho chỉSố = 0 đến cỡ - 1 {
+    biến kế = (chỉSố + 1) % cỡ
+    biến dx = hoành[kế] - hoành[chỉSố]
+    biến dy = tung[kế] - tung[chỉSố]
+    tổng = tổng + căn_bậc_hai(dx * dx + dy * dy)
+  }
+  trả_về tổng
+}
+
+// Hình tròn, hình cầu, hình trụ, hình nón bán kính r (và chiều cao h)
+hàm diệnTíchHìnhTròn(bánKính: số_thực): số_thực {
+  trả_về SỐ_PI * bánKính * bánKính
+}
+
+hàm chuViHìnhTròn(bánKính: số_thực): số_thực {
+  trả_về 2.0 * SỐ_PI * bánKính
+}
+
+hàm diệnTíchMặtCầu(bánKính: số_thực): số_thực {
+  trả_về 4.0 * SỐ_PI * bánKính * bánKính
+}
+
+hàm thểTíchCầu(bánKính: số_thực): số_thực {
+  trả_về 4.0 / 3.0 * SỐ_PI * bánKính * bánKính * bánKính
+}
+
+hàm thểTíchTrụ(bánKính: số_thực, chiềuCao: số_thực): số_thực {
+  trả_về SỐ_PI * bánKính * bánKính * chiềuCao
+}
+
+hàm thểTíchNón(bánKính: số_thực, chiềuCao: số_thực): số_thực {
+  trả_về SỐ_PI * bánKính * bánKính * chiềuCao / 3.0
+}

@@ -96,6 +96,7 @@ trang-mau.html  khuôn của trang; tao-trang.js nhúng ghep.js, cau.js, goi/ v�
 thu-vien/     thư viện chuẩn viết bằng chính ngôn ngữ này: so-hoc.vi.cau, mang.vi.cau (sinh từ khuôn trong tao-mang.js),
               toan-ly.vi.cau (lượng giác, mũ, logarit; sinh bởi tao-toan-ly.js), vecto.vi.cau (vectơ 2D, 3D), vat-ly.vi.cau.
               cau-truc.vi.cau (ngăn xếp, hàng đợi, đống; sinh bởi tao-cau-truc.js), ma-tran.vi.cau (ma trận, giải hệ).
+              thong-ke.vi.cau (thống kê, hồi quy), hinh-hoc.vi.cau (hình học phẳng, khối), do-thi.vi.cau (đồ thị).
               Dùng: node chay.js bai.vi.cau --kem thu-vien/mang.vi.cau
 bai-hoc/      bài học cho người mới (README.md là mục lục), mỗi bài có mã mẫu .vi.cau, bài thử chạy lại hết
 README.md     trang giới thiệu trên GitHub; anh/ là tranh vẽ bằng mã (SVG)
@@ -615,6 +616,14 @@ Nhật ký
   tổHợp (rút gọn trước khi nhân, đúng tới n = 66), chỉnhHợp, sốFibonacci, làSốChínhPhương, tổngƯớc, làSốHoànHảo,
   nghịchĐảoModulo, phânTíchThừaSố, sàngNguyênTố, đổiCơSố. Ngoài kho: định thức, nghiệm, ma trận nghịch đảo của 300 ma trận
   ngẫu nhiên y từng bit với cùng cách tính viết bằng C. Trang có ô kèm cấu trúc dữ liệu, ma trận.
+- Nhánh thuan-viet, bước 36 (22/12/2026): thêm thư viện, không thêm từ mới. thong-ke.vi.cau: trung bình, phương sai (tổng thể,
+  mẫu), độ lệch chuẩn, trung vị (không đổi mảng, tới 4096 số), hiệp phương sai, hệ số tương quan, hồi quy tuyến tính; tính hai
+  lượt cho đỡ sai số. hinh-hoc.vi.cau (cần toan-ly): diện tích tam giác theo tọa độ và theo ba cạnh, góc, điểm trong tam giác,
+  giao điểm, hai đoạn cắt nhau, khoảng cách tới đường thẳng, diện tích và chu vi đa giác, hình tròn, cầu, trụ, nón.
+  do-thi.vi.cau: ma trận kề, tìm theo chiều rộng, thành phần liên thông, Đai-xtra (có đỉnh liền trước), khoảng cách mọi cặp,
+  sắp xếp tô-pô; tới 1024 đỉnh. Ngoài kho: 200 bộ thống kê so với mô-đun statistics của Python lệch tương đối dưới 1e-13;
+  khoảng cách mọi cặp của 100 đồ thị ngẫu nhiên y như bản C. Công cụ đối chiếu @_x (thuan-viet-tool/doi-chieu.js, ngoài kho)
+  nay so cả byte mã hóa và đọc đúng lệnh hai byte @252.x: lệch 0, 132/437 lệnh.
 
 
 Bốn tầng

@@ -95,7 +95,10 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
         <label><input type="checkbox" id="kèm-vecto"> vectơ</label>
         <label><input type="checkbox" id="kèm-vat-ly"> vật lý</label>
         <label><input type="checkbox" id="kèm-cau-truc"> cấu trúc dữ liệu</label>
-        <label><input type="checkbox" id="kèm-ma-tran"> ma trận</label></div>
+        <label><input type="checkbox" id="kèm-ma-tran"> ma trận</label>
+        <label><input type="checkbox" id="kèm-thong-ke"> thống kê</label>
+        <label><input type="checkbox" id="kèm-hinh-hoc"> hình học</label>
+        <label><input type="checkbox" id="kèm-do-thi"> đồ thị</label></div>
       <div class="trạngthái" id="trạngthái" role="status"></div>
       <p class="ghi">Có ngoặc { } hay ( ) là câu (tầng 1); không có là lệnh chữ (tầng 3), mỗi dòng một lệnh. Kèm thư viện thì hàm trong thu-vien/ (ướcChungLớnNhất, sắpXếp, sin, tíchVôHướng...) dùng được như --kem của chay.js. Đổi tiếng thì từ khóa đổi theo, tên hàm và tên biến giữ nguyên.</p>
     </section>
@@ -167,7 +170,7 @@ const kèmĐang = () => Object.keys(THƯ_VIỆN).filter(k => document.getElement
 // Bài kèm các thư viện (thư viện viết bằng gói vi, đổi sang tiếng đang chọn)
 const ghépKèm = (t, ds, đổi) => [t, ...ds.map(k => đổi(THƯ_VIỆN[k]))].join("\n");
 // Lời báo thiếu hàm mà hàm đó có trong thư viện chưa kèm: nhắc bật ô kèm
-const TÊN_THƯ_VIỆN = { mang: "mảng", "so-hoc": "số học", "toan-ly": "toán lý", vecto: "vectơ", "vat-ly": "vật lý", "cau-truc": "cấu trúc dữ liệu", "ma-tran": "ma trận" };
+const TÊN_THƯ_VIỆN = { mang: "mảng", "so-hoc": "số học", "toan-ly": "toán lý", vecto: "vectơ", "vat-ly": "vật lý", "cau-truc": "cấu trúc dữ liệu", "ma-tran": "ma trận", "thong-ke": "thống kê", "hinh-hoc": "hình học", "do-thi": "đồ thị" };
 const nhắcKèm = (lời, ds) => { const k = Object.keys(THƯ_VIỆN).find(k => !ds.includes(k) && [...tênThưViện[k]].some(h => lời.includes(`"${h}"`))); return k ? `${lời} (hàm này có trong thư viện ${TÊN_THƯ_VIỆN[k]}: bật ô Kèm thư viện)` : lời; };
 const làCâu = t => /[{(=]/.test(t.replace(/\/\/[^\n]*|#[^\n]*|"(?:[^"\\\n]|\\.)*"/g, ""));
 const $ = id => document.getElementById(id);

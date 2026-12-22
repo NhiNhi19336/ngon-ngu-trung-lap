@@ -41,6 +41,12 @@ Có những gì:
   `cỡĐống`), dựng trên một mảng bạn khai sẵn; có bản `Thực` cho mảng số thực.
 - `thu-vien/ma-tran.vi.cau`: ma trận là mảng số thực xếp theo hàng. `nhânMaTrận`, `chuyểnVị`, `vết`, `đặtMaTrậnĐơnVị`, `địnhThức`,
   `nghịchĐảo`, `giảiHệ` (hệ phương trình bậc nhất), `inMaTrận`.
+- `thu-vien/thong-ke.vi.cau`: `trungBìnhCộng`, `phươngSai`, `phươngSaiMẫu`, `độLệchChuẩn`, `độLệchChuẩnMẫu`, `trungVị`, `hiệpPhươngSai`,
+  `hệSốTươngQuan`, `hồiQuyHệSốGóc`, `hồiQuyTungĐộGốc` (trên mảng số thực).
+- `thu-vien/hinh-hoc.vi.cau` (kèm cả `toan-ly.vi.cau`): `diệnTíchTamGiác`, `diệnTíchHêRông`, `gócĐốiCạnh`, `điểmTrongTamGiác`, `giaoĐiểm`,
+  `haiĐoạnCắtNhau`, `khoảngCáchTớiĐườngThẳng`, `diệnTíchĐaGiác`, `chuViĐaGiác`, hình tròn, mặt cầu, thể tích cầu, trụ, nón.
+- `thu-vien/do-thi.vi.cau`: đồ thị cho bằng ma trận kề. `tìmTheoChiềuRộng`, `thànhPhầnLiênThông`, `đườngNgắnNhất` (Đai-xtra),
+  `khoảngCáchMọiCặp` (Phlôi-Uơ-san), `sắpXếpTôPô`.
 - Toán lý, vectơ, vật lý: xem [bài 13](13-toan-ly.md).
 
 Trên trang chạy thử `choi-thu.html`: bật ô Kèm thư viện (số học, mảng, cấu trúc dữ liệu, ma trận...) dưới ô soạn là dùng được, có sẵn bài mẫu "Bài 12: dùng thư viện".

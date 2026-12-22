@@ -2706,7 +2706,7 @@ thử("tro-choi: kiem-tra.js đạt hết; game.wasm, game.html khớp với gam
   const { THƯ_VIỆN, tênThưViện, ghépKèm, nhắcKèm } = new Function(khối + "\nreturn { THƯ_VIỆN, tênThưViện, ghépKèm, nhắcKèm };")();
   const bài12 = fs.readFileSync(path.join(thư, "bai-hoc/12-thu-vien.vi.cau"), "utf8"), ds = ["so-hoc", "mang"];
   thử("trang: thư viện nhúng y như thu-vien/*.vi.cau, mẫu bài 12 y như bai-hoc/12-thu-vien.vi.cau", () =>
-    bằng(Object.keys(THƯ_VIỆN), ["cau-truc", "ma-tran", "mang", "so-hoc", "toan-ly", "vat-ly", "vecto"]) && bằng(THƯ_VIỆN["so-hoc"], fs.readFileSync(path.join(thư, "thu-vien/so-hoc.vi.cau"), "utf8"))
+    bằng(Object.keys(THƯ_VIỆN), ["cau-truc", "do-thi", "hinh-hoc", "ma-tran", "mang", "so-hoc", "thong-ke", "toan-ly", "vat-ly", "vecto"]) && bằng(THƯ_VIỆN["so-hoc"], fs.readFileSync(path.join(thư, "thu-vien/so-hoc.vi.cau"), "utf8"))
     && bằng(THƯ_VIỆN.mang, fs.readFileSync(path.join(thư, "thu-vien/mang.vi.cau"), "utf8")) && html.includes(JSON.stringify(bài12).replace(/</g, "\\u003c")));
   thử("trang: kèm hai thư viện, bài 12 chạy ra y như chay.js --kem; hàm thư viện nằm trong danh sách ẩn; đổi sang tiếng Anh vẫn ra cùng byte", () => {
     const b = C.biênDịch(ghépKèm(bài12, ds, v => v), vi).byte; let ra = ""; G.chạy(b, s => { ra += s; })["_"]();
@@ -3026,6 +3026,68 @@ inMaTrận(a, 1, 6)`, "ma-tran.vi.cau"), ["20.0 14.0", "56.0 41.0", "1.0 4.0", "
     bài.push("mảng sàng[1000]", "in(sàngNguyênTố(sàng), \" \", sàng[997], sàng[999], sàng[2], sàng[1], \" \", làSốChínhPhương(2147395600), làSốChínhPhương(2147483647), làSốHoànHảo(8128), \" \", tổHợp(66, 33), \" \", sốFibonacci(92))");
     mong.push(`168 1010 101 ${C(66, 33)} ${F(92)}`);
     return bằng(chạy35(bài.join("\n"), "so-hoc.vi.cau"), mong.join("\n") + "\n");
+  });
+}
+// Bước 36: thư viện thống kê (thong-ke.vi.cau), hình học (hinh-hoc.vi.cau), đồ thị (do-thi.vi.cau).
+// Ngoài kho: thống kê 200 bộ so với mô-đun statistics của Python (lệch tương đối dưới 1e-13); khoảng cách mọi cặp
+// của 100 đồ thị ngẫu nhiên y như bản viết bằng C, và Đai-xtra từ mọi gốc khớp Phlôi-Uơ-san.
+{
+  const { viếtSốThực } = require("./ghep.js");
+  const tv = t => fs.readFileSync(path.join(thư, "thu-vien", t), "utf8");
+  const chạy36 = (bài, ...ds) => { let ra = ""; chạy(biênDịch([bài, ...ds.map(tv)].join("\n"), vi).byte, s => { ra += s; }, "")["_"](); return ra; };
+  let hạt = 3636; const ngẫu = n => (hạt = (hạt * 1103515245 + 12345) % 2147483648) % n;
+  thử("thư viện thống kê: 30 bộ số ngẫu nhiên, trung bình, phương sai, độ lệch chuẩn, trung vị, tương quan, hồi quy y từng bit với cách tính hai lượt viết bằng JavaScript", () => {
+    const bài = [], mong = [];
+    for (let k = 0; k < 30; k++) {
+      const n = 2 + ngẫu(40), x = Array.from({ length: n }, () => (ngẫu(20001) - 10000) / 16), y = x.map(v => (k % 3 ? 2.5 : -1) * v + (ngẫu(201) - 100) / 8);
+      bài.push(`mảng x${k}[${n}]: số_thực`, `mảng y${k}[${n}]: số_thực`, x.map((v, i) => `x${k}[${i}] = ${viếtSốThực(v)}`).join("; "), y.map((v, i) => `y${k}[${i}] = ${viếtSốThực(v)}`).join("; "));
+      bài.push(`in(trungBìnhCộng(x${k}), " ", phươngSai(x${k}), " ", phươngSaiMẫu(x${k}), " ", độLệchChuẩnMẫu(x${k}), " ", trungVị(x${k}), " ", hệSốTươngQuan(x${k}, y${k}), " ", hồiQuyHệSốGóc(x${k}, y${k}), " ", hồiQuyTungĐộGốc(x${k}, y${k}))`);
+      const tb = d => d.reduce((p, q) => p + q, 0) / d.length, ss = d => { const m = tb(d); return d.reduce((p, q) => p + (q - m) * (q - m), 0); };
+      const hps = (a, b) => { const ma = tb(a), mb = tb(b); return a.reduce((p, q, i) => p + (q - ma) * (b[i] - mb), 0) / a.length; };
+      const xs = [...x].sort((p, q) => p - q), tv2 = n % 2 ? xs[n >> 1] : (xs[n / 2 - 1] + xs[n / 2]) / 2;
+      const r = Math.max(-1, Math.min(1, hps(x, y) / Math.sqrt(ss(x) / n * (ss(y) / n)))), a = hps(x, y) / (ss(x) / n);
+      mong.push([tb(x), ss(x) / n, ss(x) / (n - 1), Math.sqrt(ss(x) / (n - 1)), tv2, r, a, tb(y) - a * tb(x)].map(viếtSốThực).join(" "));
+    }
+    return bằng(chạy36(bài.join("\n"), "thong-ke.vi.cau"), mong.join("\n") + "\n");
+  });
+  thử("thư viện hình học: tam giác (tọa độ, Hê-rông, góc, điểm trong), giao điểm, hai đoạn cắt nhau, khoảng cách tới đường thẳng, đa giác, hình tròn, cầu, trụ, nón", () =>
+    bằng(chạy36(`mảng g[2]: số_thực
+mảng hx[4]: số_thực
+mảng hy[4]: số_thực
+hx[1] = 2.0; hx[2] = 2.0; hy[2] = 3.0; hy[3] = 3.0
+in(diệnTíchTamGiác(0.0, 0.0, 4.0, 0.0, 0.0, 3.0), " ", diệnTíchHêRông(3.0, 4.0, 5.0), " ", diệnTíchHêRông(1.0, 1.0, 3.0), " ", radianSangĐộ(gócĐốiCạnh(5.0, 3.0, 4.0)))
+in(điểmTrongTamGiác(1.0, 1.0, 0.0, 0.0, 4.0, 0.0, 0.0, 3.0), điểmTrongTamGiác(3.0, 3.0, 0.0, 0.0, 4.0, 0.0, 0.0, 3.0), điểmTrongTamGiác(2.0, 0.0, 0.0, 0.0, 4.0, 0.0, 0.0, 3.0), " ", hướngBaĐiểm(0.0, 0.0, 1.0, 0.0, 0.0, 1.0))
+in(giaoĐiểm(0.0, 0.0, 2.0, 2.0, 0.0, 2.0, 2.0, 0.0, g), " ", g[0], " ", g[1], " ", giaoĐiểm(0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0, 2.0, g), " ", g[0])
+in(haiĐoạnCắtNhau(0.0, 0.0, 2.0, 2.0, 0.0, 2.0, 2.0, 0.0), haiĐoạnCắtNhau(0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 2.0, 0.0), haiĐoạnCắtNhau(0.0, 0.0, 1.0, 0.0, 2.0, 0.0, 3.0, 0.0), haiĐoạnCắtNhau(0.0, 0.0, 2.0, 0.0, 1.0, 0.0, 3.0, 0.0), haiĐoạnCắtNhau(0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 0.4, 0.6))
+in(khoảngCáchTớiĐườngThẳng(0.0, 5.0, -1.0, 0.0, 1.0, 0.0), " ", diệnTíchĐaGiác(hx, hy), " ", chuViĐaGiác(hx, hy))
+in(diệnTíchHìnhTròn(2.0), " ", chuViHìnhTròn(1.0), " ", diệnTíchMặtCầu(1.0), " ", thểTíchCầu(3.0), " ", thểTíchTrụ(1.0, 2.0), " ", thểTíchNón(3.0, 1.0))`, "hinh-hoc.vi.cau", "toan-ly.vi.cau"),
+      ["6.0 6.0 nan 90.0", "101 1.0", "1 1.0 1.0 0 1.0", "11010", "5.0 6.0 10.0", [Math.PI * 2 * 2, 2 * Math.PI * 1, 4 * Math.PI * 1 * 1, 4 / 3 * Math.PI * 3 * 3 * 3, Math.PI * 1 * 1 * 2, Math.PI * 3 * 3 * 1 / 3].map(viếtSốThực).join(" ")].join("\n") + "\n"));
+  thử("thư viện đồ thị: 25 đồ thị ngẫu nhiên, tìm theo chiều rộng, thành phần liên thông, Đai-xtra (cả đỉnh liền trước), mọi cặp, sắp xếp tô-pô khớp mô hình JavaScript", () => {
+    const bài = ["mảng k[900]", "mảng d[900]", "mảng kc[30]", "mảng tr[30]", "mảng nh[30]", "mảng tt[30]"], mong = [];
+    for (let lần = 0; lần < 25; lần++) {
+      const n = 1 + ngẫu(30), có = lần % 3 === 0, w = Array.from({ length: n * n }, (_, i) => ngẫu(100) < 12 && (!có || Math.floor(i / n) < i % n) ? 1 + ngẫu(50) : 0);
+      bài.push(`cho i = 0 đến ${n * n - 1} { k[i] = 0 }`, w.map((v, i) => v ? `k[${i}] = ${v}` : "").filter(Boolean).join("; "));
+      const g = ngẫu(n);
+      bài.push(`in(tìmTheoChiềuRộng(k, ${n}, ${g}, kc))`, `cho v = 0 đến ${n - 1} { in(kc[v]) }`, `in(thànhPhầnLiênThông(k, ${n}, nh))`, `cho v = 0 đến ${n - 1} { in(nh[v]) }`);
+      bài.push(`đườngNgắnNhất(k, ${n}, ${g}, kc, tr)`, `cho v = 0 đến ${n - 1} { in(kc[v], " ", tr[v]) }`, `khoảngCáchMọiCặp(k, ${n}, d)`, `cho v = 0 đến ${n * n - 1} { in(d[v]) }`);
+      bài.push(`biến tô${lần} = sắpXếpTôPô(k, ${n}, tt)`, `in(tô${lần})`, `nếu (tô${lần} == 1) { cho v = 0 đến ${n - 1} { in(tt[v]) } }`);
+      const bfs = (s, hai) => { const d = Array(n).fill(-1), q = [s]; d[s] = 0; let nh = 0; while (q.length) { const u = q.shift(); for (let v = 0; v < n; v++) if ((w[u * n + v] > 0 || hai && w[v * n + u] > 0) && d[v] < 0) { d[v] = d[u] + 1; q.push(v); } } return d; };
+      const b = bfs(g, false); mong.push(String(b.filter(x => x >= 0).length), ...b.map(String));
+      const nhãn = Array(n).fill(-1); let c = 0; for (let s = 0; s < n; s++) if (nhãn[s] < 0) { bfs(s, true).forEach((x, v) => { if (x >= 0) nhãn[v] = c; }); c++; } mong.push(String(c), ...nhãn.map(String));
+      // Đai-xtra: cùng cách chọn đỉnh (khoảng cách nhỏ nhất, bằng nhau lấy số nhỏ) nên đỉnh liền trước cũng y như nhau
+      const dk = Array(n).fill(-1), tr = Array(n).fill(-1), xong = Array(n).fill(false); dk[g] = 0;
+      for (let l = 0; l < n; l++) { let u = -1; for (let v = 0; v < n; v++) if (!xong[v] && dk[v] >= 0 && (u < 0 || dk[v] < dk[u])) u = v; if (u < 0) break; xong[u] = true;
+        for (let v = 0; v < n; v++) { const L = w[u * n + v]; if (L > 0 && !xong[v] && (dk[v] < 0 || dk[u] + L < dk[v])) { dk[v] = dk[u] + L; tr[v] = u; } } }
+      mong.push(...dk.map((x, v) => `${x} ${tr[v]}`));
+      const D = w.map(x => x > 0 ? x : -1); for (let v = 0; v < n; v++) D[v * n + v] = 0;
+      for (let m = 0; m < n; m++) for (let a = 0; a < n; a++) if (D[a * n + m] >= 0) for (let z = 0; z < n; z++) if (D[m * n + z] >= 0 && (D[a * n + z] < 0 || D[a * n + m] + D[m * n + z] < D[a * n + z])) D[a * n + z] = D[a * n + m] + D[m * n + z];
+      mong.push(...D.map(String));
+      const vào = Array(n).fill(0); w.forEach((x, i) => { if (x > 0) vào[i % n]++; }); const tt = [];
+      for (let l = 0; l < n; l++) { const u = vào.findIndex(x => x === 0); if (u < 0) break; tt.push(u); vào[u] = -1; for (let v = 0; v < n; v++) if (w[u * n + v] > 0) vào[v]--; }
+      mong.push(tt.length === n ? "1" : "0", ...(tt.length === n ? tt.map(String) : []));
+    }
+    const ra = chạy36(bài.join("\n"), "do-thi.vi.cau");
+    return bằng(ra, mong.join("\n") + "\n") && mong.includes("0") && ra.split("\n").filter(x => x === "1").length > 0;
   });
 }
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);

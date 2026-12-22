@@ -1,0 +1,123 @@
+// Thư viện đồ thị. Dùng kèm bài của bạn:  node chay.js bai.vi.cau --kem thu-vien/do-thi.vi.cau
+// Đồ thị n đỉnh (đánh số 0 tới n - 1) cho bằng ma trận kề: mảng số nguyên n*n, ô u*n + v là cạnh từ u tới v.
+// Không trọng số: 1 là có cạnh, 0 là không. Có trọng số: số dương là độ dài cạnh, 0 hay số âm là không có cạnh.
+// Đồ thị vô hướng thì ghi cả hai ô u*n + v và v*n + u. Nhận tới 1024 đỉnh; tổng độ dài phải dưới 2 tỉ.
+
+// Tìm theo chiều rộng từ đỉnh gốc: khoảngCáchRa[v] là số cạnh ít nhất đi từ gốc tới v, -1 nếu không tới được.
+// Trả về số đỉnh tới được (kể cả gốc).
+hàm tìmTheoChiềuRộng(đồThịKề[], sốĐỉnh, đỉnhGốc, khoảngCáchRa[]) {
+  mảng hàngChờ[1024]
+  cho đỉnh = 0 đến sốĐỉnh - 1 { khoảngCáchRa[đỉnh] = -1 }
+  khoảngCáchRa[đỉnhGốc] = 0
+  hàngChờ[0] = đỉnhGốc
+  biến đầu = 0
+  biến cuối = 1
+  khi (đầu < cuối) {
+    biến đang = hàngChờ[đầu]
+    đầu = đầu + 1
+    cho kề = 0 đến sốĐỉnh - 1 {
+      nếu (đồThịKề[đang * sốĐỉnh + kề] > 0 và khoảngCáchRa[kề] == -1) {
+        khoảngCáchRa[kề] = khoảngCáchRa[đang] + 1
+        hàngChờ[cuối] = kề
+        cuối = cuối + 1
+      }
+    }
+  }
+  trả_về cuối
+}
+
+// Thành phần liên thông (coi mọi cạnh là hai chiều): nhãnRa[v] là số thứ tự thành phần chứa v, từ 0.
+// Trả về số thành phần.
+hàm thànhPhầnLiênThông(đồThịKề[], sốĐỉnh, nhãnRa[]) {
+  mảng hàngChờ[1024]
+  cho đỉnh = 0 đến sốĐỉnh - 1 { nhãnRa[đỉnh] = -1 }
+  biến sốNhóm = 0
+  cho bắtĐầu = 0 đến sốĐỉnh - 1 {
+    nếu (nhãnRa[bắtĐầu] == -1) {
+      nhãnRa[bắtĐầu] = sốNhóm
+      hàngChờ[0] = bắtĐầu
+      biến đầu = 0
+      biến cuối = 1
+      khi (đầu < cuối) {
+        biến đang = hàngChờ[đầu]
+        đầu = đầu + 1
+        cho kề = 0 đến sốĐỉnh - 1 {
+          nếu ((đồThịKề[đang * sốĐỉnh + kề] > 0 hoặc đồThịKề[kề * sốĐỉnh + đang] > 0) và nhãnRa[kề] == -1) {
+            nhãnRa[kề] = sốNhóm
+            hàngChờ[cuối] = kề
+            cuối = cuối + 1
+          }
+        }
+      }
+      sốNhóm = sốNhóm + 1
+    }
+  }
+  trả_về sốNhóm
+}
+
+// Đường đi ngắn nhất từ đỉnh gốc (Đai-xtra), cạnh có trọng số dương: khoảngCáchRa[v] là tổng độ dài ngắn nhất,
+// -1 nếu không tới được; đỉnhTrướcRa[v] là đỉnh liền trước v trên đường ngắn nhất (-1 với gốc và đỉnh không tới được).
+hàm đườngNgắnNhất(đồThịTrọngSố[], sốĐỉnh, đỉnhGốc, khoảngCáchRa[], đỉnhTrướcRa[]) {
+  mảng đãXong[1024]
+  cho đỉnh = 0 đến sốĐỉnh - 1 { khoảngCáchRa[đỉnh] = -1; đỉnhTrướcRa[đỉnh] = -1; đãXong[đỉnh] = 0 }
+  khoảngCáchRa[đỉnhGốc] = 0
+  cho lượt = 1 đến sốĐỉnh {
+    biến chọn = -1
+    cho đỉnh = 0 đến sốĐỉnh - 1 {
+      nếu (đãXong[đỉnh] == 0 và khoảngCáchRa[đỉnh] >= 0) {
+        nếu (chọn == -1) { chọn = đỉnh }
+        không_thì nếu (khoảngCáchRa[đỉnh] < khoảngCáchRa[chọn]) { chọn = đỉnh }
+      }
+    }
+    nếu (chọn == -1) { thoát }
+    đãXong[chọn] = 1
+    cho kề = 0 đến sốĐỉnh - 1 {
+      biến dài = đồThịTrọngSố[chọn * sốĐỉnh + kề]
+      nếu (dài > 0 và đãXong[kề] == 0) {
+        biến mới = khoảngCáchRa[chọn] + dài
+        nếu (khoảngCáchRa[kề] == -1 hoặc mới < khoảngCáchRa[kề]) { khoảngCáchRa[kề] = mới; đỉnhTrướcRa[kề] = chọn }
+      }
+    }
+  }
+}
+
+// Khoảng cách ngắn nhất giữa mọi cặp đỉnh (Phlôi-Uơ-san): ô u*n + v của mảng khoảngCáchRa (n*n ô) là tổng độ dài
+// ngắn nhất từ u tới v, -1 nếu không tới được, 0 khi u = v.
+hàm khoảngCáchMọiCặp(đồThịTrọngSố[], sốĐỉnh, khoảngCáchRa[]) {
+  cho ô = 0 đến sốĐỉnh * sốĐỉnh - 1 {
+    khoảngCáchRa[ô] = -1
+    nếu (đồThịTrọngSố[ô] > 0) { khoảngCáchRa[ô] = đồThịTrọngSố[ô] }
+  }
+  cho đỉnh = 0 đến sốĐỉnh - 1 { khoảngCáchRa[đỉnh * sốĐỉnh + đỉnh] = 0 }
+  cho giữa = 0 đến sốĐỉnh - 1 {
+    cho đầu = 0 đến sốĐỉnh - 1 {
+      biến nửaĐầu = khoảngCáchRa[đầu * sốĐỉnh + giữa]
+      nếu (nửaĐầu >= 0) {
+        cho cuối = 0 đến sốĐỉnh - 1 {
+          biến nửaSau = khoảngCáchRa[giữa * sốĐỉnh + cuối]
+          biến cũ = khoảngCáchRa[đầu * sốĐỉnh + cuối]
+          nếu (nửaSau >= 0 và (cũ == -1 hoặc nửaĐầu + nửaSau < cũ)) { khoảngCáchRa[đầu * sốĐỉnh + cuối] = nửaĐầu + nửaSau }
+        }
+      }
+    }
+  }
+}
+
+// Sắp xếp tô-pô (Kan) cho đồ thị có hướng: ghi các đỉnh vào thứTựRa sao cho mọi cạnh u tới v thì u đứng trước v
+// (cùng lúc nhiều đỉnh thì số nhỏ trước). Trả về 1 nếu được, 0 nếu đồ thị có chu trình.
+hàm sắpXếpTôPô(đồThịKề[], sốĐỉnh, thứTựRa[]) {
+  mảng bậcVào[1024]
+  cho đỉnh = 0 đến sốĐỉnh - 1 { bậcVào[đỉnh] = 0 }
+  cho đầu = 0 đến sốĐỉnh - 1 {
+    cho cuối = 0 đến sốĐỉnh - 1 { nếu (đồThịKề[đầu * sốĐỉnh + cuối] > 0) { bậcVào[cuối] = bậcVào[cuối] + 1 } }
+  }
+  cho lượt = 0 đến sốĐỉnh - 1 {
+    biến chọn = -1
+    cho đỉnh = 0 đến sốĐỉnh - 1 { nếu (chọn == -1 và bậcVào[đỉnh] == 0) { chọn = đỉnh } }
+    nếu (chọn == -1) { trả_về 0 }
+    thứTựRa[lượt] = chọn
+    bậcVào[chọn] = -1
+    cho cuối = 0 đến sốĐỉnh - 1 { nếu (đồThịKề[chọn * sốĐỉnh + cuối] > 0) { bậcVào[cuối] = bậcVào[cuối] - 1 } }
+  }
+  trả_về 1
+}

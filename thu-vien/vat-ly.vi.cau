@@ -1,0 +1,71 @@
+// Thư viện vật lý: hằng số và công thức cơ bản (đơn vị SI: mét, giây, ki-lô-gam, niu-tơn, jun, oát, vôn, ôm, ampe).
+// Dùng kèm bài của bạn:  node chay.js bai.vi.cau --kem thu-vien/vat-ly.vi.cau --kem thu-vien/toan-ly.vi.cau
+// (ném xiên và con lắc cần sin, SỐ_PI của toan-ly.vi.cau)
+
+// Gia tốc rơi tự do chuẩn (m/s2), tốc độ ánh sáng (m/s), hằng số hấp dẫn (N.m2/kg2, theo CODATA 2018)
+hằng GIA_TỐC_RƠI = 9.80665
+hằng TỐC_ĐỘ_ÁNH_SÁNG = 299792458.0
+hằng HẰNG_SỐ_HẤP_DẪN = 0.000000000066743
+
+// Động năng của vật khối lượng m, tốc độ v: m.v2/2
+hàm độngNăng(khốiLượng: số_thực, tốcĐộ: số_thực): số_thực {
+  trả_về 0.5 * khốiLượng * tốcĐộ * tốcĐộ
+}
+
+// Thế năng trọng trường ở độ cao h: m.g.h
+hàm thếNăng(khốiLượng: số_thực, độCao: số_thực): số_thực {
+  trả_về khốiLượng * GIA_TỐC_RƠI * độCao
+}
+
+// Rơi tự do không vận tốc đầu: quãng đường g.t2/2 và vận tốc g.t sau t giây
+hàm quãngĐườngRơi(thờiGian: số_thực): số_thực {
+  trả_về 0.5 * GIA_TỐC_RƠI * thờiGian * thờiGian
+}
+
+hàm vậnTốcRơi(thờiGian: số_thực): số_thực {
+  trả_về GIA_TỐC_RƠI * thờiGian
+}
+
+// Định luật II Niu-tơn: lực F = m.a
+hàm lực(khốiLượng: số_thực, giaTốc: số_thực): số_thực {
+  trả_về khốiLượng * giaTốc
+}
+
+// Lực hấp dẫn giữa hai vật khối lượng m1, m2 cách nhau r: G.m1.m2/r2
+hàm lựcHấpDẫn(khốiLượng1: số_thực, khốiLượng2: số_thực, cựLy: số_thực): số_thực {
+  trả_về HẰNG_SỐ_HẤP_DẪN * khốiLượng1 * khốiLượng2 / (cựLy * cựLy)
+}
+
+// Lực đàn hồi của lò xo độ cứng k, dãn hay nén một đoạn x (độ lớn): k.x
+hàm lựcĐànHồi(độCứng: số_thực, độBiếnDạng: số_thực): số_thực {
+  trả_về độCứng * độBiếnDạng
+}
+
+// Ném xiên từ mặt đất với tốc độ v, góc ném (độ) so với mặt đất, bỏ qua sức cản không khí
+hàm tầmXa(tốcĐộ: số_thực, gócĐộ: số_thực): số_thực {
+  trả_về tốcĐộ * tốcĐộ * sin(2.0 * độSangRadian(gócĐộ)) / GIA_TỐC_RƠI
+}
+
+hàm độCaoCựcĐại(tốcĐộ: số_thực, gócĐộ: số_thực): số_thực {
+  biến sinGóc = sin(độSangRadian(gócĐộ))
+  trả_về tốcĐộ * tốcĐộ * sinGóc * sinGóc / (2.0 * GIA_TỐC_RƠI)
+}
+
+// Chu kỳ dao động nhỏ của con lắc đơn dài l: 2.pi.căn(l/g)
+hàm chuKỳConLắc(chiềuDài: số_thực): số_thực {
+  trả_về 2.0 * SỐ_PI * căn_bậc_hai(chiềuDài / GIA_TỐC_RƠI)
+}
+
+// Định luật Ôm: cường độ dòng điện I = U/R, công suất điện P = U.I
+hàm cườngĐộDòngĐiện(hiệuĐiệnThế: số_thực, điệnTrở: số_thực): số_thực {
+  trả_về hiệuĐiệnThế / điệnTrở
+}
+
+hàm côngSuấtĐiện(hiệuĐiệnThế: số_thực, cườngĐộ: số_thực): số_thực {
+  trả_về hiệuĐiệnThế * cườngĐộ
+}
+
+// Năng lượng nghỉ E = m.c2
+hàm năngLượngNghỉ(khốiLượng: số_thực): số_thực {
+  trả_về khốiLượng * TỐC_ĐỘ_ÁNH_SÁNG * TỐC_ĐỘ_ÁNH_SÁNG
+}

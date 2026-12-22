@@ -1,0 +1,77 @@
+// Thư viện vectơ: vectơ là mảng số thực, 2 phần tử cho mặt phẳng (x, y), 3 phần tử cho không gian (x, y, z).
+// Dùng kèm bài của bạn:  node chay.js bai.vi.cau --kem thu-vien/vecto.vi.cau --kem thu-vien/toan-ly.vi.cau
+// (luôn kèm cả toan-ly.vi.cau, vì gócGiữa dùng arccos của tệp đó)
+// Hàm ra vectơ thì ghi vào mảng kq đưa vào sau cùng; kq có thể là chính a hay b. Các vectơ phải cùng số phần tử,
+// thiếu phần tử thì báo lỗi ngoài mảng khi chạy.
+
+// Gán tọa độ cho vectơ trong mặt phẳng và trong không gian
+hàm đặtVectơ2(vectơ[]: số_thực, hoànhĐộ: số_thực, tungĐộ: số_thực) {
+  vectơ[0] = hoànhĐộ; vectơ[1] = tungĐộ
+}
+
+hàm đặtVectơ3(vectơ[]: số_thực, hoànhĐộ: số_thực, tungĐộ: số_thực, caoĐộ: số_thực) {
+  vectơ[0] = hoànhĐộ; vectơ[1] = tungĐộ; vectơ[2] = caoĐộ
+}
+
+// kq = a + b
+hàm cộngVectơ(vectơA[]: số_thực, vectơB[]: số_thực, vectơKq[]: số_thực) {
+  cho chỉSố = 0 đến độ_dài(vectơKq) - 1 { vectơKq[chỉSố] = vectơA[chỉSố] + vectơB[chỉSố] }
+}
+
+// kq = a - b
+hàm trừVectơ(vectơA[]: số_thực, vectơB[]: số_thực, vectơKq[]: số_thực) {
+  cho chỉSố = 0 đến độ_dài(vectơKq) - 1 { vectơKq[chỉSố] = vectơA[chỉSố] - vectơB[chỉSố] }
+}
+
+// kq = k nhân a (nhân vectơ với một số)
+hàm nhânVôHướng(hệSố: số_thực, vectơA[]: số_thực, vectơKq[]: số_thực) {
+  cho chỉSố = 0 đến độ_dài(vectơKq) - 1 { vectơKq[chỉSố] = hệSố * vectơA[chỉSố] }
+}
+
+// Tích vô hướng a.b
+hàm tíchVôHướng(vectơA[]: số_thực, vectơB[]: số_thực): số_thực {
+  biến tổngBìnhPhương = 0.0
+  cho chỉSố = 0 đến độ_dài(vectơA) - 1 { tổngBìnhPhương = tổngBìnhPhương + vectơA[chỉSố] * vectơB[chỉSố] }
+  trả_về tổngBìnhPhương
+}
+
+// Tích có hướng kq = a x b, chỉ cho vectơ trong không gian (3 phần tử). kq không được là a hay b.
+// Vectơ mặt phẳng thì viết thành vectơ không gian có z = 0.
+hàm tíchCóHướng(vectơA[]: số_thực, vectơB[]: số_thực, vectơKq[]: số_thực) {
+  vectơKq[0] = vectơA[1] * vectơB[2] - vectơA[2] * vectơB[1]
+  vectơKq[1] = vectơA[2] * vectơB[0] - vectơA[0] * vectơB[2]
+  vectơKq[2] = vectơA[0] * vectơB[1] - vectơA[1] * vectơB[0]
+}
+
+// Độ dài (mô-đun) của vectơ, |a|
+hàm độDàiVectơ(vectơA[]: số_thực): số_thực {
+  trả_về căn_bậc_hai(tíchVôHướng(vectơA, vectơA))
+}
+
+// Khoảng cách giữa hai điểm a và b, |a - b|
+hàm khoảngCách(vectơA[]: số_thực, vectơB[]: số_thực): số_thực {
+  biến tổngBìnhPhương = 0.0
+  cho chỉSố = 0 đến độ_dài(vectơA) - 1 { tổngBìnhPhương = tổngBìnhPhương + (vectơA[chỉSố] - vectơB[chỉSố]) * (vectơA[chỉSố] - vectơB[chỉSố]) }
+  trả_về căn_bậc_hai(tổngBìnhPhương)
+}
+
+// kq = a chia cho độ dài của nó (vectơ đơn vị cùng hướng). Vectơ không thì ra nan.
+hàm chuẩnHóa(vectơA[]: số_thực, vectơKq[]: số_thực) {
+  biến độDàiA = độDàiVectơ(vectơA)
+  cho chỉSố = 0 đến độ_dài(vectơKq) - 1 { vectơKq[chỉSố] = vectơA[chỉSố] / độDàiA }
+}
+
+// Góc giữa hai vectơ, bằng radian, trong [0, pi]. Có vectơ không thì ra nan.
+hàm gócGiữa(vectơA[]: số_thực, vectơB[]: số_thực): số_thực {
+  biến cosGóc = tíchVôHướng(vectơA, vectơB) / (độDàiVectơ(vectơA) * độDàiVectơ(vectơB))
+  nếu (cosGóc > 1.0) { cosGóc = 1.0 }
+  nếu (cosGóc < -1.0) { cosGóc = -1.0 }
+  trả_về arccos(cosGóc)
+}
+
+// In vectơ dạng (x, y) hay (x, y, z)
+hàm inVectơ(vectơA[]: số_thực) {
+  nếu (độ_dài(vectơA) == 2) { in("(", vectơA[0], ", ", vectơA[1], ")") }
+  không_thì nếu (độ_dài(vectơA) == 3) { in("(", vectơA[0], ", ", vectơA[1], ", ", vectơA[2], ")") }
+  không_thì { cho chỉSố = 0 đến độ_dài(vectơA) - 1 { in(vectơA[chỉSố]) } }
+}

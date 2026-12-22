@@ -28,5 +28,6 @@ Không muốn cài gì: mở `choi-thu.html` bằng trình duyệt, chép mã m�
 10. [Số dài](10-so-dai.md): số nguyên thật lớn, số lớn 128 và 256 bit
 11. [Hàm có sẵn](11-ham-co-san.md): căn bậc hai, lũy thừa, làm tròn, phép bit, chạy song song
 12. [Dùng thư viện](12-thu-vien.md): sắp xếp, tìm kiếm, ước chung, số nguyên tố viết sẵn
+13. [Toán lý, vectơ, vật lý](13-toan-ly.md): sin, cos, logarit, vectơ 2D và 3D, công thức vật lý
 
 Học xong, xem thêm bài mẫu dài hơn trong `vi-du/` và bảng đủ mọi từ trong `README.txt`.

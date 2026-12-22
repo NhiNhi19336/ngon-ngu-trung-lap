@@ -42,7 +42,7 @@ Bắt đầu nhanh
 4. Chạy:  node chay.js chao.vi.cau
    Máy in:  Xin chào! 6 x 7 = 42
    Lệnh viết thẳng ngoài hàm chạy từ trên xuống. Bài có hàm thì gọi một hàm:  node chay.js bai.vi.cau tênHàm số...
-5. Học từ đầu, từng bước: bai-hoc/README.md (11 bài, có mã mẫu chạy được).
+5. Học từ đầu, từng bước: bai-hoc/README.md (13 bài, có mã mẫu chạy được).
 6. Xem thêm 17 bài mẫu trong vi-du/*.vi.cau (vòng lặp, mảng, số thực, nhập số, hàm toán...).
    Không muốn cài gì: mở choi-thu.html bằng trình duyệt, gõ bài và bấm chạy ngay trên trang.
 Viết sai thì máy báo bằng tiếng Việt, kèm số dòng, ví dụ:  Lỗi: Dòng 2: hàm "chính" chưa có biến "y".
@@ -93,7 +93,8 @@ choi-thu.html   trang chạy thử: mở bằng trình duyệt, gõ câu bằng 
                 xem tầng 3 và mã máy (hex/bit), dán mã máy để đọc ngược. Không cần mạng.
 trang-mau.html  khuôn của trang; tao-trang.js nhúng ghep.js, cau.js, goi/ vào để ra choi-thu.html
                 (sửa bộ ghép hay thêm gói xong thì chạy lại: node tao-trang.js)
-thu-vien/     thư viện chuẩn viết bằng chính ngôn ngữ này: so-hoc.vi.cau, mang.vi.cau (sinh từ khuôn trong tao-mang.js).
+thu-vien/     thư viện chuẩn viết bằng chính ngôn ngữ này: so-hoc.vi.cau, mang.vi.cau (sinh từ khuôn trong tao-mang.js),
+              toan-ly.vi.cau (lượng giác, mũ, logarit; sinh bởi tao-toan-ly.js), vecto.vi.cau (vectơ 2D, 3D), vat-ly.vi.cau.
               Dùng: node chay.js bai.vi.cau --kem thu-vien/mang.vi.cau
 bai-hoc/      bài học cho người mới (README.md là mục lục), mỗi bài có mã mẫu .vi.cau, bài thử chạy lại hết
 README.md     trang giới thiệu trên GitHub; anh/ là tranh vẽ bằng mã (SVG)
@@ -595,6 +596,17 @@ Nhật ký
   nguyên, căn_bậc_hai qua số thực gần nhất. Phép bit, phần_nguyên chưa nhận số lớn. Hàm phụ mới _.=10.128 (viết chữ số,
   trả vị trí chữ số đầu). Không thêm từ mới. Ngoài kho: 2000 bộ (chuỗi_số, giá_trị_tuyệt_đối, nhỏ_nhất, lớn_nhất,
   lũy_thừa) khớp Rust i128. 659 bài thử, Node 22 và 18. Bài cũ giữ y byte.
+- Nhánh thuan-viet, bước 34 (22/12/2026): ba thư viện mới trong thu-vien/, viết bằng chính ngôn ngữ, không thêm từ mới.
+  toan-ly.vi.cau (sinh bởi tao-toan-ly.js): sin, cos, tan, arcsin, arccos, arctan, arctan2, eMũ, ln, lg, log2, logCơSố,
+  lũyThừaThực, cănBậcBa, lũyThừaHai, độSangRadian, radianSangĐộ, hằng SỐ_PI, SỐ_E. Cách tính theo fdlibm: rút gọn đối số
+  (pi/2 chia ba khúc 33 bit) rồi tính đa thức; hệ số viết một lần trong tao-toan-ly.js. vecto.vi.cau: vectơ là mảng số thực
+  2 hay 3 phần tử (cộng, trừ, nhân vô hướng, tích vô hướng, tích có hướng, độ dài, khoảng cách, chuẩn hóa, góc, in).
+  vat-ly.vi.cau: hằng GIA_TỐC_RƠI, TỐC_ĐỘ_ÁNH_SÁNG, HẰNG_SỐ_HẤP_DẪN và công thức cơ bản (động năng, rơi tự do, ném xiên,
+  con lắc, định luật Ôm...). Tham số thư viện đặt tên dài (vectơA, khốiLượng, góc) vì tên biến không được trùng tên mảng.
+  Ngoài kho: 39 nghìn giá trị so với thư viện C (glibc) lệch tối đa 1 ulp (sin, cos, ln, lg, log2, arctan, arccos,
+  arctan2, eMũ), 2 ulp (tan, arcsin), 3 ulp (cănBậcBa), lũyThừaThực tới khoảng 3e-14 tương đối khi kết quả rất lớn hay rất
+  nhỏ. sin, cos, tan chính xác khi |x| không quá khoảng 1,6 triệu. Bài học 13, trang có ô Kèm thư viện toán lý, vectơ,
+  vật lý và mẫu bài 13. 667 bài thử, Node 22 và 18. Cài 10 lỗi vào khuôn, bài thử bắt 9 (cái lọt là đổi ngưỡng tương đương).
 
 
 Bốn tầng

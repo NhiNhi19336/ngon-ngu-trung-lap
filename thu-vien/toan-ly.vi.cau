@@ -1,0 +1,304 @@
+// Thư viện toán lý, SINH TỰ ĐỘNG bởi thu-vien/tao-toan-ly.js (sửa khuôn trong đó rồi chạy lại, đừng sửa tay tệp này).
+// Dùng kèm bài của bạn:  node chay.js bai.vi.cau --kem thu-vien/toan-ly.vi.cau
+// Lượng giác, mũ, logarit viết bằng chính ngôn ngữ này, theo cách tính của fdlibm (rút gọn đối số rồi tính đa thức).
+// Mọi hàm nhận và trả số thực, góc tính bằng radian. Sai số so với thư viện C chuẩn: vài đơn vị ở chữ số cuối
+// (bài thử kiểm từng hàm). sin, cos, tan chính xác khi |x| không quá khoảng 1,6 triệu; lớn hơn thì kém dần.
+
+// Số pi và số e
+hằng SỐ_PI = 3.141592653589793
+hằng SỐ_E = 2.718281828459045
+
+// Đổi độ sang radian và ngược lại
+hàm độSangRadian(độ: số_thực): số_thực {
+  trả_về độ * 0.017453292519943295
+}
+
+hàm radianSangĐộ(rad: số_thực): số_thực {
+  trả_về rad * 57.29577951308232
+}
+
+// Phần lõi của sin, cos trên [-pi/4, pi/4]; y là phần lẻ còn lại sau khi rút gọn (fdlibm __kernel_sin, __kernel_cos)
+hàm lõiSin(gócNhỏ: số_thực, phầnLẻ: số_thực): số_thực {
+  nếu (giá_trị_tuyệt_đối(gócNhỏ) < 0.000000007450580596923828) { trả_về gócNhỏ }
+  biến bìnhPhương = gócNhỏ * gócNhỏ
+  biến lậpPhương = bìnhPhương * gócNhỏ
+  biến dư = 0.00833333333332249 + bìnhPhương * (-0.0001984126982985795 + bìnhPhương * (0.0000027557313707070068 + bìnhPhương * (-0.000000025050760253406863 + bìnhPhương * (0.000000000158969099521155))))
+  trả_về gócNhỏ - ((bìnhPhương * (0.5 * phầnLẻ - lậpPhương * dư) - phầnLẻ) - lậpPhương * -0.16666666666666632)
+}
+
+hàm lõiCos(gócNhỏ: số_thực, phầnLẻ: số_thực): số_thực {
+  nếu (giá_trị_tuyệt_đối(gócNhỏ) < 0.000000007450580596923828) { trả_về 1.0 }
+  biến bìnhPhương = gócNhỏ * gócNhỏ
+  biến bù = bìnhPhương * bìnhPhương
+  biến dư = bìnhPhương * (0.0416666666666666 + bìnhPhương * (-0.001388888888887411 + bìnhPhương * (0.00002480158728947673))) + bù * bù * (-0.00000027557314351390663 + bìnhPhương * (0.000000002087572321298175 + bìnhPhương * (-0.000000000011359647557788195)))
+  biến nửa = 0.5 * bìnhPhương
+  bù = 1.0 - nửa
+  trả_về bù + (((1.0 - bù) - nửa) + (bìnhPhương * dư - gócNhỏ * phầnLẻ))
+}
+
+// sin(x), x tính bằng radian
+hàm sin(góc: số_thực): số_thực {
+  nếu (giá_trị_tuyệt_đối(góc) <= 0.7853981633974483) { trả_về lõiSin(góc, 0.0) }
+  nếu (góc - góc != 0.0) { trả_về góc - góc }
+  biến bội = làm_tròn(góc * 0.6366197723675814)
+  biến dư = góc - bội * 1.5707963267341256
+  biến tạm = dư
+  biến bù = bội * 0.00000000006077100506303966
+  dư = tạm - bù
+  bù = bội * 0.0000000000000000000020222662487959506 - ((tạm - dư) - bù)
+  tạm = dư
+  bù = bội * 0.0000000000000000000020222662487111665
+  dư = tạm - bù
+  bù = bội * 0.000000000000000000000000000000084784276603689 - ((tạm - dư) - bù)
+  biến đầu = dư - bù
+  biến đuôi = (dư - đầu) - bù
+  biến phầnTư = bội - 4.0 * làm_tròn_xuống(bội / 4.0)
+  nếu (phầnTư == 0.0) { trả_về lõiSin(đầu, đuôi) }
+  nếu (phầnTư == 1.0) { trả_về lõiCos(đầu, đuôi) }
+  nếu (phầnTư == 2.0) { trả_về -lõiSin(đầu, đuôi) }
+  trả_về -lõiCos(đầu, đuôi)
+}
+
+// cos(x), x tính bằng radian
+hàm cos(góc: số_thực): số_thực {
+  nếu (giá_trị_tuyệt_đối(góc) <= 0.7853981633974483) { trả_về lõiCos(góc, 0.0) }
+  nếu (góc - góc != 0.0) { trả_về góc - góc }
+  biến bội = làm_tròn(góc * 0.6366197723675814)
+  biến dư = góc - bội * 1.5707963267341256
+  biến tạm = dư
+  biến bù = bội * 0.00000000006077100506303966
+  dư = tạm - bù
+  bù = bội * 0.0000000000000000000020222662487959506 - ((tạm - dư) - bù)
+  tạm = dư
+  bù = bội * 0.0000000000000000000020222662487111665
+  dư = tạm - bù
+  bù = bội * 0.000000000000000000000000000000084784276603689 - ((tạm - dư) - bù)
+  biến đầu = dư - bù
+  biến đuôi = (dư - đầu) - bù
+  biến phầnTư = bội - 4.0 * làm_tròn_xuống(bội / 4.0)
+  nếu (phầnTư == 0.0) { trả_về lõiCos(đầu, đuôi) }
+  nếu (phầnTư == 1.0) { trả_về -lõiSin(đầu, đuôi) }
+  nếu (phầnTư == 2.0) { trả_về -lõiCos(đầu, đuôi) }
+  trả_về lõiSin(đầu, đuôi)
+}
+
+// tan(x) = sin(x) / cos(x), x tính bằng radian
+hàm tan(góc: số_thực): số_thực {
+  nếu (giá_trị_tuyệt_đối(góc) <= 0.7853981633974483) {
+    nếu (giá_trị_tuyệt_đối(góc) < 0.000000007450580596923828) { trả_về góc }
+    trả_về lõiSin(góc, 0.0) / lõiCos(góc, 0.0)
+  }
+  nếu (góc - góc != 0.0) { trả_về góc - góc }
+  biến bội = làm_tròn(góc * 0.6366197723675814)
+  biến dư = góc - bội * 1.5707963267341256
+  biến tạm = dư
+  biến bù = bội * 0.00000000006077100506303966
+  dư = tạm - bù
+  bù = bội * 0.0000000000000000000020222662487959506 - ((tạm - dư) - bù)
+  tạm = dư
+  bù = bội * 0.0000000000000000000020222662487111665
+  dư = tạm - bù
+  bù = bội * 0.000000000000000000000000000000084784276603689 - ((tạm - dư) - bù)
+  biến đầu = dư - bù
+  biến đuôi = (dư - đầu) - bù
+  biến phầnTư = bội - 4.0 * làm_tròn_xuống(bội / 4.0)
+  nếu (phầnTư == 0.0 hoặc phầnTư == 2.0) { trả_về lõiSin(đầu, đuôi) / lõiCos(đầu, đuôi) }
+  trả_về -lõiCos(đầu, đuôi) / lõiSin(đầu, đuôi)
+}
+
+// 2 mũ k (k số nguyên), không tràn giữa chừng: k quá 1023 thì vô cùng, dưới -1074 thì 0
+hàm lũyThừaHai(sốMũ): số_thực {
+  nếu (sốMũ > 1023) { trả_về lũy_thừa(2.0, 1023) * lũy_thừa(2.0, sốMũ - 1023) }
+  nếu (sốMũ >= 0) { trả_về lũy_thừa(2.0, sốMũ) }
+  nếu (sốMũ < -1074) { trả_về 0.0 }
+  trả_về lũy_thừa(0.5, -sốMũ)
+}
+
+// e mũ x (fdlibm __ieee754_exp)
+hàm eMũ(sốMũ: số_thực): số_thực {
+  nếu (sốMũ != sốMũ) { trả_về sốMũ }
+  nếu (sốMũ > 709.782712893384) { trả_về 1.0 / 0.0 }
+  nếu (sốMũ < -745.1332191019411) { trả_về 0.0 }
+  nếu (giá_trị_tuyệt_đối(sốMũ) < 0.000000003725290298461914) { trả_về 1.0 + sốMũ }
+  biến mũHaiThực = làm_tròn(sốMũ * 1.4426950408889634)
+  biến cao = sốMũ - mũHaiThực * 0.6931471803691238
+  biến thấp = mũHaiThực * 0.00000000019082149292705877
+  biến dư = cao - thấp
+  biến tạm = dư * dư
+  biến hiệuChỉnh = dư - tạm * (0.16666666666666602 + tạm * (-0.0027777777777015593 + tạm * (0.00006613756321437934 + tạm * (-0.0000016533902205465252 + tạm * (0.000000041381367970572385)))))
+  biến kếtQuả = 1.0 - ((thấp - (dư * hiệuChỉnh) / (2.0 - hiệuChỉnh)) - cao)
+  biến mũHai = phần_nguyên(mũHaiThực)
+  nếu (mũHai > 1023) { trả_về kếtQuả * 2.0 * lũyThừaHai(mũHai - 1) }
+  nếu (mũHai < -1021) { trả_về kếtQuả * lũyThừaHai(mũHai + 1000) * lũyThừaHai(-1000) }
+  trả_về kếtQuả * lũyThừaHai(mũHai)
+}
+
+// Logarit tự nhiên ln(x) (fdlibm __ieee754_log): x âm ra nan, 0 ra âm vô cùng
+hàm ln(giáTrị: số_thực): số_thực {
+  nếu (giáTrị != giáTrị) { trả_về giáTrị }
+  nếu (giáTrị < 0.0) { trả_về 0.0 / 0.0 }
+  nếu (giáTrị == 0.0) { trả_về -1.0 / 0.0 }
+  nếu (giáTrị == 1.0 / 0.0) { trả_về giáTrị }
+  biến mũHai = 0
+  nếu (giáTrị < 0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000022250738585072014) { giáTrị = giáTrị * 18014398509481984.0; mũHai = -54 }
+  nếu (giáTrị >= 13407807929942597000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.0) { giáTrị = giáTrị * 0.00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007458340731200207; mũHai = mũHai + 512 }
+  nếu (giáTrị >= 115792089237316200000000000000000000000000000000000000000000000000000000000000.0) { giáTrị = giáTrị * 0.000000000000000000000000000000000000000000000000000000000000000000000000000008636168555094445; mũHai = mũHai + 256 }
+  nếu (giáTrị >= 340282366920938500000000000000000000000.0) { giáTrị = giáTrị * 0.000000000000000000000000000000000000002938735877055719; mũHai = mũHai + 128 }
+  nếu (giáTrị >= 18446744073709552000.0) { giáTrị = giáTrị * 0.00000000000000000005421010862427522; mũHai = mũHai + 64 }
+  nếu (giáTrị >= 4294967296.0) { giáTrị = giáTrị * 0.00000000023283064365386963; mũHai = mũHai + 32 }
+  nếu (giáTrị >= 65536.0) { giáTrị = giáTrị * 0.0000152587890625; mũHai = mũHai + 16 }
+  nếu (giáTrị >= 256.0) { giáTrị = giáTrị * 0.00390625; mũHai = mũHai + 8 }
+  nếu (giáTrị >= 16.0) { giáTrị = giáTrị * 0.0625; mũHai = mũHai + 4 }
+  nếu (giáTrị >= 4.0) { giáTrị = giáTrị * 0.25; mũHai = mũHai + 2 }
+  nếu (giáTrị >= 2.0) { giáTrị = giáTrị * 0.5; mũHai = mũHai + 1 }
+  nếu (giáTrị < 0.00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007458340731200207) { giáTrị = giáTrị * 13407807929942597000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.0; mũHai = mũHai - 512 }
+  nếu (giáTrị < 0.000000000000000000000000000000000000000000000000000000000000000000000000000008636168555094445) { giáTrị = giáTrị * 115792089237316200000000000000000000000000000000000000000000000000000000000000.0; mũHai = mũHai - 256 }
+  nếu (giáTrị < 0.000000000000000000000000000000000000002938735877055719) { giáTrị = giáTrị * 340282366920938500000000000000000000000.0; mũHai = mũHai - 128 }
+  nếu (giáTrị < 0.00000000000000000005421010862427522) { giáTrị = giáTrị * 18446744073709552000.0; mũHai = mũHai - 64 }
+  nếu (giáTrị < 0.00000000023283064365386963) { giáTrị = giáTrị * 4294967296.0; mũHai = mũHai - 32 }
+  nếu (giáTrị < 0.0000152587890625) { giáTrị = giáTrị * 65536.0; mũHai = mũHai - 16 }
+  nếu (giáTrị < 0.00390625) { giáTrị = giáTrị * 256.0; mũHai = mũHai - 8 }
+  nếu (giáTrị < 0.0625) { giáTrị = giáTrị * 16.0; mũHai = mũHai - 4 }
+  nếu (giáTrị < 0.25) { giáTrị = giáTrị * 4.0; mũHai = mũHai - 2 }
+  nếu (giáTrị < 0.5) { giáTrị = giáTrị * 2.0; mũHai = mũHai - 1 }
+  nếu (giáTrị > 1.4142135623730951) { giáTrị = giáTrị * 0.5; mũHai = mũHai + 1 }
+  nếu (giáTrị < 0.7071067811865476) { giáTrị = giáTrị * 2.0; mũHai = mũHai - 1 }
+  biến lệch = giáTrị - 1.0
+  biến tỉSố = lệch / (2.0 + lệch)
+  biến bìnhPhương = tỉSố * tỉSố
+  biến bù = bìnhPhương * bìnhPhương
+  biến tổngChẵn = bù * (0.3999999999940942 + bù * (0.22222198432149784 + bù * (0.15313837699209373)))
+  biến tổngLẻ = bìnhPhương * (0.6666666666666735 + bù * (0.2857142874366239 + bù * (0.1818357216161805 + bù * (0.14798198605116586))))
+  biến nửaBP = 0.5 * lệch * lệch
+  biến mũHaiThực = mũHai * 1.0
+  trả_về mũHaiThực * 0.6931471803691238 - ((nửaBP - (tỉSố * (nửaBP + tổngLẻ + tổngChẵn) + mũHaiThực * 0.00000000019082149292705877)) - lệch)
+}
+
+// Logarit cơ số 10 (lg trong sách giáo khoa); lũy thừa đúng của 10 (từ 10 mũ -22 tới 10 mũ 22) ra số nguyên đúng
+hàm lg(giáTrị: số_thực): số_thực {
+  biến bìnhPhương = ln(giáTrị) * 0.4342944819032518
+  biến bội = làm_tròn(bìnhPhương)
+  nếu (giá_trị_tuyệt_đối(bìnhPhương - bội) < 0.000000001 và giá_trị_tuyệt_đối(bội) <= 22.0) {
+    biến lũyThừaMười = lũy_thừa(10.0, phần_nguyên(giá_trị_tuyệt_đối(bội)))
+    nếu (bội >= 0.0 và giáTrị == lũyThừaMười) { trả_về bội }
+    nếu (bội < 0.0 và giáTrị == 1.0 / lũyThừaMười) { trả_về bội }
+  }
+  trả_về bìnhPhương
+}
+
+// Logarit cơ số 2; lũy thừa đúng của 2 ra số nguyên đúng
+hàm log2(giáTrị: số_thực): số_thực {
+  biến bìnhPhương = ln(giáTrị) * 1.4426950408889634
+  biến bội = làm_tròn(bìnhPhương)
+  nếu (giá_trị_tuyệt_đối(bìnhPhương - bội) < 0.000000001 và giá_trị_tuyệt_đối(bội) <= 1074.0) {
+    nếu (giáTrị == lũyThừaHai(phần_nguyên(bội))) { trả_về bội }
+  }
+  trả_về bìnhPhương
+}
+
+// Logarit cơ số a của x
+hàm logCơSố(cơSố: số_thực, giáTrị: số_thực): số_thực {
+  trả_về ln(giáTrị) / ln(cơSố)
+}
+
+// a mũ x với x thực. a âm chỉ nhận x nguyên. Kết quả rất lớn hay rất nhỏ thì sai số tương đối lớn dần, tới khoảng 3e-14
+hàm lũyThừaThực(cơSố: số_thực, sốMũ: số_thực): số_thực {
+  nếu (sốMũ == 0.0) { trả_về 1.0 }
+  nếu (cơSố != cơSố hoặc sốMũ != sốMũ) { trả_về cơSố + sốMũ }
+  biến nguyên = sốMũ - sốMũ == 0.0 và sốMũ == làm_tròn_xuống(sốMũ)
+  nếu (sốMũ == 0.5 và cơSố > 0.0 và cơSố - cơSố == 0.0) { trả_về căn_bậc_hai(cơSố) }
+  nếu (nguyên và giá_trị_tuyệt_đối(sốMũ) <= 64.0) { trả_về lũy_thừa(cơSố, phần_nguyên(sốMũ)) }
+  nếu (cơSố < 0.0) {
+    nếu (không nguyên) { trả_về 0.0 / 0.0 }
+    biến kếtQuả = lũyThừaThực(-cơSố, sốMũ)
+    nếu (sốMũ - 2.0 * làm_tròn_xuống(sốMũ / 2.0) != 0.0) { trả_về -kếtQuả }
+    trả_về kếtQuả
+  }
+  nếu (cơSố == 0.0) {
+    nếu (sốMũ > 0.0) { trả_về 0.0 }
+    trả_về 1.0 / 0.0
+  }
+  trả_về eMũ(sốMũ * ln(cơSố))
+}
+
+// Căn bậc ba, nhận cả số âm: cănBậcBa(-8.0) = -2.0
+hàm cănBậcBa(giáTrị: số_thực): số_thực {
+  nếu (giáTrị == 0.0 hoặc giáTrị - giáTrị != 0.0) { trả_về giáTrị + giáTrị }
+  biến trịTuyệtĐối = giá_trị_tuyệt_đối(giáTrị)
+  biến nghiệm = lũyThừaThực(trịTuyệtĐối, 0.3333333333333333)
+  nghiệm = nghiệm - (nghiệm * nghiệm * nghiệm - trịTuyệtĐối) / (3.0 * nghiệm * nghiệm)
+  nếu (giáTrị < 0.0) { trả_về -nghiệm }
+  trả_về nghiệm
+}
+
+// arctan(x), ra trong [-pi/2, pi/2] (fdlibm atan)
+hàm arctan(giáTrị: số_thực): số_thực {
+  nếu (giáTrị != giáTrị) { trả_về giáTrị }
+  biến trịTuyệtĐối = giá_trị_tuyệt_đối(giáTrị)
+  nếu (trịTuyệtĐối >= 73786976294838210000.0) {
+    nếu (giáTrị > 0.0) { trả_về 1.5707963267948966 + 0.00000000000000006123233995736766 }
+    trả_về -1.5707963267948966 - 0.00000000000000006123233995736766
+  }
+  nếu (trịTuyệtĐối < 0.000000007450580596923828) { trả_về giáTrị }
+  biến cao = 0.0
+  biến thấp = 0.0
+  biến khúc = 1
+  nếu (trịTuyệtĐối < 0.4375) { khúc = 0 }
+  không_thì nếu (trịTuyệtĐối < 0.6875) { cao = 0.4636476090008061; thấp = 0.000000000000000022698777452961687; trịTuyệtĐối = (2.0 * trịTuyệtĐối - 1.0) / (2.0 + trịTuyệtĐối) }
+  không_thì nếu (trịTuyệtĐối < 1.1875) { cao = 0.7853981633974483; thấp = 0.00000000000000003061616997868383; trịTuyệtĐối = (trịTuyệtĐối - 1.0) / (trịTuyệtĐối + 1.0) }
+  không_thì nếu (trịTuyệtĐối < 2.4375) { cao = 0.982793723247329; thấp = 0.000000000000000013903311031230998; trịTuyệtĐối = (trịTuyệtĐối - 1.5) / (1.0 + 1.5 * trịTuyệtĐối) }
+  không_thì { cao = 1.5707963267948966; thấp = 0.00000000000000006123233995736766; trịTuyệtĐối = -1.0 / trịTuyệtĐối }
+  biến bìnhPhương = trịTuyệtĐối * trịTuyệtĐối
+  biến bù = bìnhPhương * bìnhPhương
+  biến tổngChẵn = bìnhPhương * (0.3333333333333293 + bù * (0.14285714272503466 + bù * (0.09090887133436507 + bù * (0.06661073137387531 + bù * (0.049768779946159324 + bù * (0.016285820115365782))))))
+  biến tổngLẻ = bù * (-0.19999999999876483 + bù * (-0.11111110405462356 + bù * (-0.0769187620504483 + bù * (-0.058335701337905735 + bù * (-0.036531572744216916)))))
+  nếu (khúc == 0) { trả_về giáTrị - giáTrị * (tổngChẵn + tổngLẻ) }
+  biến kếtQuả = cao - ((trịTuyệtĐối * (tổngChẵn + tổngLẻ) - thấp) - trịTuyệtĐối)
+  nếu (giáTrị < 0.0) { trả_về -kếtQuả }
+  trả_về kếtQuả
+}
+
+// Góc của điểm (x, y) so với trục hoành, ra trong [-pi, pi] (chú ý: tung độ y viết trước, như atan2 của C)
+hàm arctan2(tung: số_thực, hoành: số_thực): số_thực {
+  nếu (hoành != hoành hoặc tung != tung) { trả_về hoành + tung }
+  biến vôCùng = 1.0 / 0.0
+  nếu (tung == 0.0) {
+    nếu (hoành > 0.0 hoặc (hoành == 0.0 và 1.0 / hoành > 0.0)) { trả_về tung }
+    nếu (1.0 / tung > 0.0) { trả_về 3.141592653589793 }
+    trả_về -3.141592653589793
+  }
+  nếu (hoành == 0.0) {
+    nếu (tung > 0.0) { trả_về 1.5707963267948966 }
+    trả_về -1.5707963267948966
+  }
+  nếu (giá_trị_tuyệt_đối(hoành) == vôCùng) {
+    biến gócKq = 0.0
+    nếu (giá_trị_tuyệt_đối(tung) == vôCùng) {
+      gócKq = 0.7853981633974483
+      nếu (hoành < 0.0) { gócKq = 2.356194490192345 }
+    } không_thì nếu (hoành < 0.0) { gócKq = 3.141592653589793 }
+    nếu (tung < 0.0) { trả_về -gócKq }
+    trả_về gócKq
+  }
+  nếu (giá_trị_tuyệt_đối(tung) == vôCùng) {
+    nếu (tung > 0.0) { trả_về 1.5707963267948966 }
+    trả_về -1.5707963267948966
+  }
+  biến bìnhPhương = arctan(giá_trị_tuyệt_đối(tung / hoành))
+  nếu (hoành > 0.0) {
+    nếu (tung < 0.0) { trả_về -bìnhPhương }
+    trả_về bìnhPhương
+  }
+  nếu (tung > 0.0) { trả_về 3.141592653589793 - (bìnhPhương - 0.00000000000000012246467991473532) }
+  trả_về (bìnhPhương - 0.00000000000000012246467991473532) - 3.141592653589793
+}
+
+// arcsin(x), ra trong [-pi/2, pi/2]; |x| > 1 ra nan
+hàm arcsin(giáTrị: số_thực): số_thực {
+  trả_về arctan2(giáTrị, căn_bậc_hai((1.0 - giáTrị) * (1.0 + giáTrị)))
+}
+
+// arccos(x), ra trong [0, pi]; |x| > 1 ra nan
+hàm arccos(giáTrị: số_thực): số_thực {
+  trả_về arctan2(căn_bậc_hai((1.0 - giáTrị) * (1.0 + giáTrị)), giáTrị)
+}

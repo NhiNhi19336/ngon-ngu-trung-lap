@@ -90,9 +90,12 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
       <textarea id="mã" dir="ltr" spellcheck="false" aria-label="Mã chương trình"></textarea>
       <div class="kèm" id="kèm"><span>Kèm thư viện:</span>
         <label><input type="checkbox" id="kèm-so-hoc"> số học</label>
-        <label><input type="checkbox" id="kèm-mang"> mảng</label></div>
+        <label><input type="checkbox" id="kèm-mang"> mảng</label>
+        <label><input type="checkbox" id="kèm-toan-ly"> toán lý</label>
+        <label><input type="checkbox" id="kèm-vecto"> vectơ</label>
+        <label><input type="checkbox" id="kèm-vat-ly"> vật lý</label></div>
       <div class="trạngthái" id="trạngthái" role="status"></div>
-      <p class="ghi">Có ngoặc { } hay ( ) là câu (tầng 1); không có là lệnh chữ (tầng 3), mỗi dòng một lệnh. Kèm thư viện thì hàm trong thu-vien/ (ướcChungLớnNhất, sắpXếp...) dùng được như --kem của chay.js. Đổi tiếng thì từ khóa đổi theo, tên hàm và tên biến giữ nguyên.</p>
+      <p class="ghi">Có ngoặc { } hay ( ) là câu (tầng 1); không có là lệnh chữ (tầng 3), mỗi dòng một lệnh. Kèm thư viện thì hàm trong thu-vien/ (ướcChungLớnNhất, sắpXếp, sin, tíchVôHướng...) dùng được như --kem của chay.js. Đổi tiếng thì từ khóa đổi theo, tên hàm và tên biến giữ nguyên.</p>
     </section>
 
     <section class="thẻ chạy">
@@ -162,7 +165,8 @@ const kèmĐang = () => Object.keys(THƯ_VIỆN).filter(k => document.getElement
 // Bài kèm các thư viện (thư viện viết bằng gói vi, đổi sang tiếng đang chọn)
 const ghépKèm = (t, ds, đổi) => [t, ...ds.map(k => đổi(THƯ_VIỆN[k]))].join("\n");
 // Lời báo thiếu hàm mà hàm đó có trong thư viện chưa kèm: nhắc bật ô kèm
-const nhắcKèm = (lời, ds) => { const k = Object.keys(THƯ_VIỆN).find(k => !ds.includes(k) && [...tênThưViện[k]].some(h => lời.includes(`"${h}"`))); return k ? `${lời} (hàm này có trong thư viện ${k === "mang" ? "mảng" : "số học"}: bật ô Kèm thư viện)` : lời; };
+const TÊN_THƯ_VIỆN = { mang: "mảng", "so-hoc": "số học", "toan-ly": "toán lý", vecto: "vectơ", "vat-ly": "vật lý" };
+const nhắcKèm = (lời, ds) => { const k = Object.keys(THƯ_VIỆN).find(k => !ds.includes(k) && [...tênThưViện[k]].some(h => lời.includes(`"${h}"`))); return k ? `${lời} (hàm này có trong thư viện ${TÊN_THƯ_VIỆN[k]}: bật ô Kèm thư viện)` : lời; };
 const làCâu = t => /[{(=]/.test(t.replace(/\/\/[^\n]*|#[^\n]*|"(?:[^"\\\n]|\\.)*"/g, ""));
 const $ = id => document.getElementById(id);
 
@@ -182,6 +186,7 @@ const MẪU = [
 ` },
   { tên: "Bài 9: nối và so sánh chuỗi", chạy: ["_", []], mã: /*BÀI:09-noi-chuoi*/`` },
   { tên: "Bài 12: dùng thư viện", chạy: ["_", []], kèm: ["so-hoc", "mang"], mã: /*BÀI-12*/`` },
+  { tên: "Bài 13: toán lý, vectơ, vật lý", chạy: ["_", []], kèm: ["toan-ly", "vecto", "vat-ly"], mã: /*BÀI:13-toan-ly*/`` },
   { tên: "Giai thừa và Fibonacci", chạy: ["fib", [10]], mã:
 `hàm giaiThừa(n) {
   biến kq = 1

@@ -71,13 +71,13 @@ Chạy toàn bộ bài thử: `node chay-tat-ca.js`. Viết sai thì máy báo b
 - Hàm có sẵn: căn bậc hai, lũy thừa, làm tròn, nhỏ nhất, lớn nhất, phép bit, cộng và nhân mảng chạy song song.
 - Ra mã máy WebAssembly thật, chạy ở Node.js hay trình duyệt. Xem được từng tầng: câu, lệnh chữ, byte.
 - Cùng một bài viết bằng tiếng nào cũng ra đúng một dãy byte (13 gói tiếng trong `goi/`).
-- Thư viện chuẩn viết bằng chính ngôn ngữ này (`thu-vien/`): sắp xếp, tìm kiếm, ước chung, số nguyên tố... dùng bằng `--kem`.
+- Thư viện chuẩn viết bằng chính ngôn ngữ này (`thu-vien/`): sắp xếp, tìm kiếm, ước chung, số nguyên tố, sin, cos, logarit, vectơ 2D và 3D, công thức vật lý... dùng bằng `--kem`.
 - Trò chơi mẫu (`tro-choi/`): cờ ca-rô 3x3 với máy không thể thua và Game of Life, luật chơi viết bằng tiếng Việt, mở `game.html` là chơi.
 - Lời báo lỗi, tài liệu, bài mẫu đều bằng tiếng Việt.
 
 ## Học từ đầu
 
-[12 bài học](bai-hoc/README.md) cho người chưa từng lập trình: in ra, biến, nếu, vòng lặp, hàm, mảng, số thực, nhập số, chuỗi, số dài, hàm có sẵn, thư viện.
+[13 bài học](bai-hoc/README.md) cho người chưa từng lập trình: in ra, biến, nếu, vòng lặp, hàm, mảng, số thực, nhập số, chuỗi, số dài, hàm có sẵn, thư viện, toán lý và vectơ.
 Mã trong bài học được chạy lại mỗi lần chạy bài thử, nên luôn khớp với trình dịch.
 
 <p align="center"><img src="anh/vach-chia.svg" alt="" width="100%"></p>

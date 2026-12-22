@@ -1,0 +1,18 @@
+// Bài này dùng ba thư viện toán lý, vectơ, vật lý, nên chạy kèm ba tệp trong thu-vien/
+in("sin 30 độ = ", sin(độSangRadian(30.0)))
+in("cos(pi/3) = ", cos(SỐ_PI / 3.0), ", tan(pi/4) = ", tan(SỐ_PI / 4.0))
+in("e mũ 1 = ", eMũ(1.0), ", ln(e) = ", ln(SỐ_E), ", lg(1000) = ", lg(1000.0))
+in("arctan2(1, -1) = ", radianSangĐộ(arctan2(1.0, -1.0)), " độ")
+
+mảng a[3]: số_thực
+mảng b[3]: số_thực
+mảng tích[3]: số_thực
+đặtVectơ3(a, 1.0, 0.0, 0.0)
+đặtVectơ3(b, 0.0, 2.0, 0.0)
+tíchCóHướng(a, b, tích)
+in("Tích có hướng a x b:")
+inVectơ(tích)
+in("a.b = ", tíchVôHướng(a, b), ", |b| = ", độDàiVectơ(b), ", góc = ", radianSangĐộ(gócGiữa(a, b)), " độ")
+
+in("Ném xiên 20 m/s, góc 45 độ: tầm xa ", tầmXa(20.0, 45.0), " m, cao nhất ", độCaoCựcĐại(20.0, 45.0), " m")
+in("Con lắc đơn dài 1 m: chu kỳ ", chuKỳConLắc(1.0), " s")

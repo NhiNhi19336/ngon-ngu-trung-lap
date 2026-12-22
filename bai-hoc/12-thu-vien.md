@@ -1,6 +1,6 @@
 # Bài 12: Dùng thư viện
 
-[Mục lục](README.md) · [Bài trước](11-ham-co-san.md)
+[Mục lục](README.md) · [Bài trước](11-ham-co-san.md) · [Bài sau: Toán lý, vectơ, vật lý](13-toan-ly.md)
 
 Thư viện là những hàm viết sẵn bằng chính ngôn ngữ này, nằm trong thư mục `thu-vien/`.
 Không cần chép hàm vào bài: viết `--kem` và tên tệp thư viện khi chạy, máy ghép thư viện vào sau bài.

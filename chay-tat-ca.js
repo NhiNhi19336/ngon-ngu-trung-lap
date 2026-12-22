@@ -2706,7 +2706,7 @@ thử("tro-choi: kiem-tra.js đạt hết; game.wasm, game.html khớp với gam
   const { THƯ_VIỆN, tênThưViện, ghépKèm, nhắcKèm } = new Function(khối + "\nreturn { THƯ_VIỆN, tênThưViện, ghépKèm, nhắcKèm };")();
   const bài12 = fs.readFileSync(path.join(thư, "bai-hoc/12-thu-vien.vi.cau"), "utf8"), ds = ["so-hoc", "mang"];
   thử("trang: thư viện nhúng y như thu-vien/*.vi.cau, mẫu bài 12 y như bai-hoc/12-thu-vien.vi.cau", () =>
-    bằng(Object.keys(THƯ_VIỆN), ["mang", "so-hoc"]) && bằng(THƯ_VIỆN["so-hoc"], fs.readFileSync(path.join(thư, "thu-vien/so-hoc.vi.cau"), "utf8"))
+    bằng(Object.keys(THƯ_VIỆN), ["mang", "so-hoc", "toan-ly", "vat-ly", "vecto"]) && bằng(THƯ_VIỆN["so-hoc"], fs.readFileSync(path.join(thư, "thu-vien/so-hoc.vi.cau"), "utf8"))
     && bằng(THƯ_VIỆN.mang, fs.readFileSync(path.join(thư, "thu-vien/mang.vi.cau"), "utf8")) && html.includes(JSON.stringify(bài12).replace(/</g, "\\u003c")));
   thử("trang: kèm hai thư viện, bài 12 chạy ra y như chay.js --kem; hàm thư viện nằm trong danh sách ẩn; đổi sang tiếng Anh vẫn ra cùng byte", () => {
     const b = C.biênDịch(ghépKèm(bài12, ds, v => v), vi).byte; let ra = ""; G.chạy(b, s => { ra += s; })["_"]();
@@ -2863,6 +2863,92 @@ thử("tro-choi: kiem-tra.js đạt hết; game.wasm, game.html khớp với gam
     && phảiLỗi(() => b33("in(lũy_thừa(số_lớn_128(2), số_lớn_128(3)))"), "số mũ của lũy_thừa phải là số nguyên")
     && phảiLỗi(() => b33("in(lớn_nhất(số_lớn_128(1), số_thực_32(2)))"), "số lớn chưa tính chung với số thực 32 bit")
     && phảiLỗi(() => b33('in(nhỏ_nhất(số_lớn_128(1), "a"))'), "chuỗi không dùng trong phép tính này"));
+}
+// Bước 34: thư viện toán lý (toan-ly.vi.cau, sinh bởi tao-toan-ly.js), vectơ (vecto.vi.cau), vật lý (vat-ly.vi.cau).
+// Viết bằng chính ngôn ngữ, không thêm từ mới. So từng hàm với Math của JavaScript trên số ngẫu nhiên (hạt giống cố định),
+// tính lệch theo đơn vị ở chữ số cuối (ulp). Ngoài kho đã so thêm 39 nghìn giá trị với thư viện C (glibc).
+{
+  const { tạo, thập } = require("./thu-vien/tao-toan-ly.js");
+  const tv = t => fs.readFileSync(path.join(thư, "thu-vien", t), "utf8");
+  const chạy34 = (bài, ...ds) => { let ra = ""; chạy(biênDịch([bài, ...ds.map(tv)].join("\n"), vi).byte, s => { ra += s; }, "")["_"](); return ra; };
+  const số = s => s === "inf" ? Infinity : s === "-inf" ? -Infinity : s === "nan" ? NaN : Number(s);
+  const thứTự = x => { const b = new BigInt64Array(new Float64Array([x]).buffer)[0]; return b < 0n ? -(b & 0x7fffffffffffffffn) : b; };
+  const lệch = (x, y) => Number.isNaN(x) || Number.isNaN(y) ? (Number.isNaN(x) && Number.isNaN(y) ? 0 : Infinity) : Math.abs(Number(thứTự(x) - thứTự(y)));
+  let hạt = 3434; const ngẫu = () => (hạt = (hạt * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const đều = (a, b) => a + ngẫu() * (b - a), mũ = (a, b) => Math.exp(đều(Math.log(a), Math.log(b))) * (ngẫu() < 0.5 ? -1 : 1);
+  thử("thư viện toán lý: thu-vien/toan-ly.vi.cau y như đầu ra của thu-vien/tao-toan-ly.js (sửa khuôn rồi chạy lại, không sửa tay)", () => bằng(tv("toan-ly.vi.cau"), tạo()));
+  thử("tao-toan-ly.js: số thực viết không có mũ, đọc lại ra đúng số (rất nhỏ, rất lớn, -0)", () =>
+    bằng([1e-30, 1e21, -0, 0.5, 3].map(thập), ["0." + "0".repeat(29) + "1", "1000000000000000000000.0", "-0.0", "0.5", "3.0"])
+    && [5e-324, 2 ** -1022, 6.07710050630396597660e-11, 1.7976931348623157e308, -1.98412698298579493134e-04].every(x => !/e/.test(thập(x)) && Number(thập(x)) === x));
+  const CÁC = [["sin", Math.sin, 3, () => ngẫu() < 0.5 ? đều(-10, 10) : mũ(1e-9, 1.6e6)], ["cos", Math.cos, 3, () => ngẫu() < 0.5 ? đều(-10, 10) : mũ(1e-9, 1.6e6)],
+    ["tan", Math.tan, 4, () => đều(-20, 20)], ["eMũ", Math.exp, 3, () => đều(-745, 709.7)], ["ln", Math.log, 3, () => Math.abs(mũ(1e-310, 1e308))],
+    ["lg", Math.log10, 3, () => Math.abs(mũ(1e-300, 1e300))], ["log2", Math.log2, 3, () => Math.abs(mũ(1e-300, 1e300))], ["arctan", Math.atan, 3, () => mũ(1e-12, 1e20)],
+    ["arcsin", Math.asin, 3, () => đều(-1, 1)], ["arccos", Math.acos, 3, () => đều(-1, 1)], ["cănBậcBa", Math.cbrt, 4, () => mũ(1e-300, 1e300)]];
+  thử(`thư viện toán lý: ${CÁC.length} hàm một đối và arctan2, lũyThừaThực, mỗi hàm 60 số ngẫu nhiên, lệch với Math của JavaScript trong giới hạn`, () => {
+    const bài = [], mong = [];
+    for (const [tên, f, giới, sinh] of CÁC) for (let i = 0; i < 60; i++) { const x = sinh(); bài.push(`in(${tên}(${thập(x)}))`); mong.push([tên, x, f(x), giới]); }
+    for (const k of [1, 2, 3, 7, 10, 100, 1000, 12345, 100000, 500000, 1000000]) for (const x of [Math.PI * k, Math.PI / 2 * (2 * k + 1)]) for (const [tên, f] of [["sin", Math.sin], ["cos", Math.cos]]) {
+      bài.push(`in(${tên}(${thập(x)}))`); mong.push([tên, x, f(x), 3]);   // gần bội của pi/2: phần rút gọn bị triệt tiêu nhiều
+    }
+    for (let i = 0; i < 60; i++) { const y = mũ(1e-5, 1e5), x = mũ(1e-5, 1e5); bài.push(`in(arctan2(${thập(y)}, ${thập(x)}))`); mong.push(["arctan2", [y, x], Math.atan2(y, x), 3]); }
+    for (let i = 0; i < 60; i++) {
+      const a = Math.abs(mũ(1e-3, 1e3)), x = đều(-50, 50), y = Math.abs(x * Math.log(a));
+      bài.push(`in(lũyThừaThực(${thập(a)}, ${thập(x)}))`); mong.push(["lũyThừaThực", [a, x], a ** x, 3 + Math.ceil((1 + y) * 2.5)]);
+    }
+    const ra = chạy34(bài.join("\n"), "toan-ly.vi.cau").trim().split("\n");
+    mong.forEach(([tên, x, đúng, giới], i) => { const l = lệch(số(ra[i]), đúng); if (l > giới) throw new Error(`${tên}(${x}) = ${ra[i]}, Math ra ${đúng}, lệch ${l} ulp`); });
+    return ra.length === mong.length;
+  });
+  thử("thư viện toán lý: giá trị đặc biệt (0, -0, vô cùng, nan, số rất nhỏ), lũy thừa đúng của 10 và 2, góc quen thuộc", () => {
+    const ca = [["sin(-0.0)", "-0.0"], ["sin(1.0 / 0.0)", "nan"], ["cos(0.0)", "1.0"], ["tan(0.0 / 0.0)", "nan"], ["eMũ(0.0)", "1.0"], ["eMũ(710.0)", "inf"],
+      ["eMũ(-746.0)", "0.0"], ["eMũ(-1.0 / 0.0)", "0.0"], ["eMũ(709.7)", String(Math.exp(709.7))], ["eMũ(-740.0)", String(Math.exp(-740))], ["ln(1.0)", "0.0"], ["ln(0.0)", "-inf"],
+      ["ln(-1.0)", "nan"], ["ln(1.0 / 0.0)", "inf"], [`ln(${thập(5e-324)})`, String(Math.log(5e-324))],
+      ["lg(1000.0)", "3.0"], ["lg(1000000000000000.0)", "15.0"], ["log2(lũyThừaHai(440))", "440.0"], [`arctan2(${thập(3e-16)}, -1.0)`, String(Math.atan2(3e-16, -1))], ["lg(0.001)", "-3.0"], ["lg(10000000000000000000000.0)", "22.0"], ["log2(0.125)", "-3.0"], ["log2(1024.0)", "10.0"],
+      ["arctan2(0.0, -1.0)", String(Math.PI)], ["arctan2(-0.0, -1.0)", String(-Math.PI)], ["arctan2(-0.0, 1.0)", "-0.0"], ["arctan2(1.0, 0.0)", String(Math.PI / 2)],
+      ["arctan2(1.0 / 0.0, -1.0 / 0.0)", String(3 * Math.PI / 4)], ["arctan(-1.0 / 0.0)", String(-Math.PI / 2)], ["arcsin(1.0)", String(Math.PI / 2)], ["arccos(1.0)", "0.0"],
+      ["arcsin(1.5)", "nan"], ["lũyThừaThực(2.0, 10.0)", "1024.0"], ["lũyThừaThực(-2.0, 3.0)", "-8.0"], ["lũyThừaThực(-2.0, 0.5)", "nan"], ["lũyThừaThực(0.0, -1.0)", "inf"],
+      ["lũyThừaThực(4.0, 0.5)", "2.0"], ["lũyThừaThực(0.0 / 0.0, 0.0)", "1.0"], ["cănBậcBa(-27.0)", "-3.0"], ["cănBậcBa(-0.0)", "-0.0"], ["lũyThừaHai(-1074)", "5e-324"],
+      ["lũyThừaHai(1024)", "inf"], ["radianSangĐộ(SỐ_PI)", "180.0"], ["độSangRadian(180.0)", String(Math.PI)], ["sin(độSangRadian(30.0))", String(Math.sin(Math.PI / 6))], ["SỐ_E", String(Math.E)]];
+    return bằng(chạy34(ca.map(c => `in(${c[0]})`).join("\n"), "toan-ly.vi.cau"), ca.map(c => c[1]).join("\n") + "\n");
+  });
+  thử("thư viện vectơ: cộng, trừ, nhân, tích vô hướng, tích có hướng, độ dài, khoảng cách, chuẩn hóa, góc, in; kq trùng a được; 2D, 3D, 5 chiều", () =>
+    bằng(chạy34(`mảng a[3]: số_thực
+mảng b[3]: số_thực
+mảng c[3]: số_thực
+mảng p[2]: số_thực
+mảng q[2]: số_thực
+mảng n[5]: số_thực
+đặtVectơ3(a, 1.0, 2.0, 2.0); đặtVectơ3(b, -2.0, 0.5, 4.0); đặtVectơ2(p, 3.0, 4.0); đặtVectơ2(q, -4.0, 3.0)
+cho i = 0 đến 4 { n[i] = 1.0 }
+cộngVectơ(a, b, c); inVectơ(c); trừVectơ(a, b, c); inVectơ(c); nhânVôHướng(0.5, a, c); inVectơ(c)
+tíchCóHướng(a, b, c); inVectơ(c); in(tíchVôHướng(c, a), " ", tíchVôHướng(c, b), " ", tíchVôHướng(a, b))
+in(độDàiVectơ(a), " ", độDàiVectơ(p), " ", khoảngCách(p, q), " ", độDàiVectơ(n))
+chuẩnHóa(p, p); inVectơ(p); in(radianSangĐộ(gócGiữa(p, q)), " ", gócGiữa(a, a), " ", radianSangĐộ(gócGiữa(c, c)) == 0.0)
+nhânVôHướng(-1.0, a, b); in(radianSangĐộ(gócGiữa(a, b)))
+đặtVectơ2(q, 0.0, 0.0); chuẩnHóa(q, q); inVectơ(q); in(gócGiữa(p, q))
+inVectơ(n)`, "vecto.vi.cau", "toan-ly.vi.cau"), ["(-1.0, 2.5, 6.0)", "(3.0, 1.5, -2.0)", "(0.5, 1.0, 1.0)", "(7.0, -8.0, 4.5)", "0.0 0.0 7.0", "3.0 5.0 7.0710678118654755 2.23606797749979",
+      "(0.6, 0.8)", "90.0 0.0 1", "180.0", "(nan, nan)", "nan", "1.0", "1.0", "1.0", "1.0", "1.0"].join("\n") + "\n")
+    && phảiLỗi(() => chạy34("mảng a[2]: số_thực\nmảng b[2]: số_thực\nmảng c[3]: số_thực\ntíchCóHướng(a, b, c)", "vecto.vi.cau", "toan-ly.vi.cau"), "chỉ số 2 nằm ngoài mảng")
+    && phảiLỗi(() => biênDịch(["mảng a[2]: số_thực\nin(độDàiVectơ(a))", tv("vecto.vi.cau")].join("\n"), vi), 'không có hàm "arccos"'));
+  thử("thư viện vật lý: động năng, thế năng, rơi tự do, lực, hấp dẫn, lò xo, ném xiên, con lắc, định luật Ôm, năng lượng nghỉ", () => {
+    const g = 9.80665, ra = chạy34(`in(độngNăng(2.0, 3.0), " ", thếNăng(2.0, 10.0), " ", quãngĐườngRơi(2.0), " ", vậnTốcRơi(2.0), " ", lực(3.0, 4.0))
+in(lựcHấpDẫn(5.972, 7.342, 2.0), " ", lựcĐànHồi(100.0, 0.05), " ", cườngĐộDòngĐiện(12.0, 4.0), " ", côngSuấtĐiện(220.0, 0.5), " ", năngLượngNghỉ(0.001))
+in(tầmXa(20.0, 45.0), " ", độCaoCựcĐại(20.0, 90.0), " ", chuKỳConLắc(1.0), " ", GIA_TỐC_RƠI, " ", HẰNG_SỐ_HẤP_DẪN)`, "vat-ly.vi.cau", "toan-ly.vi.cau").trim().split("\n").map(d => d.split(" ").map(Number));
+    const gần = (x, y) => Math.abs(x - y) <= 4e-16 * Math.abs(y) * 4;
+    const mong = [[9, 2 * g * 10, 0.5 * g * 4, g * 2, 12], [6.6743e-11 * 5.972 * 7.342 / 4, 5, 3, 110, 0.001 * 299792458 ** 2],
+      [400 / g, 400 / (2 * g), 2 * Math.PI * Math.sqrt(1 / g), g, 6.6743e-11]];
+    return mong.every((d, i) => d.every((v, j) => gần(ra[i][j], v)));
+  });
+  thử("bài học 13 chạy ở trang (ô Kèm thư viện toán lý, vectơ, vật lý) ra y như chay.js --kem; dùng sin mà chưa kèm thì nhắc thư viện toán lý", () => {
+    const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8"), { G, C } = trangThử(html);
+    const khối = html.slice(html.indexOf("const THƯ_VIỆN = "), html.indexOf("const làCâu = "));
+    const { ghépKèm, nhắcKèm } = new Function(khối + "\nreturn { ghépKèm, nhắcKèm };")();
+    const bài = fs.readFileSync(path.join(thư, "bai-hoc/13-toan-ly.vi.cau"), "utf8"), ds = ["toan-ly", "vecto", "vat-ly"];
+    let ra = ""; G.chạy(C.biênDịch(ghépKèm(bài, ds, v => v), vi).byte, s => { ra += s; })["_"]();
+    const thật = execFileSync(process.execPath, ["chay.js", "bai-hoc/13-toan-ly.vi.cau", ...ds.flatMap(k => ["--kem", `thu-vien/${k}.vi.cau`])], { cwd: thư, encoding: "utf8" });
+    let lời = ""; try { C.biênDịch("in(sin(1.0))", vi); } catch (e) { lời = e.message; }
+    return bằng(ra, thật) && nhắcKèm(lời, []).endsWith("(hàm này có trong thư viện toán lý: bật ô Kèm thư viện)") && html.includes('id="kèm-vat-ly"');
+  });
 }
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);
 if (hỏng.length) { console.log("Hỏng:", hỏng.join(" | ")); process.exit(1); }

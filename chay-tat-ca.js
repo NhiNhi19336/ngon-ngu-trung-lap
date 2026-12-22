@@ -3406,5 +3406,71 @@ in(diệnTíchHìnhTròn(2.0), " ", chuViHìnhTròn(1.0), " ", diệnTíchMặtC
     && phảiLỗi(() => G.ghép("hàm f 0\n  trộn_16_nguyên_8 32" + " 0".repeat(15) + "\nhết", vi), '"trộn_16_nguyên_8" cần 16 số, mỗi số từ 0 đến 31, gặp "32"')
     && phảiLỗi(() => G.ghép("hàm f 0\n  nạp_128 1 2 3\nhết", vi), '"nạp_128" cần 16 số đi kèm'));
 }
+// Bước 43: đóng gói ra tệp .wasm chạy thẳng bằng máy chạy WASI (dong-goi.js, chay.js --dong-goi). So với chạy bằng ghep.js.
+{
+  process.removeAllListeners("warning");   // Node báo WASI còn thử nghiệm; bài thử không cần dòng đó
+  const G = require("./ghep.js"), { đóngGói } = require("./dong-goi.js"), { WASI } = require("wasi"), os = require("os");
+  const tạm = fs.mkdtempSync(path.join(os.tmpdir(), "dong-goi-"));
+  const wasi = (w, nhập = "") => {
+    fs.writeFileSync(path.join(tạm, "in"), nhập);
+    const f = ["in", "out", "err"].map((t, i) => fs.openSync(path.join(tạm, t), i ? "w" : "r"));
+    const wa = new WASI({ version: "preview1", args: [], env: {}, returnOnExit: true, stdin: f[0], stdout: f[1], stderr: f[2] });
+    const mã = wa.start(new WebAssembly.Instance(new WebAssembly.Module(w), { wasi_snapshot_preview1: wa.wasiImport }));
+    f.forEach(x => fs.closeSync(x));
+    return { ra: fs.readFileSync(path.join(tạm, "out"), "utf8"), lỗi: fs.readFileSync(path.join(tạm, "err"), "utf8"), mã: mã ?? 0 };
+  };
+  const gốc = (b, nhập = "") => {   // như chay.js: lỗi thì xuống dòng nếu màn hình dở dòng, lời ra luồng lỗi, mã 1
+    let ra = ""; try { G.chạy(b, c => { ra += c; }, nhập)._(); return { ra, lỗi: "", mã: 0 }; }
+    catch (e) { return { ra: ra + (ra === "" || ra.endsWith("\n") ? "" : "\n"), lỗi: "Lỗi: khi chạy: " + G.lỗiChạy(e) + "\n", mã: 1 }; }
+  };
+  const so = (b, nhập) => { const a = gốc(b, nhập), c = wasi(đóngGói(b), nhập); if (JSON.stringify(a) !== JSON.stringify(c)) throw new Error(`gốc ${JSON.stringify(a)}, gói ${JSON.stringify(c)}`); return true; };
+  const lệnh = thân => G.ghép("hàm _ 0\n" + thân.split("/").map(x => "  " + x.trim()).join("\n") + "\n  nạp 0\nhết", vi);
+  thử("đóng gói: mô-đun chỉ nhập fd_write, fd_read, proc_exit của WASI, chỉ xuất _start (không trả gì) và memory; chạy ra như ghep.js", () => {
+    const b = biênDịch('in("Chào ", 42, " ", số_dài(5000000000) * 3)\nbiến n = nhập()\nbiến t = 0\ncho i = 1 đến n { t = t + nhập() }\nin("Tổng: ", t)', vi).byte;
+    const m = new WebAssembly.Module(đóngGói(b));
+    return bằng(WebAssembly.Module.imports(m).map(x => x.module + "." + x.name).sort(), ["wasi_snapshot_preview1.fd_read", "wasi_snapshot_preview1.fd_write", "wasi_snapshot_preview1.proc_exit"])
+      && bằng(WebAssembly.Module.exports(m).map(x => x.name + ":" + x.kind), ["_start:function", "memory:memory"])
+      && bằng(wasi(đóngGói(b), "3 10 -20 7"), { ra: "Chào 42 15000000000\nTổng: -3\n", lỗi: "", mã: 0 }) && so(b, "2 1 2");
+  });
+  thử("đóng gói: mọi lời báo lỗi của hàm có sẵn ra đúng từng chữ như ghep.js (số âm, 0, số lớn nhất, nhỏ nhất), dở dòng thì xuống dòng trước", () => {
+    const ca = [[5, 3], [-2, 0], [0, 0], [2147483647, -2147483648], [-2147483648, 1], [7, 1]];
+    for (const [tên, n] of [["báo_ngoài_mảng", 2], ["báo_không_có_mảng", 2], ["báo_không_có_mảng_thực", 2], ["báo_hết_chỗ_mảng", 2], ["báo_khác_số_phần_tử", 2],
+      ["báo_hết_chỗ_chuỗi", 2], ["báo_không_có_mảng_dài", 2], ["báo_không_có_mảng_thực_32", 2], ["báo_không_có_mảng_lớn", 3], ["báo_ngoài_chuỗi", 3],
+      ["báo_mã_chữ_sai", 1], ["báo_chưa_trả_về", 0], ["báo_danh_sách_rỗng", 0], ["báo_ngoài_danh_sách", 2]])
+      for (const [x, y] of ca) so(lệnh(`nạp 9 / ghi_số / ${[x, y, 128].slice(0, n).map(v => "nạp " + v).join(" / ")}${n ? " / " : ""}${tên}`));
+    return so(lệnh("nạp 0 / nạp 3 / nạp 0 / báo_ngoài_chuỗi")) && so(lệnh("nạp -3 / nạp 0 / nạp 256 / báo_không_có_mảng_lớn"));
+  });
+  thử("đóng gói: in số nguyên, số dài ở hai đầu giới hạn; nhập: dấu +, -0, số 0 đầu, tab, xuống dòng kiểu Windows; hết dữ liệu và số sai báo như ghep.js", () =>
+    so(lệnh("nạp -2147483648 / in / nạp 2147483647 / ghi_số / nạp_dài -9223372036854775808 / ghi_số_dài / nạp_dài 9223372036854775807 / ghi_số_dài"))
+    && so(lệnh("nhập / in / nhập / in / nhập / in / nhập / in"), "+5\t-0\r\n007 \n -2147483648")
+    && so(lệnh("nhập_dài / ghi_số_dài / nhập_dài / ghi_số_dài"), "9223372036854775807 -9223372036854775808")
+    && ["2147483648", "-2147483649", "5x", "+", "-", "1,5", "99999999999999999999"].every(t => so(lệnh("nhập / in"), t))
+    && ["9223372036854775808", "-9223372036854775809", "18446744073709551626"].every(t => so(lệnh("nhập_dài / ghi_số_dài"), t))
+    && so(lệnh("nhập / in / nhập / in"), "4") && so(lệnh("nhập / in"), "   \n"));
+  thử("đóng gói: dữ liệu nhập dài hơn đệm 64 KiB (nhiều số, chữ nằm vắt qua lần đọc) vẫn đúng; một chữ dài quá 64 KiB thì báo", () => {
+    const nhiều = Array.from({ length: 30000 }, (_, i) => String(i * 7919 % 100003)).join(" ");
+    const b = biênDịch("biến t = 0\ncho i = 1 đến 30000 { t = t + nhập() }\nin(t)", vi).byte;
+    const r = wasi(đóngGói(b), " ".repeat(70000) + nhiều);
+    return so(b, nhiều) && bằng(r.ra, gốc(b, nhiều).ra)
+      && bằng(wasi(đóngGói(lệnh("nhập / in")), "1".repeat(65537)).lỗi, "Lỗi: khi chạy: một chữ trong dữ liệu nhập dài quá 65536 byte\n");
+  });
+  thử("đóng gói: các bài mẫu, bài học, trò chơi không dùng số thực chạy ra y như ghep.js; bài có số thực thì báo chưa làm được", () => {
+    let đã = 0;
+    for (const t of [...fs.readdirSync(path.join(thư, "vi-du")).map(f => "vi-du/" + f), ...fs.readdirSync(path.join(thư, "bai-hoc")).map(f => "bai-hoc/" + f)].filter(f => f.endsWith(".vi.cau"))) {
+      let b; try { b = biênDịch(fs.readFileSync(path.join(thư, t), "utf8"), vi).byte; } catch { continue; }
+      if (!G.tháo(b).some(h => h.tên === "_")) continue;
+      try { đóngGói(b); } catch (e) { if (!/chưa làm được bài (in|nhập) số (thực|lớn)/.test(e.message)) throw new Error(t + ": " + e.message); continue; }
+      so(b, "3 4 5 6 7 8 9 10"); đã++;
+    }
+    return (đã >= 10 || `chỉ ${đã} bài`) && phảiLỗi(() => đóngGói(biênDịch("in(1.5)", vi).byte), "đóng gói bản này chưa làm được bài in số thực; bài này chạy bằng node chay.js")
+      && phảiLỗi(() => đóngGói(G.ghép("hàm f 0\n  nạp 1\nhết", vi)), 'đóng gói chạy phần viết thẳng ngoài hàm của bài (hàm "_")');
+  });
+  thử("chay.js --dong-goi ghi tệp chạy được; byte đóng gói ổn định (ghim mã băm)", () => {
+    const ra = path.join(tạm, "vong-lap.wasm"), lời = node("chay.js", "bai-hoc/04-vong-lap.vi.cau", "--dong-goi", ra);
+    const b = fs.readFileSync(ra);
+    return lời.startsWith(`Đã đóng gói ${b.length} byte vào ${ra}. Chạy: wasmtime`) && bằng(wasi(b), gốc(biênDịch(fs.readFileSync(path.join(thư, "bai-hoc/04-vong-lap.vi.cau"), "utf8"), vi).byte))
+      && bằng(require("crypto").createHash("sha1").update(b).digest("hex"), "73b7212716decd06506b192d2e567230ae0f21d6");
+  });
+}
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);
 if (hỏng.length) { console.log("Hỏng:", hỏng.join(" | ")); process.exit(1); }

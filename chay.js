@@ -10,6 +10,7 @@
 //   node chay.js <tệp> --doc en               in lệnh tầng 3 bằng gói khác (đọc ngược từ byte)
 //   node chay.js <tệp> --doc @                in bằng tên trung lập: chỉ có số lệnh, không thuộc tiếng nào
 //   node chay.js <tệp> --ra bai.wasm          ghi byte ra tệp .wasm
+//   node chay.js <tệp> --dong-goi bai.wasm    đóng gói: tệp .wasm chạy thẳng bằng máy chạy WASI (wasmtime bai.wasm), không cần chay.js
 //   node chay.js <tệp> --kem thu-vien/mang.vi.cau   ghép thêm thư viện vào sau bài (được kèm nhiều lần)
 // Loại tệp:  .cau = câu (tầng 1)   .wasm = byte   .hex / .bit = mã máy viết bằng chữ số   còn lại = lệnh chữ (tầng 3)
 // Mã máy đưa vào thì được đọc ngược ra chữ (mặc định gói vi, đổi bằng --doc).
@@ -37,18 +38,19 @@ const { biênDịch, TÊN_CHẠY_THẲNG } = require("./cau.js");
 const lấyGói = g => g === "@" ? {} : nạpGói(g);       // "@" = không gói nào, mọi nghĩa hiện bằng số lệnh
 
 const đối = process.argv.slice(2);
-const CÁCH_DÙNG = `Cách dùng: node chay.js <tệp> [tên_hàm số...] [--may] [--doc gói|@] [--ra bai.wasm]
+const CÁCH_DÙNG = `Cách dùng: node chay.js <tệp> [tên_hàm số...] [--may] [--doc gói|@] [--ra bai.wasm] [--dong-goi bai.wasm]
   node chay.js bai.vi.cau              bài có lệnh viết thẳng ngoài hàm: chạy từ trên xuống
   node chay.js bai.vi.cau chính        chạy hàm chính (số đưa vào hàm viết tiếp sau tên hàm)
   node chay.js bai.vi.cau              bài chỉ có hàm: in lệnh tầng 3, danh sách hàm và mã máy
   --may                                chỉ in mã máy (hex và bit)
   --doc en                             in lệnh tầng 3 bằng gói khác (cả với bài chạy thẳng); --doc @ in bằng số lệnh
   --ra bai.wasm                        ghi mã máy ra tệp
+  --dong-goi bai.wasm                  đóng gói phần viết thẳng của bài thành tệp chạy ngay: wasmtime bai.wasm
   --kem thu-vien/so-hoc.vi.cau         ghép thêm thư viện vào sau bài (viết --kem nhiều lần để kèm nhiều tệp)`;
 const báo = lời => { console.error("Lỗi:", lời); process.exit(1); };
 const cờ = tên => { const k = đối.indexOf(tên); if (k < 0) return null; const v = đối[k + 1]; if (v === undefined || v.startsWith("--")) báo(`sau ${tên} cần viết thêm một chữ\n${CÁCH_DÙNG}`); đối.splice(k, 2); return v; };
 const cờĐơn = tên => { const k = đối.indexOf(tên); if (k < 0) return false; đối.splice(k, 1); return true; };
-const góiĐọc = cờ("--doc"), tệpRa = cờ("--ra"), chỉMãMáy = cờĐơn("--may");
+const góiĐọc = cờ("--doc"), tệpRa = cờ("--ra"), tệpGói = cờ("--dong-goi"), chỉMãMáy = cờĐơn("--may");
 const kèm = []; for (let k; (k = cờ("--kem")) !== null;) kèm.push(k);   // tệp thư viện ghép thêm vào sau bài
 const cờLạ = đối.find(d => d.startsWith("--"));
 if (cờLạ) báo(`không biết tùy chọn "${cờLạ}"\n${CÁCH_DÙNG}`);
@@ -90,6 +92,11 @@ try {
   if (!WebAssembly.validate(byte)) throw new Error("Dãy byte không phải mô-đun WebAssembly hợp lệ");
 
   if (tệpRa) { quaTệp("ghi", tệpRa, () => fs.writeFileSync(tệpRa, byte)); console.log(`Đã ghi ${byte.length} byte vào ${tệpRa}`); }
+  if (tệpGói) {
+    const gói = require("./dong-goi.js").đóngGói(byte);
+    quaTệp("ghi", tệpGói, () => fs.writeFileSync(tệpGói, gói));
+    console.log(`Đã đóng gói ${gói.length} byte vào ${tệpGói}. Chạy: wasmtime ${tệpGói} (hay máy chạy WASI bất kỳ)`); process.exit(0);
+  }
   if (chỉMãMáy) { console.log(`${byte.length} byte\nhex: ${hex(byte)}\nbit: ${bit(byte)}`); }
   else if (tênHàm || (!tệpRa && !góiĐọc && tháo(byte).some(h => h.tên === TÊN_CHẠY_THẲNG))) {
     const thẳng = !tênHàm;                            // không ghi tên hàm: chạy phần viết thẳng ngoài hàm, không in dòng kết quả

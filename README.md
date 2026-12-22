@@ -61,6 +61,7 @@ Chào lần 2
 2. Tải kho về (Code > Download ZIP, hoặc `git clone`), mở cửa sổ lệnh trong thư mục kho.
 3. Viết `in(1 + 1)` vào tệp `bai.vi.cau` (lưu dạng UTF-8), rồi chạy `node chay.js bai.vi.cau`.
 4. Không muốn cài gì: mở `choi-thu.html` bằng trình duyệt, gõ và chạy ngay trên trang.
+5. Muốn đưa bài cho người khác chạy mà không cần kho này: `node chay.js bai.vi.cau --dong-goi bai.wasm` ra một tệp chạy thẳng bằng máy chạy WASI, ví dụ `wasmtime bai.wasm`. Bản này đóng gói bài dùng số nguyên, số dài, chuỗi, mảng, nhập số nguyên; bài in hay nhập số thực thì chạy bằng `node chay.js`.
 
 Trên điện thoại Android (Termux):
 
@@ -87,6 +88,7 @@ Chạy toàn bộ bài thử: `node chay-tat-ca.js`. Kiểm chéo với kho 13 t
 - Suy kiểu: biến mang kiểu của giá trị đầu, tham số mang kiểu của đối đưa vào, hàm mang kiểu của giá trị sau `trả_về`; không cần ghi kiểu mà byte ra y như ghi đủ.
 - Hàm có sẵn: căn bậc hai, lũy thừa, làm tròn, nhỏ nhất, lớn nhất, phép bit, cộng và nhân mảng chạy song song, lấy từng chữ, cắt và tìm trong chuỗi.
 - Đủ 236 lệnh song song 128 bit của máy (SIMD) ở tầng lệnh chữ, tên tiếng Việt sinh theo một quy tắc (`cong-cu/tao-simd.js`), ví dụ `cộng_bão_hòa_không_dấu_16_nguyên_8`; bài mẫu `vi-du/song-song-day-du.vi.lenh`.
+- Đóng gói: `--dong-goi bai.wasm` ra một tệp chạy thẳng bằng máy chạy WASI (`wasmtime bai.wasm`), không cần Node hay kho này (bản này chưa có số thực).
 - Ra mã máy WebAssembly thật, chạy ở Node.js hay trình duyệt. Xem được từng tầng: câu, lệnh chữ, byte.
 - Cùng một bài viết bằng tiếng nào cũng ra đúng một dãy byte (13 gói tiếng trong `goi/`).
 - Thư viện chuẩn viết bằng chính ngôn ngữ này (`thu-vien/`): sắp xếp, tìm kiếm, ước chung, số nguyên tố, sin, cos, logarit, vectơ 2D và 3D, công thức vật lý, ngăn xếp, hàng đợi, ma trận, giải hệ phương trình, thống kê, hình học, đồ thị, xử lý chuỗi (viết hoa, thay thế, đếm từ)... dùng bằng `--kem`.

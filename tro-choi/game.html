@@ -380,7 +380,12 @@ function viếtChuỗi(byte) {
 }
 
 // ---- Ghép: chữ tầng 3 -> byte. Một bài có thể có nhiều hàm, hàm nào cũng được xuất ra ----
-function ghép(vănBản, gói) {
+// tuỳ.wasi (dùng bởi dong-goi.js): ra mô-đun WASI chạy thẳng. Hàm có sẵn @3:k thành lời gọi hàm "$sẵn<k>" viết trong bài;
+// hàm "$fd_write", "$fd_read", "$proc_exit" không khai thì nhập từ wasi_snapshot_preview1; bộ nhớ = trangBài + thêmTrang,
+// xuất tên "memory"; chỉ xuất hàm "_start"; phụ = { chỗ, byte } là đoạn dữ liệu thứ hai đặt ở vị trí chỗ.
+const WASI = { $fd_write: [[0x7F, 0x7F, 0x7F, 0x7F], [0x7F], "fd_write"], $fd_read: [[0x7F, 0x7F, 0x7F, 0x7F], [0x7F], "fd_read"], $proc_exit: [[0x7F], [], "proc_exit"] };
+function ghép(vănBản, gói, tuỳ = {}) {
+  const wasi = tuỳ.wasi;
   const dsHàm = [], dữLiệu = []; let hàm = null, cỡNhớ = null, dùngÔ = false, bảngHàm = null;
   vănBản.split("\n").forEach((dòngThô, k) => {
     const chỗ = `Dòng ${k + 1}`, đầu = dòngThô.match(/^\s*([^\s#]+)/);
@@ -436,7 +441,7 @@ function ghép(vănBản, gói) {
     }
     if (loại === 3) {
       if (đối.length) throw new Error(`${chỗ}: "${từ[0]}" không cần số đi kèm (nó lấy giá trị trên đỉnh ngăn xếp)`);
-      hàm.thân.push(MÃ_GỌI, { sẵn: mã }); return;
+      hàm.thân.push(MÃ_GỌI, wasi ? { gọi: "$sẵn" + mã, chỗ } : { sẵn: mã }); return;
     }
     if (loại !== 1) throw new Error(`${chỗ}: "${từ[0]}" chỉ dùng trong câu (tầng 1), không phải lệnh tầng 3`);
     if (đối.length !== nHạng) throw new Error(`${chỗ}: "${từ[0]}" cần ${nHạng} số đi kèm`);
@@ -461,18 +466,22 @@ function ghép(vănBản, gói) {
 
   // Hàm có sẵn nào được dùng thì nhập vào, xếp theo mã; hàm nhập đứng trước hàm của bài trong bảng chỉ số
   const sẵn = [...new Set(dsHàm.flatMap(h => h.thân.filter(x => x && x.sẵn !== undefined).map(x => x.sẵn)))].sort((a, b) => a - b);
-  const sốNhập = sẵn.length, cầnTrang = Math.ceil(dữLiệu.length / TRANG);
+  const tênHàmBài = new Set(dsHàm.map(h => h.tên));
+  const nhậpWasi = wasi ? Object.keys(WASI).filter(t => !tênHàmBài.has(t) && dsHàm.some(h => h.thân.some(x => x && x.gọi === t))) : [];
+  const sốNhập = wasi ? nhậpWasi.length : sẵn.length, cầnTrang = Math.ceil(dữLiệu.length / TRANG);
   const cóBộNhớ = cỡNhớ !== null || dữLiệu.length > 0 || sẵn.includes(2) || dùngÔ;
   if (cầnTrang > TRANG_TỐI_ĐA) throw new Error(`Dữ liệu ${dữLiệu.length} byte, quá 16 MiB`);
   if (cỡNhớ !== null && cỡNhớ < cầnTrang) throw new Error(`Bộ nhớ ${cỡNhớ} trang không đủ chứa ${dữLiệu.length} byte dữ liệu (cần ${cầnTrang} trang)`);
   const trang = cỡNhớ ?? Math.max(1, cầnTrang);
-  const chỉSố = new Map();
+  const chỉSố = new Map(nhậpWasi.map((t, i) => [t, i]));
   dsHàm.forEach((h, i) => { if (chỉSố.has(h.tên)) throw new Error(`Hàm "${h.tên}" khai báo hai lần`); chỉSố.set(h.tên, sốNhập + i); });
   const vec = các => [...uleb(các.length), ...các.flat()];
   const đoạn = (id, nd) => [id, ...uleb(nd.length), ...nd];
   const tên = s => { const b = [...new TextEncoder().encode(s)]; return [...uleb(b.length), ...b]; };
   // Kiểu: hàm của bài, hàm nhập, rồi chữ ký gọi gián tiếp chưa trùng kiểu nào (theo thứ tự gặp)
-  const dsKiểu = [...dsHàm.map(h => ({ tham: h.kiểuTham, trả: [h.kiểuTrả] })), ...sẵn.map(m => ({ tham: kiểuThamSốSẵn(m), trả: HÀM_SẴN[m].trả ? [HÀM_SẴN[m].kiểuTrả ?? 0x7F] : [] }))];
+  const dsKiểu = [...dsHàm.map(h => ({ tham: h.kiểuTham, trả: wasi && (h.tên === "_start" || (/^\$sẵn\d+$/.test(h.tên) && !HÀM_SẴN[h.tên.slice(4)]?.trả)) ? [] : [h.kiểuTrả] })),   // _start, hàm có sẵn không trả gì
+    ...sẵn.map(m => ({ tham: kiểuThamSốSẵn(m), trả: HÀM_SẴN[m].trả ? [HÀM_SẴN[m].kiểuTrả ?? 0x7F] : [] })),
+    ...nhậpWasi.map(t => ({ tham: WASI[t][0], trả: WASI[t][1] }))];
   const kiểuCủa = k => { let x = dsKiểu.findIndex(t => giống(t.tham, k.tham) && giống(t.trả, k.trả)); if (x < 0) { x = dsKiểu.length; dsKiểu.push(k); } return x; };
   dsHàm.forEach(h => h.thân.forEach(x => { if (x && x.chữKý) x.kiểu = kiểuCủa(x.chữKý); }));
   const cóGián = dsHàm.some(h => h.thân.some(x => x && x.chữKý));
@@ -492,15 +501,18 @@ function ghép(vănBản, gói) {
   return new Uint8Array([
     0x00,0x61,0x73,0x6D, 0x01,0x00,0x00,0x00,                                       // mở đầu + phiên bản
     ...đoạn(1, vec(dsKiểu.map(t => [0x60, ...vec(t.tham), ...vec(t.trả)]))),          // kiểu: hàm của bài, hàm nhập, chữ ký gọi gián tiếp
-    ...(sốNhập ? đoạn(2, vec(sẵn.map((m, k) => [...tên(MÔ_ĐUN_SẴN), ...tên(tênNhập(m)), 0, ...uleb(dsHàm.length + k)]))) : []), // nhập
+    ...(sốNhập ? đoạn(2, vec(wasi ? nhậpWasi.map((t, k) => [...tên("wasi_snapshot_preview1"), ...tên(WASI[t][2]), 0, ...uleb(dsHàm.length + k)])
+      : sẵn.map((m, k) => [...tên(MÔ_ĐUN_SẴN), ...tên(tênNhập(m)), 0, ...uleb(dsHàm.length + k)]))) : []), // nhập
     ...đoạn(3, vec(dsHàm.map((_, i) => uleb(i)))),                                  // hàm i dùng kiểu i
     ...(bảngHàm ? đoạn(4, vec([[0x70, 0, ...uleb(bảngHàm.length)]])) : []),             // bảng hàm (funcref, đúng số ô)
-    ...(cóBộNhớ ? đoạn(5, vec([[0, ...uleb(trang)]])) : []),                         // bộ nhớ (trang 64 KiB)
-    ...đoạn(7, vec([...dsHàm.map((h, i) => [...tên(h.tên), 0, ...uleb(sốNhập + i)]),  // xuất theo tên
-      ...(cóBộNhớ ? [[...tên("@"), 2, 0]] : [])])),                                // và bộ nhớ, tên "@"
+    ...(wasi ? đoạn(5, vec([[0, ...uleb(wasi.trangBài + wasi.thêmTrang)]])) : cóBộNhớ ? đoạn(5, vec([[0, ...uleb(trang)]])) : []),   // bộ nhớ (trang 64 KiB)
+    ...(wasi ? đoạn(7, vec([[...tên("_start"), 0, ...uleb(chỉSố.get("_start"))], [...tên("memory"), 2, 0]]))   // WASI: chỉ xuất _start, memory
+      : đoạn(7, vec([...dsHàm.map((h, i) => [...tên(h.tên), 0, ...uleb(sốNhập + i)]),  // xuất theo tên
+      ...(cóBộNhớ ? [[...tên("@"), 2, 0]] : [])]))),                               // và bộ nhớ, tên "@"
     ...(bảngHàm && bảngHàm.length ? đoạn(9, vec([[0, 0x41, 0, 0x0B, ...vec(bảngHàm.map(x => uleb(chỉSốHàm(x))))]])) : []),   // hàm vào bảng từ ô 0
     ...đoạn(10, vec(dsHàm.map(thân))),                                              // thân
-    ...(dữLiệu.length ? đoạn(11, vec([[0, 0x41, 0, 0x0B, ...uleb(dữLiệu.length), ...dữLiệu]])) : []), // dữ liệu từ vị trí 0
+    ...(dữLiệu.length || wasi?.phụ ? đoạn(11, vec([...(dữLiệu.length ? [[0, 0x41, 0, 0x0B, ...uleb(dữLiệu.length), ...dữLiệu]] : []),   // dữ liệu từ vị trí 0
+      ...(wasi?.phụ ? [[0, 0x41, ...sleb(wasi.phụ.chỗ), 0x0B, ...uleb(wasi.phụ.byte.length), ...wasi.phụ.byte]] : [])])) : []),
   ]);
 }
 

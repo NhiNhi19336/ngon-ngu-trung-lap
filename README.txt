@@ -691,6 +691,18 @@ Nhật ký
   Kiểm: mỗi lệnh ghép trong một hàm đúng kiểu ra mô-đun hợp lệ (Node kiểm), đọc ngược qua 13 gói và @ ra đúng byte; bảng
   trong script so với bảng @_x (tên đặc tả, toán hạng, canh lề, số làn, kiểu vào/ra) lệch 0; @_x 355/437 (SIMD 236/236).
   Bài mẫu vi-du/song-song-day-du.vi.lenh (6 hàm, kết quả tính tay). Bài cũ y byte. cộng_mảng, nhân_mảng, tổng_mảng giữ nguyên.
+- Nhánh thuan-viet, bước 43 (22/12/2026): đóng gói. node chay.js bai.vi.cau --dong-goi bai.wasm ra một tệp .wasm chạy thẳng
+  bằng máy chạy WASI (wasmtime bai.wasm, wasmer, Node...), không cần kho này. Tệp chỉ nhập ba việc của WASI (fd_write ghi ra,
+  fd_read đọc vào, proc_exit dừng) và chỉ xuất _start, memory. Hàm có sẵn (in, ghi chuỗi, ghi số, số dài, nhập số nguyên, nhập
+  số dài, mọi lời báo lỗi) viết lại bằng lệnh tầng 3 tiếng Việt trong dong-goi.js, ghép cùng bài; vùng riêng đặt sau bộ nhớ của
+  bài (bài không có lệnh lấy cỡ bộ nhớ nên không chạm tới). Chạy phần viết thẳng ngoài hàm; lỗi ghi "Lỗi: khi chạy: <lời>" ra
+  luồng lỗi như chay.js, thoát mã 1. Dữ liệu nhập đọc từng khúc khi cần, như chay.js.
+  Chưa làm (báo rõ khi gặp): in và nhập số thực, số thực 32 bit, nhập số lớn (in số thực đúng từng chữ số như chay.js cần
+  một bộ đổi số thực ra chữ ngắn nhất, để sau). Khác chay.js: khoảng trắng giữa các số chỉ nhận loại ASCII (dấu cách, tab,
+  xuống dòng); lỗi do máy bẫy (chia cho 0, tràn, đệ quy quá sâu) thì máy chạy WASI tự báo bằng lời của nó.
+  Kiểm: so với chạy bằng ghep.js (chữ ra màn hình, lời lỗi, mã thoát) trên 29 369 bài của dữ liệu train: khớp hết, 0 khác;
+  8 155 bài có số thực chưa đóng gói. Bài thử: mọi lời báo lỗi ở số âm, 0, hai đầu giới hạn; nhập ở các ca biên; dữ liệu nhập
+  dài hơn đệm 64 KiB. Chạy được trên Node 18, 22 (node:wasi) và wasmtime 51. Bài cũ y byte (ghép thường không đổi).
 
 
 Bốn tầng

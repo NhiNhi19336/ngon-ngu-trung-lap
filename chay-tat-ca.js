@@ -159,7 +159,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 213 nghĩa, không trùng", () => bằng(khóaLõi.size, 213) && bằng(LÕI.length, 213));
+  thử("LÕI có đủ 435 nghĩa, không trùng", () => bằng(khóaLõi.size, 435) && bằng(LÕI.length, 435));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@47\n@11", {}), "không biết từ"));
@@ -3347,6 +3347,64 @@ in(diệnTíchHìnhTròn(2.0), " ", chuViHìnhTròn(1.0), " ", diệnTíchMặtC
     && phảiLỗi(() => b41('hàm f(k) {\nnếu (k > 0) { trả_về "a" }\ntrả_về 1 }\nin(f(1))'), 'Dòng 3: hàm "f" không ghi kiểu trả về nên mang kiểu của giá trị sau trả_về, mà dòng 2 trả chuỗi, dòng 3 trả số nguyên')
     && phảiLỗi(() => b41("hàm f(x: số_nguyên) { trả_về x }\nin(f(1.5))"), 'đối 1 của hàm "f" (tham số "x") là số nguyên, còn giá trị đưa vào là số thực')
     && phảiLỗi(() => b41("hàm f(): số_nguyên { trả_về 1.5 }\nin(f())"), 'hàm "f" trả về số nguyên, còn giá trị này là số thực'));
+}
+// Bước 42: đủ 236 lệnh song song (SIMD) ở tầng 3, tên sinh bởi cong-cu/tao-simd.js theo một quy tắc
+{
+  const G = require("./ghep.js"), T = require("./cong-cu/tao-simd.js"), crypto = require("crypto");
+  const ds = T.sinh();
+  const nạp = { i32: "nạp 0", i64: "nạp_dài 0", f32: "nạp_thực_32 0.0", f64: "nạp_thực 0.0", v128: "nạp_128 " + Array(16).fill(0).join(" ") };
+  const đốiMẫu = o => o.imm === "mem" ? " 16" : o.imm === "ml" ? ` 16 ${o.làn - 1}` : o.imm === "ln" ? ` ${o.làn - 1}`
+    : o.imm === "v16" ? " " + [...Array(16).keys()].map(x => x * 17 - 128).join(" ") : o.imm === "shf" ? " " + [...Array(16).keys()].map(x => 31 - x).join(" ") : "";
+  const bàiMột = o => ["hàm f 0", ...o.vào.map(k => "  " + nạp[k]), "  " + o.tên + đốiMẫu(o), ...o.ra.map(() => "  bỏ"), "  nạp 1", "hết"].join("\n");
+  thử("cong-cu/tao-simd.js --kiem: khối sinh trong ghep.js và 236 tên trong vi.json khớp đầu ra script; tên không trùng, 14 tên cũ giữ nguyên", () =>
+    node("cong-cu/tao-simd.js", "--kiem").includes("khớp: 236 lệnh") && bằng(ds.length, 236)
+    && bằng(Object.values(vi).filter(m => m[0] === 1 && Array.isArray(m[1]) && m[1][0] === 253).length, 236)
+    && bằng(vi["cộng_4_nguyên"], [1, [253, 174], 0]) && bằng(vi["lấy_làn_thực"], [1, [253, 33], 1]) && bằng(vi["đọc_ô_128"], [1, [253, 0], 1]));
+  thử("236 lệnh song song: mỗi lệnh trong một hàm đúng kiểu ghép ra mô-đun hợp lệ; đọc ngược qua 13 gói và @ rồi ghép lại ra đúng byte", () => {
+    for (const o of ds) {
+      const b = G.ghép(bàiMột(o), vi);
+      if (!WebAssembly.validate(b)) throw new Error(`${o.tên} (@253.${o.số}) không hợp lệ`);
+      for (const g of [...góiCóSẵn(), "@"]) { const gg = g === "@" ? {} : nạpGói(g); if (!giống(G.ghép(G.đọcNgược(b, gg), gg), b)) throw new Error(`${o.tên} đọc ngược qua ${g} khác byte`); }
+    }
+    return true;
+  });
+  thử("tên song song theo quy tắc: không dấu ngay sau việc, rồi số làn và kiểu làn; đổi kiểu ghi kiểu đích rồi kiểu nguồn; tên trung lập @253.k cũng dùng được", () =>
+    bằng(vi["cộng_bão_hòa_không_dấu_16_nguyên_8"], [1, [253, 112], 0]) && bằng(vi["lấy_làn_không_dấu_nguyên_16"], [1, [253, 25], 1])
+    && bằng(vi["đổi_4_nguyên_thực_32"], [1, [253, 248], 0]) && bằng(vi["đổi_không_dấu_2_thực_nguyên"], [1, [253, 255], 0])
+    && bằng(vi["đọc_mở_rộng_không_dấu_8_nguyên_16"], [1, [253, 2], 1]) && bằng(vi["lưu_làn_dài"], [1, [253, 91], 2])
+    && bằng(vi["nạp_128"], [1, [253, 12], 16]) && bằng(vi["trộn_16_nguyên_8"], [1, [253, 13], 16])
+    && giống(G.ghép("@0:1 f 0\n  @65 1\n  @253.15\n  @253.22 3\n@11", {}), G.ghép("hàm f 0\n  nạp 1\n  trải_16_nguyên_8\n  lấy_làn_không_dấu_nguyên_8 3\nhết", vi)));
+  thử("byte: nạp_128 ghi 16 byte (số âm thành bù hai), trộn ghi 16 chỉ số, đọc/lưu một làn ghi canh lề tự nhiên, độ lệch, làn; đọc ra lại đúng chữ", () => {
+    const t = "hàm f 0\n  nạp 8\n  nạp_128 -1 255 0 1 2 3 4 5 6 7 8 9 10 11 12 -128\n  lưu_làn_nguyên_16 300 7\n  nạp 1\nhết";
+    const s = [...G.ghép(t, vi)].map(x => x.toString(16).padStart(2, "0")).join(" ");
+    return s.includes("fd 0c ff ff 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 80") && s.includes("fd 59 01 ac 02 07")
+      && G.đọcNgược(G.ghép(t, vi), vi).includes("nạp_128 255 255 0 1 2 3 4 5 6 7 8 9 10 11 12 128");
+  });
+  const mẫu = fs.readFileSync(path.join(thư, "vi-du/song-song-day-du.vi.lenh"), "utf8");
+  thử("bài mẫu song song đủ loại ra đúng số tính tay: bão hòa, so có dấu/không dấu, trộn, tích vô hướng, một làn, làm tròn chẵn; chay.js chạy được; mã băm ghim", () => {
+    const x = G.chạy(G.ghép(mẫu, vi));
+    return bằng([x.bãoHòa(), x.soDấu(), x.trộn(), x.tíchVôHướng(), x.mộtLàn(), x.trònChẵn()], [259, -1, 3102, 24, 77, 6])
+      && bằng(node("chay.js", "vi-du/song-song-day-du.vi.lenh", "trộn").trim(), "trộn() = 3102")
+      && bằng(crypto.createHash("sha1").update(G.ghép(mẫu, vi)).digest("hex"), "27445ebbab058df03ac49a0ea0a819f8094ef431");
+  });
+  const một = (thân, thực) => G.chạy(G.ghép(`hàm f 0\n${thực ? "  kết_quả_thực\n" : ""}${thân.split("/").map(d => "  " + d.trim()).join("\n")}\nhết`, vi)).f();
+  thử("ngữ nghĩa từng cặp dễ nhầm: lấy làn có dấu/không dấu, thu hẹp, nhỏ nhất/chọn nhỏ hơn với NaN, đổi bão hòa, lấy bit dấu, dịch phải, mở rộng nửa cao", () =>
+    bằng(một("nạp 200 / trải_16_nguyên_8 / lấy_làn_nguyên_8 9"), -56) && bằng(một("nạp 200 / trải_16_nguyên_8 / lấy_làn_không_dấu_nguyên_8 9"), 200)
+    && bằng(một("nạp 300 / trải_8_nguyên_16 / nạp -5 / trải_8_nguyên_16 / thu_hẹp_16_nguyên_8 / lấy_làn_nguyên_8 0"), 127)
+    && bằng(một("nạp 300 / trải_8_nguyên_16 / nạp -5 / trải_8_nguyên_16 / thu_hẹp_không_dấu_16_nguyên_8 / lấy_làn_không_dấu_nguyên_8 15"), 0)
+    && Number.isNaN(một("nạp_thực 1.0 / trải_2_thực / nạp_thực nan / trải_2_thực / nhỏ_nhất_2_thực / lấy_làn_thực 0", true))
+    && bằng(một("nạp_thực 1.0 / trải_2_thực / nạp_thực nan / trải_2_thực / chọn_nhỏ_hơn_2_thực / lấy_làn_thực 0", true), 1)
+    && bằng(một("nạp_thực_32 1e10 / trải_4_thực_32 / đổi_4_nguyên_thực_32 / lấy_làn_nguyên 0"), 2147483647)
+    && bằng(một("nạp_thực -3.0 / trải_2_thực / đổi_không_dấu_4_nguyên_thực / lấy_làn_nguyên 0"), 0)
+    && bằng(một("nạp_128 128 0 128 0 0 0 0 0 0 0 0 0 0 0 0 255 / lấy_bit_dấu_16_nguyên_8"), 0b1000000000000101)
+    && bằng(một("nạp -8 / trải_4_nguyên / nạp 1 / dịch_phải_không_dấu_4_nguyên / lấy_làn_nguyên 0"), 2147483644)
+    && bằng(một("nạp_128 0 0 0 0 0 0 0 0 1 2 3 4 5 6 7 250 / mở_rộng_nửa_cao_không_dấu_8_nguyên_16 / lấy_làn_nguyên_16 7"), 250));
+  thử("lỗi song song: làn quá số làn (cả đọc/lưu một làn), byte ngoài -128..255, chỉ số trộn quá 31, thiếu số đi kèm", () =>
+    phảiLỗi(() => G.ghép("hàm f 0\n  nạp 0\n  nạp_128 " + "0 ".repeat(16) + "\n  đọc_vào_làn_dài 0 2\nhết", vi), '"đọc_vào_làn_dài" chỉ có làn 0 đến 1')
+    && phảiLỗi(() => G.ghép("hàm f 0\n  nạp 0\n  trải_4_nguyên\n  lấy_làn_nguyên_8 16\nhết", vi), '"lấy_làn_nguyên_8" chỉ có làn 0 đến 15')
+    && phảiLỗi(() => G.ghép("hàm f 0\n  nạp_128 256" + " 0".repeat(15) + "\nhết", vi), '"nạp_128" cần 16 số, mỗi số từ -128 đến 255, gặp "256"')
+    && phảiLỗi(() => G.ghép("hàm f 0\n  trộn_16_nguyên_8 32" + " 0".repeat(15) + "\nhết", vi), '"trộn_16_nguyên_8" cần 16 số, mỗi số từ 0 đến 31, gặp "32"')
+    && phảiLỗi(() => G.ghép("hàm f 0\n  nạp_128 1 2 3\nhết", vi), '"nạp_128" cần 16 số đi kèm'));
 }
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);
 if (hỏng.length) { console.log("Hỏng:", hỏng.join(" | ")); process.exit(1); }

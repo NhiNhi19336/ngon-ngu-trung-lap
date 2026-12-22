@@ -122,7 +122,8 @@ vi-du/        bài mẫu: giai thừa + Fibonacci bằng 13 tiếng, bài tầng
               phep-bit.vi.cau (phép bit: đếm bit 1, tráo hai số, liệt kê tập con bằng mặt nạ),
               so-dai.vi.cau (số dài 64 bit: 20!, tổng tới 10^9, lũy thừa chia dư cho 10^9+7),
               dua-mang-trong-ham.vi.cau (sắp xếp trộn: đưa mảng khai trong hàm vào hàm khác, gọi đệ quy),
-              song-song.vi.cau (chạy song song: thành tiền hóa đơn, tổng hóa đơn, điểm trung bình)
+              song-song.vi.cau (chạy song song: thành tiền hóa đơn, tổng hóa đơn, điểm trung bình),
+              song-song-day-du.vi.lenh (tầng 3: lệnh song song đủ loại, mỗi hàm một nhóm lệnh)
 
 Nhật ký
 - Ngày 0: tầng 4 và 3, ba gói ngôn ngữ, một câu qua đủ tầng.
@@ -674,6 +675,22 @@ Nhật ký
   ghi kiểu. Cách làm: đoán mọi chỗ là số nguyên, sinh thử, ghi kiểu thấy được, đoán lại tới khi khớp; bài chỉ dùng số nguyên
   hay ghi đủ kiểu khớp ngay lượt đầu nên byte y như trước (54 bài mẫu, thư viện, trò chơi và 36 nghìn bài đúng của dữ liệu
   train đều y byte; 118 bài cố ý sai trong dữ liệu đó nay báo ở dòng sau vì tham số tự nhận đúng kiểu). Không thêm từ, không thêm lệnh máy; @_x 133/437, lệch 0. Bài học 17.
+- Nhánh thuan-viet, bước 42 (22/12/2026): đủ 236 lệnh song song (SIMD, 128 bit) ở tầng 3. Bước 23 chỉ gán 14 lệnh; nay
+  tác giả chọn làm đủ. 222 từ mới sinh bằng cong-cu/tao-simd.js theo một quy tắc, không chọn tay từng từ:
+    <việc>[_không_dấu]_<số làn>_<kiểu làn>     cộng_bão_hòa_không_dấu_16_nguyên_8 (i8x16.add_sat_u)
+    kiểu làn: nguyên_8, nguyên_16, nguyên (32 bit), dài (64 bit), thực_32, thực; 128 = cả 128 bit (và_bit_128, nạp_128)
+    lấy/thay một làn không ghi số làn: lấy_làn_không_dấu_nguyên_8, thay_làn_thực (giữ cách đặt của 4 từ có từ bước 23)
+    đổi kiểu: đổi[_không_dấu]_<số làn>_<kiểu đích>_<kiểu nguồn>: đổi_4_nguyên_thực_32 (i32x4.trunc_sat_f32x4_s)
+  Việc dùng lại từ đã có ở số thường (cộng, trừ, nhỏ_hơn, dịch_phải, làm_tròn_lên, căn_bậc_hai...); việc chỉ song song có:
+  trải (một số ra mọi làn), trộn (16 chỉ số viết sẵn), tráo (chỉ số lúc chạy), thu_hẹp, mở_rộng_nửa_thấp/cao, nhân_rộng_nửa_
+  thấp/cao, cộng_cặp, tích_vô_hướng, nhân_q15, cộng_bão_hòa, trừ_bão_hòa, trung_bình, đếm_bit_1, đều_khác_không, lấy_bit_dấu,
+  chọn_nhỏ_hơn/chọn_lớn_hơn (pmin/pmax: so một lần, khác nhỏ_nhất ở NaN và -0), làm_tròn_chẵn (nearest), lấy_phần_nguyên
+  (trunc), đọc_mở_rộng, đọc_trải, đọc_làn_đầu (các làn khác là 0), đọc_vào_làn, lưu_làn, và_bit_đảo (a và không b), chọn_bit.
+  Toán hạng: đọc/lưu ô viết độ lệch (canh lề tự nhiên như mọi lệnh đọc ô); đọc/lưu một làn viết độ lệch rồi làn; nạp_128
+  viết 16 số -128..255 (byte thấp trước); trộn_16_nguyên_8 viết 16 chỉ số 0..31. Đọc ngược ra lại đúng chữ.
+  Kiểm: mỗi lệnh ghép trong một hàm đúng kiểu ra mô-đun hợp lệ (Node kiểm), đọc ngược qua 13 gói và @ ra đúng byte; bảng
+  trong script so với bảng @_x (tên đặc tả, toán hạng, canh lề, số làn, kiểu vào/ra) lệch 0; @_x 355/437 (SIMD 236/236).
+  Bài mẫu vi-du/song-song-day-du.vi.lenh (6 hàm, kết quả tính tay). Bài cũ y byte. cộng_mảng, nhân_mảng, tổng_mảng giữ nguyên.
 
 
 Bốn tầng

@@ -86,6 +86,7 @@ Chạy toàn bộ bài thử: `node chay-tat-ca.js`. Kiểm chéo với kho 13 t
 - Số nguyên, số thực, số dài 64 bit, số lớn 128 và 256 bit, chuỗi, mảng (cả mảng khai trong hàm), hằng, cấu trúc, danh sách, hàm làm giá trị.
 - Suy kiểu: biến mang kiểu của giá trị đầu, tham số mang kiểu của đối đưa vào, hàm mang kiểu của giá trị sau `trả_về`; không cần ghi kiểu mà byte ra y như ghi đủ.
 - Hàm có sẵn: căn bậc hai, lũy thừa, làm tròn, nhỏ nhất, lớn nhất, phép bit, cộng và nhân mảng chạy song song, lấy từng chữ, cắt và tìm trong chuỗi.
+- Đủ 236 lệnh song song 128 bit của máy (SIMD) ở tầng lệnh chữ, tên tiếng Việt sinh theo một quy tắc (`cong-cu/tao-simd.js`), ví dụ `cộng_bão_hòa_không_dấu_16_nguyên_8`; bài mẫu `vi-du/song-song-day-du.vi.lenh`.
 - Ra mã máy WebAssembly thật, chạy ở Node.js hay trình duyệt. Xem được từng tầng: câu, lệnh chữ, byte.
 - Cùng một bài viết bằng tiếng nào cũng ra đúng một dãy byte (13 gói tiếng trong `goi/`).
 - Thư viện chuẩn viết bằng chính ngôn ngữ này (`thu-vien/`): sắp xếp, tìm kiếm, ước chung, số nguyên tố, sin, cos, logarit, vectơ 2D và 3D, công thức vật lý, ngăn xếp, hàng đợi, ma trận, giải hệ phương trình, thống kê, hình học, đồ thị, xử lý chuỗi (viết hoa, thay thế, đếm từ)... dùng bằng `--kem`.

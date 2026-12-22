@@ -1,0 +1,88 @@
+# Tầng 3 viết tay: lệnh song song (128 bit) đủ loại. Chạy: node chay.js vi-du/song-song-day-du.vi.lenh bãoHòa
+# Mỗi hàm thử một nhóm lệnh và trả về một số để so với kết quả tính tay.
+
+# 250 + 10 trên 16 làn byte: cộng thường quay vòng (4), cộng bão hòa không dấu dừng ở 255
+hàm bãoHòa 0
+  nạp 250
+  trải_16_nguyên_8
+  nạp 10
+  trải_16_nguyên_8
+  cộng_bão_hòa_không_dấu_16_nguyên_8
+  lấy_làn_không_dấu_nguyên_8 0
+  nạp 250
+  trải_16_nguyên_8
+  nạp 10
+  trải_16_nguyên_8
+  cộng_16_nguyên_8
+  lấy_làn_không_dấu_nguyên_8 15
+  cộng
+hết
+
+# -1 so với 1: có dấu thì nhỏ hơn (cả 32 bit bật = -1), không dấu thì lớn hơn (0)
+hàm soDấu 0
+  nạp -1
+  trải_4_nguyên
+  nạp 1
+  trải_4_nguyên
+  nhỏ_hơn_4_nguyên
+  lấy_làn_nguyên 2
+  nạp -1
+  trải_4_nguyên
+  nạp 1
+  trải_4_nguyên
+  nhỏ_hơn_không_dấu_4_nguyên
+  lấy_làn_nguyên 2
+  trừ
+hết
+
+# trộn hai số 128 bit (byte 0..15 và 16..31) theo chỉ số làn: làn 0 lấy byte 31, làn 5 lấy byte 2
+hàm trộn 0
+  biến_128 1
+  nạp_128 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
+  nạp_128 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31
+  trộn_16_nguyên_8 31 30 29 28 27 2 25 24 23 22 21 20 19 18 17 16
+  gán_giữ 0
+  lấy_làn_nguyên_8 0
+  nạp 100
+  nhân
+  lấy 0
+  lấy_làn_nguyên_8 5
+  cộng
+hết
+
+# tích vô hướng từng cặp số 16 bit: 3*4 + 3*4 = 24 ở mỗi làn 32 bit
+hàm tíchVôHướng 0
+  nạp 3
+  trải_8_nguyên_16
+  nạp 4
+  trải_8_nguyên_16
+  tích_vô_hướng_4_nguyên
+  lấy_làn_nguyên 1
+hết
+
+# lưu một làn vào ô 32, đọc vào làn 3 của số khác, lấy ra
+hàm mộtLàn 0
+  nạp 32
+  nạp_128 1 0 0 0 2 0 0 0 77 0 0 0 4 0 0 0
+  lưu_làn_nguyên 32 2
+  nạp 0
+  nạp_128 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+  đọc_vào_làn_nguyên 64 3
+  lấy_làn_nguyên 3
+hết
+
+# 2.5 làm tròn chẵn ra 2, 3.5 ra 4: lấy làn 0 + làn 1
+hàm trònChẵn 0
+  kết_quả_thực
+  biến_128 1
+  nạp_thực 2.5
+  trải_2_thực
+  nạp_thực 3.5
+  thay_làn_thực 1
+  làm_tròn_chẵn_2_thực
+  gán_giữ 0
+  lấy_làn_thực 0
+  lấy 0
+  lấy_làn_thực 1
+  cộng_thực
+hết

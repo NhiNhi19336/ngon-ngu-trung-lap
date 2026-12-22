@@ -639,6 +639,10 @@ Nhật ký
   Thư viện mới thu-vien/chuoi.vi.cau: chữ thứ, chứa, bắt đầu, kết thúc, tìm cuối, đếm, thay thế, lặp, đảo, cắt gọn, viết hoa,
   viết thường (chữ Latin và tiếng Việt có dấu), so sánh, đổi ra số, đệm, đếm từ, lấy từ; hàm đổi từng chữ chia đôi chuỗi để
   vùng chuỗi chỉ tốn cỡ n log n byte. Bài học 9 thêm mục lấy từng chữ. 6 nghĩa mới, vi 203 từ. Bài cũ giữ y byte.
+- Nhánh thuan-viet (22/12/2026): giấy phép đổi sang Apache 2.0 (bản quyền Lê Nguyễn Tuệ Nhi), thêm NOTICE. Công cụ
+  cong-cu/kiem-cheo-13-tieng.js kiểm chéo với kho 13 tiếng (neutral-language, chỉ đọc): 30/30 nghĩa lõi, 27 lệnh máy cùng
+  byte, 13 gói cùng từ, 16 bài mẫu hai trình dịch ra cùng byte. Lần chạy đầu tìm ra gói hi đặt "khi" là जबतक, còn kho 13
+  tiếng đã sửa thành जब_तक (11/12/2026); gói hi và bài mẫu hi bên này sửa theo. Byte không đổi.
   Thêm thu-vien/README.md: mục lục mọi thư viện (tệp, cần kèm gì, ví dụ chạy thật, mọi hàm và lời giải thích), sinh bởi
   thu-vien/tao-muc-luc.js. Đổi tên tham số ngắn của mang.vi.cau, so-hoc.vi.cau (d, a, b, n, x...) sang tên dài vì tham số
   không được trùng tên mảng của bài: trước đây khai mảng a rồi gọi ướcChungLớnNhất sẽ báo lỗi. README có lệnh chạy cho

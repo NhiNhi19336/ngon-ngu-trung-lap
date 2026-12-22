@@ -78,7 +78,7 @@ Nếu chữ tiếng Việt in ra bị lỗi trong cửa sổ cmd cũ, gõ `chcp 
 Dùng thư viện (ví dụ sin, vectơ, ma trận, đồ thị): thêm `--kem` và tên tệp khi chạy,
 `node chay.js bai.vi.cau --kem thu-vien/toan-ly.vi.cau`. Mục lục mọi thư viện, hàm và ví dụ: [thu-vien/README.md](thu-vien/README.md).
 
-Chạy toàn bộ bài thử: `node chay-tat-ca.js`. Viết sai thì máy báo bằng tiếng Việt, kèm số dòng.
+Chạy toàn bộ bài thử: `node chay-tat-ca.js`. Kiểm chéo với kho 13 tiếng (chỉ đọc kho đó): `git clone --depth 1 https://github.com/NhiNhi19336/neutral-language /tmp/neutral-language` rồi `node cong-cu/kiem-cheo-13-tieng.js /tmp/neutral-language` (lõi, mã máy, 13 gói tiếng, bài mẫu; phần bên này có thêm ghi là mở rộng). Viết sai thì máy báo bằng tiếng Việt, kèm số dòng.
 
 ## Có gì
 

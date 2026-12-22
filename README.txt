@@ -43,6 +43,10 @@ Bắt đầu nhanh
    Máy in:  Xin chào! 6 x 7 = 42
    Lệnh viết thẳng ngoài hàm chạy từ trên xuống. Bài có hàm thì gọi một hàm:  node chay.js bai.vi.cau tênHàm số...
 5. Học từ đầu, từng bước: bai-hoc/README.md (13 bài, có mã mẫu chạy được).
+   Thư viện viết sẵn (số học, mảng, toán lý, vectơ, ma trận, thống kê, hình học, đồ thị...): mục lục ở thu-vien/README.md,
+   dùng bằng --kem:  node chay.js bai.vi.cau --kem thu-vien/toan-ly.vi.cau
+   Termux (Android): pkg install nodejs git, rồi git clone -b thuan-viet https://github.com/NhiNhi19336/ngon-ngu-trung-lap
+   Windows: cài Node.js LTS, mở Terminal trong thư mục kho; chữ in ra bị lỗi trong cmd cũ thì gõ chcp 65001 một lần.
 6. Xem thêm 17 bài mẫu trong vi-du/*.vi.cau (vòng lặp, mảng, số thực, nhập số, hàm toán...).
    Không muốn cài gì: mở choi-thu.html bằng trình duyệt, gõ bài và bấm chạy ngay trên trang.
 Viết sai thì máy báo bằng tiếng Việt, kèm số dòng, ví dụ:  Lỗi: Dòng 2: hàm "chính" chưa có biến "y".
@@ -624,6 +628,10 @@ Nhật ký
   sắp xếp tô-pô; tới 1024 đỉnh. Ngoài kho: 200 bộ thống kê so với mô-đun statistics của Python lệch tương đối dưới 1e-13;
   khoảng cách mọi cặp của 100 đồ thị ngẫu nhiên y như bản C. Công cụ đối chiếu @_x (thuan-viet-tool/doi-chieu.js, ngoài kho)
   nay so cả byte mã hóa và đọc đúng lệnh hai byte @252.x: lệch 0, 132/437 lệnh.
+  Thêm thu-vien/README.md: mục lục mọi thư viện (tệp, cần kèm gì, ví dụ chạy thật, mọi hàm và lời giải thích), sinh bởi
+  thu-vien/tao-muc-luc.js. Đổi tên tham số ngắn của mang.vi.cau, so-hoc.vi.cau (d, a, b, n, x...) sang tên dài vì tham số
+  không được trùng tên mảng của bài: trước đây khai mảng a rồi gọi ướcChungLớnNhất sẽ báo lỗi. README có lệnh chạy cho
+  Termux và Windows.
 
 
 Bốn tầng

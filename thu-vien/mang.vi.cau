@@ -4,158 +4,158 @@
 
 // ---- Bản cho mảng số nguyên ----
 // Giá trị lớn nhất trong mảng (mảng phải có ít nhất một phần tử)
-hàm lớnNhấtMảng(d[]) {
-  biến kq = d[0]
-  cho i = 1 đến độ_dài(d) - 1 { nếu (d[i] > kq) { kq = d[i] } }
-  trả_về kq
+hàm lớnNhấtMảng(dãySố[]) {
+  biến kếtQuả = dãySố[0]
+  cho chỉSố = 1 đến độ_dài(dãySố) - 1 { nếu (dãySố[chỉSố] > kếtQuả) { kếtQuả = dãySố[chỉSố] } }
+  trả_về kếtQuả
 }
 
 // Giá trị nhỏ nhất trong mảng (mảng phải có ít nhất một phần tử)
-hàm nhỏNhấtMảng(d[]) {
-  biến kq = d[0]
-  cho i = 1 đến độ_dài(d) - 1 { nếu (d[i] < kq) { kq = d[i] } }
-  trả_về kq
+hàm nhỏNhấtMảng(dãySố[]) {
+  biến kếtQuả = dãySố[0]
+  cho chỉSố = 1 đến độ_dài(dãySố) - 1 { nếu (dãySố[chỉSố] < kếtQuả) { kếtQuả = dãySố[chỉSố] } }
+  trả_về kếtQuả
 }
 
 // Chỉ số của phần tử lớn nhất; bằng nhau thì lấy chỉ số nhỏ nhất
-hàm vịTríLớnNhất(d[]) {
-  biến vt = 0
-  cho i = 1 đến độ_dài(d) - 1 { nếu (d[i] > d[vt]) { vt = i } }
-  trả_về vt
+hàm vịTríLớnNhất(dãySố[]) {
+  biến vịTríTìm = 0
+  cho chỉSố = 1 đến độ_dài(dãySố) - 1 { nếu (dãySố[chỉSố] > dãySố[vịTríTìm]) { vịTríTìm = chỉSố } }
+  trả_về vịTríTìm
 }
 
 // Chỉ số đầu tiên có giá trị x, không có thì -1
-hàm tìm(d[], x) {
-  cho i = 0 đến độ_dài(d) - 1 { nếu (d[i] == x) { trả_về i } }
+hàm tìm(dãySố[], giáTrị) {
+  cho chỉSố = 0 đến độ_dài(dãySố) - 1 { nếu (dãySố[chỉSố] == giáTrị) { trả_về chỉSố } }
   trả_về -1
 }
 
 // Có bao nhiêu phần tử bằng x
-hàm đếm(d[], x) {
-  biến n = 0
-  cho i = 0 đến độ_dài(d) - 1 { nếu (d[i] == x) { n = n + 1 } }
-  trả_về n
+hàm đếm(dãySố[], giáTrị) {
+  biến sốLượng = 0
+  cho chỉSố = 0 đến độ_dài(dãySố) - 1 { nếu (dãySố[chỉSố] == giáTrị) { sốLượng = sốLượng + 1 } }
+  trả_về sốLượng
 }
 
 // Trung bình cộng (luôn là số thực)
-hàm trungBình(d[]): số_thực {
+hàm trungBình(dãySố[]): số_thực {
   biến tổng = 0
-  cho i = 0 đến độ_dài(d) - 1 { tổng = tổng + d[i] }
-  trả_về tổng / (độ_dài(d) * 1.0)
+  cho chỉSố = 0 đến độ_dài(dãySố) - 1 { tổng = tổng + dãySố[chỉSố] }
+  trả_về tổng / (độ_dài(dãySố) * 1.0)
 }
 
 // Đảo ngược thứ tự các phần tử ngay trong mảng
-hàm đảoMảng(d[]) {
-  biến i = 0
-  biến j = độ_dài(d) - 1
-  khi (i < j) { biến t = d[i]; d[i] = d[j]; d[j] = t; i = i + 1; j = j - 1 }
+hàm đảoMảng(dãySố[]) {
+  biến chỉSố = 0
+  biến chỉSốSau = độ_dài(dãySố) - 1
+  khi (chỉSố < chỉSốSau) { biến tạm = dãySố[chỉSố]; dãySố[chỉSố] = dãySố[chỉSốSau]; dãySố[chỉSốSau] = tạm; chỉSố = chỉSố + 1; chỉSốSau = chỉSốSau - 1 }
 }
 
 // Sắp xếp tăng dần ngay trong mảng (sắp xếp chèn)
-hàm sắpXếp(d[]) {
-  cho i = 1 đến độ_dài(d) - 1 {
-    biến x = d[i]
-    biến j = i - 1
-    khi (j >= 0 và d[j] > x) { d[j + 1] = d[j]; j = j - 1 }
-    d[j + 1] = x
+hàm sắpXếp(dãySố[]) {
+  cho chỉSố = 1 đến độ_dài(dãySố) - 1 {
+    biến giáTrị = dãySố[chỉSố]
+    biến chỉSốSau = chỉSố - 1
+    khi (chỉSốSau >= 0 và dãySố[chỉSốSau] > giáTrị) { dãySố[chỉSốSau + 1] = dãySố[chỉSốSau]; chỉSốSau = chỉSốSau - 1 }
+    dãySố[chỉSốSau + 1] = giáTrị
   }
 }
 
 // Tìm x trong mảng đã sắp tăng dần bằng cách chia đôi; trả về một chỉ số có giá trị x, không có thì -1
-hàm tìmNhịPhân(d[], x) {
+hàm tìmNhịPhân(dãySố[], giáTrị) {
   biến đầu = 0
-  biến cuối = độ_dài(d) - 1
+  biến cuối = độ_dài(dãySố) - 1
   khi (đầu <= cuối) {
     biến giữa = (đầu + cuối) / 2
-    nếu (d[giữa] == x) { trả_về giữa }
-    không_thì nếu (d[giữa] < x) { đầu = giữa + 1 }
+    nếu (dãySố[giữa] == giáTrị) { trả_về giữa }
+    không_thì nếu (dãySố[giữa] < giáTrị) { đầu = giữa + 1 }
     không_thì { cuối = giữa - 1 }
   }
   trả_về -1
 }
 
 // Chép phần tử từ nguồn sang đích (chép theo mảng ngắn hơn); trả về số phần tử đã chép
-hàm chépMảng(đích[], nguồn[]) {
-  biến n = nhỏ_nhất(độ_dài(đích), độ_dài(nguồn))
-  cho i = 0 đến n - 1 { đích[i] = nguồn[i] }
-  trả_về n
+hàm chépMảng(dãyĐích[], dãyNguồn[]) {
+  biến sốLượng = nhỏ_nhất(độ_dài(dãyĐích), độ_dài(dãyNguồn))
+  cho chỉSố = 0 đến sốLượng - 1 { dãyĐích[chỉSố] = dãyNguồn[chỉSố] }
+  trả_về sốLượng
 }
 
 // ---- Bản cho mảng số thực ----
 // Giá trị lớn nhất trong mảng (mảng phải có ít nhất một phần tử)
-hàm lớnNhấtMảngThực(d[]: số_thực): số_thực {
-  biến kq = d[0]
-  cho i = 1 đến độ_dài(d) - 1 { nếu (d[i] > kq) { kq = d[i] } }
-  trả_về kq
+hàm lớnNhấtMảngThực(dãySố[]: số_thực): số_thực {
+  biến kếtQuả = dãySố[0]
+  cho chỉSố = 1 đến độ_dài(dãySố) - 1 { nếu (dãySố[chỉSố] > kếtQuả) { kếtQuả = dãySố[chỉSố] } }
+  trả_về kếtQuả
 }
 
 // Giá trị nhỏ nhất trong mảng (mảng phải có ít nhất một phần tử)
-hàm nhỏNhấtMảngThực(d[]: số_thực): số_thực {
-  biến kq = d[0]
-  cho i = 1 đến độ_dài(d) - 1 { nếu (d[i] < kq) { kq = d[i] } }
-  trả_về kq
+hàm nhỏNhấtMảngThực(dãySố[]: số_thực): số_thực {
+  biến kếtQuả = dãySố[0]
+  cho chỉSố = 1 đến độ_dài(dãySố) - 1 { nếu (dãySố[chỉSố] < kếtQuả) { kếtQuả = dãySố[chỉSố] } }
+  trả_về kếtQuả
 }
 
 // Chỉ số của phần tử lớn nhất; bằng nhau thì lấy chỉ số nhỏ nhất
-hàm vịTríLớnNhấtThực(d[]: số_thực) {
-  biến vt = 0
-  cho i = 1 đến độ_dài(d) - 1 { nếu (d[i] > d[vt]) { vt = i } }
-  trả_về vt
+hàm vịTríLớnNhấtThực(dãySố[]: số_thực) {
+  biến vịTríTìm = 0
+  cho chỉSố = 1 đến độ_dài(dãySố) - 1 { nếu (dãySố[chỉSố] > dãySố[vịTríTìm]) { vịTríTìm = chỉSố } }
+  trả_về vịTríTìm
 }
 
 // Chỉ số đầu tiên có giá trị x, không có thì -1
-hàm tìmThực(d[]: số_thực, x: số_thực) {
-  cho i = 0 đến độ_dài(d) - 1 { nếu (d[i] == x) { trả_về i } }
+hàm tìmThực(dãySố[]: số_thực, giáTrị: số_thực) {
+  cho chỉSố = 0 đến độ_dài(dãySố) - 1 { nếu (dãySố[chỉSố] == giáTrị) { trả_về chỉSố } }
   trả_về -1
 }
 
 // Có bao nhiêu phần tử bằng x
-hàm đếmThực(d[]: số_thực, x: số_thực) {
-  biến n = 0
-  cho i = 0 đến độ_dài(d) - 1 { nếu (d[i] == x) { n = n + 1 } }
-  trả_về n
+hàm đếmThực(dãySố[]: số_thực, giáTrị: số_thực) {
+  biến sốLượng = 0
+  cho chỉSố = 0 đến độ_dài(dãySố) - 1 { nếu (dãySố[chỉSố] == giáTrị) { sốLượng = sốLượng + 1 } }
+  trả_về sốLượng
 }
 
 // Trung bình cộng (luôn là số thực)
-hàm trungBìnhThực(d[]: số_thực): số_thực {
+hàm trungBìnhThực(dãySố[]: số_thực): số_thực {
   biến tổng = 0.0
-  cho i = 0 đến độ_dài(d) - 1 { tổng = tổng + d[i] }
-  trả_về tổng / (độ_dài(d) * 1.0)
+  cho chỉSố = 0 đến độ_dài(dãySố) - 1 { tổng = tổng + dãySố[chỉSố] }
+  trả_về tổng / (độ_dài(dãySố) * 1.0)
 }
 
 // Đảo ngược thứ tự các phần tử ngay trong mảng
-hàm đảoMảngThực(d[]: số_thực) {
-  biến i = 0
-  biến j = độ_dài(d) - 1
-  khi (i < j) { biến t = d[i]; d[i] = d[j]; d[j] = t; i = i + 1; j = j - 1 }
+hàm đảoMảngThực(dãySố[]: số_thực) {
+  biến chỉSố = 0
+  biến chỉSốSau = độ_dài(dãySố) - 1
+  khi (chỉSố < chỉSốSau) { biến tạm = dãySố[chỉSố]; dãySố[chỉSố] = dãySố[chỉSốSau]; dãySố[chỉSốSau] = tạm; chỉSố = chỉSố + 1; chỉSốSau = chỉSốSau - 1 }
 }
 
 // Sắp xếp tăng dần ngay trong mảng (sắp xếp chèn)
-hàm sắpXếpThực(d[]: số_thực) {
-  cho i = 1 đến độ_dài(d) - 1 {
-    biến x = d[i]
-    biến j = i - 1
-    khi (j >= 0 và d[j] > x) { d[j + 1] = d[j]; j = j - 1 }
-    d[j + 1] = x
+hàm sắpXếpThực(dãySố[]: số_thực) {
+  cho chỉSố = 1 đến độ_dài(dãySố) - 1 {
+    biến giáTrị = dãySố[chỉSố]
+    biến chỉSốSau = chỉSố - 1
+    khi (chỉSốSau >= 0 và dãySố[chỉSốSau] > giáTrị) { dãySố[chỉSốSau + 1] = dãySố[chỉSốSau]; chỉSốSau = chỉSốSau - 1 }
+    dãySố[chỉSốSau + 1] = giáTrị
   }
 }
 
 // Tìm x trong mảng đã sắp tăng dần bằng cách chia đôi; trả về một chỉ số có giá trị x, không có thì -1
-hàm tìmNhịPhânThực(d[]: số_thực, x: số_thực) {
+hàm tìmNhịPhânThực(dãySố[]: số_thực, giáTrị: số_thực) {
   biến đầu = 0
-  biến cuối = độ_dài(d) - 1
+  biến cuối = độ_dài(dãySố) - 1
   khi (đầu <= cuối) {
     biến giữa = (đầu + cuối) / 2
-    nếu (d[giữa] == x) { trả_về giữa }
-    không_thì nếu (d[giữa] < x) { đầu = giữa + 1 }
+    nếu (dãySố[giữa] == giáTrị) { trả_về giữa }
+    không_thì nếu (dãySố[giữa] < giáTrị) { đầu = giữa + 1 }
     không_thì { cuối = giữa - 1 }
   }
   trả_về -1
 }
 
 // Chép phần tử từ nguồn sang đích (chép theo mảng ngắn hơn); trả về số phần tử đã chép
-hàm chépMảngThực(đích[]: số_thực, nguồn[]: số_thực) {
-  biến n = nhỏ_nhất(độ_dài(đích), độ_dài(nguồn))
-  cho i = 0 đến n - 1 { đích[i] = nguồn[i] }
-  trả_về n
+hàm chépMảngThực(dãyĐích[]: số_thực, dãyNguồn[]: số_thực) {
+  biến sốLượng = nhỏ_nhất(độ_dài(dãyĐích), độ_dài(dãyNguồn))
+  cho chỉSố = 0 đến sốLượng - 1 { dãyĐích[chỉSố] = dãyNguồn[chỉSố] }
+  trả_về sốLượng
 }

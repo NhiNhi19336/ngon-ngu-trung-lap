@@ -62,6 +62,22 @@ Chào lần 2
 3. Viết `in(1 + 1)` vào tệp `bai.vi.cau` (lưu dạng UTF-8), rồi chạy `node chay.js bai.vi.cau`.
 4. Không muốn cài gì: mở `choi-thu.html` bằng trình duyệt, gõ và chạy ngay trên trang.
 
+Trên điện thoại Android (Termux):
+
+```
+pkg install nodejs git
+git clone -b thuan-viet https://github.com/NhiNhi19336/ngon-ngu-trung-lap
+cd ngon-ngu-trung-lap
+node chay.js bai-hoc/01-mot-cong-mot.vi.cau
+```
+
+Trên Windows: cài Node.js bản LTS từ nodejs.org, mở thư mục kho, bấm chuột phải chọn Open in Terminal
+(hay gõ `cmd` vào thanh địa chỉ), rồi chạy cùng lệnh `node chay.js ...`. Lưu tệp bằng Notepad dạng UTF-8 (mặc định).
+Nếu chữ tiếng Việt in ra bị lỗi trong cửa sổ cmd cũ, gõ `chcp 65001` một lần rồi chạy lại.
+
+Dùng thư viện (ví dụ sin, vectơ, ma trận, đồ thị): thêm `--kem` và tên tệp khi chạy,
+`node chay.js bai.vi.cau --kem thu-vien/toan-ly.vi.cau`. Mục lục mọi thư viện, hàm và ví dụ: [thu-vien/README.md](thu-vien/README.md).
+
 Chạy toàn bộ bài thử: `node chay-tat-ca.js`. Viết sai thì máy báo bằng tiếng Việt, kèm số dòng.
 
 ## Có gì

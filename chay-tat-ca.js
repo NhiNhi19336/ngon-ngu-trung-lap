@@ -3090,5 +3090,18 @@ in(diệnTíchHìnhTròn(2.0), " ", chuViHìnhTròn(1.0), " ", diệnTíchMặtC
     return bằng(ra, mong.join("\n") + "\n") && mong.includes("0") && ra.split("\n").filter(x => x === "1").length > 0;
   });
 }
+// Bước 36 (tiếp): mục lục thu-vien/README.md sinh từ thư viện; tham số thư viện không trùng tên mảng thường gặp
+{
+  const { tạo, DANH_SÁCH } = require("./thu-vien/tao-muc-luc.js");
+  thử("mục lục thư viện: thu-vien/README.md y như đầu ra của thu-vien/tao-muc-luc.js, liệt kê đủ mọi tệp thư viện", () =>
+    bằng(fs.readFileSync(path.join(thư, "thu-vien/README.md"), "utf8"), tạo())
+    && bằng(DANH_SÁCH.map(d => d[0]).sort(), fs.readdirSync(path.join(thư, "thu-vien")).filter(f => f.endsWith(".vi.cau")).map(f => f.slice(0, -7)).sort()));
+  thử("thư viện kèm cùng nhau được, bài khai mảng tên một chữ (a, b, d, n, x, k, v...) vẫn dùng được mọi thư viện", () => {
+    const tệp = fs.readdirSync(path.join(thư, "thu-vien")).filter(f => f.endsWith(".vi.cau")).sort().map(f => fs.readFileSync(path.join(thư, "thu-vien", f), "utf8"));
+    const tên = "a b c d e g h i j k m n p q r s t u v w x y z kq".split(" ");
+    biênDịch([tên.map(t => `mảng ${t}[3]: số_thực`).join("\n") + "\nin(ướcChungLớnNhất(4, 6))", ...tệp].join("\n"), vi);
+    return true;
+  });
+}
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);
 if (hỏng.length) { console.log("Hỏng:", hỏng.join(" | ")); process.exit(1); }

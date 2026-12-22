@@ -95,6 +95,7 @@ trang-mau.html  khuôn của trang; tao-trang.js nhúng ghep.js, cau.js, goi/ v�
                 (sửa bộ ghép hay thêm gói xong thì chạy lại: node tao-trang.js)
 thu-vien/     thư viện chuẩn viết bằng chính ngôn ngữ này: so-hoc.vi.cau, mang.vi.cau (sinh từ khuôn trong tao-mang.js),
               toan-ly.vi.cau (lượng giác, mũ, logarit; sinh bởi tao-toan-ly.js), vecto.vi.cau (vectơ 2D, 3D), vat-ly.vi.cau.
+              cau-truc.vi.cau (ngăn xếp, hàng đợi, đống; sinh bởi tao-cau-truc.js), ma-tran.vi.cau (ma trận, giải hệ).
               Dùng: node chay.js bai.vi.cau --kem thu-vien/mang.vi.cau
 bai-hoc/      bài học cho người mới (README.md là mục lục), mỗi bài có mã mẫu .vi.cau, bài thử chạy lại hết
 README.md     trang giới thiệu trên GitHub; anh/ là tranh vẽ bằng mã (SVG)
@@ -607,6 +608,13 @@ Nhật ký
   arctan2, eMũ), 2 ulp (tan, arcsin), 3 ulp (cănBậcBa), lũyThừaThực tới khoảng 3e-14 tương đối khi kết quả rất lớn hay rất
   nhỏ. sin, cos, tan chính xác khi |x| không quá khoảng 1,6 triệu. Bài học 13, trang có ô Kèm thư viện toán lý, vectơ,
   vật lý và mẫu bài 13. 667 bài thử, Node 22 và 18. Cài 10 lỗi vào khuôn, bài thử bắt 9 (cái lọt là đổi ngưỡng tương đương).
+- Nhánh thuan-viet, bước 35 (22/12/2026): thêm thư viện, không thêm từ mới. cau-truc.vi.cau (sinh bởi tao-cau-truc.js, bản số
+  nguyên và bản Thực): ngăn xếp, hàng đợi vòng tròn, đống (lấy ra số nhỏ nhất), dựng trên mảng khai sẵn, ô đầu mảng giữ số đếm;
+  rỗng mà lấy ra thì báo chỉ số -1, đầy mà thêm thì báo ngoài mảng. ma-tran.vi.cau: nhân, chuyển vị, vết, ma trận đơn vị,
+  định thức, nghịch đảo, giải hệ (khử Gau-xơ chọn phần tử trội, tới 32 x 32, không đổi ma trận đưa vào), in. so-hoc.vi.cau thêm
+  tổHợp (rút gọn trước khi nhân, đúng tới n = 66), chỉnhHợp, sốFibonacci, làSốChínhPhương, tổngƯớc, làSốHoànHảo,
+  nghịchĐảoModulo, phânTíchThừaSố, sàngNguyênTố, đổiCơSố. Ngoài kho: định thức, nghiệm, ma trận nghịch đảo của 300 ma trận
+  ngẫu nhiên y từng bit với cùng cách tính viết bằng C. Trang có ô kèm cấu trúc dữ liệu, ma trận.
 
 
 Bốn tầng

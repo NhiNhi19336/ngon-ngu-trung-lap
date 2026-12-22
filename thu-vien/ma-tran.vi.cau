@@ -1,0 +1,120 @@
+// Thư viện ma trận. Dùng kèm bài của bạn:  node chay.js bai.vi.cau --kem thu-vien/ma-tran.vi.cau
+// Ma trận m hàng n cột là mảng số thực m*n ô, xếp theo hàng: phần tử hàng i cột j (đếm từ 0) ở ô i*n + j.
+// Hàm ra ma trận thì ghi vào mảng kết quả đưa vào, phải đủ ô. Định thức, nghịch đảo, giải hệ dùng phép khử Gau-xơ
+// có chọn phần tử trội, nhận ma trận vuông tới 32 x 32 và không làm đổi ma trận đưa vào.
+
+// Ma trận đơn vị n x n (1 trên đường chéo, còn lại 0)
+hàm đặtMaTrậnĐơnVị(maTrận[]: số_thực, cỡ) {
+  cho chỉSố = 0 đến cỡ * cỡ - 1 { maTrận[chỉSố] = 0.0 }
+  cho chỉSố = 0 đến cỡ - 1 { maTrận[chỉSố * cỡ + chỉSố] = 1.0 }
+}
+
+// Nhân ma trận: kq (m x p) = A (m x n) nhân B (n x p). kq không được là A hay B.
+hàm nhânMaTrận(maTrậnA[]: số_thực, maTrậnB[]: số_thực, maTrậnKq[]: số_thực, sốHàng, sốGiữa, sốCột) {
+  cho hàng = 0 đến sốHàng - 1 {
+    cho cột = 0 đến sốCột - 1 {
+      biến tổng = 0.0
+      cho giữa = 0 đến sốGiữa - 1 { tổng = tổng + maTrậnA[hàng * sốGiữa + giữa] * maTrậnB[giữa * sốCột + cột] }
+      maTrậnKq[hàng * sốCột + cột] = tổng
+    }
+  }
+}
+
+// Ma trận chuyển vị: kq (n x m) từ A (m x n). kq không được là A.
+hàm chuyểnVị(maTrậnA[]: số_thực, maTrậnKq[]: số_thực, sốHàng, sốCột) {
+  cho hàng = 0 đến sốHàng - 1 {
+    cho cột = 0 đến sốCột - 1 { maTrậnKq[cột * sốHàng + hàng] = maTrậnA[hàng * sốCột + cột] }
+  }
+}
+
+// Vết: tổng các phần tử trên đường chéo của ma trận vuông n x n
+hàm vết(maTrận[]: số_thực, cỡ): số_thực {
+  biến tổng = 0.0
+  cho chỉSố = 0 đến cỡ - 1 { tổng = tổng + maTrận[chỉSố * cỡ + chỉSố] }
+  trả_về tổng
+}
+
+// Khử Gau-xơ trên bảng tạm cỡ hàng x rộng (rộng = cỡ + số cột vế phải), chọn phần tử trội từng cột.
+// Trả về định thức của phần vuông bên trái; bằng 0 là ma trận suy biến. Nếu khử hết (ngược khác 0) thì
+// phần vuông thành ma trận đơn vị và phần bên phải thành nghiệm.
+hàm khửGauXơ(bảng[]: số_thực, cỡ, rộng): số_thực {
+  biến địnhThứcTạm = 1.0
+  cho cột = 0 đến cỡ - 1 {
+    biến trội = cột
+    cho hàng = cột + 1 đến cỡ - 1 {
+      nếu (giá_trị_tuyệt_đối(bảng[hàng * rộng + cột]) > giá_trị_tuyệt_đối(bảng[trội * rộng + cột])) { trội = hàng }
+    }
+    biến chốt = bảng[trội * rộng + cột]
+    nếu (chốt == 0.0) { trả_về 0.0 }
+    nếu (trội != cột) {
+      địnhThứcTạm = -địnhThứcTạm
+      cho cộtĐi = 0 đến rộng - 1 {
+        biến đổiChỗ = bảng[cột * rộng + cộtĐi]
+        bảng[cột * rộng + cộtĐi] = bảng[trội * rộng + cộtĐi]
+        bảng[trội * rộng + cộtĐi] = đổiChỗ
+      }
+    }
+    địnhThứcTạm = địnhThứcTạm * chốt
+    cho cộtĐi = 0 đến rộng - 1 { bảng[cột * rộng + cộtĐi] = bảng[cột * rộng + cộtĐi] / chốt }
+    cho hàng = 0 đến cỡ - 1 {
+      nếu (hàng != cột) {
+        biến hệSố = bảng[hàng * rộng + cột]
+        nếu (hệSố != 0.0) {
+          cho cộtĐi = 0 đến rộng - 1 { bảng[hàng * rộng + cộtĐi] = bảng[hàng * rộng + cộtĐi] - hệSố * bảng[cột * rộng + cộtĐi] }
+        }
+      }
+    }
+  }
+  trả_về địnhThứcTạm
+}
+
+// Định thức của ma trận vuông n x n
+hàm địnhThức(maTrận[]: số_thực, cỡ): số_thực {
+  mảng bảng[1024]: số_thực
+  cho chỉSố = 0 đến cỡ * cỡ - 1 { bảng[chỉSố] = maTrận[chỉSố] }
+  trả_về khửGauXơ(bảng, cỡ, cỡ)
+}
+
+// Ma trận nghịch đảo: ghi vào kq, trả về 1 nếu được, 0 nếu ma trận suy biến (khi đó kq không đổi)
+hàm nghịchĐảo(maTrận[]: số_thực, maTrậnKq[]: số_thực, cỡ) {
+  mảng bảng[2048]: số_thực
+  biến rộng = 2 * cỡ
+  cho hàng = 0 đến cỡ - 1 {
+    cho cột = 0 đến cỡ - 1 {
+      bảng[hàng * rộng + cột] = maTrận[hàng * cỡ + cột]
+      bảng[hàng * rộng + cỡ + cột] = 0.0
+    }
+    bảng[hàng * rộng + cỡ + hàng] = 1.0
+  }
+  nếu (khửGauXơ(bảng, cỡ, rộng) == 0.0) { trả_về 0 }
+  cho hàng = 0 đến cỡ - 1 {
+    cho cột = 0 đến cỡ - 1 { maTrậnKq[hàng * cỡ + cột] = bảng[hàng * rộng + cỡ + cột] }
+  }
+  trả_về 1
+}
+
+// Giải hệ n phương trình bậc nhất A.x = b: ghi nghiệm vào x, trả về 1 nếu có nghiệm duy nhất,
+// 0 nếu ma trận suy biến (vô nghiệm hay vô số nghiệm; khi đó x không đổi)
+hàm giảiHệ(maTrậnA[]: số_thực, vếPhải[]: số_thực, nghiệm[]: số_thực, cỡ) {
+  mảng bảng[1056]: số_thực
+  biến rộng = cỡ + 1
+  cho hàng = 0 đến cỡ - 1 {
+    cho cột = 0 đến cỡ - 1 { bảng[hàng * rộng + cột] = maTrậnA[hàng * cỡ + cột] }
+    bảng[hàng * rộng + cỡ] = vếPhải[hàng]
+  }
+  nếu (khửGauXơ(bảng, cỡ, rộng) == 0.0) { trả_về 0 }
+  cho hàng = 0 đến cỡ - 1 { nghiệm[hàng] = bảng[hàng * rộng + cỡ] }
+  trả_về 1
+}
+
+// In ma trận m x n, mỗi hàng một dòng (tới 4 cột; rộng hơn thì mỗi phần tử một dòng)
+hàm inMaTrận(maTrận[]: số_thực, sốHàng, sốCột) {
+  cho hàng = 0 đến sốHàng - 1 {
+    biến đầu = hàng * sốCột
+    nếu (sốCột == 1) { in(maTrận[đầu]) }
+    không_thì nếu (sốCột == 2) { in(maTrận[đầu], " ", maTrận[đầu + 1]) }
+    không_thì nếu (sốCột == 3) { in(maTrận[đầu], " ", maTrận[đầu + 1], " ", maTrận[đầu + 2]) }
+    không_thì nếu (sốCột == 4) { in(maTrận[đầu], " ", maTrận[đầu + 1], " ", maTrận[đầu + 2], " ", maTrận[đầu + 3]) }
+    không_thì { cho cột = 0 đến sốCột - 1 { in(maTrận[đầu + cột]) } }
+  }
+}

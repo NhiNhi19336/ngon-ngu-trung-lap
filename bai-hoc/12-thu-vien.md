@@ -32,10 +32,17 @@ Trung bình: 7.666666666666667
 
 Có những gì:
 
-- `thu-vien/so-hoc.vi.cau`: `ướcChungLớnNhất`, `bộiChungNhỏNhất`, `làSốNguyênTố` (1 là có, 0 là không), `tổngChữSố`, `đảoSố`, `giaiThừa` (số dài), `lũyThừaDư`.
+- `thu-vien/so-hoc.vi.cau`: `ướcChungLớnNhất`, `bộiChungNhỏNhất`, `làSốNguyênTố` (1 là có, 0 là không), `tổngChữSố`, `đảoSố`, `giaiThừa` (số dài), `lũyThừaDư`,
+  `tổHợp`, `chỉnhHợp`, `sốFibonacci`, `làSốChínhPhương`, `tổngƯớc`, `làSốHoànHảo`, `nghịchĐảoModulo`, `phânTíchThừaSố`, `sàngNguyênTố`, `đổiCơSố`.
 - `thu-vien/mang.vi.cau`: `lớnNhấtMảng`, `nhỏNhấtMảng`, `vịTríLớnNhất`, `tìm` (không có thì -1), `đếm`, `trungBình`, `đảoMảng`, `sắpXếp`, `tìmNhịPhân`, `chépMảng`.
   Mảng số thực dùng bản có chữ `Thực` ở cuối tên: `sắpXếpThực`, `trungBìnhThực`...
+- `thu-vien/cau-truc.vi.cau`: ngăn xếp (`tạoNgănXếp`, `đẩyVàoNgăn`, `lấyRaNgăn`, `đỉnhNgăn`, `cỡNgăn`), hàng đợi (`tạoHàngĐợi`,
+  `xếpVàoHàng`, `lấyRaHàng`, `đầuHàng`, `cỡHàng`), đống lấy ra số nhỏ nhất (`tạoĐống`, `đẩyVàoĐống`, `lấyNhỏNhấtĐống`, `nhỏNhấtĐống`,
+  `cỡĐống`), dựng trên một mảng bạn khai sẵn; có bản `Thực` cho mảng số thực.
+- `thu-vien/ma-tran.vi.cau`: ma trận là mảng số thực xếp theo hàng. `nhânMaTrận`, `chuyểnVị`, `vết`, `đặtMaTrậnĐơnVị`, `địnhThức`,
+  `nghịchĐảo`, `giảiHệ` (hệ phương trình bậc nhất), `inMaTrận`.
+- Toán lý, vectơ, vật lý: xem [bài 13](13-toan-ly.md).
 
-Trên trang chạy thử `choi-thu.html`: bật ô Kèm thư viện (số học, mảng) dưới ô soạn là dùng được, có sẵn bài mẫu "Bài 12: dùng thư viện".
+Trên trang chạy thử `choi-thu.html`: bật ô Kèm thư viện (số học, mảng, cấu trúc dữ liệu, ma trận...) dưới ô soạn là dùng được, có sẵn bài mẫu "Bài 12: dùng thư viện".
 
 Mở tệp thư viện ra đọc là học được cách viết từng hàm. Đặt tên hàm trong bài trùng tên hàm thư viện thì máy báo trùng.

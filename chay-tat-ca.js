@@ -2706,7 +2706,7 @@ thử("tro-choi: kiem-tra.js đạt hết; game.wasm, game.html khớp với gam
   const { THƯ_VIỆN, tênThưViện, ghépKèm, nhắcKèm } = new Function(khối + "\nreturn { THƯ_VIỆN, tênThưViện, ghépKèm, nhắcKèm };")();
   const bài12 = fs.readFileSync(path.join(thư, "bai-hoc/12-thu-vien.vi.cau"), "utf8"), ds = ["so-hoc", "mang"];
   thử("trang: thư viện nhúng y như thu-vien/*.vi.cau, mẫu bài 12 y như bai-hoc/12-thu-vien.vi.cau", () =>
-    bằng(Object.keys(THƯ_VIỆN), ["mang", "so-hoc", "toan-ly", "vat-ly", "vecto"]) && bằng(THƯ_VIỆN["so-hoc"], fs.readFileSync(path.join(thư, "thu-vien/so-hoc.vi.cau"), "utf8"))
+    bằng(Object.keys(THƯ_VIỆN), ["cau-truc", "ma-tran", "mang", "so-hoc", "toan-ly", "vat-ly", "vecto"]) && bằng(THƯ_VIỆN["so-hoc"], fs.readFileSync(path.join(thư, "thu-vien/so-hoc.vi.cau"), "utf8"))
     && bằng(THƯ_VIỆN.mang, fs.readFileSync(path.join(thư, "thu-vien/mang.vi.cau"), "utf8")) && html.includes(JSON.stringify(bài12).replace(/</g, "\\u003c")));
   thử("trang: kèm hai thư viện, bài 12 chạy ra y như chay.js --kem; hàm thư viện nằm trong danh sách ẩn; đổi sang tiếng Anh vẫn ra cùng byte", () => {
     const b = C.biênDịch(ghépKèm(bài12, ds, v => v), vi).byte; let ra = ""; G.chạy(b, s => { ra += s; })["_"]();
@@ -2948,6 +2948,84 @@ in(tầmXa(20.0, 45.0), " ", độCaoCựcĐại(20.0, 90.0), " ", chuKỳConL�
     const thật = execFileSync(process.execPath, ["chay.js", "bai-hoc/13-toan-ly.vi.cau", ...ds.flatMap(k => ["--kem", `thu-vien/${k}.vi.cau`])], { cwd: thư, encoding: "utf8" });
     let lời = ""; try { C.biênDịch("in(sin(1.0))", vi); } catch (e) { lời = e.message; }
     return bằng(ra, thật) && nhắcKèm(lời, []).endsWith("(hàm này có trong thư viện toán lý: bật ô Kèm thư viện)") && html.includes('id="kèm-vat-ly"');
+  });
+}
+// Bước 35: thư viện cấu trúc dữ liệu (cau-truc.vi.cau, sinh bởi tao-cau-truc.js), ma trận (ma-tran.vi.cau),
+// thêm hàm số học (so-hoc.vi.cau). So với mô hình JavaScript trên dữ liệu ngẫu nhiên (hạt giống cố định).
+// Ngoài kho: định thức, giải hệ, nghịch đảo của 300 ma trận ngẫu nhiên y từng bit với cùng cách tính viết bằng C.
+{
+  const { tạo } = require("./thu-vien/tao-cau-truc.js"), { viếtSốThực } = require("./ghep.js");
+  const tv = t => fs.readFileSync(path.join(thư, "thu-vien", t), "utf8");
+  const chạy35 = (bài, ...ds) => { let ra = ""; chạy(biênDịch([bài, ...ds.map(tv)].join("\n"), vi).byte, s => { ra += s; }, "")["_"](); return ra; };
+  let hạt = 3535; const ngẫu = n => (hạt = (hạt * 1103515245 + 12345) % 2147483648) % n;
+  thử("thư viện cấu trúc dữ liệu: thu-vien/cau-truc.vi.cau y như đầu ra của thu-vien/tao-cau-truc.js (sửa khuôn rồi chạy lại, không sửa tay)", () => bằng(tv("cau-truc.vi.cau"), tạo()));
+  for (const thực of [false, true]) thử(`ngăn xếp, hàng đợi, đống bản số ${thực ? "thực" : "nguyên"}: 600 thao tác ngẫu nhiên khớp mô hình JavaScript`, () => {
+    const S = thực ? "Thực" : "", K = thực ? ": số_thực" : "", viết = x => thực ? viếtSốThực(x) : String(x), số = x => thực ? (Number.isInteger(x) ? x.toFixed(1) : String(x)) : String(x);
+    const bài = [`mảng ngăn[9]${K}`, `mảng hàng[9]${K}`, `mảng đống[9]${K}`, `tạoNgănXếp${S}(ngăn)`, `tạoHàngĐợi${S}(hàng)`, `tạoĐống${S}(đống)`], mong = [];
+    const ng = [], hg = [], đg = [];
+    for (let i = 0; i < 600; i++) {
+      const x = (ngẫu(41) - 20) / (thực ? 4 : 1), loại = ngẫu(3), đẩy = ngẫu(2) === 0;
+      const [m, cỡ, tên] = [[ng, 8, "Ngăn"], [hg, 7, "Hàng"], [đg, 8, "Đống"]][loại];
+      if (đẩy && m.length < cỡ) { bài.push(loại === 0 ? `đẩyVàoNgăn${S}(ngăn, ${số(x)})` : loại === 1 ? `xếpVàoHàng${S}(hàng, ${số(x)})` : `đẩyVàoĐống${S}(đống, ${số(x)})`); m.push(x); }
+      else if (m.length) {
+        const ra = loại === 0 ? m.pop() : loại === 1 ? m.shift() : (m.sort((p, q) => p - q), m.shift());
+        bài.push(`in(${loại === 0 ? `lấyRaNgăn${S}(ngăn)` : loại === 1 ? `lấyRaHàng${S}(hàng)` : `lấyNhỏNhấtĐống${S}(đống)`}, " ", cỡ${tên}${S}(${["ngăn", "hàng", "đống"][loại]}))`); mong.push(`${viết(ra)} ${m.length}`);
+      }
+      if (i % 50 === 49) { bài.push(`in(cỡNgăn${S}(ngăn), cỡHàng${S}(hàng), cỡĐống${S}(đống))`); mong.push(`${ng.length}${hg.length}${đg.length}`); }
+    }
+    return bằng(chạy35(bài.join("\n"), "cau-truc.vi.cau"), mong.join("\n") + "\n");
+  });
+  thử("cấu trúc dữ liệu: rỗng mà lấy ra thì báo chỉ số -1, đầy mà thêm thì báo ngoài mảng; đỉnh, đầu, nhỏ nhất chỉ xem không lấy", () =>
+    phảiLỗi(() => chạy35("mảng n[3]\ntạoNgănXếp(n)\nin(lấyRaNgăn(n))", "cau-truc.vi.cau"), "chỉ số -1 nằm ngoài mảng")
+    && phảiLỗi(() => chạy35("mảng h[4]: số_thực\ntạoHàngĐợiThực(h)\nxếpVàoHàngThực(h, 1.0)\nxếpVàoHàngThực(h, 2.0)\nxếpVàoHàngThực(h, 3.0)", "cau-truc.vi.cau"), "chỉ số 4 nằm ngoài mảng")
+    && phảiLỗi(() => chạy35("mảng d[2]\ntạoĐống(d)\nđẩyVàoĐống(d, 1)\nđẩyVàoĐống(d, 2)", "cau-truc.vi.cau"), "chỉ số 2 nằm ngoài mảng")
+    && bằng(chạy35("mảng n[3]\nmảng h[4]\nmảng d[4]\ntạoNgănXếp(n); tạoHàngĐợi(h); tạoĐống(d)\nđẩyVàoNgăn(n, 4); xếpVàoHàng(h, 5); xếpVàoHàng(h, 6); đẩyVàoĐống(d, 9); đẩyVàoĐống(d, 7)\nin(đỉnhNgăn(n), đầuHàng(h), nhỏNhấtĐống(d), cỡNgăn(n), cỡHàng(h), cỡĐống(d))", "cau-truc.vi.cau"), "457122\n"));
+  // cùng cách khử Gau-xơ như ma-tran.vi.cau, viết lại bằng JavaScript (so từng bit)
+  const khử = (b, n, w) => { let d = 1; for (let c = 0; c < n; c++) { let p = c; for (let h = c + 1; h < n; h++) if (Math.abs(b[h * w + c]) > Math.abs(b[p * w + c])) p = h; const ch = b[p * w + c]; if (ch === 0) return 0;
+    if (p !== c) { d = -d; for (let k = 0; k < w; k++) [b[c * w + k], b[p * w + k]] = [b[p * w + k], b[c * w + k]]; } d *= ch; for (let k = 0; k < w; k++) b[c * w + k] /= ch;
+    for (let h = 0; h < n; h++) if (h !== c) { const f = b[h * w + c]; if (f !== 0) for (let k = 0; k < w; k++) b[h * w + k] -= f * b[c * w + k]; } } return d; };
+  thử("thư viện ma trận: định thức, giải hệ, nghịch đảo của 40 ma trận ngẫu nhiên (có ma trận suy biến) y từng bit với cách tính viết bằng JavaScript", () => {
+    const bài = ["mảng a[64]: số_thực", "mảng v[8]: số_thực", "mảng x[8]: số_thực", "mảng nd[64]: số_thực"], mong = [];
+    for (let k = 0; k < 40; k++) {
+      const n = 1 + ngẫu(8), a = Array.from({ length: n * n }, () => (ngẫu(13) - 6) / (k % 4 ? 4 : 1) * (k % 7 === 0 ? 0 : 1) + (k % 7 === 0 ? ngẫu(2) : 0)), v = Array.from({ length: n }, () => (ngẫu(21) - 10) / 8);
+      bài.push(a.map((y, i) => `a[${i}] = ${viếtSốThực(y)}`).join("; "), v.map((y, i) => `v[${i}] = ${viếtSốThực(y)}`).join("; "));
+      bài.push(`in(địnhThức(a, ${n}))`, `nếu (giảiHệ(a, v, x, ${n}) == 1) { cho i = 0 đến ${n - 1} { in(x[i]) } } không_thì { in("suy biến") }`, `nếu (nghịchĐảo(a, nd, ${n}) == 1) { cho i = 0 đến ${n * n - 1} { in(nd[i]) } }`);
+      mong.push(viếtSốThực(khử([...a], n, n)));
+      const w = n + 1, B = []; for (let h = 0; h < n; h++) { for (let c = 0; c < n; c++) B[h * w + c] = a[h * n + c]; B[h * w + n] = v[h]; }
+      if (khử(B, n, w) === 0) mong.push("suy biến"); else for (let h = 0; h < n; h++) mong.push(viếtSốThực(B[h * w + n]));
+      const w2 = 2 * n, C = []; for (let h = 0; h < n; h++) { for (let c = 0; c < n; c++) { C[h * w2 + c] = a[h * n + c]; C[h * w2 + n + c] = 0; } C[h * w2 + n + h] = 1; }
+      if (khử(C, n, w2) !== 0) for (let h = 0; h < n; h++) for (let c = 0; c < n; c++) mong.push(viếtSốThực(C[h * w2 + n + c]));
+    }
+    return bằng(chạy35(bài.join("\n"), "ma-tran.vi.cau"), mong.join("\n") + "\n") && mong.includes("suy biến");
+  });
+  thử("thư viện ma trận: nhân, chuyển vị, vết, ma trận đơn vị, in; ma trận đưa vào không đổi sau định thức, nghịch đảo, giải hệ", () =>
+    bằng(chạy35(`mảng a[6]: số_thực
+mảng b[6]: số_thực
+mảng c[4]: số_thực
+mảng t[6]: số_thực
+mảng e[9]: số_thực
+cho i = 0 đến 5 { a[i] = i + 1.0; b[i] = 6.0 - i }
+nhânMaTrận(a, b, c, 2, 3, 2); inMaTrận(c, 2, 2)
+chuyểnVị(a, t, 2, 3); inMaTrận(t, 3, 2)
+đặtMaTrậnĐơnVị(e, 3); in(vết(e, 3), " ", vết(c, 2), " ", địnhThức(c, 2), " ", a[5])
+inMaTrận(a, 1, 6)`, "ma-tran.vi.cau"), ["20.0 14.0", "56.0 41.0", "1.0 4.0", "2.0 5.0", "3.0 6.0", `3.0 61.0 ${viếtSốThực(khử([20, 14, 56, 41], 2, 2))} 6.0`, "1.0", "2.0", "3.0", "4.0", "5.0", "6.0"].join("\n") + "\n"));
+  thử("thư viện số học thêm: tổ hợp, chỉnh hợp, Fibonacci, số chính phương, tổng ước, số hoàn hảo, nghịch đảo môđun, thừa số nguyên tố, sàng, đổi cơ số khớp BigInt", () => {
+    const C = (n, k) => { if (k < 0 || k > n) return 0n; let r = 1n; for (let i = 1n; i <= BigInt(k); i++) r = r * (BigInt(n) - BigInt(k) + i) / i; return r; };
+    const A = (n, k) => { if (k < 0 || k > n) return 0n; let r = 1n; for (let i = 0; i < k; i++) r *= BigInt(n - i); return r; };
+    const F = n => { let [a, b] = [0n, 1n]; for (let i = 0; i < n; i++) [a, b] = [b, a + b]; return a; };
+    const tư = n => { let s = 0; for (let d = 1; d < n; d++) if (n % d === 0) s += d; return n <= 1 ? 0 : s; };
+    const nđ = (a, m) => { a = ((a % m) + m) % m; for (let x = 0; x < m; x++) if (a * x % m === 1 % m && m > 1) return x; return -1; };
+    const ts = n => { const r = []; for (let d = 2; d * d <= n; d++) while (n % d === 0) { r.push(d); n /= d; } if (n > 1) r.push(n); return r; };
+    const bài = ["mảng tsố[31]"], mong = [];
+    for (let k = 0; k < 40; k++) {
+      const n = ngẫu(67), kk = ngẫu(70) - 2, f = ngẫu(93), q = ngẫu(3000) ** 2 + ngẫu(2), u = 1 + ngẫu(9000), a = ngẫu(200) - 100, m = 2 + ngẫu(300), p = 2 + ngẫu(1000000), cs = 2 + ngẫu(15), z = ngẫu(2000001) - 1000000;
+      bài.push(`in(tổHợp(${n}, ${kk}), " ", chỉnhHợp(${Math.min(n, 20)}, ${kk}), " ", sốFibonacci(${f}), " ", làSốChínhPhương(${q}), " ", tổngƯớc(${u}), " ", làSốHoànHảo(${u}), " ", nghịchĐảoModulo(${a}, ${m}), " ", đổiCơSố(${z}, ${cs}))`);
+      bài.push(`biến đếm${k} = phânTíchThừaSố(${p}, tsố)`, `cho i = 0 đến đếm${k} - 1 { in(tsố[i]) }`);
+      mong.push([C(n, kk), A(Math.min(n, 20), kk), F(f), Number(Number.isInteger(Math.sqrt(q))), tư(u), Number(u > 1 && tư(u) === u), nđ(a, m), z.toString(cs).toUpperCase()].join(" "), ...ts(p).map(String));
+    }
+    bài.push("mảng sàng[1000]", "in(sàngNguyênTố(sàng), \" \", sàng[997], sàng[999], sàng[2], sàng[1], \" \", làSốChínhPhương(2147395600), làSốChínhPhương(2147483647), làSốHoànHảo(8128), \" \", tổHợp(66, 33), \" \", sốFibonacci(92))");
+    mong.push(`168 1010 101 ${C(66, 33)} ${F(92)}`);
+    return bằng(chạy35(bài.join("\n"), "so-hoc.vi.cau"), mong.join("\n") + "\n");
   });
 }
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);

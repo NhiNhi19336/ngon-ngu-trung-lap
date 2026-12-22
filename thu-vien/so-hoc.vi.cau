@@ -63,3 +63,127 @@ hàm lũyThừaDư(a: số_dài, b: số_dài, m: số_dài): số_dài {
   }
   trả_về kq
 }
+
+// Số tổ hợp chập k của n, C(n, k), bằng số dài (đúng mọi k khi n tới 66). k âm hay lớn hơn n thì là 0.
+hàm tổHợp(sốPhầnTử, sốChọn): số_dài {
+  nếu (sốChọn < 0 hoặc sốChọn > sốPhầnTử) { trả_về số_dài(0) }
+  nếu (sốChọn > sốPhầnTử - sốChọn) { sốChọn = sốPhầnTử - sốChọn }
+  biến kếtQuả = số_dài(1)
+  cho bước = 1 đến sốChọn {
+    // nhân rồi chia nhưng rút gọn trước để không tràn: kếtQuả.tử/bước luôn là số nguyên
+    biến tử = sốPhầnTử - sốChọn + bước
+    biến chung = ướcChungLớnNhất(tử, bước)
+    kếtQuả = kếtQuả / (bước / chung) * (tử / chung)
+  }
+  trả_về kếtQuả
+}
+
+// Số chỉnh hợp chập k của n, A(n, k) = n.(n-1)...(n-k+1), bằng số dài. k âm hay lớn hơn n thì là 0.
+hàm chỉnhHợp(sốPhầnTử, sốChọn): số_dài {
+  nếu (sốChọn < 0 hoặc sốChọn > sốPhầnTử) { trả_về số_dài(0) }
+  biến kếtQuả = số_dài(1)
+  cho bước = 0 đến sốChọn - 1 { kếtQuả = kếtQuả * (sốPhầnTử - bước) }
+  trả_về kếtQuả
+}
+
+// Số Fibonacci thứ n (F0 = 0, F1 = 1), bằng số dài (đúng tới n = 92).
+hàm sốFibonacci(thứTự): số_dài {
+  biến trước = số_dài(0)
+  biến sau = số_dài(1)
+  cho bước = 1 đến thứTự { biến tổng = trước + sau; trước = sau; sau = tổng }
+  trả_về trước
+}
+
+// 1 nếu n là số chính phương (bình phương của một số nguyên), 0 nếu không.
+hàm làSốChínhPhương(số) {
+  nếu (số < 0) { trả_về 0 }
+  biến gốc = phần_nguyên(căn_bậc_hai(số * 1.0))
+  khi (gốc > 0 và gốc > số / gốc) { gốc = gốc - 1 }
+  khi (gốc + 1 <= số / (gốc + 1)) { gốc = gốc + 1 }
+  trả_về gốc * gốc == số
+}
+
+// Tổng các ước dương nhỏ hơn n (n dương), bằng số dài.
+hàm tổngƯớc(số): số_dài {
+  nếu (số <= 1) { trả_về số_dài(0) }
+  biến tổng = số_dài(1)
+  biến ước = 2
+  khi (ước <= số / ước) {
+    nếu (số % ước == 0) {
+      tổng = tổng + ước
+      nếu (ước != số / ước) { tổng = tổng + số / ước }
+    }
+    ước = ước + 1
+  }
+  trả_về tổng
+}
+
+// 1 nếu n là số hoàn hảo (bằng tổng các ước nhỏ hơn nó, như 6 = 1 + 2 + 3), 0 nếu không.
+hàm làSốHoànHảo(số) {
+  trả_về số > 1 và tổngƯớc(số) == số_dài(số)
+}
+
+// Nghịch đảo của a theo môđun m (m từ 2 trở lên): số x trong [0, m) mà a.x chia m dư 1; không có thì -1.
+hàm nghịchĐảoModulo(số, môđun) {
+  biến cũ = số % môđun
+  nếu (cũ < 0) { cũ = cũ + môđun }
+  biến mới = môđun
+  biến hsCũ = 1
+  biến hsMới = 0
+  khi (mới != 0) {
+    biến thương = cũ / mới
+    biến tạm = cũ - thương * mới; cũ = mới; mới = tạm
+    tạm = hsCũ - thương * hsMới; hsCũ = hsMới; hsMới = tạm
+  }
+  nếu (cũ != 1) { trả_về -1 }
+  nếu (hsCũ < 0) { hsCũ = hsCũ + môđun }
+  trả_về hsCũ
+}
+
+// Phân tích n (từ 2 trở lên) ra thừa số nguyên tố, ghi lần lượt vào mảng thừaSố (lặp lại theo số mũ,
+// 12 ra 2 2 3), trả về số thừa số đã ghi. Mảng chứa được 31 số là đủ cho mọi số nguyên 32 bit.
+hàm phânTíchThừaSố(số, thừaSố[]) {
+  biến đếmSố = 0
+  biến ước = 2
+  khi (ước <= số / ước) {
+    khi (số % ước == 0) { thừaSố[đếmSố] = ước; đếmSố = đếmSố + 1; số = số / ước }
+    ước = ước + 1
+  }
+  nếu (số > 1) { thừaSố[đếmSố] = số; đếmSố = đếmSố + 1 }
+  trả_về đếmSố
+}
+
+// Sàng Ơ-ra-tô-xten: ô i của mảng thành 1 nếu i là số nguyên tố, 0 nếu không (i từ 0 tới độ_dài - 1).
+// Trả về số các số nguyên tố tìm được.
+hàm sàngNguyênTố(đánhDấu[]) {
+  biến cỡ = độ_dài(đánhDấu)
+  cho chỉSố = 0 đến cỡ - 1 { đánhDấu[chỉSố] = chỉSố >= 2 }
+  biến đếmSố = 0
+  cho chỉSố = 2 đến cỡ - 1 {
+    nếu (đánhDấu[chỉSố] == 1) {
+      đếmSố = đếmSố + 1
+      nếu (chỉSố <= (cỡ - 1) / chỉSố) {
+        biến bội = chỉSố * chỉSố
+        khi (bội < cỡ) { đánhDấu[bội] = 0; bội = bội + chỉSố }
+      }
+    }
+  }
+  trả_về đếmSố
+}
+
+// Viết n trong cơ số 2 tới 16 (chữ số từ 10 trở lên viết A tới F), ra chuỗi: đổiCơSố(255, 16) là "FF".
+hàm đổiCơSố(số, cơSố): chuỗi {
+  nếu (số == 0) { trả_về "0" }
+  biến âm = số < 0
+  biến chữ = ""
+  khi (số != 0) {
+    biến dư = giá_trị_tuyệt_đối(số % cơSố)
+    biến kýTự = chuỗi_số(dư)
+    nếu (dư == 10) { kýTự = "A" } không_thì nếu (dư == 11) { kýTự = "B" } không_thì nếu (dư == 12) { kýTự = "C" }
+    không_thì nếu (dư == 13) { kýTự = "D" } không_thì nếu (dư == 14) { kýTự = "E" } không_thì nếu (dư == 15) { kýTự = "F" }
+    chữ = kýTự + chữ
+    số = số / cơSố
+  }
+  nếu (âm) { chữ = "-" + chữ }
+  trả_về chữ
+}

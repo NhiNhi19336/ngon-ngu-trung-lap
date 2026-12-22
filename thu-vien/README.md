@@ -21,6 +21,7 @@ máy báo lỗi kèm số dòng nếu trùng. Thư viện đặt tên tham số 
 | [Thống kê](#thống-kê) | `thu-vien/thong-ke.vi.cau` | không |
 | [Hình học](#hình-học) | `thu-vien/hinh-hoc.vi.cau` | `toan-ly.vi.cau` |
 | [Đồ thị](#đồ-thị) | `thu-vien/do-thi.vi.cau` | không |
+| [Chuỗi](#chuỗi) | `thu-vien/chuoi.vi.cau` | không |
 
 ## Số học
 
@@ -360,3 +361,47 @@ Máy in:
 - `đườngNgắnNhất(đồThịTrọngSố[], sốĐỉnh, đỉnhGốc, khoảngCáchRa[], đỉnhTrướcRa[])`: Đường đi ngắn nhất từ đỉnh gốc (Đai-xtra), cạnh có trọng số dương: khoảngCáchRa[v] là tổng độ dài ngắn nhất, -1 nếu không tới được; đỉnhTrướcRa[v] là đỉnh liền trước v trên đường ngắn nhất (-1 với gốc và đỉnh không tới được).
 - `khoảngCáchMọiCặp(đồThịTrọngSố[], sốĐỉnh, khoảngCáchRa[])`: Khoảng cách ngắn nhất giữa mọi cặp đỉnh (Phlôi-Uơ-san): ô u*n + v của mảng khoảngCáchRa (n*n ô) là tổng độ dài ngắn nhất từ u tới v, -1 nếu không tới được, 0 khi u = v.
 - `sắpXếpTôPô(đồThịKề[], sốĐỉnh, thứTựRa[])`: Sắp xếp tô-pô (Kan) cho đồ thị có hướng: ghi các đỉnh vào thứTựRa sao cho mọi cạnh u tới v thì u đứng trước v (cùng lúc nhiều đỉnh thì số nhỏ trước). Trả về 1 nếu được, 0 nếu đồ thị có chu trình.
+
+## Chuỗi
+
+Tệp `thu-vien/chuoi.vi.cau`. Chữ thứ mấy, chứa, bắt đầu, kết thúc, tìm cuối, đếm, thay thế, lặp, đảo, cắt gọn, viết hoa, viết thường (chữ Latin và tiếng Việt có dấu), so sánh, đổi chuỗi ra số, đệm, đếm từ, lấy từ. Vị trí tính theo chữ, từ 0.
+
+Chạy: `node chay.js bai.vi.cau --kem thu-vien/chuoi.vi.cau`
+
+Ví dụ:
+
+```
+in(viếtHoa("Cần Thơ"), " ", thayThế("chợ nổi", "nổi", "đêm"), " ", đảoChuỗi("abc"), " ", đếmTừ(" Đi  chợ "))
+```
+
+Máy in:
+
+```
+CẦN THƠ chợ đêm cba 2
+```
+
+- `chữThứ(văn: chuỗi, vịTrí): chuỗi`: Chuỗi một chữ ở vị trí vịTrí
+- `chứaChuỗi(văn: chuỗi, mẫu: chuỗi)`: 1 khi văn có chứa mẫu, 0 khi không (mẫu rỗng thì luôn có)
+- `bắtĐầuBằng(văn: chuỗi, mẫu: chuỗi)`: 1 khi văn bắt đầu bằng mẫu
+- `kếtThúcBằng(văn: chuỗi, mẫu: chuỗi)`: 1 khi văn kết thúc bằng mẫu
+- `tìmCuối(văn: chuỗi, mẫu: chuỗi)`: Vị trí cuối cùng mẫu xuất hiện, không có thì -1 (mẫu rỗng ra độ_dài(văn))
+- `đếmLầnXuấtHiện(văn: chuỗi, mẫu: chuỗi)`: Số lần mẫu xuất hiện, không chồng lên nhau ("aaa" có 1 lần "aa"); mẫu rỗng ra 0
+- `thayThế(văn: chuỗi, cũ: chuỗi, mới: chuỗi): chuỗi`: Thay mọi chỗ cũ bằng mới, từ trái sang, không chồng lên nhau; cũ rỗng thì giữ nguyên văn
+- `lặpChuỗi(văn: chuỗi, sốLần): chuỗi`: Chuỗi văn lặp lại sốLần lần (sốLần <= 0 ra chuỗi rỗng); gấp đôi dần nên chỉ cần khoảng log2(sốLần) lần nối
+- `đảoChuỗi(văn: chuỗi): chuỗi`: Đảo ngược thứ tự các chữ
+- `đảoĐoạnChuỗi(văn: chuỗi, đầuĐoạn, cuốiĐoạn): chuỗi`
+- `làKhoảngTrắng(mã)`: 1 khi mã là khoảng trắng: dấu cách, tab, xuống dòng (\n, \r)
+- `cắtGọn(văn: chuỗi): chuỗi`: Bỏ khoảng trắng ở hai đầu
+- `mãChữHoa(mã)`: Mã chữ hoa của mã chữ thường (chữ Latin và mọi chữ tiếng Việt có dấu); chữ khác giữ nguyên
+- `mãChữThường(mã)`: Mã chữ thường của mã chữ hoa (cùng phạm vi như mãChữHoa)
+- `viếtHoa(văn: chuỗi): chuỗi`: Viết hoa mọi chữ: viếtHoa("Cần Thơ") ra "CẦN THƠ"
+- `viếtThường(văn: chuỗi): chuỗi`: Viết thường mọi chữ: viếtThường("ĐÀ LẠT") ra "đà lạt"
+- `đổiHoaThườngĐoạn(văn: chuỗi, đầuĐoạn, cuốiĐoạn, lên): chuỗi`
+- `viếtHoaChữĐầu(văn: chuỗi): chuỗi`: Viết hoa chữ đầu, giữ nguyên phần còn lại
+- `soSánhChuỗi(thứNhất: chuỗi, thứHai: chuỗi)`: So hai chuỗi theo mã chữ từ trái sang (thứ tự Unicode, chưa theo bảng chữ cái tiếng Việt): -1 khi thứNhất đứng trước, 0 khi bằng nhau, 1 khi thứNhất đứng sau; chuỗi là phần đầu của chuỗi kia thì chuỗi ngắn đứng trước
+- `làSốNguyên(văn: chuỗi)`: 1 khi văn là một số nguyên viết bằng chữ số thập phân, có thể có dấu + hay - ở đầu (không khoảng trắng)
+- `chuỗiSangSố(văn: chuỗi)`: Đổi chuỗi chữ số ra số nguyên: chuỗiSangSố("-120") ra -120. Chuỗi không phải số nguyên (xem làSốNguyên) ra 0; số quá lớn quay vòng như phép tính số nguyên 32 bit
+- `đệmTrái(văn: chuỗi, độRộng, chữĐệm: chuỗi): chuỗi`: Thêm chữĐệm vào bên trái cho đủ độRộng chữ (văn đã đủ thì giữ nguyên): đệmTrái("7", 3, "0") ra "007"
+- `đệmPhải(văn: chuỗi, độRộng, chữĐệm: chuỗi): chuỗi`: Thêm chữĐệm vào bên phải cho đủ độRộng chữ
+- `đếmTừ(văn: chuỗi)`: Số từ (các đoạn không có khoảng trắng): đếmTừ("  Đi  chợ nổi ") ra 3
+- `từThứ(văn: chuỗi, thứTự): chuỗi`: Từ thứ (đếm từ 0) trong văn, không có thì chuỗi rỗng: từThứ("Đi chợ nổi", 1) ra "chợ"

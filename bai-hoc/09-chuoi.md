@@ -72,4 +72,46 @@ Hai chuỗi khác nhau: 1
 
 - Nối chuỗi với số thì đổi số trước: `"Có " + chuỗi_số(n) + " bạn"`. Nối thẳng `"a" + 1` thì máy báo lỗi.
 - `in("Chào " + tên)` in thẳng từng vế, không tốn chỗ cho chuỗi mới.
-- Chuỗi chỉ so sánh `==`, `!=`; chưa có `<`, `>` cho chuỗi, chưa lấy từng chữ.
+- Chuỗi chỉ so sánh `==`, `!=`; chưa có `<`, `>` cho chuỗi (thư viện chuỗi có `soSánhChuỗi`).
+
+## Lấy từng chữ, cắt, tìm
+
+Bốn hàm có sẵn, vị trí tính theo chữ (chữ có dấu là một chữ), chữ đầu ở vị trí 0:
+
+- `mã_chữ(s, i)`: mã Unicode của chữ thứ i (ví dụ "ố" là 7889).
+- `chữ_từ_mã(m)`: chuỗi một chữ có mã m.
+- `cắt_chuỗi(s, đầu, cuối)`: các chữ từ vị trí đầu tới trước vị trí cuối; `cắt_chuỗi(s, i, i + 1)` là chữ thứ i.
+- `tìm_chuỗi(s, t)`: vị trí đầu tiên chuỗi t xuất hiện trong s, không có thì -1; `tìm_chuỗi(s, t, từ)` tìm từ vị trí từ trở đi.
+
+Tệp `bai-hoc/09-cat-chuoi.vi.cau`:
+
+```
+// Lấy từng chữ, cắt, tìm. Vị trí tính theo chữ (chữ có dấu là một chữ), chữ đầu ở vị trí 0.
+biến câu = "Chợ nổi Cái Răng"
+in("Chữ đầu: ", cắt_chuỗi(câu, 0, 1), ", mã của nó: ", mã_chữ(câu, 0))
+in("Bốn chữ cuối: ", cắt_chuỗi(câu, độ_dài(câu) - 4, độ_dài(câu)))
+in("Chữ \"Cái\" ở vị trí ", tìm_chuỗi(câu, "Cái"), ", chữ \"Huế\": ", tìm_chuỗi(câu, "Huế"))
+in("Chữ có mã 7889: ", chữ_từ_mã(7889))
+
+// Đi qua từng chữ: đếm chữ "ă" và dựng chuỗi đảo ngược
+biến đếmĂ = 0
+biến đảo = ""
+cho i = 0 đến độ_dài(câu) - 1 {
+  nếu (mã_chữ(câu, i) == mã_chữ("ă", 0)) { đếmĂ = đếmĂ + 1 }
+  đảo = cắt_chuỗi(câu, i, i + 1) + đảo
+}
+in("Có ", đếmĂ, " chữ ă; đảo lại: ", đảo)
+```
+
+Chạy: `node chay.js bai-hoc/09-cat-chuoi.vi.cau`
+
+```
+Chữ đầu: C, mã của nó: 67
+Bốn chữ cuối: Răng
+Chữ "Cái" ở vị trí 8, chữ "Huế": -1
+Chữ có mã 7889: ố
+Có 1 chữ ă; đảo lại: gnăR iáC iổn ợhC
+```
+
+- Vị trí ngoài chuỗi (âm, quá số chữ) hay mã chữ sai thì máy báo rồi dừng, không đọc lung tung trong bộ nhớ.
+- Thư viện `thu-vien/chuoi.vi.cau` có sẵn viết hoa, viết thường, thay thế, đảo, cắt gọn, so sánh, đếm từ... viết bằng bốn hàm này.

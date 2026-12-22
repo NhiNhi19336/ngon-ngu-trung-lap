@@ -92,6 +92,7 @@ const LÕI = [
   [1, [253, 228], 0], [1, [253, 230], 0], [1, [253, 31], 1], [2, 24, 0],
   [0, 11, 0], [1, [253, 0], 1], [1, [253, 11], 1], [1, [253, 174], 0], [1, [253, 181], 0], [1, [253, 240], 0], [1, [253, 242], 0], [1, [253, 27], 1], [1, [253, 33], 1],
   [2, 27, 0], [2, 28, 0], [3, 18, 0], [3, 19, 0], [1, 121, 0], [1, 186, 0],
+  [2, 29, 0], [2, 30, 0], [2, 31, 0], [2, 32, 0], [3, 20, 0], [3, 21, 0],
   [2, 25, 0], [2, 26, 0], [1, 80, 0], [1, 84, 0], [1, 86, 0], [1, 128, 0], [1, 130, 0], [1, 131, 0], [1, 132, 0], [1, 133, 0], [1, 134, 0], [1, 135, 0], [1, 136, 0],
   [2, 1, 0], [2, 2, 0], [2, 3, 0], [2, 4, 0], [2, 5, 0], [2, 6, 0], [2, 7, 0], [2, 8, 0], [2, 9, 0], [2, 10, 0], [2, 11, 0], [2, 12, 0], [2, 13, 0], [2, 14, 0], [2, 15, 0], [2, 16, 0], [2, 17, 0], [2, 18, 0], [2, 19, 0], [2, 20, 0], [2, 21, 0],
   [3, 1, 0], [3, 2, 0], [3, 3, 0], [3, 4, 0], [3, 5, 0], [3, 6, 0], [3, 7, 0], [3, 8, 0], [3, 9, 0], [3, 10, 0], [3, 11, 0], [3, 12, 0], [3, 13, 0],
@@ -103,7 +104,7 @@ const HÀM_SẴN = { 1: { thamSố: 1, trả: false }, 2: { thamSố: 2, trả: 
   5: { thamSố: 0, trả: true }, 6: { thamSố: 1, kiểu: [0x7C], trả: false }, 7: { thamSố: 2, trả: false },
   8: { thamSố: 0, trả: true, kiểuTrả: 0x7C }, 9: { thamSố: 2, trả: false }, 10: { thamSố: 2, trả: false },
   11: { thamSố: 1, kiểu: [0x7E], trả: false }, 12: { thamSố: 0, trả: true, kiểuTrả: 0x7E }, 13: { thamSố: 2, trả: false }, 14: { thamSố: 2, trả: false }, 15: { thamSố: 2, trả: false },
-  18: { thamSố: 2, trả: false }, 19: { thamSố: 3, trả: false },
+  18: { thamSố: 2, trả: false }, 19: { thamSố: 3, trả: false }, 20: { thamSố: 3, trả: false }, 21: { thamSố: 1, trả: false },
   16: { thamSố: 1, kiểu: [0x7D], trả: false }, 17: { thamSố: 2, trả: false } };
 const kiểuThamSốSẵn = m => HÀM_SẴN[m].kiểu ?? Array(HÀM_SẴN[m].thamSố).fill(0x7F);
 const MÔ_ĐUN_SẴN = "@", tênNhập = mã => `3:${mã}`;
@@ -603,6 +604,8 @@ const lờiKhôngCóMảng = (st, n, thực = false) => { const loại = thực 
   return `không có ${loại} số thứ tự ${st} (${n ? `bài có ${n} ${loại}, số thứ tự từ 0 đến ${n - 1}, theo thứ tự khai` : `bài chưa khai ${loại} nào`})`; };
 const lờiKhácSốPhầnTử = (a, b) => `hai mảng khác số phần tử (${a} và ${b}); cộng_mảng, nhân_mảng cần các mảng cùng số phần tử`;
 const lờiHếtChỗChuỗi = (cần, có) => `hết chỗ cho chuỗi mới (cần thêm ${cần} byte, vùng chuỗi có ${có} byte; thường do nối chuỗi trong vòng lặp quá nhiều lần)`;
+const lờiNgoàiChuỗi = (vt, cao, n) => n === 0 ? `vị trí chữ ${vt} nằm ngoài chuỗi (chuỗi rỗng, không có chữ nào)` : `vị trí chữ ${vt} nằm ngoài khoảng 0 đến ${cao} (chuỗi có ${n} chữ, chữ đầu ở vị trí 0)`;
+const lờiMãChữSai = x => `mã chữ ${x} không hợp lệ (mã Unicode từ 0 đến 1114111, trừ khoảng 55296 đến 57343 dành cho UTF-16)`;
 const lờiHếtChỗMảng = (cần, có) => `hết chỗ cho mảng khai trong hàm (cần ${cần} byte, vùng này có ${có} byte; thường do hàm gọi lồng nhau quá sâu)`;
 const ghiMặcĐịnh = typeof process !== "undefined" && process.stdout ? s => process.stdout.write(s) : s => console.log(s);
 function chạy(byte, ghiRa = ghiMặcĐịnh, nguồnNhập = "") {
@@ -621,6 +624,7 @@ function chạy(byte, ghiRa = ghiMặcĐịnh, nguồnNhập = "") {
     [tênNhập(18)]: (vt, mảnh) => { const x = nhập.lớn(64 * mảnh), d = new DataView(bộNhớ.buffer);
       for (let j = 0; j < mảnh; j++) d.setBigInt64((vt >>> 0) + 8 * j, BigInt.asIntN(64, x >> BigInt(64 * j)), true); },
     [tênNhập(19)]: (st, n, bit) => { throw new Error(lờiKhôngCóMảng(st, n, "lớn" + bit)); },
+    [tênNhập(20)]: (vt, cao, n) => { throw new Error(lờiNgoàiChuỗi(vt, cao, n)); }, [tênNhập(21)]: x => { throw new Error(lờiMãChữSai(x)); },
     [tênNhập(16)]: x => { ghiRa(viếtSốThực32(x)); }, [tênNhập(17)]: (st, n) => { throw new Error(lờiKhôngCóMảng(st, n, "thực32")); },
     [tênNhập(11)]: x => { ghiRa(String(x)); }, [tênNhập(12)]: () => nhập.dài(), [tênNhập(13)]: (a, b) => { throw new Error(lờiKhácSốPhầnTử(a, b)); }, [tênNhập(14)]: (cần, có) => { throw new Error(lờiHếtChỗChuỗi(cần, có)); },
   } }).exports;
@@ -631,4 +635,4 @@ function chạy(byte, ghiRa = ghiMặcĐịnh, nguồnNhập = "") {
 }
 const giống = (a, b) => a.length === b.length && [...a].every((x, i) => x === b[i]);
 
-module.exports = { lờiSốLớnNhậpSai, viếtGiáTrị, viếtSốThực, viếtSốThực32, SỐ_THỰC_32, byteSốThực, chữSốThực, SỐ_NGUYÊN, SỐ_THỰC, SỐ_DÀI, SỐ_128, lờiSốDàiNhậpSai, lờiKhácSốPhầnTử, lờiHếtChỗChuỗi, tạoNhập, lờiHếtNhập, lờiSốNhậpSai, lờiSốThựcNhậpSai, lờiNgoàiMảng, lờiKhôngCóMảng, lờiHếtChỗMảng, TRANG, TRANG_TỐI_ĐA, đốiSố, lỗiChạy, LÕI, HÀM_SẴN, tháoĐủ, đọcChuỗi, viếtChuỗi, tra, tênTrungLập, ghép, nạpGói, góiCóSẵn, tháo, đọcNgược, đổiVỏ, đọcMãMáy, bit, từCủa, uleb, sleb, đọcUleb, đọcSleb, hex, chạy, giống, chuẩn };
+module.exports = { lờiSốLớnNhậpSai, viếtGiáTrị, viếtSốThực, viếtSốThực32, SỐ_THỰC_32, byteSốThực, chữSốThực, SỐ_NGUYÊN, SỐ_THỰC, SỐ_DÀI, SỐ_128, lờiSốDàiNhậpSai, lờiKhácSốPhầnTử, lờiHếtChỗChuỗi, lờiNgoàiChuỗi, lờiMãChữSai, tạoNhập, lờiHếtNhập, lờiSốNhậpSai, lờiSốThựcNhậpSai, lờiNgoàiMảng, lờiKhôngCóMảng, lờiHếtChỗMảng, TRANG, TRANG_TỐI_ĐA, đốiSố, lỗiChạy, LÕI, HÀM_SẴN, tháoĐủ, đọcChuỗi, viếtChuỗi, tra, tênTrungLập, ghép, nạpGói, góiCóSẵn, tháo, đọcNgược, đổiVỏ, đọcMãMáy, bit, từCủa, uleb, sleb, đọcUleb, đọcSleb, hex, chạy, giống, chuẩn };

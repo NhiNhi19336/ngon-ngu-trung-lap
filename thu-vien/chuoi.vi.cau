@@ -1,0 +1,240 @@
+// Thư viện chuỗi. Dùng kèm bài của bạn:  node chay.js bai.vi.cau --kem thu-vien/chuoi.vi.cau
+// Viết bằng bốn hàm có sẵn: mã_chữ(s, i), chữ_từ_mã(mã), cắt_chuỗi(s, đầu, cuối), tìm_chuỗi(s, t, từ).
+// Vị trí tính theo chữ (chữ có dấu là một chữ), chữ đầu ở vị trí 0. Chuỗi mới nằm trong vùng chuỗi (không trả lại chỗ),
+// nên hàm đổi từng chữ chia đôi chuỗi rồi ghép, để chỗ dùng chỉ cỡ n log n byte thay vì n * n.
+
+// Chuỗi một chữ ở vị trí vịTrí
+hàm chữThứ(văn: chuỗi, vịTrí): chuỗi {
+  trả_về cắt_chuỗi(văn, vịTrí, vịTrí + 1)
+}
+
+// 1 khi văn có chứa mẫu, 0 khi không (mẫu rỗng thì luôn có)
+hàm chứaChuỗi(văn: chuỗi, mẫu: chuỗi) {
+  trả_về tìm_chuỗi(văn, mẫu) >= 0
+}
+
+// 1 khi văn bắt đầu bằng mẫu
+hàm bắtĐầuBằng(văn: chuỗi, mẫu: chuỗi) {
+  nếu (độ_dài(mẫu) > độ_dài(văn)) { trả_về 0 }
+  trả_về cắt_chuỗi(văn, 0, độ_dài(mẫu)) == mẫu
+}
+
+// 1 khi văn kết thúc bằng mẫu
+hàm kếtThúcBằng(văn: chuỗi, mẫu: chuỗi) {
+  nếu (độ_dài(mẫu) > độ_dài(văn)) { trả_về 0 }
+  trả_về cắt_chuỗi(văn, độ_dài(văn) - độ_dài(mẫu), độ_dài(văn)) == mẫu
+}
+
+// Vị trí cuối cùng mẫu xuất hiện, không có thì -1 (mẫu rỗng ra độ_dài(văn))
+hàm tìmCuối(văn: chuỗi, mẫu: chuỗi) {
+  biến kếtQuả = -1
+  biến vịTrí = tìm_chuỗi(văn, mẫu)
+  khi (vịTrí >= 0) {
+    kếtQuả = vịTrí
+    nếu (vịTrí >= độ_dài(văn)) { thoát }
+    vịTrí = tìm_chuỗi(văn, mẫu, vịTrí + 1)
+  }
+  trả_về kếtQuả
+}
+
+// Số lần mẫu xuất hiện, không chồng lên nhau ("aaa" có 1 lần "aa"); mẫu rỗng ra 0
+hàm đếmLầnXuấtHiện(văn: chuỗi, mẫu: chuỗi) {
+  nếu (độ_dài(mẫu) == 0) { trả_về 0 }
+  biến số = 0
+  biến vịTrí = tìm_chuỗi(văn, mẫu)
+  khi (vịTrí >= 0) {
+    số = số + 1
+    vịTrí = vịTrí + độ_dài(mẫu)
+    nếu (vịTrí > độ_dài(văn)) { thoát }
+    vịTrí = tìm_chuỗi(văn, mẫu, vịTrí)
+  }
+  trả_về số
+}
+
+// Thay mọi chỗ cũ bằng mới, từ trái sang, không chồng lên nhau; cũ rỗng thì giữ nguyên văn
+hàm thayThế(văn: chuỗi, cũ: chuỗi, mới: chuỗi): chuỗi {
+  nếu (độ_dài(cũ) == 0) { trả_về văn }
+  biến kếtQuả = ""
+  biến đầuĐoạn = 0
+  biến vịTrí = tìm_chuỗi(văn, cũ)
+  khi (vịTrí >= 0) {
+    kếtQuả = kếtQuả + cắt_chuỗi(văn, đầuĐoạn, vịTrí) + mới
+    đầuĐoạn = vịTrí + độ_dài(cũ)
+    vịTrí = tìm_chuỗi(văn, cũ, đầuĐoạn)
+  }
+  trả_về kếtQuả + cắt_chuỗi(văn, đầuĐoạn, độ_dài(văn))
+}
+
+// Chuỗi văn lặp lại sốLần lần (sốLần <= 0 ra chuỗi rỗng); gấp đôi dần nên chỉ cần khoảng log2(sốLần) lần nối
+hàm lặpChuỗi(văn: chuỗi, sốLần): chuỗi {
+  biến kếtQuả = ""
+  biến gấp = văn
+  biến còn = sốLần
+  khi (còn > 0) {
+    nếu (còn % 2 == 1) { kếtQuả = kếtQuả + gấp }
+    còn = còn / 2
+    nếu (còn > 0) { gấp = gấp + gấp }
+  }
+  trả_về kếtQuả
+}
+
+// Đảo ngược thứ tự các chữ
+hàm đảoChuỗi(văn: chuỗi): chuỗi {
+  trả_về đảoĐoạnChuỗi(văn, 0, độ_dài(văn))
+}
+// ---- phần đảo của văn từ đầuĐoạn tới trước cuốiĐoạn (chia đôi)
+hàm đảoĐoạnChuỗi(văn: chuỗi, đầuĐoạn, cuốiĐoạn): chuỗi {
+  nếu (cuốiĐoạn - đầuĐoạn <= 16) {
+    biến kếtQuả = ""
+    cho vịTrí = đầuĐoạn đến cuốiĐoạn - 1 { kếtQuả = cắt_chuỗi(văn, vịTrí, vịTrí + 1) + kếtQuả }
+    trả_về kếtQuả
+  }
+  biến giữa = (đầuĐoạn + cuốiĐoạn) / 2
+  trả_về đảoĐoạnChuỗi(văn, giữa, cuốiĐoạn) + đảoĐoạnChuỗi(văn, đầuĐoạn, giữa)
+}
+
+// 1 khi mã là khoảng trắng: dấu cách, tab, xuống dòng (\n, \r)
+hàm làKhoảngTrắng(mã) {
+  trả_về mã == 32 hoặc mã == 9 hoặc mã == 10 hoặc mã == 13
+}
+
+// Bỏ khoảng trắng ở hai đầu
+hàm cắtGọn(văn: chuỗi): chuỗi {
+  biến đầuĐoạn = 0
+  biến cuốiĐoạn = độ_dài(văn)
+  khi (đầuĐoạn < cuốiĐoạn và làKhoảngTrắng(mã_chữ(văn, đầuĐoạn))) { đầuĐoạn = đầuĐoạn + 1 }
+  khi (cuốiĐoạn > đầuĐoạn và làKhoảngTrắng(mã_chữ(văn, cuốiĐoạn - 1))) { cuốiĐoạn = cuốiĐoạn - 1 }
+  trả_về cắt_chuỗi(văn, đầuĐoạn, cuốiĐoạn)
+}
+
+// Mã chữ hoa của mã chữ thường (chữ Latin và mọi chữ tiếng Việt có dấu); chữ khác giữ nguyên
+hàm mãChữHoa(mã) {
+  nếu (mã >= 97 và mã <= 122) { trả_về mã - 32 }
+  nếu (mã >= 224 và mã <= 254 và mã != 247) { trả_về mã - 32 }
+  nếu (mã >= 256 và mã <= 311 và mã != 305 và mã % 2 == 1) { trả_về mã - 1 }
+  nếu (mã == 417 hoặc mã == 432) { trả_về mã - 1 }
+  nếu (mã >= 7680 và mã <= 7829 và mã % 2 == 1) { trả_về mã - 1 }
+  nếu (mã >= 7840 và mã <= 7929 và mã % 2 == 1) { trả_về mã - 1 }
+  trả_về mã
+}
+
+// Mã chữ thường của mã chữ hoa (cùng phạm vi như mãChữHoa)
+hàm mãChữThường(mã) {
+  nếu (mã >= 65 và mã <= 90) { trả_về mã + 32 }
+  nếu (mã >= 192 và mã <= 222 và mã != 215) { trả_về mã + 32 }
+  nếu (mã >= 256 và mã <= 311 và mã != 304 và mã % 2 == 0) { trả_về mã + 1 }
+  nếu (mã == 416 hoặc mã == 431) { trả_về mã + 1 }
+  nếu (mã >= 7680 và mã <= 7829 và mã % 2 == 0) { trả_về mã + 1 }
+  nếu (mã >= 7840 và mã <= 7929 và mã % 2 == 0) { trả_về mã + 1 }
+  trả_về mã
+}
+
+// Viết hoa mọi chữ: viếtHoa("Cần Thơ") ra "CẦN THƠ"
+hàm viếtHoa(văn: chuỗi): chuỗi {
+  trả_về đổiHoaThườngĐoạn(văn, 0, độ_dài(văn), 1)
+}
+
+// Viết thường mọi chữ: viếtThường("ĐÀ LẠT") ra "đà lạt"
+hàm viếtThường(văn: chuỗi): chuỗi {
+  trả_về đổiHoaThườngĐoạn(văn, 0, độ_dài(văn), 0)
+}
+// ---- đổi hoa (lên = 1) hay thường (lên = 0) phần văn từ đầuĐoạn tới trước cuốiĐoạn (chia đôi)
+hàm đổiHoaThườngĐoạn(văn: chuỗi, đầuĐoạn, cuốiĐoạn, lên): chuỗi {
+  nếu (cuốiĐoạn - đầuĐoạn <= 16) {
+    biến kếtQuả = ""
+    cho vịTrí = đầuĐoạn đến cuốiĐoạn - 1 {
+      biến mãCũ = mã_chữ(văn, vịTrí)
+      biến mãMới = nếu (lên == 1) { mãChữHoa(mãCũ) } không_thì { mãChữThường(mãCũ) }
+      kếtQuả = kếtQuả + chữ_từ_mã(mãMới)
+    }
+    trả_về kếtQuả
+  }
+  biến giữa = (đầuĐoạn + cuốiĐoạn) / 2
+  trả_về đổiHoaThườngĐoạn(văn, đầuĐoạn, giữa, lên) + đổiHoaThườngĐoạn(văn, giữa, cuốiĐoạn, lên)
+}
+
+// Viết hoa chữ đầu, giữ nguyên phần còn lại
+hàm viếtHoaChữĐầu(văn: chuỗi): chuỗi {
+  nếu (độ_dài(văn) == 0) { trả_về văn }
+  trả_về chữ_từ_mã(mãChữHoa(mã_chữ(văn, 0))) + cắt_chuỗi(văn, 1, độ_dài(văn))
+}
+
+// So hai chuỗi theo mã chữ từ trái sang (thứ tự Unicode, chưa theo bảng chữ cái tiếng Việt): -1 khi thứNhất đứng trước, 0 khi
+// bằng nhau, 1 khi thứNhất đứng sau; chuỗi là phần đầu của chuỗi kia thì chuỗi ngắn đứng trước
+hàm soSánhChuỗi(thứNhất: chuỗi, thứHai: chuỗi) {
+  biến ngắn = nhỏ_nhất(độ_dài(thứNhất), độ_dài(thứHai))
+  cho vịTrí = 0 đến ngắn - 1 {
+    biến mãMột = mã_chữ(thứNhất, vịTrí)
+    biến mãHai = mã_chữ(thứHai, vịTrí)
+    nếu (mãMột < mãHai) { trả_về -1 }
+    nếu (mãMột > mãHai) { trả_về 1 }
+  }
+  nếu (độ_dài(thứNhất) < độ_dài(thứHai)) { trả_về -1 }
+  nếu (độ_dài(thứNhất) > độ_dài(thứHai)) { trả_về 1 }
+  trả_về 0
+}
+
+// 1 khi văn là một số nguyên viết bằng chữ số thập phân, có thể có dấu + hay - ở đầu (không khoảng trắng)
+hàm làSốNguyên(văn: chuỗi) {
+  biến đầuSố = 0
+  nếu (độ_dài(văn) > 0 và (mã_chữ(văn, 0) == 43 hoặc mã_chữ(văn, 0) == 45)) { đầuSố = 1 }
+  nếu (đầuSố >= độ_dài(văn)) { trả_về 0 }
+  cho vịTrí = đầuSố đến độ_dài(văn) - 1 {
+    biến mã = mã_chữ(văn, vịTrí)
+    nếu (mã < 48 hoặc mã > 57) { trả_về 0 }
+  }
+  trả_về 1
+}
+
+// Đổi chuỗi chữ số ra số nguyên: chuỗiSangSố("-120") ra -120. Chuỗi không phải số nguyên (xem làSốNguyên) ra 0;
+// số quá lớn quay vòng như phép tính số nguyên 32 bit
+hàm chuỗiSangSố(văn: chuỗi) {
+  nếu (không làSốNguyên(văn)) { trả_về 0 }
+  biến đầuSố = 0
+  nếu (mã_chữ(văn, 0) == 43 hoặc mã_chữ(văn, 0) == 45) { đầuSố = 1 }
+  biến kếtQuả = 0
+  cho vịTrí = đầuSố đến độ_dài(văn) - 1 { kếtQuả = kếtQuả * 10 + (mã_chữ(văn, vịTrí) - 48) }
+  nếu (mã_chữ(văn, 0) == 45) { trả_về -kếtQuả }
+  trả_về kếtQuả
+}
+
+// Thêm chữĐệm vào bên trái cho đủ độRộng chữ (văn đã đủ thì giữ nguyên): đệmTrái("7", 3, "0") ra "007"
+hàm đệmTrái(văn: chuỗi, độRộng, chữĐệm: chuỗi): chuỗi {
+  nếu (độ_dài(văn) >= độRộng hoặc độ_dài(chữĐệm) == 0) { trả_về văn }
+  biến thiếu = độRộng - độ_dài(văn)
+  biến đệm = lặpChuỗi(chữĐệm, thiếu / độ_dài(chữĐệm) + 1)
+  trả_về cắt_chuỗi(đệm, 0, thiếu) + văn
+}
+
+// Thêm chữĐệm vào bên phải cho đủ độRộng chữ
+hàm đệmPhải(văn: chuỗi, độRộng, chữĐệm: chuỗi): chuỗi {
+  nếu (độ_dài(văn) >= độRộng hoặc độ_dài(chữĐệm) == 0) { trả_về văn }
+  biến thiếu = độRộng - độ_dài(văn)
+  biến đệm = lặpChuỗi(chữĐệm, thiếu / độ_dài(chữĐệm) + 1)
+  trả_về văn + cắt_chuỗi(đệm, 0, thiếu)
+}
+
+// Số từ (các đoạn không có khoảng trắng): đếmTừ("  Đi  chợ nổi ") ra 3
+hàm đếmTừ(văn: chuỗi) {
+  biến số = 0
+  biến trongTừ = 0
+  cho vịTrí = 0 đến độ_dài(văn) - 1 {
+    nếu (làKhoảngTrắng(mã_chữ(văn, vịTrí))) { trongTừ = 0 }
+    không_thì nếu (trongTừ == 0) { trongTừ = 1; số = số + 1 }
+  }
+  trả_về số
+}
+
+// Từ thứ (đếm từ 0) trong văn, không có thì chuỗi rỗng: từThứ("Đi chợ nổi", 1) ra "chợ"
+hàm từThứ(văn: chuỗi, thứTự): chuỗi {
+  biến số = -1
+  biến đầuTừ = -1
+  cho vịTrí = 0 đến độ_dài(văn) - 1 {
+    nếu (làKhoảngTrắng(mã_chữ(văn, vịTrí))) {
+      nếu (đầuTừ >= 0 và số == thứTự) { trả_về cắt_chuỗi(văn, đầuTừ, vịTrí) }
+      đầuTừ = -1
+    } không_thì nếu (đầuTừ < 0) { đầuTừ = vịTrí; số = số + 1 }
+  }
+  nếu (đầuTừ >= 0 và số == thứTự) { trả_về cắt_chuỗi(văn, đầuTừ, độ_dài(văn)) }
+  trả_về ""
+}

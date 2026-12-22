@@ -157,7 +157,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 197 nghĩa, không trùng", () => bằng(khóaLõi.size, 197) && bằng(LÕI.length, 197));
+  thử("LÕI có đủ 203 nghĩa, không trùng", () => bằng(khóaLõi.size, 203) && bằng(LÕI.length, 203));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@47\n@11", {}), "không biết từ"));
@@ -2056,7 +2056,7 @@ console.log("28. Mảng khai trong hàm: mỗi lần gọi hàm một mảng ri�
     && lỗi19('hàm f(x: chuỗi): số_thực { trả_về x }', "chỗ này cần một số thực, còn giá trị là chuỗi")
     && lỗi19('hàm f() { biến s = nếu (1) { "a" } không_thì { 2 } }', 'hai nhánh của "nếu" phải cùng là chuỗi, hay cùng là số')
     && lỗi19('mảng a[3]: chuỗi\nhàm f() { trả_về 0 }', 'Dòng 1: bản này chưa có mảng chuỗi') && lỗi19('hàm f(d[]: chuỗi) { trả_về 0 }', "bản này chưa có mảng chuỗi")
-    && lỗi19('hàm f() { biến s = "a"\nbiến x = s[0] }', 'Dòng 2: "s" là chuỗi; bản này chưa lấy từng chữ của chuỗi')
+    && lỗi19('hàm f() { biến s = "a"\nbiến x = s[0] }', 'Dòng 2: "s" là chuỗi, không dùng [ ]; chữ thứ i: cắt_chuỗi(s, i, i + 1), mã của nó: mã_chữ(s, i)')
     && lỗi19('hàm f() { chuỗi }', 'Dòng 1: "chuỗi" chỉ dùng để khai tham số hay kết quả của hàm là chuỗi')
     && lỗi19('hàm f() { biến s = chuỗi }', '"chuỗi" chỉ dùng để khai tham số hay kết quả của hàm là chuỗi')
     && lỗi19('hàm f(k) { trả_về độ_dài(k + 1) }', '"độ_dài" nhận tên một mảng hay một chuỗi') && lỗi19('hàm f(k) { trả_về độ_dài(k) }', '"k" là số, không phải mảng hay chuỗi'));
@@ -2706,7 +2706,7 @@ thử("tro-choi: kiem-tra.js đạt hết; game.wasm, game.html khớp với gam
   const { THƯ_VIỆN, tênThưViện, ghépKèm, nhắcKèm } = new Function(khối + "\nreturn { THƯ_VIỆN, tênThưViện, ghépKèm, nhắcKèm };")();
   const bài12 = fs.readFileSync(path.join(thư, "bai-hoc/12-thu-vien.vi.cau"), "utf8"), ds = ["so-hoc", "mang"];
   thử("trang: thư viện nhúng y như thu-vien/*.vi.cau, mẫu bài 12 y như bai-hoc/12-thu-vien.vi.cau", () =>
-    bằng(Object.keys(THƯ_VIỆN), ["cau-truc", "do-thi", "hinh-hoc", "ma-tran", "mang", "so-hoc", "thong-ke", "toan-ly", "vat-ly", "vecto"]) && bằng(THƯ_VIỆN["so-hoc"], fs.readFileSync(path.join(thư, "thu-vien/so-hoc.vi.cau"), "utf8"))
+    bằng(Object.keys(THƯ_VIỆN), ["cau-truc", "chuoi", "do-thi", "hinh-hoc", "ma-tran", "mang", "so-hoc", "thong-ke", "toan-ly", "vat-ly", "vecto"]) && bằng(THƯ_VIỆN["so-hoc"], fs.readFileSync(path.join(thư, "thu-vien/so-hoc.vi.cau"), "utf8"))
     && bằng(THƯ_VIỆN.mang, fs.readFileSync(path.join(thư, "thu-vien/mang.vi.cau"), "utf8")) && html.includes(JSON.stringify(bài12).replace(/</g, "\\u003c")));
   thử("trang: kèm hai thư viện, bài 12 chạy ra y như chay.js --kem; hàm thư viện nằm trong danh sách ẩn; đổi sang tiếng Anh vẫn ra cùng byte", () => {
     const b = C.biênDịch(ghépKèm(bài12, ds, v => v), vi).byte; let ra = ""; G.chạy(b, s => { ra += s; })["_"]();
@@ -3101,6 +3101,91 @@ in(diệnTíchHìnhTròn(2.0), " ", chuViHìnhTròn(1.0), " ", diệnTíchMặtC
     const tên = "a b c d e g h i j k m n p q r s t u v w x y z kq".split(" ");
     biênDịch([tên.map(t => `mảng ${t}[3]: số_thực`).join("\n") + "\nin(ướcChungLớnNhất(4, 6))", ...tệp].join("\n"), vi);
     return true;
+  });
+}
+// Bước 37: lấy từng chữ, cắt, tìm trong chuỗi: mã_chữ(s, i), chữ_từ_mã(mã), cắt_chuỗi(s, đầu, cuối), tìm_chuỗi(s, t[, từ]).
+// Vị trí tính theo chữ (mã Unicode), từ 0. So với JavaScript (Array.from) trên chuỗi ngẫu nhiên có chữ 1 tới 4 byte.
+{
+  const G = require("./ghep.js");
+  const b37 = mã => biênDịch(mã, vi).byte;
+  const ra37 = mã => { let chữ = ""; try { G.chạy(b37(mã), c => { chữ += c; })["_"](); return { chữ }; } catch (e) { return { lỗi: G.lỗiChạy(e), chữ }; } };
+  let hạt = 37; const ngẫu = n => { hạt = (hạt * 1103515245 + 12345) % 2147483648; return hạt % n; };
+  const KHO = [..."abcxyz019 .,!?-", ..."ăâđêôơưàáảãạầấẩẫậếệìíỉĩịòóỏõọờớởỡợùúủũụừứửữựỳýỷỹỵĐĂÂƠƯ", ..."éñßжπ", ..."中文한", ..."😀🐟𝔸"];
+  const chuỗiNgẫu = () => { const n = ngẫu(6) === 0 ? 0 : ngẫu(12); let s = ""; for (let k = 0; k < n; k++) s += KHO[ngẫu(ngẫu(3) === 0 ? 15 : KHO.length)]; return s; };
+  thử("400 chuỗi ngẫu nhiên: mã_chữ, cắt_chuỗi, tìm_chuỗi (2 và 3 đối) y như JavaScript; chuỗi toàn chữ 1 byte và chuỗi có chữ nhiều byte", () => {
+    const dòng = [], mong = [];
+    for (let k = 0; k < 400; k++) {
+      const s = chuỗiNgẫu(), c = Array.from(s), n = c.length;
+      const i = ngẫu(n || 1), a = ngẫu(n + 1), b = a + ngẫu(n - a + 1), từ = ngẫu(n + 1);
+      const t = ngẫu(3) === 0 ? chuỗiNgẫu().slice(0, 2) : c.slice(a, b).join("");
+      const tìm = (x, f) => { for (let j = f; j <= n; j++) if (c.slice(j, j + Array.from(x).length).join("") === x) return j; return -1; };
+      dòng.push(`in(${n ? `mã_chữ("${s}", ${i})` : "0"}, "|", cắt_chuỗi("${s}", ${a}, ${b}), "|", tìm_chuỗi("${s}", "${t}"), "|", tìm_chuỗi("${s}", "${t}", ${từ}))`);
+      mong.push(`${n ? c[i].codePointAt(0) : 0}|${c.slice(a, b).join("")}|${tìm(t, 0)}|${tìm(t, từ)}\n`);
+    }
+    const r = ra37(dòng.join("\n"));
+    return bằng(r.lỗi, undefined) && bằng(r.chữ, mong.join(""));
+  });
+  thử("chữ_từ_mã: mã ở mọi ranh giới 1/2/3/4 byte và 300 mã ngẫu nhiên ra đúng chữ, độ_dài 1, mã_chữ đọc lại đúng mã", () => {
+    const ds = [0, 1, 65, 127, 128, 233, 2047, 2048, 7879, 55295, 57344, 65533, 65535, 65536, 128512, 1114111];
+    for (let k = 0; k < 300; k++) { let x = ngẫu(1114112); if (x >= 55296 && x <= 57343) x -= 4096; ds.push(x); }
+    const r = ra37(ds.map((x, k) => `biến c${k} = chữ_từ_mã(${x})\nin(c${k}, "|", độ_dài(c${k}), "|", mã_chữ(c${k}, 0))`).join("\n"));
+    return bằng(r.lỗi, undefined) && bằng(r.chữ, ds.map(x => `${String.fromCodePoint(x)}|1|${x}\n`).join(""));
+  });
+  thử("dựng lại chuỗi từng chữ (đảo ngược) rồi so bằng ==; cắt rồi nối lại ra chuỗi cũ; tìm hết mọi chỗ xuất hiện", () => bằng(ra37(
+    'biến s = "Đi chợ nổi Cái Răng 😀 chợ"\nbiến t = ""\ncho i = 0 đến độ_dài(s) - 1 { t = chữ_từ_mã(mã_chữ(s, i)) + t }\nin(t)\n' +
+    'biến u = ""\ncho i = 0 đến độ_dài(t) - 1 { u = cắt_chuỗi(t, i, i + 1) + u }\nin(u == s, " ", cắt_chuỗi(s, 0, 9) + cắt_chuỗi(s, 9, độ_dài(s)) == s)\n' +
+    'biến k = tìm_chuỗi(s, "chợ")\nkhi (k >= 0) { in(k); k = tìm_chuỗi(s, "chợ", k + 1) }').chữ, "ợhc 😀 gnăR iáC iổn ợhc iĐ\n1 1\n3\n22\n"));
+  thử("lỗi khi chạy: vị trí ngoài chuỗi (âm, quá cuối, chuỗi rỗng, đầu > cuối), mã chữ sai (âm, quá 1114111, nửa cặp UTF-16)", () =>
+    bằng(ra37('in(mã_chữ("ab", 2))').lỗi, "vị trí chữ 2 nằm ngoài khoảng 0 đến 1 (chuỗi có 2 chữ, chữ đầu ở vị trí 0)")
+    && bằng(ra37('in(mã_chữ("ab", -1))').lỗi, "vị trí chữ -1 nằm ngoài khoảng 0 đến 1 (chuỗi có 2 chữ, chữ đầu ở vị trí 0)")
+    && bằng(ra37('in(mã_chữ("", 0))').lỗi, "vị trí chữ 0 nằm ngoài chuỗi (chuỗi rỗng, không có chữ nào)")
+    && bằng(ra37('in(cắt_chuỗi("ăn", 0, 3))').lỗi, "vị trí chữ 3 nằm ngoài khoảng 0 đến 2 (chuỗi có 2 chữ, chữ đầu ở vị trí 0)")
+    && bằng(ra37('in(cắt_chuỗi("abc", 2, 1))').lỗi, "vị trí chữ 2 nằm ngoài khoảng 0 đến 1 (chuỗi có 3 chữ, chữ đầu ở vị trí 0)")
+    && bằng(ra37('in(cắt_chuỗi("abc", -1, 1))').lỗi, "vị trí chữ -1 nằm ngoài khoảng 0 đến 1 (chuỗi có 3 chữ, chữ đầu ở vị trí 0)")
+    && bằng(ra37('in(tìm_chuỗi("abc", "c", 4))').lỗi, "vị trí chữ 4 nằm ngoài khoảng 0 đến 3 (chuỗi có 3 chữ, chữ đầu ở vị trí 0)")
+    && [-1, 1114112, 55296, 57343, -2147483648].every(x => bằng(ra37(`in(chữ_từ_mã(${x}))`).lỗi, G.lờiMãChữSai(x))));
+  thử("lỗi khi dịch: sai kiểu đối, sai số đối, đứng làm lệnh, thiếu ngoặc", () =>
+    phảiLỗi(() => b37("in(mã_chữ(5, 0))"), '"mã_chữ": đối đầu phải là chuỗi')
+    && phảiLỗi(() => b37('in(mã_chữ("a", 0.5))'), '"mã_chữ": vị trí chữ')
+    && phảiLỗi(() => b37('in(tìm_chuỗi("a", 1))'), "đối thứ hai là chuỗi cần tìm")
+    && phảiLỗi(() => b37('in(chữ_từ_mã("a"))'), "một số nguyên")
+    && phảiLỗi(() => b37('in(cắt_chuỗi("a", 0))'), '"cắt_chuỗi" nhận đúng 3 đối')
+    && phảiLỗi(() => b37('in(tìm_chuỗi("a"))'), '"tìm_chuỗi" nhận 2 hay 3 đối')
+    && phảiLỗi(() => b37('cắt_chuỗi("a", 0, 1)'), "cần cất vào đâu đó")
+    && phảiLỗi(() => b37("biến x = mã_chữ"), "là hàm có sẵn")
+    && phảiLỗi(() => b37('in(mã_chữ("a", 0) + "b")'), "nối chuỗi với số"));
+}
+// Bước 37 (tiếp): thư viện chuỗi (chuoi.vi.cau) so với JavaScript trên chuỗi ngẫu nhiên; chuỗi dài 6000 chữ không hết vùng chuỗi
+{
+  const G = require("./ghep.js"), thưViện = fs.readFileSync(path.join(thư, "thu-vien/chuoi.vi.cau"), "utf8");
+  const chạy37 = mã => { let chữ = ""; G.chạy(biênDịch(mã + "\n" + thưViện, vi).byte, c => { chữ += c; })["_"](); return chữ; };
+  let hạt = 3737; const ngẫu = n => { hạt = (hạt * 1103515245 + 12345) % 2147483648; return hạt % n; };
+  const KHO = [..."ab AB\t\nxyz09-+", ..."ăâđêôơưàáạầậếệìịòọờợùụừựỳỵĂÂĐÊÔƠƯÀẦẬẾỆỲỴ", ..."éÉñÑĀāŁłİıßÿ", ..."жЖ中😀"];
+  const ngẫuChuỗi = n => { let s = ""; for (let k = 0; k < n; k++) s += KHO[ngẫu(KHO.length)]; return s; };
+  const lit = s => s.replace(/\t/g, "\\t").replace(/\n/g, "\\n");
+  const trongPhạmVi = c => (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 192 && c <= 254 && c !== 215 && c !== 247 && c !== 223) || (c >= 256 && c <= 311 && c !== 304 && c !== 305) || [416, 417, 431, 432].includes(c) || (c >= 7680 && c <= 7829) || (c >= 7840 && c <= 7929);
+  const hoa = s => Array.from(s, x => trongPhạmVi(x.codePointAt(0)) ? x.toUpperCase() : x).join(""), thường = s => Array.from(s, x => trongPhạmVi(x.codePointAt(0)) ? x.toLowerCase() : x).join("");
+  const cp = s => Array.from(s), lastCP = (s, t) => { const a = cp(s), b = cp(t); for (let j = a.length - b.length; j >= 0; j--) if (a.slice(j, j + b.length).join("") === t) return j; return -1; };
+  const so = (a, b) => { const x = cp(a).map(c => c.codePointAt(0)), y = cp(b).map(c => c.codePointAt(0)); for (let k = 0; k < Math.min(x.length, y.length); k++) if (x[k] !== y[k]) return x[k] < y[k] ? -1 : 1; return Math.sign(x.length - y.length); };
+  const đếm = (s, t) => t ? s.split(t).length - 1 : 0, trắng = /^[ \t\n\r]+|[ \t\n\r]+$/g;
+  thử("thư viện chuỗi: 150 chuỗi ngẫu nhiên, viếtHoa, viếtThường (mọi mã trong phạm vi y như toUpperCase/toLowerCase), thayThế, đảoChuỗi, tìmCuối, đếmLầnXuấtHiện, cắtGọn, soSánhChuỗi, đếmTừ, đệmTrái", () => {
+    const dòng = [], mong = [];
+    for (let k = 0; k < 150; k++) {
+      const s = ngẫuChuỗi(ngẫu(40)), c = cp(s), a = ngẫu(c.length + 1), t = ngẫu(3) ? c.slice(a, a + ngẫu(3)).join("") : ngẫuChuỗi(1), m = ngẫuChuỗi(ngẫu(3)), s2 = ngẫuChuỗi(ngẫu(4));
+      dòng.push(`in(viếtHoa("${lit(s)}"), "|", viếtThường("${lit(s)}"), "|", thayThế("${lit(s)}", "${lit(t)}", "${lit(m)}"), "|", đảoChuỗi("${lit(s)}"), "|", tìmCuối("${lit(s)}", "${lit(t)}"), "|", đếmLầnXuấtHiện("${lit(s)}", "${lit(t)}"), "|", cắtGọn("${lit(s)}"), "|", soSánhChuỗi("${lit(s2)}", "${lit(t)}"), "|", đếmTừ("${lit(s)}"), "|", đệmTrái("${lit(t)}", 5, "${lit(m)}"))`);
+      const pad = m && cp(t).length < 5 ? cp(m.repeat(5)).slice(0, 5 - cp(t).length).join("") + t : t;
+      mong.push([hoa(s), thường(s), t ? s.split(t).join(m) : s, c.reverse().join(""), lastCP(s, t), đếm(s, t), s.replace(trắng, ""), so(s2, t), s.split(/[ \t\n\r]+/).filter(Boolean).length, pad].join("|") + "\n");
+    }
+    return bằng(chạy37(dòng.join("\n")), mong.join(""));
+  });
+  thử("thư viện chuỗi: mọi mã 0..8000 qua mãChữHoa, mãChữThường y như JavaScript trong phạm vi Latin và tiếng Việt, ngoài phạm vi giữ nguyên", () => {
+    const ra = chạy37("cho m = 0 đến 8000 { in(mãChữHoa(m), \" \", mãChữThường(m)) }").trim().split("\n");
+    return ra.every((d, m) => { const x = String.fromCodePoint(m); return d === (trongPhạmVi(m) ? `${x.toUpperCase().codePointAt(0)} ${x.toLowerCase().codePointAt(0)}` : `${m} ${m}`) || (() => { throw new Error(`mã ${m}: ${d}`); })(); });
+  });
+  thử("thư viện chuỗi: chuỗi 6000 chữ có dấu viếtHoa, đảoChuỗi hai lần, lặpChuỗi 1000 lần đều xong (chia đôi, không hết vùng chuỗi); chuỗiSangSố, làSốNguyên, từThứ", () => {
+    const ra = chạy37('biến s = lặpChuỗi("Đi chợ nổi ", 545)\nin(độ_dài(s), " ", viếtHoa(s) == lặpChuỗi("ĐI CHỢ NỔI ", 545), " ", đảoChuỗi(đảoChuỗi(s)) == s, " ", độ_dài(lặpChuỗi("ab", 1000)))\n' +
+      'in(chuỗiSangSố("-2147483648"), " ", chuỗiSangSố("2147483648"), " ", chuỗiSangSố("12a"), " ", làSốNguyên("+0"), làSốNguyên(""), làSốNguyên("+"), " ", từThứ(" a  bc d ", 1), "|", từThứ("a", 1), "|")');
+    return bằng(ra, "5995 1 1 2000\n-2147483648 -2147483648 0 100 bc||\n");
   });
 }
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);

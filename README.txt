@@ -628,6 +628,17 @@ Nhật ký
   sắp xếp tô-pô; tới 1024 đỉnh. Ngoài kho: 200 bộ thống kê so với mô-đun statistics của Python lệch tương đối dưới 1e-13;
   khoảng cách mọi cặp của 100 đồ thị ngẫu nhiên y như bản C. Công cụ đối chiếu @_x (thuan-viet-tool/doi-chieu.js, ngoài kho)
   nay so cả byte mã hóa và đọc đúng lệnh hai byte @252.x: lệch 0, 132/437 lệnh.
+- Nhánh thuan-viet, bước 37 (22/12/2026): lấy từng chữ, cắt, tìm trong chuỗi. mã_chữ(s, i) @2:29 cho mã Unicode của chữ thứ i;
+  chữ_từ_mã(m) @2:30 cho chuỗi một chữ; cắt_chuỗi(s, đầu, cuối) @2:31 cho các chữ từ đầu tới trước cuối; tìm_chuỗi(s, t) hay
+  tìm_chuỗi(s, t, từ) @2:32 cho vị trí đầu tiên t xuất hiện (không có thì -1). Vị trí tính theo chữ (chữ có dấu là một chữ),
+  từ 0. Vị trí ngoài chuỗi thì máy chủ báo_ngoài_chuỗi @3:20 (vị trí, cận trên, số chữ) rồi dừng; mã sai (âm, quá 1114111,
+  nửa cặp UTF-16) thì báo_mã_chữ_sai @3:21. Hàm phụ trình dịch tự thêm, chỉ hàm bài dùng: _.chữ _.mã _.cắt _.tìm. Chuỗi
+  toàn chữ một byte thì lấy chữ thứ i ngay, có chữ nhiều byte thì đếm từ đầu mỗi lần gọi. Không thêm lệnh máy mới (dùng
+  đọc_byte, lưu_byte, phép bit, chép_vùng đã có), nên đối chiếu @_x vẫn lệch 0, 132/437. Vì sao chọn từ: "mã chữ" là cách gọi
+  quen (bảng mã), "cắt chuỗi", "tìm" là việc người dùng làm; đuôi _chuỗi cho khỏi trùng tìm() của thư viện mảng.
+  Thư viện mới thu-vien/chuoi.vi.cau: chữ thứ, chứa, bắt đầu, kết thúc, tìm cuối, đếm, thay thế, lặp, đảo, cắt gọn, viết hoa,
+  viết thường (chữ Latin và tiếng Việt có dấu), so sánh, đổi ra số, đệm, đếm từ, lấy từ; hàm đổi từng chữ chia đôi chuỗi để
+  vùng chuỗi chỉ tốn cỡ n log n byte. Bài học 9 thêm mục lấy từng chữ. 6 nghĩa mới, vi 203 từ. Bài cũ giữ y byte.
   Thêm thu-vien/README.md: mục lục mọi thư viện (tệp, cần kèm gì, ví dụ chạy thật, mọi hàm và lời giải thích), sinh bởi
   thu-vien/tao-muc-luc.js. Đổi tên tham số ngắn của mang.vi.cau, so-hoc.vi.cau (d, a, b, n, x...) sang tên dài vì tham số
   không được trùng tên mảng của bài: trước đây khai mảng a rồi gọi ướcChungLớnNhất sẽ báo lỗi. README có lệnh chạy cho

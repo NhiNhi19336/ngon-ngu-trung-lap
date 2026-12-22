@@ -84,10 +84,10 @@ Chạy toàn bộ bài thử: `node chay-tat-ca.js`. Viết sai thì máy báo b
 
 - Từ khóa tiếng Việt: `biến`, `nếu`, `không_thì`, `khi`, `cho ... đến`, `hàm`, `trả_về`, `in`, `nhập`...
 - Số nguyên, số thực, số dài 64 bit, số lớn 128 và 256 bit, chuỗi, mảng (cả mảng khai trong hàm), hằng.
-- Hàm có sẵn: căn bậc hai, lũy thừa, làm tròn, nhỏ nhất, lớn nhất, phép bit, cộng và nhân mảng chạy song song.
+- Hàm có sẵn: căn bậc hai, lũy thừa, làm tròn, nhỏ nhất, lớn nhất, phép bit, cộng và nhân mảng chạy song song, lấy từng chữ, cắt và tìm trong chuỗi.
 - Ra mã máy WebAssembly thật, chạy ở Node.js hay trình duyệt. Xem được từng tầng: câu, lệnh chữ, byte.
 - Cùng một bài viết bằng tiếng nào cũng ra đúng một dãy byte (13 gói tiếng trong `goi/`).
-- Thư viện chuẩn viết bằng chính ngôn ngữ này (`thu-vien/`): sắp xếp, tìm kiếm, ước chung, số nguyên tố, sin, cos, logarit, vectơ 2D và 3D, công thức vật lý, ngăn xếp, hàng đợi, ma trận, giải hệ phương trình, thống kê, hình học, đồ thị... dùng bằng `--kem`.
+- Thư viện chuẩn viết bằng chính ngôn ngữ này (`thu-vien/`): sắp xếp, tìm kiếm, ước chung, số nguyên tố, sin, cos, logarit, vectơ 2D và 3D, công thức vật lý, ngăn xếp, hàng đợi, ma trận, giải hệ phương trình, thống kê, hình học, đồ thị, xử lý chuỗi (viết hoa, thay thế, đếm từ)... dùng bằng `--kem`.
 - Trò chơi mẫu (`tro-choi/`): cờ ca-rô 3x3 với máy không thể thua và Game of Life, luật chơi viết bằng tiếng Việt, mở `game.html` là chơi.
 - Lời báo lỗi, tài liệu, bài mẫu đều bằng tiếng Việt.
 

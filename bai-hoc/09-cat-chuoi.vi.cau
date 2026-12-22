@@ -1,0 +1,15 @@
+// Lấy từng chữ, cắt, tìm. Vị trí tính theo chữ (chữ có dấu là một chữ), chữ đầu ở vị trí 0.
+biến câu = "Chợ nổi Cái Răng"
+in("Chữ đầu: ", cắt_chuỗi(câu, 0, 1), ", mã của nó: ", mã_chữ(câu, 0))
+in("Bốn chữ cuối: ", cắt_chuỗi(câu, độ_dài(câu) - 4, độ_dài(câu)))
+in("Chữ \"Cái\" ở vị trí ", tìm_chuỗi(câu, "Cái"), ", chữ \"Huế\": ", tìm_chuỗi(câu, "Huế"))
+in("Chữ có mã 7889: ", chữ_từ_mã(7889))
+
+// Đi qua từng chữ: đếm chữ "ă" và dựng chuỗi đảo ngược
+biến đếmĂ = 0
+biến đảo = ""
+cho i = 0 đến độ_dài(câu) - 1 {
+  nếu (mã_chữ(câu, i) == mã_chữ("ă", 0)) { đếmĂ = đếmĂ + 1 }
+  đảo = cắt_chuỗi(câu, i, i + 1) + đảo
+}
+in("Có ", đếmĂ, " chữ ă; đảo lại: ", đảo)

@@ -667,6 +667,13 @@ Nhật ký
   thu-vien/tao-muc-luc.js. Đổi tên tham số ngắn của mang.vi.cau, so-hoc.vi.cau (d, a, b, n, x...) sang tên dài vì tham số
   không được trùng tên mảng của bài: trước đây khai mảng a rồi gọi ướcChungLớnNhất sẽ báo lỗi. README có lệnh chạy cho
   Termux và Windows.
+- Nhánh thuan-viet, bước 41 (22/12/2026): suy kiểu cho hàm. Biến vốn mang kiểu của giá trị đầu; nay tham số không ghi kiểu
+  mang kiểu của đối đưa vào ở các chỗ gọi thẳng, hàm không ghi kiểu sau ")" mang kiểu của giá trị sau trả_về (số thực,
+  chuỗi, số dài, số lớn, cấu trúc, danh sách, hàm). Số nguyên lẫn số thực ra số thực, lẫn số dài ra số dài, lẫn kiểu khác thì
+  báo, chỉ rõ hai dòng. Hàm chưa gọi thẳng lần nào thì tham số là số nguyên như cũ. Ghi rõ ": số_nguyên" nay được ở mọi chỗ
+  ghi kiểu. Cách làm: đoán mọi chỗ là số nguyên, sinh thử, ghi kiểu thấy được, đoán lại tới khi khớp; bài chỉ dùng số nguyên
+  hay ghi đủ kiểu khớp ngay lượt đầu nên byte y như trước (54 bài mẫu, thư viện, trò chơi và 36 nghìn bài đúng của dữ liệu
+  train đều y byte; 118 bài cố ý sai trong dữ liệu đó nay báo ở dòng sau vì tham số tự nhận đúng kiểu). Không thêm từ, không thêm lệnh máy; @_x 133/437, lệch 0. Bài học 17.
 
 
 Bốn tầng

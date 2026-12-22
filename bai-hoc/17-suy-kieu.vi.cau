@@ -1,0 +1,24 @@
+// Suy kiểu: hàm không cần ghi kiểu. Tham số mang kiểu của đối đưa vào, kết quả mang kiểu của giá trị sau trả_về.
+hàm trungBình(a, b) {
+  trả_về (a + b) / 2.0
+}
+
+hàm chào(tên) {
+  trả_về "Chào " + tên + "!"
+}
+
+cấu_trúc Điểm { x: số_thực, y: số_thực }
+hàm giữa(p, q) {
+  trả_về Điểm(trungBình(p.x, q.x), trungBình(p.y, q.y))
+}
+
+in("Trung bình 7 và 8.5: ", trungBình(7.0, 8.5))
+in(chào("Nhi"))
+biến m = giữa(Điểm(0.0, 0.0), Điểm(4.0, 3.0))
+in("Điểm giữa: (", m.x, ", ", m.y, ")")
+
+// Muốn ghi rõ thì vẫn ghi được, kể cả số_nguyên; ghi rõ thì máy theo đúng chữ đã ghi
+hàm bình_phương(n: số_nguyên): số_nguyên {
+  trả_về n * n
+}
+in("12 bình phương: ", bình_phương(12))

@@ -1,6 +1,6 @@
 # Bài 16: Hàm làm giá trị
 
-[Mục lục](README.md) · [Bài trước](15-danh-sach.md)
+[Mục lục](README.md) · [Bài trước](15-danh-sach.md) · [Bài sau](17-suy-kieu.md)
 
 Tên hàm viết không kèm ngoặc là chính cái hàm đó, dùng như một giá trị: đưa vào hàm khác, cất vào biến, vào trường của cấu trúc,
 vào danh sách. Gọi nó như gọi hàm thường: `f(x)`, `p.làm(x)`, `ds[i](x)`.

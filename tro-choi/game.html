@@ -31,7 +31,7 @@ pre{margin:6px 0;white-space:pre-wrap;word-break:break-all;font:12px/1.5 ui-mono
 <div class="note"><b>Ghi chú:</b> luật chơi và bộ não máy viết bằng tiếng Việt, biên dịch bằng bộ biên dịch của repo <i>ngon-ngu-trung-lap</i>; giao diện (nút, màu, bố cục) vẫn là web (HTML, CSS, JavaScript). Bộ biên dịch viết bằng JavaScript, giống nhiều ngôn ngữ lúc đầu được biên dịch bằng ngôn ngữ khác. Tên hàm trong phần lệnh chữ hiện là @h0, @h1... (hàm thứ 0, 1... theo thứ tự khai báo trong mã nguồn) vì tên do người viết đặt không thuộc gói tiếng nào. Tự kiểm chứng: mở các mục xổ xuống ngay dưới mỗi trò, hoặc chạy <code>node tro-choi/kiem-tra.js</code> trong kho.</div>
 <p class="foot" id="ft">Luật chơi và bộ não máy viết bằng ngôn ngữ trung lập của repo, giao diện là web.</p>
 <script>
-const GÓI = {"ar":{"دالة":[0,1,0],"متغير":[0,2,0],"اقرأ":[1,32,1],"عيّن":[1,33,1],"عيّن_واحفظ":[1,34,1],"ثابت":[1,65,1],"اجمع":[1,106,0],"اطرح":[1,107,0],"اضرب":[1,108,0],"اقسم":[1,109,0],"باقي":[1,111,0],"أكبر":[1,74,0],"أصغر":[1,72,0],"يساوي":[1,70,0],"لا_يساوي":[1,71,0],"أكبر_أو_يساوي":[1,78,0],"أصغر_أو_يساوي":[1,76,0],"يساوي_صفر":[1,69,0],"إذا":[1,[4,127],0],"إذا_نفذ":[1,[4,64],0],"وإلا":[1,5,0],"كتلة":[1,[2,64],0],"كرر":[1,[3,64],0],"اخرج":[1,12,1],"اخرج_إذا":[1,13,1],"أرجع":[1,15,0],"استدع":[1,16,1],"أهمل":[1,26,0],"نهاية":[1,11,0],"طالما":[2,1,0]},"de":{"funktion":[0,1,0],"variable":[0,2,0],"hole":[1,32,1],"setze":[1,33,1],"setze_behalte":[1,34,1],"zahl":[1,65,1],"addiere":[1,106,0],"subtrahiere":[1,107,0],"multipliziere":[1,108,0],"dividiere":[1,109,0],"rest":[1,111,0],"größer":[1,74,0],"kleiner":[1,72,0],"gleich":[1,70,0],"ungleich":[1,71,0],"größer_gleich":[1,78,0],"kleiner_gleich":[1,76,0],"ist_null":[1,69,0],"wenn":[1,[4,127],0],"wenn_tue":[1,[4,64],0],"sonst":[1,5,0],"block":[1,[2,64],0],"schleife":[1,[3,64],0],"verlasse":[1,12,1],"verlasse_wenn":[1,13,1],"gib_zurück":[1,15,0],"rufe":[1,16,1],"verwirf":[1,26,0],"ende":[1,11,0],"solange":[2,1,0]},"en":{"fn":[0,1,0],"local":[0,2,0],"get":[1,32,1],"set":[1,33,1],"tee":[1,34,1],"const":[1,65,1],"add":[1,106,0],"sub":[1,107,0],"mul":[1,108,0],"div":[1,109,0],"rem":[1,111,0],"gt":[1,74,0],"lt":[1,72,0],"eq":[1,70,0],"ne":[1,71,0],"ge":[1,78,0],"le":[1,76,0],"eqz":[1,69,0],"if":[1,[4,127],0],"if_do":[1,[4,64],0],"else":[1,5,0],"block":[1,[2,64],0],"loop":[1,[3,64],0],"br":[1,12,1],"br_if":[1,13,1],"return":[1,15,0],"call":[1,16,1],"drop":[1,26,0],"end":[1,11,0],"while":[2,1,0]},"es":{"función":[0,1,0],"variable":[0,2,0],"tomar":[1,32,1],"asignar":[1,33,1],"asignar_mantener":[1,34,1],"número":[1,65,1],"sumar":[1,106,0],"restar":[1,107,0],"multiplicar":[1,108,0],"dividir":[1,109,0],"resto":[1,111,0],"mayor":[1,74,0],"menor":[1,72,0],"igual":[1,70,0],"distinto":[1,71,0],"mayor_igual":[1,78,0],"menor_igual":[1,76,0],"es_cero":[1,69,0],"si":[1,[4,127],0],"si_hacer":[1,[4,64],0],"sino":[1,5,0],"bloque":[1,[2,64],0],"bucle":[1,[3,64],0],"salir":[1,12,1],"salir_si":[1,13,1],"devolver":[1,15,0],"llamar":[1,16,1],"descartar":[1,26,0],"fin":[1,11,0],"mientras":[2,1,0]},"fr":{"fonction":[0,1,0],"variable":[0,2,0],"prendre":[1,32,1],"poser":[1,33,1],"poser_garder":[1,34,1],"nombre":[1,65,1],"ajouter":[1,106,0],"soustraire":[1,107,0],"multiplier":[1,108,0],"diviser":[1,109,0],"reste":[1,111,0],"supérieur":[1,74,0],"inférieur":[1,72,0],"égal":[1,70,0],"différent":[1,71,0],"sup_égal":[1,78,0],"inf_égal":[1,76,0],"est_zéro":[1,69,0],"si":[1,[4,127],0],"si_faire":[1,[4,64],0],"sinon":[1,5,0],"bloc":[1,[2,64],0],"boucle":[1,[3,64],0],"sortir":[1,12,1],"sortir_si":[1,13,1],"retourner":[1,15,0],"appeler":[1,16,1],"jeter":[1,26,0],"fin":[1,11,0],"tant_que":[2,1,0]},"hi":{"फलन":[0,1,0],"चर":[0,2,0],"लो":[1,32,1],"रखो":[1,33,1],"रखो_और_दो":[1,34,1],"स्थिरांक":[1,65,1],"जोड़ो":[1,106,0],"घटाओ":[1,107,0],"गुणा_करो":[1,108,0],"भाग_दो":[1,109,0],"शेष":[1,111,0],"बड़ा":[1,74,0],"छोटा":[1,72,0],"बराबर":[1,70,0],"बराबर_नहीं":[1,71,0],"बड़ा_या_बराबर":[1,78,0],"छोटा_या_बराबर":[1,76,0],"शून्य_है":[1,69,0],"यदि":[1,[4,127],0],"यदि_करो":[1,[4,64],0],"अन्यथा":[1,5,0],"खंड":[1,[2,64],0],"दोहराओ":[1,[3,64],0],"निकलो":[1,12,1],"यदि_निकलो":[1,13,1],"लौटाओ":[1,15,0],"बुलाओ":[1,16,1],"छोड़ो":[1,26,0],"समाप्त":[1,11,0],"जब_तक":[2,1,0]},"id":{"fungsi":[0,1,0],"variabel":[0,2,0],"ambil":[1,32,1],"atur":[1,33,1],"atur_simpan":[1,34,1],"konstanta":[1,65,1],"tambah":[1,106,0],"kurang":[1,107,0],"kali":[1,108,0],"bagi":[1,109,0],"sisa":[1,111,0],"lebih_besar":[1,74,0],"lebih_kecil":[1,72,0],"sama":[1,70,0],"tidak_sama":[1,71,0],"lebih_besar_sama":[1,78,0],"lebih_kecil_sama":[1,76,0],"sama_nol":[1,69,0],"jika":[1,[4,127],0],"jika_lakukan":[1,[4,64],0],"selain_itu":[1,5,0],"blok":[1,[2,64],0],"ulangi":[1,[3,64],0],"keluar":[1,12,1],"keluar_jika":[1,13,1],"kembalikan":[1,15,0],"panggil":[1,16,1],"buang":[1,26,0],"selesai":[1,11,0],"selama":[2,1,0]},"ja":{"関数":[0,1,0],"変数":[0,2,0],"取る":[1,32,1],"置く":[1,33,1],"置いて保つ":[1,34,1],"数":[1,65,1],"足す":[1,106,0],"引く":[1,107,0],"掛ける":[1,108,0],"割る":[1,109,0],"余り":[1,111,0],"より大きい":[1,74,0],"より小さい":[1,72,0],"等しい":[1,70,0],"異なる":[1,71,0],"以上":[1,78,0],"以下":[1,76,0],"ゼロか":[1,69,0],"もし":[1,[4,127],0],"もし実行":[1,[4,64],0],"でなければ":[1,5,0],"塊":[1,[2,64],0],"繰り返し":[1,[3,64],0],"抜ける":[1,12,1],"条件で抜ける":[1,13,1],"返す":[1,15,0],"呼ぶ":[1,16,1],"捨てる":[1,26,0],"終わり":[1,11,0],"間":[2,1,0]},"ko":{"함수":[0,1,0],"변수":[0,2,0],"가져오기":[1,32,1],"넣기":[1,33,1],"넣고유지":[1,34,1],"상수":[1,65,1],"더하기":[1,106,0],"빼기":[1,107,0],"곱하기":[1,108,0],"나누기":[1,109,0],"나머지":[1,111,0],"크다":[1,74,0],"작다":[1,72,0],"같다":[1,70,0],"다르다":[1,71,0],"크거나같다":[1,78,0],"작거나같다":[1,76,0],"영인가":[1,69,0],"만약":[1,[4,127],0],"만약실행":[1,[4,64],0],"아니면":[1,5,0],"블록":[1,[2,64],0],"반복":[1,[3,64],0],"탈출":[1,12,1],"조건탈출":[1,13,1],"반환":[1,15,0],"호출":[1,16,1],"버리기":[1,26,0],"끝":[1,11,0],"동안":[2,1,0]},"pt":{"função":[0,1,0],"variável":[0,2,0],"pegar":[1,32,1],"atribuir":[1,33,1],"atribuir_manter":[1,34,1],"constante":[1,65,1],"somar":[1,106,0],"subtrair":[1,107,0],"multiplicar":[1,108,0],"dividir":[1,109,0],"resto":[1,111,0],"maior":[1,74,0],"menor":[1,72,0],"igual":[1,70,0],"diferente":[1,71,0],"maior_igual":[1,78,0],"menor_igual":[1,76,0],"igual_zero":[1,69,0],"se":[1,[4,127],0],"se_fazer":[1,[4,64],0],"senão":[1,5,0],"bloco":[1,[2,64],0],"laço":[1,[3,64],0],"sair":[1,12,1],"sair_se":[1,13,1],"retorne":[1,15,0],"chamar":[1,16,1],"descartar":[1,26,0],"fim":[1,11,0],"enquanto":[2,1,0]},"ru":{"функция":[0,1,0],"переменная":[0,2,0],"взять":[1,32,1],"задать":[1,33,1],"задать_оставить":[1,34,1],"число":[1,65,1],"сложить":[1,106,0],"вычесть":[1,107,0],"умножить":[1,108,0],"разделить":[1,109,0],"остаток":[1,111,0],"больше":[1,74,0],"меньше":[1,72,0],"равно":[1,70,0],"не_равно":[1,71,0],"больше_или_равно":[1,78,0],"меньше_или_равно":[1,76,0],"равно_нулю":[1,69,0],"если":[1,[4,127],0],"если_выполнить":[1,[4,64],0],"иначе":[1,5,0],"блок":[1,[2,64],0],"цикл":[1,[3,64],0],"выйти":[1,12,1],"выйти_если":[1,13,1],"вернуть":[1,15,0],"вызвать":[1,16,1],"сбросить":[1,26,0],"конец":[1,11,0],"пока":[2,1,0]},"vi":{"hàm":[0,1,0],"biến":[0,2,0],"dữ_liệu":[0,3,0],"bộ_nhớ":[0,4,0],"biến_thực":[0,5,0],"tham_số_thực":[0,6,1],"kết_quả_thực":[0,7,0],"lấy":[1,32,1],"gán":[1,33,1],"gán_giữ":[1,34,1],"nạp":[1,65,1],"cộng":[1,106,0],"trừ":[1,107,0],"nhân":[1,108,0],"chia":[1,109,0],"dư":[1,111,0],"lớn_hơn":[1,74,0],"nhỏ_hơn":[1,72,0],"bằng":[1,70,0],"khác":[1,71,0],"lớn_hơn_bằng":[1,78,0],"nhỏ_hơn_bằng":[1,76,0],"bằng_không":[1,69,0],"nếu":[1,[4,127],0],"nếu_làm":[1,[4,64],0],"nếu_thực":[1,[4,124],0],"không_thì":[1,5,0],"khối":[1,[2,64],0],"lặp":[1,[3,64],0],"thoát":[1,12,1],"thoát_nếu":[1,13,1],"trả_về":[1,15,0],"gọi":[1,16,1],"bỏ":[1,26,0],"hết":[1,11,0],"đọc_ô":[1,40,1],"lưu_ô":[1,54,1],"đọc_ô_thực":[1,43,1],"lưu_ô_thực":[1,57,1],"lớn_hơn_bằng_không_dấu":[1,79,0],"dừng":[1,0,0],"nạp_thực":[1,68,1],"cộng_thực":[1,160,0],"trừ_thực":[1,161,0],"nhân_thực":[1,162,0],"chia_thực":[1,163,0],"đổi_dấu_thực":[1,154,0],"bằng_thực":[1,97,0],"khác_thực":[1,98,0],"nhỏ_hơn_thực":[1,99,0],"lớn_hơn_thực":[1,100,0],"nhỏ_hơn_bằng_thực":[1,101,0],"lớn_hơn_bằng_thực":[1,102,0],"làm_tròn_xuống":[1,156,0],"đổi_thực":[1,183,0],"đổi_nguyên":[1,170,0],"căn_bậc_hai":[1,159,0],"giá_trị_tuyệt_đối_thực":[1,153,0],"nhỏ_nhất_thực":[1,164,0],"lớn_nhất_thực":[1,165,0],"làm_tròn_lên":[1,155,0],"chép_dấu":[1,166,0],"khi":[2,1,0],"mảng":[2,2,0],"phần_nguyên":[2,3,0],"độ_dài":[2,4,0],"số_thực":[2,5,0],"và":[2,6,0],"hoặc":[2,7,0],"không":[2,8,0],"giá_trị_tuyệt_đối":[2,9,0],"nhỏ_nhất":[2,10,0],"lớn_nhất":[2,11,0],"cho":[2,12,0],"đến":[2,13,0],"làm_tròn":[2,14,0],"lũy_thừa":[2,15,0],"hằng":[2,16,0],"chuỗi":[2,17,0],"số_dài":[2,18,0],"tham_số_dài":[0,8,1],"kết_quả_dài":[0,9,0],"biến_dài":[0,10,0],"nạp_dài":[1,66,1],"cộng_dài":[1,124,0],"trừ_dài":[1,125,0],"nhân_dài":[1,126,0],"chia_dài":[1,127,0],"dư_dài":[1,129,0],"bằng_dài":[1,81,0],"khác_dài":[1,82,0],"nhỏ_hơn_dài":[1,83,0],"lớn_hơn_dài":[1,85,0],"nhỏ_hơn_bằng_dài":[1,87,0],"lớn_hơn_bằng_dài":[1,89,0],"đổi_dài":[1,172,0],"đổi_thực_dài":[1,185,0],"nếu_dài":[1,[4,126],0],"chép_vùng":[1,[252,10],0],"đọc_byte":[1,45,1],"lưu_byte":[1,58,1],"đổi_nguyên_dài":[1,167,0],"chuỗi_số":[2,22,0],"biến_128":[0,11,0],"đọc_ô_128":[1,[253,0],1],"lưu_ô_128":[1,[253,11],1],"cộng_4_nguyên":[1,[253,174],0],"nhân_4_nguyên":[1,[253,181],0],"cộng_2_thực":[1,[253,240],0],"nhân_2_thực":[1,[253,242],0],"lấy_làn_nguyên":[1,[253,27],1],"lấy_làn_thực":[1,[253,33],1],"cộng_mảng":[2,19,0],"nhân_mảng":[2,20,0],"tổng_mảng":[2,21,0],"và_bit":[1,113,0],"hoặc_bit":[1,114,0],"hoặc_loại_trừ":[1,115,0],"dịch_trái":[1,116,0],"dịch_phải":[1,117,0],"dịch_phải_không_dấu":[1,118,0],"chia_không_dấu":[1,110,0],"dư_không_dấu":[1,112,0],"nhỏ_hơn_không_dấu":[1,73,0],"lớn_hơn_không_dấu":[1,75,0],"nhỏ_hơn_bằng_không_dấu":[1,77,0],"số_dài_không_dấu":[2,23,0],"đổi_dài_không_dấu":[1,173,0],"đọc_ô_dài":[1,41,1],"lưu_ô_dài":[1,55,1],"báo_không_có_mảng_dài":[3,15,0],"cộng_2_dài":[1,[253,206],0],"nhân_2_dài":[1,[253,213],0],"lấy_làn_dài":[1,[253,29],1],"số_thực_32":[2,24,0],"tham_số_thực_32":[0,12,1],"kết_quả_thực_32":[0,13,0],"biến_thực_32":[0,14,0],"nạp_thực_32":[1,67,1],"cộng_thực_32":[1,146,0],"trừ_thực_32":[1,147,0],"nhân_thực_32":[1,148,0],"chia_thực_32":[1,149,0],"bằng_thực_32":[1,91,0],"khác_thực_32":[1,92,0],"nhỏ_hơn_thực_32":[1,93,0],"lớn_hơn_thực_32":[1,94,0],"nhỏ_hơn_bằng_thực_32":[1,95,0],"lớn_hơn_bằng_thực_32":[1,96,0],"đổi_dấu_thực_32":[1,140,0],"làm_tròn_xuống_thực_32":[1,142,0],"đổi_nguyên_thực_32":[1,168,0],"đổi_thực_32":[1,178,0],"đổi_thực_32_dài":[1,180,0],"đổi_thực_32_thực":[1,182,0],"đổi_thực_thực_32":[1,187,0],"nếu_thực_32":[1,[4,125],0],"ghi_số_thực_32":[3,16,0],"báo_không_có_mảng_thực_32":[3,17,0],"đọc_ô_thực_32":[1,42,1],"lưu_ô_thực_32":[1,56,1],"cộng_4_thực_32":[1,[253,228],0],"nhân_4_thực_32":[1,[253,230],0],"lấy_làn_thực_32":[1,[253,31],1],"số_lớn_128":[2,25,0],"số_lớn_256":[2,26,0],"bằng_không_dài":[1,80,0],"nhỏ_hơn_không_dấu_dài":[1,84,0],"lớn_hơn_không_dấu_dài":[1,86,0],"chia_không_dấu_dài":[1,128,0],"dư_không_dấu_dài":[1,130,0],"và_bit_dài":[1,131,0],"hoặc_bit_dài":[1,132,0],"hoặc_loại_trừ_dài":[1,133,0],"dịch_trái_dài":[1,134,0],"dịch_phải_dài":[1,135,0],"dịch_phải_không_dấu_dài":[1,136,0],"nhập_lớn_128":[2,27,0],"nhập_lớn_256":[2,28,0],"nhập_số_lớn":[3,18,0],"báo_không_có_mảng_lớn":[3,19,0],"đếm_0_đầu_dài":[1,121,0],"đổi_thực_dài_không_dấu":[1,186,0],"in":[3,1,0],"ghi_chuỗi":[3,2,0],"ghi_số":[3,3,0],"báo_ngoài_mảng":[3,4,0],"nhập":[3,5,0],"ghi_số_thực":[3,6,0],"báo_không_có_mảng":[3,7,0],"nhập_thực":[3,8,0],"báo_không_có_mảng_thực":[3,9,0],"báo_hết_chỗ_mảng":[3,10,0],"ghi_số_dài":[3,11,0],"nhập_dài":[3,12,0],"báo_khác_số_phần_tử":[3,13,0],"báo_hết_chỗ_chuỗi":[3,14,0],"mã_chữ":[2,29,0],"chữ_từ_mã":[2,30,0],"cắt_chuỗi":[2,31,0],"tìm_chuỗi":[2,32,0],"báo_ngoài_chuỗi":[3,20,0],"báo_mã_chữ_sai":[3,21,0],"cấu_trúc":[2,33,0],"báo_chưa_trả_về":[3,22,0],"danh_sách":[2,34,0],"thêm_vào":[2,35,0],"lấy_cuối":[2,36,0],"báo_danh_sách_rỗng":[3,23,0],"báo_ngoài_danh_sách":[3,24,0]},"zh":{"函数":[0,1,0],"变量":[0,2,0],"读取":[1,32,1],"设置":[1,33,1],"设置并保留":[1,34,1],"常数":[1,65,1],"加":[1,106,0],"减":[1,107,0],"乘":[1,108,0],"除":[1,109,0],"取余":[1,111,0],"大于":[1,74,0],"小于":[1,72,0],"等于":[1,70,0],"不等于":[1,71,0],"大于等于":[1,78,0],"小于等于":[1,76,0],"为零":[1,69,0],"如果":[1,[4,127],0],"如果执行":[1,[4,64],0],"否则":[1,5,0],"块":[1,[2,64],0],"循环":[1,[3,64],0],"跳出":[1,12,1],"条件跳出":[1,13,1],"返回":[1,15,0],"调用":[1,16,1],"丢弃":[1,26,0],"结束":[1,11,0],"当":[2,1,0]}};
+const GÓI = {"ar":{"دالة":[0,1,0],"متغير":[0,2,0],"اقرأ":[1,32,1],"عيّن":[1,33,1],"عيّن_واحفظ":[1,34,1],"ثابت":[1,65,1],"اجمع":[1,106,0],"اطرح":[1,107,0],"اضرب":[1,108,0],"اقسم":[1,109,0],"باقي":[1,111,0],"أكبر":[1,74,0],"أصغر":[1,72,0],"يساوي":[1,70,0],"لا_يساوي":[1,71,0],"أكبر_أو_يساوي":[1,78,0],"أصغر_أو_يساوي":[1,76,0],"يساوي_صفر":[1,69,0],"إذا":[1,[4,127],0],"إذا_نفذ":[1,[4,64],0],"وإلا":[1,5,0],"كتلة":[1,[2,64],0],"كرر":[1,[3,64],0],"اخرج":[1,12,1],"اخرج_إذا":[1,13,1],"أرجع":[1,15,0],"استدع":[1,16,1],"أهمل":[1,26,0],"نهاية":[1,11,0],"طالما":[2,1,0]},"de":{"funktion":[0,1,0],"variable":[0,2,0],"hole":[1,32,1],"setze":[1,33,1],"setze_behalte":[1,34,1],"zahl":[1,65,1],"addiere":[1,106,0],"subtrahiere":[1,107,0],"multipliziere":[1,108,0],"dividiere":[1,109,0],"rest":[1,111,0],"größer":[1,74,0],"kleiner":[1,72,0],"gleich":[1,70,0],"ungleich":[1,71,0],"größer_gleich":[1,78,0],"kleiner_gleich":[1,76,0],"ist_null":[1,69,0],"wenn":[1,[4,127],0],"wenn_tue":[1,[4,64],0],"sonst":[1,5,0],"block":[1,[2,64],0],"schleife":[1,[3,64],0],"verlasse":[1,12,1],"verlasse_wenn":[1,13,1],"gib_zurück":[1,15,0],"rufe":[1,16,1],"verwirf":[1,26,0],"ende":[1,11,0],"solange":[2,1,0]},"en":{"fn":[0,1,0],"local":[0,2,0],"get":[1,32,1],"set":[1,33,1],"tee":[1,34,1],"const":[1,65,1],"add":[1,106,0],"sub":[1,107,0],"mul":[1,108,0],"div":[1,109,0],"rem":[1,111,0],"gt":[1,74,0],"lt":[1,72,0],"eq":[1,70,0],"ne":[1,71,0],"ge":[1,78,0],"le":[1,76,0],"eqz":[1,69,0],"if":[1,[4,127],0],"if_do":[1,[4,64],0],"else":[1,5,0],"block":[1,[2,64],0],"loop":[1,[3,64],0],"br":[1,12,1],"br_if":[1,13,1],"return":[1,15,0],"call":[1,16,1],"drop":[1,26,0],"end":[1,11,0],"while":[2,1,0]},"es":{"función":[0,1,0],"variable":[0,2,0],"tomar":[1,32,1],"asignar":[1,33,1],"asignar_mantener":[1,34,1],"número":[1,65,1],"sumar":[1,106,0],"restar":[1,107,0],"multiplicar":[1,108,0],"dividir":[1,109,0],"resto":[1,111,0],"mayor":[1,74,0],"menor":[1,72,0],"igual":[1,70,0],"distinto":[1,71,0],"mayor_igual":[1,78,0],"menor_igual":[1,76,0],"es_cero":[1,69,0],"si":[1,[4,127],0],"si_hacer":[1,[4,64],0],"sino":[1,5,0],"bloque":[1,[2,64],0],"bucle":[1,[3,64],0],"salir":[1,12,1],"salir_si":[1,13,1],"devolver":[1,15,0],"llamar":[1,16,1],"descartar":[1,26,0],"fin":[1,11,0],"mientras":[2,1,0]},"fr":{"fonction":[0,1,0],"variable":[0,2,0],"prendre":[1,32,1],"poser":[1,33,1],"poser_garder":[1,34,1],"nombre":[1,65,1],"ajouter":[1,106,0],"soustraire":[1,107,0],"multiplier":[1,108,0],"diviser":[1,109,0],"reste":[1,111,0],"supérieur":[1,74,0],"inférieur":[1,72,0],"égal":[1,70,0],"différent":[1,71,0],"sup_égal":[1,78,0],"inf_égal":[1,76,0],"est_zéro":[1,69,0],"si":[1,[4,127],0],"si_faire":[1,[4,64],0],"sinon":[1,5,0],"bloc":[1,[2,64],0],"boucle":[1,[3,64],0],"sortir":[1,12,1],"sortir_si":[1,13,1],"retourner":[1,15,0],"appeler":[1,16,1],"jeter":[1,26,0],"fin":[1,11,0],"tant_que":[2,1,0]},"hi":{"फलन":[0,1,0],"चर":[0,2,0],"लो":[1,32,1],"रखो":[1,33,1],"रखो_और_दो":[1,34,1],"स्थिरांक":[1,65,1],"जोड़ो":[1,106,0],"घटाओ":[1,107,0],"गुणा_करो":[1,108,0],"भाग_दो":[1,109,0],"शेष":[1,111,0],"बड़ा":[1,74,0],"छोटा":[1,72,0],"बराबर":[1,70,0],"बराबर_नहीं":[1,71,0],"बड़ा_या_बराबर":[1,78,0],"छोटा_या_बराबर":[1,76,0],"शून्य_है":[1,69,0],"यदि":[1,[4,127],0],"यदि_करो":[1,[4,64],0],"अन्यथा":[1,5,0],"खंड":[1,[2,64],0],"दोहराओ":[1,[3,64],0],"निकलो":[1,12,1],"यदि_निकलो":[1,13,1],"लौटाओ":[1,15,0],"बुलाओ":[1,16,1],"छोड़ो":[1,26,0],"समाप्त":[1,11,0],"जब_तक":[2,1,0]},"id":{"fungsi":[0,1,0],"variabel":[0,2,0],"ambil":[1,32,1],"atur":[1,33,1],"atur_simpan":[1,34,1],"konstanta":[1,65,1],"tambah":[1,106,0],"kurang":[1,107,0],"kali":[1,108,0],"bagi":[1,109,0],"sisa":[1,111,0],"lebih_besar":[1,74,0],"lebih_kecil":[1,72,0],"sama":[1,70,0],"tidak_sama":[1,71,0],"lebih_besar_sama":[1,78,0],"lebih_kecil_sama":[1,76,0],"sama_nol":[1,69,0],"jika":[1,[4,127],0],"jika_lakukan":[1,[4,64],0],"selain_itu":[1,5,0],"blok":[1,[2,64],0],"ulangi":[1,[3,64],0],"keluar":[1,12,1],"keluar_jika":[1,13,1],"kembalikan":[1,15,0],"panggil":[1,16,1],"buang":[1,26,0],"selesai":[1,11,0],"selama":[2,1,0]},"ja":{"関数":[0,1,0],"変数":[0,2,0],"取る":[1,32,1],"置く":[1,33,1],"置いて保つ":[1,34,1],"数":[1,65,1],"足す":[1,106,0],"引く":[1,107,0],"掛ける":[1,108,0],"割る":[1,109,0],"余り":[1,111,0],"より大きい":[1,74,0],"より小さい":[1,72,0],"等しい":[1,70,0],"異なる":[1,71,0],"以上":[1,78,0],"以下":[1,76,0],"ゼロか":[1,69,0],"もし":[1,[4,127],0],"もし実行":[1,[4,64],0],"でなければ":[1,5,0],"塊":[1,[2,64],0],"繰り返し":[1,[3,64],0],"抜ける":[1,12,1],"条件で抜ける":[1,13,1],"返す":[1,15,0],"呼ぶ":[1,16,1],"捨てる":[1,26,0],"終わり":[1,11,0],"間":[2,1,0]},"ko":{"함수":[0,1,0],"변수":[0,2,0],"가져오기":[1,32,1],"넣기":[1,33,1],"넣고유지":[1,34,1],"상수":[1,65,1],"더하기":[1,106,0],"빼기":[1,107,0],"곱하기":[1,108,0],"나누기":[1,109,0],"나머지":[1,111,0],"크다":[1,74,0],"작다":[1,72,0],"같다":[1,70,0],"다르다":[1,71,0],"크거나같다":[1,78,0],"작거나같다":[1,76,0],"영인가":[1,69,0],"만약":[1,[4,127],0],"만약실행":[1,[4,64],0],"아니면":[1,5,0],"블록":[1,[2,64],0],"반복":[1,[3,64],0],"탈출":[1,12,1],"조건탈출":[1,13,1],"반환":[1,15,0],"호출":[1,16,1],"버리기":[1,26,0],"끝":[1,11,0],"동안":[2,1,0]},"pt":{"função":[0,1,0],"variável":[0,2,0],"pegar":[1,32,1],"atribuir":[1,33,1],"atribuir_manter":[1,34,1],"constante":[1,65,1],"somar":[1,106,0],"subtrair":[1,107,0],"multiplicar":[1,108,0],"dividir":[1,109,0],"resto":[1,111,0],"maior":[1,74,0],"menor":[1,72,0],"igual":[1,70,0],"diferente":[1,71,0],"maior_igual":[1,78,0],"menor_igual":[1,76,0],"igual_zero":[1,69,0],"se":[1,[4,127],0],"se_fazer":[1,[4,64],0],"senão":[1,5,0],"bloco":[1,[2,64],0],"laço":[1,[3,64],0],"sair":[1,12,1],"sair_se":[1,13,1],"retorne":[1,15,0],"chamar":[1,16,1],"descartar":[1,26,0],"fim":[1,11,0],"enquanto":[2,1,0]},"ru":{"функция":[0,1,0],"переменная":[0,2,0],"взять":[1,32,1],"задать":[1,33,1],"задать_оставить":[1,34,1],"число":[1,65,1],"сложить":[1,106,0],"вычесть":[1,107,0],"умножить":[1,108,0],"разделить":[1,109,0],"остаток":[1,111,0],"больше":[1,74,0],"меньше":[1,72,0],"равно":[1,70,0],"не_равно":[1,71,0],"больше_или_равно":[1,78,0],"меньше_или_равно":[1,76,0],"равно_нулю":[1,69,0],"если":[1,[4,127],0],"если_выполнить":[1,[4,64],0],"иначе":[1,5,0],"блок":[1,[2,64],0],"цикл":[1,[3,64],0],"выйти":[1,12,1],"выйти_если":[1,13,1],"вернуть":[1,15,0],"вызвать":[1,16,1],"сбросить":[1,26,0],"конец":[1,11,0],"пока":[2,1,0]},"vi":{"hàm":[0,1,0],"biến":[0,2,0],"dữ_liệu":[0,3,0],"bộ_nhớ":[0,4,0],"biến_thực":[0,5,0],"tham_số_thực":[0,6,1],"kết_quả_thực":[0,7,0],"lấy":[1,32,1],"gán":[1,33,1],"gán_giữ":[1,34,1],"nạp":[1,65,1],"cộng":[1,106,0],"trừ":[1,107,0],"nhân":[1,108,0],"chia":[1,109,0],"dư":[1,111,0],"lớn_hơn":[1,74,0],"nhỏ_hơn":[1,72,0],"bằng":[1,70,0],"khác":[1,71,0],"lớn_hơn_bằng":[1,78,0],"nhỏ_hơn_bằng":[1,76,0],"bằng_không":[1,69,0],"nếu":[1,[4,127],0],"nếu_làm":[1,[4,64],0],"nếu_thực":[1,[4,124],0],"không_thì":[1,5,0],"khối":[1,[2,64],0],"lặp":[1,[3,64],0],"thoát":[1,12,1],"thoát_nếu":[1,13,1],"trả_về":[1,15,0],"gọi":[1,16,1],"bỏ":[1,26,0],"hết":[1,11,0],"đọc_ô":[1,40,1],"lưu_ô":[1,54,1],"đọc_ô_thực":[1,43,1],"lưu_ô_thực":[1,57,1],"lớn_hơn_bằng_không_dấu":[1,79,0],"dừng":[1,0,0],"nạp_thực":[1,68,1],"cộng_thực":[1,160,0],"trừ_thực":[1,161,0],"nhân_thực":[1,162,0],"chia_thực":[1,163,0],"đổi_dấu_thực":[1,154,0],"bằng_thực":[1,97,0],"khác_thực":[1,98,0],"nhỏ_hơn_thực":[1,99,0],"lớn_hơn_thực":[1,100,0],"nhỏ_hơn_bằng_thực":[1,101,0],"lớn_hơn_bằng_thực":[1,102,0],"làm_tròn_xuống":[1,156,0],"đổi_thực":[1,183,0],"đổi_nguyên":[1,170,0],"căn_bậc_hai":[1,159,0],"giá_trị_tuyệt_đối_thực":[1,153,0],"nhỏ_nhất_thực":[1,164,0],"lớn_nhất_thực":[1,165,0],"làm_tròn_lên":[1,155,0],"chép_dấu":[1,166,0],"khi":[2,1,0],"mảng":[2,2,0],"phần_nguyên":[2,3,0],"độ_dài":[2,4,0],"số_thực":[2,5,0],"và":[2,6,0],"hoặc":[2,7,0],"không":[2,8,0],"giá_trị_tuyệt_đối":[2,9,0],"nhỏ_nhất":[2,10,0],"lớn_nhất":[2,11,0],"cho":[2,12,0],"đến":[2,13,0],"làm_tròn":[2,14,0],"lũy_thừa":[2,15,0],"hằng":[2,16,0],"chuỗi":[2,17,0],"số_dài":[2,18,0],"tham_số_dài":[0,8,1],"kết_quả_dài":[0,9,0],"biến_dài":[0,10,0],"nạp_dài":[1,66,1],"cộng_dài":[1,124,0],"trừ_dài":[1,125,0],"nhân_dài":[1,126,0],"chia_dài":[1,127,0],"dư_dài":[1,129,0],"bằng_dài":[1,81,0],"khác_dài":[1,82,0],"nhỏ_hơn_dài":[1,83,0],"lớn_hơn_dài":[1,85,0],"nhỏ_hơn_bằng_dài":[1,87,0],"lớn_hơn_bằng_dài":[1,89,0],"đổi_dài":[1,172,0],"đổi_thực_dài":[1,185,0],"nếu_dài":[1,[4,126],0],"chép_vùng":[1,[252,10],0],"đọc_byte":[1,45,1],"lưu_byte":[1,58,1],"đổi_nguyên_dài":[1,167,0],"chuỗi_số":[2,22,0],"biến_128":[0,11,0],"đọc_ô_128":[1,[253,0],1],"lưu_ô_128":[1,[253,11],1],"cộng_4_nguyên":[1,[253,174],0],"nhân_4_nguyên":[1,[253,181],0],"cộng_2_thực":[1,[253,240],0],"nhân_2_thực":[1,[253,242],0],"lấy_làn_nguyên":[1,[253,27],1],"lấy_làn_thực":[1,[253,33],1],"cộng_mảng":[2,19,0],"nhân_mảng":[2,20,0],"tổng_mảng":[2,21,0],"và_bit":[1,113,0],"hoặc_bit":[1,114,0],"hoặc_loại_trừ":[1,115,0],"dịch_trái":[1,116,0],"dịch_phải":[1,117,0],"dịch_phải_không_dấu":[1,118,0],"chia_không_dấu":[1,110,0],"dư_không_dấu":[1,112,0],"nhỏ_hơn_không_dấu":[1,73,0],"lớn_hơn_không_dấu":[1,75,0],"nhỏ_hơn_bằng_không_dấu":[1,77,0],"số_dài_không_dấu":[2,23,0],"đổi_dài_không_dấu":[1,173,0],"đọc_ô_dài":[1,41,1],"lưu_ô_dài":[1,55,1],"báo_không_có_mảng_dài":[3,15,0],"cộng_2_dài":[1,[253,206],0],"nhân_2_dài":[1,[253,213],0],"lấy_làn_dài":[1,[253,29],1],"số_thực_32":[2,24,0],"tham_số_thực_32":[0,12,1],"kết_quả_thực_32":[0,13,0],"biến_thực_32":[0,14,0],"nạp_thực_32":[1,67,1],"cộng_thực_32":[1,146,0],"trừ_thực_32":[1,147,0],"nhân_thực_32":[1,148,0],"chia_thực_32":[1,149,0],"bằng_thực_32":[1,91,0],"khác_thực_32":[1,92,0],"nhỏ_hơn_thực_32":[1,93,0],"lớn_hơn_thực_32":[1,94,0],"nhỏ_hơn_bằng_thực_32":[1,95,0],"lớn_hơn_bằng_thực_32":[1,96,0],"đổi_dấu_thực_32":[1,140,0],"làm_tròn_xuống_thực_32":[1,142,0],"đổi_nguyên_thực_32":[1,168,0],"đổi_thực_32":[1,178,0],"đổi_thực_32_dài":[1,180,0],"đổi_thực_32_thực":[1,182,0],"đổi_thực_thực_32":[1,187,0],"nếu_thực_32":[1,[4,125],0],"ghi_số_thực_32":[3,16,0],"báo_không_có_mảng_thực_32":[3,17,0],"đọc_ô_thực_32":[1,42,1],"lưu_ô_thực_32":[1,56,1],"cộng_4_thực_32":[1,[253,228],0],"nhân_4_thực_32":[1,[253,230],0],"lấy_làn_thực_32":[1,[253,31],1],"số_lớn_128":[2,25,0],"số_lớn_256":[2,26,0],"bằng_không_dài":[1,80,0],"nhỏ_hơn_không_dấu_dài":[1,84,0],"lớn_hơn_không_dấu_dài":[1,86,0],"chia_không_dấu_dài":[1,128,0],"dư_không_dấu_dài":[1,130,0],"và_bit_dài":[1,131,0],"hoặc_bit_dài":[1,132,0],"hoặc_loại_trừ_dài":[1,133,0],"dịch_trái_dài":[1,134,0],"dịch_phải_dài":[1,135,0],"dịch_phải_không_dấu_dài":[1,136,0],"nhập_lớn_128":[2,27,0],"nhập_lớn_256":[2,28,0],"nhập_số_lớn":[3,18,0],"báo_không_có_mảng_lớn":[3,19,0],"đếm_0_đầu_dài":[1,121,0],"đổi_thực_dài_không_dấu":[1,186,0],"in":[3,1,0],"ghi_chuỗi":[3,2,0],"ghi_số":[3,3,0],"báo_ngoài_mảng":[3,4,0],"nhập":[3,5,0],"ghi_số_thực":[3,6,0],"báo_không_có_mảng":[3,7,0],"nhập_thực":[3,8,0],"báo_không_có_mảng_thực":[3,9,0],"báo_hết_chỗ_mảng":[3,10,0],"ghi_số_dài":[3,11,0],"nhập_dài":[3,12,0],"báo_khác_số_phần_tử":[3,13,0],"báo_hết_chỗ_chuỗi":[3,14,0],"mã_chữ":[2,29,0],"chữ_từ_mã":[2,30,0],"cắt_chuỗi":[2,31,0],"tìm_chuỗi":[2,32,0],"báo_ngoài_chuỗi":[3,20,0],"báo_mã_chữ_sai":[3,21,0],"cấu_trúc":[2,33,0],"báo_chưa_trả_về":[3,22,0],"danh_sách":[2,34,0],"thêm_vào":[2,35,0],"lấy_cuối":[2,36,0],"báo_danh_sách_rỗng":[3,23,0],"báo_ngoài_danh_sách":[3,24,0],"gọi_gián_tiếp":[1,17,1],"bảng_hàm":[0,15,0],"số_nguyên":[2,37,0]},"zh":{"函数":[0,1,0],"变量":[0,2,0],"读取":[1,32,1],"设置":[1,33,1],"设置并保留":[1,34,1],"常数":[1,65,1],"加":[1,106,0],"减":[1,107,0],"乘":[1,108,0],"除":[1,109,0],"取余":[1,111,0],"大于":[1,74,0],"小于":[1,72,0],"等于":[1,70,0],"不等于":[1,71,0],"大于等于":[1,78,0],"小于等于":[1,76,0],"为零":[1,69,0],"如果":[1,[4,127],0],"如果执行":[1,[4,64],0],"否则":[1,5,0],"块":[1,[2,64],0],"循环":[1,[3,64],0],"跳出":[1,12,1],"条件跳出":[1,13,1],"返回":[1,15,0],"调用":[1,16,1],"丢弃":[1,26,0],"结束":[1,11,0],"当":[2,1,0]}};
 const mod = { fs: { readFileSync: p => JSON.stringify(GÓI[p.split("/").pop().replace(/\.json$/, "")]), readdirSync: () => Object.keys(GÓI).map(k => k + ".json") } };
 const yêuCầu = tên => { if (!(tên in mod)) throw new Error("không có " + tên); return mod[tên]; };
 (function (require, module, __dirname) {
@@ -131,7 +131,7 @@ const LÕI = [
   [1, [253, 228], 0], [1, [253, 230], 0], [1, [253, 31], 1], [2, 24, 0],
   [0, 11, 0], [1, [253, 0], 1], [1, [253, 11], 1], [1, [253, 174], 0], [1, [253, 181], 0], [1, [253, 240], 0], [1, [253, 242], 0], [1, [253, 27], 1], [1, [253, 33], 1],
   [2, 27, 0], [2, 28, 0], [3, 18, 0], [3, 19, 0], [1, 121, 0], [1, 186, 0],
-  [2, 29, 0], [2, 30, 0], [2, 31, 0], [2, 32, 0], [3, 20, 0], [3, 21, 0], [2, 33, 0], [3, 22, 0], [2, 34, 0], [2, 35, 0], [2, 36, 0], [3, 23, 0], [3, 24, 0],
+  [2, 29, 0], [2, 30, 0], [2, 31, 0], [2, 32, 0], [3, 20, 0], [3, 21, 0], [2, 33, 0], [3, 22, 0], [2, 34, 0], [2, 35, 0], [2, 36, 0], [3, 23, 0], [3, 24, 0], [1, 17, 1], [0, 15, 0], [2, 37, 0],
   [2, 25, 0], [2, 26, 0], [1, 80, 0], [1, 84, 0], [1, 86, 0], [1, 128, 0], [1, 130, 0], [1, 131, 0], [1, 132, 0], [1, 133, 0], [1, 134, 0], [1, 135, 0], [1, 136, 0],
   [2, 1, 0], [2, 2, 0], [2, 3, 0], [2, 4, 0], [2, 5, 0], [2, 6, 0], [2, 7, 0], [2, 8, 0], [2, 9, 0], [2, 10, 0], [2, 11, 0], [2, 12, 0], [2, 13, 0], [2, 14, 0], [2, 15, 0], [2, 16, 0], [2, 17, 0], [2, 18, 0], [2, 19, 0], [2, 20, 0], [2, 21, 0],
   [3, 1, 0], [3, 2, 0], [3, 3, 0], [3, 4, 0], [3, 5, 0], [3, 6, 0], [3, 7, 0], [3, 8, 0], [3, 9, 0], [3, 10, 0], [3, 11, 0], [3, 12, 0], [3, 13, 0],
@@ -204,6 +204,18 @@ function đọcSleb(b, i) {
 }
 
 const MÃ_NẠP = 0x41, MÃ_GỌI = 0x10;                 // i32.const, call
+// Gọi gián tiếp (call_indirect, 0x11): toán hạng là chữ ký viết liền một chữ, "kiểu,kiểu:kết_quả" bằng số kiểu của máy
+// (127 số nguyên, 124 số thực, 126 số dài, 125 số thực 32 bit), ví dụ 127,124:124 hay :127. Trình ghép tìm kiểu hàm trùng
+// chữ ký (kiểu đầu tiên trùng), không có thì thêm kiểu mới; theo sau là byte 0 (bảng 0). Bảng hàm khai bằng bảng_hàm (@0:15).
+const MÃ_GỌI_GIÁN = 0x11, KIỂU_MÁY = [0x7F, 0x7C, 0x7E, 0x7D];
+const đọcChữKý = (s, chỗ) => {
+  const m = /^((?:\d+)(?:,\d+)*)?:(\d+)?$/.exec(s ?? "");
+  if (!m) throw new Error(`${chỗ}: chữ ký gọi gián tiếp viết "kiểu,kiểu:kết_quả" (số kiểu máy 127, 124, 126, 125), ví dụ 127,124:124, gặp "${s}"`);
+  const tham = m[1] ? m[1].split(",").map(Number) : [], trả = m[2] ? [Number(m[2])] : [];
+  if (![...tham, ...trả].every(k => KIỂU_MÁY.includes(k))) throw new Error(`${chỗ}: kiểu máy chỉ có 127, 124, 126, 125, gặp "${s}"`);
+  return { tham, trả };
+};
+const viếtChữKý = k => `${k.tham.join(",")}:${k.trả.join("")}`;
 const MÃ_NẠP_THỰC = 0x44;                             // f64.const: 8 byte số thực theo sau
 const MÃ_NẠP_DÀI = 0x42;                              // i64.const: LEB128 có dấu 64 bit
 const MÃ_NẠP_THỰC_32 = 0x43;                          // f32.const: 4 byte số thực 32 bit theo sau
@@ -331,7 +343,7 @@ function viếtChuỗi(byte) {
 
 // ---- Ghép: chữ tầng 3 -> byte. Một bài có thể có nhiều hàm, hàm nào cũng được xuất ra ----
 function ghép(vănBản, gói) {
-  const dsHàm = [], dữLiệu = []; let hàm = null, cỡNhớ = null, dùngÔ = false;
+  const dsHàm = [], dữLiệu = []; let hàm = null, cỡNhớ = null, dùngÔ = false, bảngHàm = null;
   vănBản.split("\n").forEach((dòngThô, k) => {
     const chỗ = `Dòng ${k + 1}`, đầu = dòngThô.match(/^\s*([^\s#]+)/);
     if (đầu) { const m = tra(gói, chuẩn(đầu[1])); if (m && m[0] === 0 && m[1] === 3) {   // đoạn dữ liệu: chuỗi có thể chứa # và dấu cách
@@ -359,6 +371,10 @@ function ghép(vănBản, gói) {
       cỡNhớ = sốNguyên(đối[0], chỗ);
       if (cỡNhớ > TRANG_TỐI_ĐA) throw new Error(`${chỗ}: bộ nhớ tối đa ${TRANG_TỐI_ĐA} trang (16 MiB)`);
       return;
+    }
+    if (loại === 0 && mã === 15) {                  // bảng hàm: các hàm đặt vào bảng 0 từ ô 0, ghi một lần, ở đâu cũng được
+      if (bảngHàm !== null) throw new Error(`${chỗ}: "${từ[0]}" chỉ ghi một lần`);
+      bảngHàm = đối.map(t => ({ gọi: t, chỗ })); return;
     }
     if (!hàm) throw new Error(`${chỗ}: phải khai báo hàm trước "${từ[0]}"`);
     if (loại === 0 && [6, 7, 8, 9, 12, 13].includes(mã)) {   // kiểu tham số, kiểu kết quả: chỉ ngay sau dòng khai báo hàm
@@ -390,6 +406,7 @@ function ghép(vănBản, gói) {
     if (Object.hasOwn(CANH_Ô, khóa(mã))) { hàm.thân.push(CANH_Ô[khóa(mã)], ...uleb(sốNguyên(đối[0], chỗ))); dùngÔ = true; }
     else if (Object.hasOwn(LÀN, khóa(mã))) { const l = sốNguyên(đối[0], chỗ); if (l >= LÀN[khóa(mã)]) throw new Error(`${chỗ}: "${từ[0]}" chỉ có làn 0 đến ${LÀN[khóa(mã)] - 1}`); hàm.thân.push(l); }
     else if (mã === MÃ_GỌI) hàm.thân.push({ gọi: đối[0], chỗ });   // tên hàm, ghép xong mới đổi ra số
+    else if (mã === MÃ_GỌI_GIÁN) hàm.thân.push({ chữKý: đọcChữKý(đối[0], chỗ) }, 0);   // chỉ số kiểu (ghép xong mới biết), rồi bảng 0
     else if (mã === MÃ_NẠP_THỰC) hàm.thân.push(...byteSốThực(đối[0], chỗ));
     else if (mã === MÃ_NẠP_THỰC_32) hàm.thân.push(...byteSốThực32(đối[0], chỗ));
     else if (mã === MÃ_NẠP_DÀI) hàm.thân.push(...slebDài(sốDài(đối[0], chỗ)));
@@ -409,9 +426,17 @@ function ghép(vănBản, gói) {
   const vec = các => [...uleb(các.length), ...các.flat()];
   const đoạn = (id, nd) => [id, ...uleb(nd.length), ...nd];
   const tên = s => { const b = [...new TextEncoder().encode(s)]; return [...uleb(b.length), ...b]; };
+  // Kiểu: hàm của bài, hàm nhập, rồi chữ ký gọi gián tiếp chưa trùng kiểu nào (theo thứ tự gặp)
+  const dsKiểu = [...dsHàm.map(h => ({ tham: h.kiểuTham, trả: [h.kiểuTrả] })), ...sẵn.map(m => ({ tham: kiểuThamSốSẵn(m), trả: HÀM_SẴN[m].trả ? [HÀM_SẴN[m].kiểuTrả ?? 0x7F] : [] }))];
+  const kiểuCủa = k => { let x = dsKiểu.findIndex(t => giống(t.tham, k.tham) && giống(t.trả, k.trả)); if (x < 0) { x = dsKiểu.length; dsKiểu.push(k); } return x; };
+  dsHàm.forEach(h => h.thân.forEach(x => { if (x && x.chữKý) x.kiểu = kiểuCủa(x.chữKý); }));
+  const cóGián = dsHàm.some(h => h.thân.some(x => x && x.chữKý));
+  if (cóGián && bảngHàm === null) throw new Error("Có gọi gián tiếp mà chưa có bảng hàm (khai bằng từ bảng hàm, @0:15)");
+  const chỉSốHàm = x => { if (!chỉSố.has(x.gọi)) throw new Error(`${x.chỗ}: không có hàm "${x.gọi}" để gọi`); return chỉSố.get(x.gọi); };
   const thân = h => {
     const lệnh = h.thân.flatMap(x => {
       if (typeof x === "number") return [x];
+      if (x.chữKý) return uleb(x.kiểu);
       if (x.sẵn !== undefined) return uleb(sẵn.indexOf(x.sẵn));
       if (!chỉSố.has(x.gọi)) throw new Error(`${x.chỗ}: không có hàm "${x.gọi}" để gọi`);
       return uleb(chỉSố.get(x.gọi));
@@ -421,15 +446,14 @@ function ghép(vănBản, gói) {
   };
   return new Uint8Array([
     0x00,0x61,0x73,0x6D, 0x01,0x00,0x00,0x00,                                       // mở đầu + phiên bản
-    ...đoạn(1, vec([                                                                // kiểu: hàm của bài, rồi hàm nhập
-      ...dsHàm.map(h => [0x60, ...uleb(h.thamSố), ...h.kiểuTham, 1, h.kiểuTrả]),
-      ...sẵn.map(m => [0x60, ...vec(kiểuThamSốSẵn(m)), ...(HÀM_SẴN[m].trả ? [1, HÀM_SẴN[m].kiểuTrả ?? 0x7F] : [0])]),
-    ])),
+    ...đoạn(1, vec(dsKiểu.map(t => [0x60, ...vec(t.tham), ...vec(t.trả)]))),          // kiểu: hàm của bài, hàm nhập, chữ ký gọi gián tiếp
     ...(sốNhập ? đoạn(2, vec(sẵn.map((m, k) => [...tên(MÔ_ĐUN_SẴN), ...tên(tênNhập(m)), 0, ...uleb(dsHàm.length + k)]))) : []), // nhập
     ...đoạn(3, vec(dsHàm.map((_, i) => uleb(i)))),                                  // hàm i dùng kiểu i
+    ...(bảngHàm ? đoạn(4, vec([[0x70, 0, ...uleb(bảngHàm.length)]])) : []),             // bảng hàm (funcref, đúng số ô)
     ...(cóBộNhớ ? đoạn(5, vec([[0, ...uleb(trang)]])) : []),                         // bộ nhớ (trang 64 KiB)
     ...đoạn(7, vec([...dsHàm.map((h, i) => [...tên(h.tên), 0, ...uleb(sốNhập + i)]),  // xuất theo tên
       ...(cóBộNhớ ? [[...tên("@"), 2, 0]] : [])])),                                // và bộ nhớ, tên "@"
+    ...(bảngHàm && bảngHàm.length ? đoạn(9, vec([[0, 0x41, 0, 0x0B, ...vec(bảngHàm.map(x => uleb(chỉSốHàm(x))))]])) : []),   // hàm vào bảng từ ô 0
     ...đoạn(10, vec(dsHàm.map(thân))),                                              // thân
     ...(dữLiệu.length ? đoạn(11, vec([[0, 0x41, 0, 0x0B, ...uleb(dữLiệu.length), ...dữLiệu]])) : []), // dữ liệu từ vị trí 0
   ]);
@@ -439,7 +463,7 @@ function ghép(vănBản, gói) {
 // Đọc loại mô-đun mà ghép() tạo ra. Trong lệnh "gọi", chỉ số nhỏ hơn số hàm nhập là hàm có sẵn.
 function tháoĐủ(byte) {
   const b = [...byte]; let i = 8;
-  const kiểu = [], kiểuHàm = [], tênHàm = {}, các = [], nhập = [], dữLiệu = []; let trang = null;
+  const kiểu = [], kiểuHàm = [], tênHàm = {}, các = [], nhập = [], dữLiệu = []; let trang = null, bảng = null, sốÔ = null;
   const đọcChữ = () => { let d; [d, i] = đọcUleb(b, i); const s = new TextDecoder().decode(new Uint8Array(b.slice(i, i + d))); i += d; return s; };
   while (i < b.length) {
     const id = b[i++]; let cỡ; [cỡ, i] = đọcUleb(b, i); const cuốiĐoạn = i + cỡ;
@@ -453,6 +477,15 @@ function tháoĐủ(byte) {
         const kx = kiểu[x], cầnTham = kiểuThamSốSẵn(mã), cầnTrả = HÀM_SẴN[mã].trả ? [HÀM_SẴN[mã].kiểuTrả ?? SỐ_NGUYÊN] : [];
         if (!kx || !giống(kx.tham, cầnTham) || !giống(kx.trả, cầnTrả)) throw new Error(`Mô-đun này nhập hàm có sẵn "${t}" với kiểu khác lõi; bản này chưa đọc`);
         nhập.push(mã);
+      }
+      else if (id === 4) {                           // bảng hàm: một bảng funcref, cỡ cố định
+        if (k > 0 || b[i] !== 0x70 || b[i + 1] !== 0) throw new Error("Bản này chỉ đọc một bảng hàm, không có giới hạn trên");
+        [sốÔ, i] = đọcUleb(b, i + 2);
+      }
+      else if (id === 9) {                           // hàm vào bảng 0 từ ô 0
+        if (k > 0 || b[i] !== 0 || b[i + 1] !== 0x41 || b[i + 2] !== 0 || b[i + 3] !== 0x0B) throw new Error("Bản này chỉ đọc một đoạn phần tử đặt từ ô 0 của bảng 0");
+        let m; [m, i] = đọcUleb(b, i + 4); bảng = [];
+        for (let q = 0; q < m; q++) { let x; [x, i] = đọcUleb(b, i); bảng.push(x); }
       }
       else if (id === 5) {
         const cờ = b[i++]; if (cờ !== 0 || k > 0) throw new Error("Bản này chỉ đọc một bộ nhớ, không có giới hạn trên");
@@ -490,7 +523,9 @@ function tháoĐủ(byte) {
     i = cuốiĐoạn;
   }
   const sốNhập = nhập.length;
-  return { nhập, dữLiệu, trang, hàm: các.map((h, k) => {
+  if (bảng === null && sốÔ === 0) bảng = [];        // bảng rỗng: không có đoạn phần tử
+  if ((bảng === null) !== (sốÔ === null) || (bảng && bảng.length !== sốÔ)) throw new Error("Bảng hàm và đoạn phần tử không khớp nhau; bản này chưa đọc");
+  return { nhập, dữLiệu, trang, kiểu, bảng: bảng && bảng.map(x => x < sốNhập ? (() => { throw new Error("Bảng hàm chứa hàm nhập; bản này chưa đọc"); })() : tênHàm[x] ?? `hàm${x - sốNhập}`), hàm: các.map((h, k) => {
     const tên = tênHàm[sốNhập + k] ?? `hàm${k}`, kh = kiểu[kiểuHàm[k]];
     if (!kh.đọcĐược) throw new Error(`Hàm "${tên}" nhận hay trả kiểu khác số nguyên, số thực, số dài, số thực 32 bit (hoặc không trả đúng một số); bản này chưa đọc`);
     return { tên, thamSố: kh.p, kiểuTham: [...kh.tham], kiểuTrả: kh.trả[0], trảThực: kh.trả[0] === SỐ_THỰC, ...h };
@@ -503,7 +538,7 @@ function đọcNgược(byte, gói) {
   const theoMã = {};
   for (const m of LÕI) if (m[0] === 1) theoMã[khóa(m[1])] = [tênTrungLập(1, m[1]), m[2]];
   for (const [w, m] of Object.entries(gói)) if (m[0] === 1) theoMã[khóa(m[1])] = [w, m[2]];
-  const { nhập, dữLiệu, trang, hàm: dsHàm } = tháoĐủ(byte), dòng = [], sauDữLiệu = []; let dùngÔ = false;
+  const { nhập, dữLiệu, trang, kiểu, bảng, hàm: dsHàm } = tháoĐủ(byte), dòng = [], sauDữLiệu = []; let dùngÔ = false;
   const cắt = new Set([0, dữLiệu.length]);           // chỗ cắt dữ liệu: đầu/cuối mỗi chuỗi mà mã dùng (nạp vị trí, nạp độ dài, ghi chuỗi)
   for (const h of dsHàm) {
     sauDữLiệu.push(`${từCủa(gói, 0, 1)} ${h.tên} ${h.thamSố}`);
@@ -530,6 +565,10 @@ function đọcNgược(byte, gói) {
       else if (op === MÃ_NẠP_THỰC_32) { đối.push(chữSốThực32(b.slice(i, i + 4))); i += 4; }
       else if (Object.hasOwn(LÀN, khóa(op))) đối.push(b[i++]);
       else if (op === MÃ_NẠP_DÀI) { let x; [x, i] = đọcSlebDài(b, i); đối.push(String(x)); }
+      else if (op === MÃ_GỌI_GIÁN) {                  // chỉ số kiểu -> chữ ký; bảng phải là 0
+        let x; [x, i] = đọcUleb(b, i); if (b[i++] !== 0 || !kiểu[x]) throw new Error("Gọi gián tiếp bản này chỉ đọc bảng 0 với kiểu có sẵn");
+        đối.push(viếtChữKý({ tham: [...kiểu[x].tham], trả: [...kiểu[x].trả] }));
+      }
       else for (let k = 0; k < nHạng; k++) {
         let x;
         if (op === MÃ_NẠP) [x, i] = đọcSleb(b, i);
@@ -552,6 +591,7 @@ function đọcNgược(byte, gói) {
   if (trang !== null && (!tựCó || trang !== tựTrang)) dòng.push(`${từCủa(gói, 0, 4)} ${trang}`);
   const mốc = [...cắt].sort((a, b) => a - b);
   for (let k = 0; k + 1 < mốc.length; k++) dòng.push(`${từCủa(gói, 0, 3)} ${viếtChuỗi(dữLiệu.slice(mốc[k], mốc[k + 1]))}`);
+  if (bảng) dòng.push([từCủa(gói, 0, 15), ...bảng].join(" "));
   return [...dòng, ...sauDữLiệu].join("\n");
 }
 
@@ -592,6 +632,7 @@ function lỗiChạy(e) {
   if (/unrepresentable|integer overflow/i.test(m)) return "tràn số: số nhỏ nhất chia -1 vượt giới hạn (số nguyên: -2147483648, số dài: -9223372036854775808)";
   if (/call stack|too much recursion/i.test(m)) return "gọi hàm lồng nhau quá sâu (đệ quy không dừng?)";
   if (/unreachable/i.test(m)) return "chạy tới chỗ không được tới";
+  if (/indirect call|null function|signature mismatch|table index/i.test(m)) return "gọi hàm qua giá trị không đúng (không có hàm ở ô đó, hay hàm khác chữ ký)";
   if (/out of bounds/i.test(m)) return "đọc hay ghi ra ngoài bộ nhớ";
   return e instanceof WebAssembly.RuntimeError ? `lỗi lạ, máy báo: ${m}` : m;   // lời của hàm có sẵn đã là tiếng Việt
 }
@@ -724,6 +765,10 @@ mod["./ghep.js"] = mod["./ghep.js"].exports;
 //                                  cuối, cho ra giá trị; ds[i], ds[i] = x, ĐỘ_DÀI(ds); hậu tố lồng nhau ds[i].x, lưới[i][j]. Trong
 //                                  máy: phần đầu 12 byte [số phần tử, sức chứa, chỗ dữ liệu] trong vùng chuỗi, khối dữ liệu nới gấp
 //                                  đôi (hàm phụ _.nới, _.ô, _.bỏ); bài có danh sách thì vùng chuỗi lấy tới bộ nhớ tối đa 16 MiB.
+//   kiểu hàm  := HÀM ( kiểu, ... ) [ : kiểu ]   (trong ngoặc số nguyên ghi SỐ_NGUYÊN; kết quả không ghi là số nguyên)
+//              Tên hàm không kèm ngoặc là hàm làm giá trị; gọi f(x), p.f(x), ds[i](x). Trong máy: số ô trong bảng hàm (bảng_hàm,
+//              @0:15; ô cấp theo thứ tự hàm được dùng làm giá trị lần đầu), gọi bằng gọi_gián_tiếp (@17, call_indirect) với chữ
+//              ký máy "127,124:124". Hàm nhận mảng, số thực 32 bit, số lớn chưa dùng làm giá trị được.
 //   khai_hằng := HẰNG tên = [ - ] số     tên cho một số viết sẵn (số nguyên hay số thực), khai ở ngoài hàm, mọi hàm
 //                                  dùng chung, dùng được ở mọi chỗ viết số được, kể cả số phần tử mảng: mảng a[N].
 //                                  Không gán lại được. Trình dịch thay tên bằng số, nên mã máy y như viết số thẳng.
@@ -831,7 +876,7 @@ const VAI = { hàm: [0, 1], biến: [0, 2], nếu: [1, [4, 127]], không_thì: [
   nhỏ_hơn_bằng_không_dấu: [1, 77], lớn_hơn_bằng_không_dấu: [1, 79], số_dài_không_dấu: [2, 23], số_thực_32: [2, 24],
   số_lớn_128: [2, 25], số_lớn_256: [2, 26], nhập_lớn_128: [2, 27], nhập_lớn_256: [2, 28],
   mã_chữ: [2, 29], chữ_từ_mã: [2, 30], cắt_chuỗi: [2, 31], tìm_chuỗi: [2, 32], cấu_trúc: [2, 33],
-  danh_sách: [2, 34], thêm_vào: [2, 35], lấy_cuối: [2, 36] };
+  danh_sách: [2, 34], thêm_vào: [2, 35], lấy_cuối: [2, 36], số_nguyên: [2, 37] };
 // phép trên hai số nguyên, mỗi phép đúng một lệnh máy: phép bit, rồi phép không dấu (32 bit xem như số từ 0 đến 2^32 - 1)
 const PHÉP_BIT = { và_bit: 113, hoặc_bit: 114, hoặc_loại_trừ: 115, dịch_trái: 116, dịch_phải: 117,
   dịch_phải_không_dấu: 118, chia_không_dấu: 110, dư_không_dấu: 112, nhỏ_hơn_không_dấu: 73, lớn_hơn_không_dấu: 75, nhỏ_hơn_bằng_không_dấu: 77, lớn_hơn_bằng_không_dấu: 79 };
@@ -920,7 +965,11 @@ function phânTích(tk, gói = {}) {
   // Hậu tố .trường (cấu trúc): p.x, a.b.c, f(...).x
   const đơn = () => {
     let x = đơnGốc();
-    while (là(".") || (là("[") && !("số" in x))) {
+    while (là(".") || (là("[") && !("số" in x)) || (là("(") && ("trường" in x || "phầnTửDS" in x || "phầnTử" in x || "gọiGT" in x || "gọi" in x || "chọn" in x))) {
+      if (là("(")) {                                  // gọi hàm là giá trị: p.f(x), ds[i](x), f(1)(2)
+        const d = lấy().dòng, đối = []; while (!là(")")) { đối.push(biểuThức()); if (là(",")) lấy(); else break; }
+        cần(")"); x = { gọiGT: x, đối, dòng: d }; continue;
+      }
       if (là("[")) { const d = lấy().dòng, chỉSố = biểuThức(); cần("]"); x = { phầnTửDS: x, chỉSố, dòng: d }; continue; }   // p.ds[i], f()[i]
       const d = lấy().dòng, u = xem();
       if ("số" in x || !u || u.k !== "tên") throw new Error(`Dòng ${d}: ${"số" in x ? "số thực viết đủ chữ số hai bên dấu chấm, ví dụ 3.0 hay 0.5" : `sau dấu "." cần tên một trường của cấu trúc${u ? `, gặp "${u.v}"` : ""}`}`);
@@ -1079,7 +1128,9 @@ function phânTích(tk, gói = {}) {
       cần(")"); kq = { in: phần };
     }
     else if (t.k === "tên" && là("[", tk[i + 1])) {   // a[i] = x; ds[i].x = ..., lưới[i][j] = ... (chuỗi hậu tố)
-      const đích = đơn(); cần("=");
+      const đích = đơn();
+      if (!là("=") && "gọiGT" in đích) { kq = { gọiLệnh: đích, dòng: d }; if (là(";")) lấy(); return kq; }
+      cần("=");
       kq = "phầnTử" in đích ? { gánPhầnTử: đích.phầnTử, chỉSố: đích.chỉSố, giáTrị: biểuThức(), dòng: d }
         : "trường" in đích ? { gánTrường: đích, giáTrị: biểuThức(), dòng: d } : { gánPhầnTửDS: đích, giáTrị: biểuThức(), dòng: d };
     }
@@ -1112,6 +1163,7 @@ function phânTích(tk, gói = {}) {
     else if (t.k === "tên" && là("=", tk[i + 1])) { lấy(); lấy(); kq = { gán: t.v, giáTrị: biểuThức(), dòng: d }; }
     else if (t.k === "tên" && là(".", tk[i + 1])) {   // p.x = giá trị (gán trường của cấu trúc), p.ds[i] = giá trị
       const đích = đơn();
+      if (!là("=") && "gọiGT" in đích) { kq = { gọiLệnh: đích, dòng: d }; if (là(";")) lấy(); return kq; }
       if (!là("=") || !("trường" in đích || "phầnTửDS" in đích)) throw new Error(`Dòng ${d}: lệnh bắt đầu bằng "${t.v}." phải là gán trường, ví dụ ${t.v}.x = 1`);
       lấy(); kq = "trường" in đích ? { gánTrường: đích, giáTrị: biểuThức(), dòng: d } : { gánPhầnTửDS: đích, giáTrị: biểuThức(), dòng: d };
     }
@@ -1131,12 +1183,23 @@ function phânTích(tk, gói = {}) {
   const đọcDanhSách = của => {
     lấy(); if (!là("(")) return "ds:" + NGUYÊN;
     lấy(); if (là(")")) { lấy(); return "ds:" + NGUYÊN; }
-    const k = đọcKiểu(`phần tử của ${của}`); cần(")");
+    const k = đọcKiểu(`phần tử của ${của}`, true); cần(")");
     if (k === T32 || k === L128 || k === L256) throw new Error(`${chỗ()}: bản này chưa có danh sách ${k === T32 ? "số thực 32 bit" : "số lớn"}`);
     return "ds:" + k;
   };
-  const đọcKiểu = (của) => {
+  // hàm(kiểu, ...) [: kiểu] là kiểu của một hàm làm giá trị (kết quả không ghi là số nguyên)
+  const đọcKiểuHàm = của => {
+    const t = lấy(); cần("("); const tham = [];
+    while (!là(")")) { tham.push(đọcKiểu(`tham số của kiểu ${t.v}(...)`, true)); if (là(",")) lấy(); else break; }
+    cần(")"); const kq = là(":") ? (lấy(), đọcKiểu(`kết quả của kiểu ${t.v}(...)`, true)) : NGUYÊN;
+    for (const k of [...tham, kq]) if (k === T32 || k === L128 || k === L256) throw new Error(`${chỗ()}: hàm làm giá trị bản này chưa nhận, trả ${k === T32 ? "số thực 32 bit" : "số lớn"} (${của})`);
+    return "fn:" + JSON.stringify([tham, kq]);
+  };
+  // trongNgoặc: kiểu viết trong ngoặc của hàm(...) hay danh_sách(...), nơi số nguyên phải ghi rõ là số_nguyên
+  const đọcKiểu = (của, trongNgoặc = false) => {
+    if (trongNgoặc && làKhóa("số_nguyên")) { lấy(); return NGUYÊN; }
     if (làKhóa("danh_sách")) return đọcDanhSách(của);
+    if (làKhóa("hàm")) return đọcKiểuHàm(của);
     if (làKhóa("chuỗi")) { lấy(); return CHUỖI; }
     if (làKhóa("số_dài")) { lấy(); return DÀI; }
     if (làKhóa("số_thực_32")) { lấy(); return T32; }
@@ -1218,7 +1281,8 @@ const PHÉP_THỰC = { "+": 160, "-": 161, "*": 162, "/": 163, "==": 97, "!=": 9
 const SO_SÁNH = new Set(["==", "!=", "<", ">", "<=", ">="]);
 const làCT = k => typeof k === "string" && k.startsWith("ct:"), tênCT = k => k.slice(3);   // kiểu cấu trúc: "ct:" + tên
 const làDS = k => typeof k === "string" && k.startsWith("ds:"), phầnTửCủa = k => k.slice(3);   // danh sách: "ds:" + kiểu phần tử
-const làTC = k => làCT(k) || làDS(k);                  // kiểu tham chiếu (giá trị là chỗ trong bộ nhớ): cấu trúc, danh sách
+const làFN = k => typeof k === "string" && k.startsWith("fn:"), kiểuFN = k => JSON.parse(k.slice(3));   // hàm làm giá trị: "fn:" + [[tham...], kết quả]
+const làTC = k => làCT(k) || làDS(k) || làFN(k);                  // kiểu tham chiếu (giá trị là chỗ trong bộ nhớ): cấu trúc, danh sách
 const NGUYÊN = "nguyên", THỰC = "thực", CHUỖI = "chuỗi", DÀI = "dài", VÉC = "128", T32 = "thực32", L128 = "lớn128", L256 = "lớn256";   // thực32: số thực 32 bit (f32)
 const PHÉP_T32 = { "+": 146, "-": 147, "*": 148, "/": 149, "==": 91, "!=": 92, "<": 93, ">": 94, "<=": 95, ">=": 96 };   // 128: chỗ giữ 128 bit (lệnh song song), chỉ trình dịch dùng   // dài: số nguyên 64 bit (i64)   // chuỗi: trong máy là số nguyên chỉ chỗ [số chữ, số byte, byte UTF-8]
 const VÙNG_MẢNG_TRONG = 1 << 20, VÙNG_CHUỖI = 1 << 20;   // vùng chuỗi mới: ít nhất 1 MiB                     // vùng mảng khai trong hàm: ít nhất 1 MiB
@@ -1499,7 +1563,7 @@ function sinh(dsHàm, gói) {
     làmTrònLên: từ(1, 155), chépDấu: từ(1, 166), nếuThực: từ(1, [4, 124]), báoHếtChỗMảng: từ(3, 10),
     và: từ(...VAI.và), hoặc: từ(...VAI.hoặc), khôngCâu: từ(...VAI.không), độDài: từ(...VAI.độ_dài),
     đọcÔDài: từ(1, 41), dịchPhảiDài: từ(1, 135), nhậpSốLớn: từ(3, 18), báoKhôngCóMảngLớn: từ(3, 19), sốLớn128: từ(...VAI.số_lớn_128), sốLớn256: từ(...VAI.số_lớn_256),
-    báoNgoàiChuỗi: từ(3, 20), báoMãChữSai: từ(3, 21), báoChưaTrảVề: từ(3, 22),
+    báoNgoàiChuỗi: từ(3, 20), báoMãChữSai: từ(3, 21), báoChưaTrảVề: từ(3, 22), gọiGián: từ(1, 17), bảngHàm: từ(0, 15),
   };
   const kiểuTrả = new Map(dsHàm.map(h => [h.tên, h.trảThực ? THỰC : h.trảChuỗi ? CHUỖI : h.trảDài ? DÀI : h.trảT32 ? T32 : h.trảLớn === 128 ? L128 : h.trảLớn === 256 ? L256 : h.trảCt ?? NGUYÊN]));      // hàm trả số thực hay số nguyên
   const thamCủa = new Map(dsHàm.map(h => [h.tên, h.thamSố]));
@@ -1555,8 +1619,20 @@ function sinh(dsHàm, gói) {
     }
     cấuTrúc.set(c.tên, { trường, cỡ: Math.ceil(lệch / 4) * 4 });
   }
-  const tênKiểu = k => làCT(k) ? `cấu trúc ${tênCT(k)}` : làDS(k) ? `danh sách ${tênKiểu(phầnTửCủa(k))}` : k === CHUỖI ? "chuỗi" : k === THỰC ? "số thực" : k === DÀI ? "số dài" : k === T32 ? "số thực 32 bit" : làLớn(k) ? tênKiểuLớn(k) : "số nguyên";
-  const lờiTC = k => `${tênKiểu(k)} không dùng trong phép tính, so sánh hay điều kiện; dùng từng ${làCT(k) ? "trường, ví dụ p.x" : "phần tử, ví dụ ds[0]"}`;
+  const tênKiểu = k => làCT(k) ? `cấu trúc ${tênCT(k)}` : làDS(k) ? `danh sách ${tênKiểu(phầnTửCủa(k))}` : làFN(k) ? `hàm(${kiểuFN(k)[0].map(tênKiểu).join(", ")}) trả ${tênKiểu(kiểuFN(k)[1])}` : k === CHUỖI ? "chuỗi" : k === THỰC ? "số thực" : k === DÀI ? "số dài" : k === T32 ? "số thực 32 bit" : làLớn(k) ? tênKiểuLớn(k) : "số nguyên";
+  const lờiTC = k => `${tênKiểu(k)} không dùng trong phép tính, so sánh hay điều kiện${làFN(k) ? "; gọi nó để lấy giá trị, ví dụ f(x)" : `; dùng từng ${làCT(k) ? "trường, ví dụ p.x" : "phần tử, ví dụ ds[0]"}`}`;
+  // Hàm làm giá trị: giá trị là số ô trong bảng hàm (ô cấp theo thứ tự hàm được dùng làm giá trị lần đầu). Gọi bằng gọi gián
+  // tiếp với chữ ký máy của kiểu hàm; kiểu kiểm khi dịch nên không bao giờ gọi nhầm chữ ký
+  const bảngHàm = []; let cóGọiGián = false;
+  const kiểuHàmGT = (t, d) => {
+    const h = dsHàm.find(x => x.tên === t), ts = h.thamSố;
+    if (t === TÊN_CHẠY_THẲNG) throw new Error(`Dòng ${d}: phần chạy thẳng không dùng làm giá trị được`);
+    if (ts.some(x => x.mảng)) throw new Error(`Dòng ${d}: hàm "${t}" nhận mảng nên chưa dùng làm giá trị được (đưa danh_sách thay cho mảng)`);
+    if (ts.some(x => x.t32 || x.lớn) || h.trảT32 || h.trảLớn) throw new Error(`Dòng ${d}: hàm "${t}" nhận hay trả số thực 32 bit, số lớn nên chưa dùng làm giá trị được`);
+    return "fn:" + JSON.stringify([ts.map(x => x.ct ?? (x.thực ? THỰC : x.chuỗi ? CHUỖI : x.dài ? DÀI : NGUYÊN)), kiểuTrả.get(t)]);
+  };
+  const ôBảng = t => { let k = bảngHàm.indexOf(t); if (k < 0) { k = bảngHàm.length; bảngHàm.push(t); } return k; };
+  const máyCủa = k => k === THỰC ? 124 : k === DÀI ? 126 : 127, chữKý = k => { const [ts, kq] = kiểuFN(k); return `${ts.map(máyCủa).join(",")}:${máyCủa(kq)}`; };
   // kiểu cấu trúc trong danh sách (kể cả lồng nhau) phải là cấu trúc có khai (khai trước hay sau đều được: danh sách có thể rỗng)
   const kiểmKiểu = (k, d) => { if (làDS(k)) kiểmKiểu(phầnTửCủa(k), d); else if (làCT(k) && !cấuTrúc.has(tênCT(k))) throw new Error(`Dòng ${d}: chưa có cấu trúc "${tênCT(k)}"`); };
   for (const c of dsHàm.cấuTrúc ?? []) for (const f of c.trường) kiểmKiểu(f.k, f.dòng);
@@ -1804,8 +1880,10 @@ function sinh(dsHàm, gói) {
     };
     // Danh sách: ds[i], độ_dài(ds) viết bằng tên biến thì đổi sang dạng chung (đọc theo biểu thức), một lần cho mỗi nút
     const làBiếnDS = t => !(mảngTrong(t) || thamMảng.has(t) || mảng.has(t)) && phạmVi.some(p => p.has(t) && typeof p.get(t) !== "object") && làDS(kiểuChỗ[tìm(t)]);
+    const làBiến = t => phạmVi.some(p => p.has(t) && typeof p.get(t) !== "object");
     const chuẩnDS = n => {
-      if ("phầnTử" in n && làBiếnDS(n.phầnTử)) { n.phầnTửDS = { tên: n.phầnTử, dòng: n.dòng }; delete n.phầnTử; }
+      if ("gọi" in n && !sốThamSố.has(n.gọi) && !cấuTrúc.has(n.gọi) && làBiến(n.gọi)) { n.gọiGT = { tên: n.gọi, dòng: n.dòng }; delete n.gọi; }
+      else if ("phầnTử" in n && làBiếnDS(n.phầnTử)) { n.phầnTửDS = { tên: n.phầnTử, dòng: n.dòng }; delete n.phầnTử; }
       else if ("độDài" in n && làBiếnDS(n.độDài)) { n.độDàiDS = { tên: n.độDài, dòng: n.dòng }; delete n.độDài; }
       else if ("độDàiChuỗi" in n && làDS(kiểu(n.độDàiChuỗi))) { n.độDàiDS = n.độDàiChuỗi; delete n.độDàiChuỗi; }
     };
@@ -1825,6 +1903,7 @@ function sinh(dsHàm, gói) {
       if ("phầnTửDS" in n) return dsCủa(n.phầnTửDS, `Dòng ${n.dòng}: [ ] sau giá trị này cần một danh sách`);
       if ("lấyCuối" in n) return dsCủa(n.lấyCuối, `Dòng ${n.dòng}: "${n.từ}" nhận một danh sách`);
       if ("độDàiDS" in n) return NGUYÊN;
+      if ("gọiGT" in n) { const k = kiểu(n.gọiGT); if (!làFN(k)) throw new Error(`Dòng ${n.dòng}: chỉ gọi được hàm hay giá trị kiểu hàm, còn giá trị này là ${tênKiểu(k)}`); return kiểuFN(k)[1]; }
       if ("số" in n) return n.thực ? THỰC : loạiSốViết(n);
       if ("chuỗiGT" in n) return CHUỖI;
       {                                                // số lớn: những chỗ bản này chưa nhận số lớn thì báo rõ
@@ -1877,6 +1956,7 @@ function sinh(dsHàm, gói) {
         } }
       else if ("âm" in n) khôngChuỗi(n, n.âm); else if ("toán" in n) khôngChuỗi(n, ...n.đối);
       else if ("phầnNguyên" in n) khôngChuỗi(n, n.phầnNguyên); else if ("phủ" in n) khôngChuỗi(n, n.phủ); else if ("logic" in n) khôngChuỗi(n, n.trái, n.phải);
+      if ("tên" in n && !làBiến(n.tên) && sốThamSố.has(n.tên)) return kiểuHàmGT(n.tên, n.dòng);   // tên hàm không gọi: hàm làm giá trị
       if ("tên" in n) return kiểuChỗ[tìm(n.tên, n.dòng)];
       if ("âm" in n) return kiểu(n.âm);
       if ("op" in n) { if (SO_SÁNH.has(n.op)) { if (làLớn(kiểu(n.trái)) || làLớn(kiểu(n.phải))) loạiTính(n); return NGUYÊN; } return loạiTính(n); }
@@ -1999,6 +2079,14 @@ function sinh(dsHàm, gói) {
         else if (làLớn(kiểu(n))) btLớn(n, kiểu(n));
         else if (làSốDài(n)) viết(`${W.nạpDài} ${sốDàiViết(n)}`);
         else viết(`${W.nạp} ${sốNguyênViết(n)}`);
+      }
+      else if ("tên" in n && !làBiến(n.tên) && sốThamSố.has(n.tên)) { kiểuHàmGT(n.tên, n.dòng); viết(`${W.nạp} ${ôBảng(n.tên)}`); }
+      else if ("gọiGT" in n) {                         // gọi gián tiếp: đối theo kiểu tham số, rồi số ô của hàm, rồi lệnh gọi
+        const k = kiểu(n.gọiGT), [ts] = kiểuFN(k);
+        if (ts.length !== n.đối.length) throw new Error(`Dòng ${n.dòng}: ${tênKiểu(k)} cần ${ts.length} đối, đưa ${n.đối.length}`);
+        n.đối.forEach((x, j) => { const lời = `Dòng ${n.dòng}: đối ${j + 1} là ${tênKiểu(ts[j])}`;
+          if (ts[j] === THỰC) btThực(x); else if (ts[j] === DÀI) btDài(x); else if (ts[j] === NGUYÊN) { cầnNguyên(x, `${lời}, còn giá trị là số thực (dùng phần_nguyên(...))`); bt(x); } else { cầnKiểu(x, ts[j], lời); bt(x); } });
+        bt(n.gọiGT); viết(`${W.gọiGián} ${chữKý(k)}`); cóGọiGián = true;
       }
       else if ("tên" in n) { const v = tìm(n.tên, n.dòng); if (làLớn(kiểuChỗ[v])) lấyLớn(v, kiểuChỗ[v]); else viết(`${W.lấy} ${v}`); }
       else if ("đổiLớn" in n) btLớn(n.đổiLớn, kiểu(n), true);
@@ -2495,6 +2583,7 @@ function sinh(dsHàm, gói) {
   return [...((mảng.size || khungLớnNhất || dùngVùngChuỗi || cầnÔLớn()) && cầnTrang > tựTrang ? [`${W.bộNhớ} ${cầnTrang}`] : []),
     ...(cóBảng ? [`${W.dữLiệu} ${viếtChuỗi(xếp.flatMap(([, m]) => [m.nền, m.dài]).flatMap(x => [x & 255, (x >>> 8) & 255, (x >>> 16) & 255, x >>> 24]))}`] : []),
     ...dsChuỗi.map(b => `${W.dữLiệu} ${viếtChuỗi([...b])}`),
+    ...(bảngHàm.length || cóGọiGián ? [[W.bảngHàm, ...bảngHàm].join(" ")] : []),
     ...ra.map(x => typeof x === "function" ? x() : x)].join("\n");
 }
 

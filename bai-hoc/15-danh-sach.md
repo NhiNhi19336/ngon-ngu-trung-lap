@@ -1,6 +1,6 @@
 # Bài 15: Danh sách
 
-[Mục lục](README.md) · [Bài trước](14-cau-truc.md)
+[Mục lục](README.md) · [Bài trước](14-cau-truc.md) · [Bài sau](16-ham-lam-gia-tri.md)
 
 Mảng phải khai sẵn số phần tử. **Danh sách** thì tự nới: tạo rỗng rồi thêm dần, bao nhiêu cũng được (tới bộ nhớ tối đa 16 MiB).
 Phần tử có thể là số, chuỗi, cấu trúc, cả danh sách khác.

@@ -83,7 +83,7 @@ Chạy toàn bộ bài thử: `node chay-tat-ca.js`. Kiểm chéo với kho 13 t
 ## Có gì
 
 - Từ khóa tiếng Việt: `biến`, `nếu`, `không_thì`, `khi`, `cho ... đến`, `hàm`, `trả_về`, `in`, `nhập`...
-- Số nguyên, số thực, số dài 64 bit, số lớn 128 và 256 bit, chuỗi, mảng (cả mảng khai trong hàm), hằng, cấu trúc, danh sách.
+- Số nguyên, số thực, số dài 64 bit, số lớn 128 và 256 bit, chuỗi, mảng (cả mảng khai trong hàm), hằng, cấu trúc, danh sách, hàm làm giá trị.
 - Hàm có sẵn: căn bậc hai, lũy thừa, làm tròn, nhỏ nhất, lớn nhất, phép bit, cộng và nhân mảng chạy song song, lấy từng chữ, cắt và tìm trong chuỗi.
 - Ra mã máy WebAssembly thật, chạy ở Node.js hay trình duyệt. Xem được từng tầng: câu, lệnh chữ, byte.
 - Cùng một bài viết bằng tiếng nào cũng ra đúng một dãy byte (13 gói tiếng trong `goi/`).
@@ -93,7 +93,7 @@ Chạy toàn bộ bài thử: `node chay-tat-ca.js`. Kiểm chéo với kho 13 t
 
 ## Học từ đầu
 
-[15 bài học](bai-hoc/README.md) cho người chưa từng lập trình: in ra, biến, nếu, vòng lặp, hàm, mảng, số thực, nhập số, chuỗi, số dài, hàm có sẵn, thư viện, toán lý và vectơ, cấu trúc.
+[16 bài học](bai-hoc/README.md) cho người chưa từng lập trình: in ra, biến, nếu, vòng lặp, hàm, mảng, số thực, nhập số, chuỗi, số dài, hàm có sẵn, thư viện, toán lý và vectơ, cấu trúc.
 Mã trong bài học được chạy lại mỗi lần chạy bài thử, nên luôn khớp với trình dịch.
 
 <p align="center"><img src="anh/vach-chia.svg" alt="" width="100%"></p>

@@ -94,7 +94,7 @@ const LÕI = [
   [1, [253, 228], 0], [1, [253, 230], 0], [1, [253, 31], 1], [2, 24, 0],
   [0, 11, 0], [1, [253, 0], 1], [1, [253, 11], 1], [1, [253, 174], 0], [1, [253, 181], 0], [1, [253, 240], 0], [1, [253, 242], 0], [1, [253, 27], 1], [1, [253, 33], 1],
   [2, 27, 0], [2, 28, 0], [3, 18, 0], [3, 19, 0], [1, 121, 0], [1, 186, 0],
-  [2, 29, 0], [2, 30, 0], [2, 31, 0], [2, 32, 0], [3, 20, 0], [3, 21, 0], [2, 33, 0], [3, 22, 0], [2, 34, 0], [2, 35, 0], [2, 36, 0], [3, 23, 0], [3, 24, 0],
+  [2, 29, 0], [2, 30, 0], [2, 31, 0], [2, 32, 0], [3, 20, 0], [3, 21, 0], [2, 33, 0], [3, 22, 0], [2, 34, 0], [2, 35, 0], [2, 36, 0], [3, 23, 0], [3, 24, 0], [1, 17, 1], [0, 15, 0], [2, 37, 0],
   [2, 25, 0], [2, 26, 0], [1, 80, 0], [1, 84, 0], [1, 86, 0], [1, 128, 0], [1, 130, 0], [1, 131, 0], [1, 132, 0], [1, 133, 0], [1, 134, 0], [1, 135, 0], [1, 136, 0],
   [2, 1, 0], [2, 2, 0], [2, 3, 0], [2, 4, 0], [2, 5, 0], [2, 6, 0], [2, 7, 0], [2, 8, 0], [2, 9, 0], [2, 10, 0], [2, 11, 0], [2, 12, 0], [2, 13, 0], [2, 14, 0], [2, 15, 0], [2, 16, 0], [2, 17, 0], [2, 18, 0], [2, 19, 0], [2, 20, 0], [2, 21, 0],
   [3, 1, 0], [3, 2, 0], [3, 3, 0], [3, 4, 0], [3, 5, 0], [3, 6, 0], [3, 7, 0], [3, 8, 0], [3, 9, 0], [3, 10, 0], [3, 11, 0], [3, 12, 0], [3, 13, 0],
@@ -167,6 +167,18 @@ function đọcSleb(b, i) {
 }
 
 const MÃ_NẠP = 0x41, MÃ_GỌI = 0x10;                 // i32.const, call
+// Gọi gián tiếp (call_indirect, 0x11): toán hạng là chữ ký viết liền một chữ, "kiểu,kiểu:kết_quả" bằng số kiểu của máy
+// (127 số nguyên, 124 số thực, 126 số dài, 125 số thực 32 bit), ví dụ 127,124:124 hay :127. Trình ghép tìm kiểu hàm trùng
+// chữ ký (kiểu đầu tiên trùng), không có thì thêm kiểu mới; theo sau là byte 0 (bảng 0). Bảng hàm khai bằng bảng_hàm (@0:15).
+const MÃ_GỌI_GIÁN = 0x11, KIỂU_MÁY = [0x7F, 0x7C, 0x7E, 0x7D];
+const đọcChữKý = (s, chỗ) => {
+  const m = /^((?:\d+)(?:,\d+)*)?:(\d+)?$/.exec(s ?? "");
+  if (!m) throw new Error(`${chỗ}: chữ ký gọi gián tiếp viết "kiểu,kiểu:kết_quả" (số kiểu máy 127, 124, 126, 125), ví dụ 127,124:124, gặp "${s}"`);
+  const tham = m[1] ? m[1].split(",").map(Number) : [], trả = m[2] ? [Number(m[2])] : [];
+  if (![...tham, ...trả].every(k => KIỂU_MÁY.includes(k))) throw new Error(`${chỗ}: kiểu máy chỉ có 127, 124, 126, 125, gặp "${s}"`);
+  return { tham, trả };
+};
+const viếtChữKý = k => `${k.tham.join(",")}:${k.trả.join("")}`;
 const MÃ_NẠP_THỰC = 0x44;                             // f64.const: 8 byte số thực theo sau
 const MÃ_NẠP_DÀI = 0x42;                              // i64.const: LEB128 có dấu 64 bit
 const MÃ_NẠP_THỰC_32 = 0x43;                          // f32.const: 4 byte số thực 32 bit theo sau
@@ -294,7 +306,7 @@ function viếtChuỗi(byte) {
 
 // ---- Ghép: chữ tầng 3 -> byte. Một bài có thể có nhiều hàm, hàm nào cũng được xuất ra ----
 function ghép(vănBản, gói) {
-  const dsHàm = [], dữLiệu = []; let hàm = null, cỡNhớ = null, dùngÔ = false;
+  const dsHàm = [], dữLiệu = []; let hàm = null, cỡNhớ = null, dùngÔ = false, bảngHàm = null;
   vănBản.split("\n").forEach((dòngThô, k) => {
     const chỗ = `Dòng ${k + 1}`, đầu = dòngThô.match(/^\s*([^\s#]+)/);
     if (đầu) { const m = tra(gói, chuẩn(đầu[1])); if (m && m[0] === 0 && m[1] === 3) {   // đoạn dữ liệu: chuỗi có thể chứa # và dấu cách
@@ -322,6 +334,10 @@ function ghép(vănBản, gói) {
       cỡNhớ = sốNguyên(đối[0], chỗ);
       if (cỡNhớ > TRANG_TỐI_ĐA) throw new Error(`${chỗ}: bộ nhớ tối đa ${TRANG_TỐI_ĐA} trang (16 MiB)`);
       return;
+    }
+    if (loại === 0 && mã === 15) {                  // bảng hàm: các hàm đặt vào bảng 0 từ ô 0, ghi một lần, ở đâu cũng được
+      if (bảngHàm !== null) throw new Error(`${chỗ}: "${từ[0]}" chỉ ghi một lần`);
+      bảngHàm = đối.map(t => ({ gọi: t, chỗ })); return;
     }
     if (!hàm) throw new Error(`${chỗ}: phải khai báo hàm trước "${từ[0]}"`);
     if (loại === 0 && [6, 7, 8, 9, 12, 13].includes(mã)) {   // kiểu tham số, kiểu kết quả: chỉ ngay sau dòng khai báo hàm
@@ -353,6 +369,7 @@ function ghép(vănBản, gói) {
     if (Object.hasOwn(CANH_Ô, khóa(mã))) { hàm.thân.push(CANH_Ô[khóa(mã)], ...uleb(sốNguyên(đối[0], chỗ))); dùngÔ = true; }
     else if (Object.hasOwn(LÀN, khóa(mã))) { const l = sốNguyên(đối[0], chỗ); if (l >= LÀN[khóa(mã)]) throw new Error(`${chỗ}: "${từ[0]}" chỉ có làn 0 đến ${LÀN[khóa(mã)] - 1}`); hàm.thân.push(l); }
     else if (mã === MÃ_GỌI) hàm.thân.push({ gọi: đối[0], chỗ });   // tên hàm, ghép xong mới đổi ra số
+    else if (mã === MÃ_GỌI_GIÁN) hàm.thân.push({ chữKý: đọcChữKý(đối[0], chỗ) }, 0);   // chỉ số kiểu (ghép xong mới biết), rồi bảng 0
     else if (mã === MÃ_NẠP_THỰC) hàm.thân.push(...byteSốThực(đối[0], chỗ));
     else if (mã === MÃ_NẠP_THỰC_32) hàm.thân.push(...byteSốThực32(đối[0], chỗ));
     else if (mã === MÃ_NẠP_DÀI) hàm.thân.push(...slebDài(sốDài(đối[0], chỗ)));
@@ -372,9 +389,17 @@ function ghép(vănBản, gói) {
   const vec = các => [...uleb(các.length), ...các.flat()];
   const đoạn = (id, nd) => [id, ...uleb(nd.length), ...nd];
   const tên = s => { const b = [...new TextEncoder().encode(s)]; return [...uleb(b.length), ...b]; };
+  // Kiểu: hàm của bài, hàm nhập, rồi chữ ký gọi gián tiếp chưa trùng kiểu nào (theo thứ tự gặp)
+  const dsKiểu = [...dsHàm.map(h => ({ tham: h.kiểuTham, trả: [h.kiểuTrả] })), ...sẵn.map(m => ({ tham: kiểuThamSốSẵn(m), trả: HÀM_SẴN[m].trả ? [HÀM_SẴN[m].kiểuTrả ?? 0x7F] : [] }))];
+  const kiểuCủa = k => { let x = dsKiểu.findIndex(t => giống(t.tham, k.tham) && giống(t.trả, k.trả)); if (x < 0) { x = dsKiểu.length; dsKiểu.push(k); } return x; };
+  dsHàm.forEach(h => h.thân.forEach(x => { if (x && x.chữKý) x.kiểu = kiểuCủa(x.chữKý); }));
+  const cóGián = dsHàm.some(h => h.thân.some(x => x && x.chữKý));
+  if (cóGián && bảngHàm === null) throw new Error("Có gọi gián tiếp mà chưa có bảng hàm (khai bằng từ bảng hàm, @0:15)");
+  const chỉSốHàm = x => { if (!chỉSố.has(x.gọi)) throw new Error(`${x.chỗ}: không có hàm "${x.gọi}" để gọi`); return chỉSố.get(x.gọi); };
   const thân = h => {
     const lệnh = h.thân.flatMap(x => {
       if (typeof x === "number") return [x];
+      if (x.chữKý) return uleb(x.kiểu);
       if (x.sẵn !== undefined) return uleb(sẵn.indexOf(x.sẵn));
       if (!chỉSố.has(x.gọi)) throw new Error(`${x.chỗ}: không có hàm "${x.gọi}" để gọi`);
       return uleb(chỉSố.get(x.gọi));
@@ -384,15 +409,14 @@ function ghép(vănBản, gói) {
   };
   return new Uint8Array([
     0x00,0x61,0x73,0x6D, 0x01,0x00,0x00,0x00,                                       // mở đầu + phiên bản
-    ...đoạn(1, vec([                                                                // kiểu: hàm của bài, rồi hàm nhập
-      ...dsHàm.map(h => [0x60, ...uleb(h.thamSố), ...h.kiểuTham, 1, h.kiểuTrả]),
-      ...sẵn.map(m => [0x60, ...vec(kiểuThamSốSẵn(m)), ...(HÀM_SẴN[m].trả ? [1, HÀM_SẴN[m].kiểuTrả ?? 0x7F] : [0])]),
-    ])),
+    ...đoạn(1, vec(dsKiểu.map(t => [0x60, ...vec(t.tham), ...vec(t.trả)]))),          // kiểu: hàm của bài, hàm nhập, chữ ký gọi gián tiếp
     ...(sốNhập ? đoạn(2, vec(sẵn.map((m, k) => [...tên(MÔ_ĐUN_SẴN), ...tên(tênNhập(m)), 0, ...uleb(dsHàm.length + k)]))) : []), // nhập
     ...đoạn(3, vec(dsHàm.map((_, i) => uleb(i)))),                                  // hàm i dùng kiểu i
+    ...(bảngHàm ? đoạn(4, vec([[0x70, 0, ...uleb(bảngHàm.length)]])) : []),             // bảng hàm (funcref, đúng số ô)
     ...(cóBộNhớ ? đoạn(5, vec([[0, ...uleb(trang)]])) : []),                         // bộ nhớ (trang 64 KiB)
     ...đoạn(7, vec([...dsHàm.map((h, i) => [...tên(h.tên), 0, ...uleb(sốNhập + i)]),  // xuất theo tên
       ...(cóBộNhớ ? [[...tên("@"), 2, 0]] : [])])),                                // và bộ nhớ, tên "@"
+    ...(bảngHàm && bảngHàm.length ? đoạn(9, vec([[0, 0x41, 0, 0x0B, ...vec(bảngHàm.map(x => uleb(chỉSốHàm(x))))]])) : []),   // hàm vào bảng từ ô 0
     ...đoạn(10, vec(dsHàm.map(thân))),                                              // thân
     ...(dữLiệu.length ? đoạn(11, vec([[0, 0x41, 0, 0x0B, ...uleb(dữLiệu.length), ...dữLiệu]])) : []), // dữ liệu từ vị trí 0
   ]);
@@ -402,7 +426,7 @@ function ghép(vănBản, gói) {
 // Đọc loại mô-đun mà ghép() tạo ra. Trong lệnh "gọi", chỉ số nhỏ hơn số hàm nhập là hàm có sẵn.
 function tháoĐủ(byte) {
   const b = [...byte]; let i = 8;
-  const kiểu = [], kiểuHàm = [], tênHàm = {}, các = [], nhập = [], dữLiệu = []; let trang = null;
+  const kiểu = [], kiểuHàm = [], tênHàm = {}, các = [], nhập = [], dữLiệu = []; let trang = null, bảng = null, sốÔ = null;
   const đọcChữ = () => { let d; [d, i] = đọcUleb(b, i); const s = new TextDecoder().decode(new Uint8Array(b.slice(i, i + d))); i += d; return s; };
   while (i < b.length) {
     const id = b[i++]; let cỡ; [cỡ, i] = đọcUleb(b, i); const cuốiĐoạn = i + cỡ;
@@ -416,6 +440,15 @@ function tháoĐủ(byte) {
         const kx = kiểu[x], cầnTham = kiểuThamSốSẵn(mã), cầnTrả = HÀM_SẴN[mã].trả ? [HÀM_SẴN[mã].kiểuTrả ?? SỐ_NGUYÊN] : [];
         if (!kx || !giống(kx.tham, cầnTham) || !giống(kx.trả, cầnTrả)) throw new Error(`Mô-đun này nhập hàm có sẵn "${t}" với kiểu khác lõi; bản này chưa đọc`);
         nhập.push(mã);
+      }
+      else if (id === 4) {                           // bảng hàm: một bảng funcref, cỡ cố định
+        if (k > 0 || b[i] !== 0x70 || b[i + 1] !== 0) throw new Error("Bản này chỉ đọc một bảng hàm, không có giới hạn trên");
+        [sốÔ, i] = đọcUleb(b, i + 2);
+      }
+      else if (id === 9) {                           // hàm vào bảng 0 từ ô 0
+        if (k > 0 || b[i] !== 0 || b[i + 1] !== 0x41 || b[i + 2] !== 0 || b[i + 3] !== 0x0B) throw new Error("Bản này chỉ đọc một đoạn phần tử đặt từ ô 0 của bảng 0");
+        let m; [m, i] = đọcUleb(b, i + 4); bảng = [];
+        for (let q = 0; q < m; q++) { let x; [x, i] = đọcUleb(b, i); bảng.push(x); }
       }
       else if (id === 5) {
         const cờ = b[i++]; if (cờ !== 0 || k > 0) throw new Error("Bản này chỉ đọc một bộ nhớ, không có giới hạn trên");
@@ -453,7 +486,9 @@ function tháoĐủ(byte) {
     i = cuốiĐoạn;
   }
   const sốNhập = nhập.length;
-  return { nhập, dữLiệu, trang, hàm: các.map((h, k) => {
+  if (bảng === null && sốÔ === 0) bảng = [];        // bảng rỗng: không có đoạn phần tử
+  if ((bảng === null) !== (sốÔ === null) || (bảng && bảng.length !== sốÔ)) throw new Error("Bảng hàm và đoạn phần tử không khớp nhau; bản này chưa đọc");
+  return { nhập, dữLiệu, trang, kiểu, bảng: bảng && bảng.map(x => x < sốNhập ? (() => { throw new Error("Bảng hàm chứa hàm nhập; bản này chưa đọc"); })() : tênHàm[x] ?? `hàm${x - sốNhập}`), hàm: các.map((h, k) => {
     const tên = tênHàm[sốNhập + k] ?? `hàm${k}`, kh = kiểu[kiểuHàm[k]];
     if (!kh.đọcĐược) throw new Error(`Hàm "${tên}" nhận hay trả kiểu khác số nguyên, số thực, số dài, số thực 32 bit (hoặc không trả đúng một số); bản này chưa đọc`);
     return { tên, thamSố: kh.p, kiểuTham: [...kh.tham], kiểuTrả: kh.trả[0], trảThực: kh.trả[0] === SỐ_THỰC, ...h };
@@ -466,7 +501,7 @@ function đọcNgược(byte, gói) {
   const theoMã = {};
   for (const m of LÕI) if (m[0] === 1) theoMã[khóa(m[1])] = [tênTrungLập(1, m[1]), m[2]];
   for (const [w, m] of Object.entries(gói)) if (m[0] === 1) theoMã[khóa(m[1])] = [w, m[2]];
-  const { nhập, dữLiệu, trang, hàm: dsHàm } = tháoĐủ(byte), dòng = [], sauDữLiệu = []; let dùngÔ = false;
+  const { nhập, dữLiệu, trang, kiểu, bảng, hàm: dsHàm } = tháoĐủ(byte), dòng = [], sauDữLiệu = []; let dùngÔ = false;
   const cắt = new Set([0, dữLiệu.length]);           // chỗ cắt dữ liệu: đầu/cuối mỗi chuỗi mà mã dùng (nạp vị trí, nạp độ dài, ghi chuỗi)
   for (const h of dsHàm) {
     sauDữLiệu.push(`${từCủa(gói, 0, 1)} ${h.tên} ${h.thamSố}`);
@@ -493,6 +528,10 @@ function đọcNgược(byte, gói) {
       else if (op === MÃ_NẠP_THỰC_32) { đối.push(chữSốThực32(b.slice(i, i + 4))); i += 4; }
       else if (Object.hasOwn(LÀN, khóa(op))) đối.push(b[i++]);
       else if (op === MÃ_NẠP_DÀI) { let x; [x, i] = đọcSlebDài(b, i); đối.push(String(x)); }
+      else if (op === MÃ_GỌI_GIÁN) {                  // chỉ số kiểu -> chữ ký; bảng phải là 0
+        let x; [x, i] = đọcUleb(b, i); if (b[i++] !== 0 || !kiểu[x]) throw new Error("Gọi gián tiếp bản này chỉ đọc bảng 0 với kiểu có sẵn");
+        đối.push(viếtChữKý({ tham: [...kiểu[x].tham], trả: [...kiểu[x].trả] }));
+      }
       else for (let k = 0; k < nHạng; k++) {
         let x;
         if (op === MÃ_NẠP) [x, i] = đọcSleb(b, i);
@@ -515,6 +554,7 @@ function đọcNgược(byte, gói) {
   if (trang !== null && (!tựCó || trang !== tựTrang)) dòng.push(`${từCủa(gói, 0, 4)} ${trang}`);
   const mốc = [...cắt].sort((a, b) => a - b);
   for (let k = 0; k + 1 < mốc.length; k++) dòng.push(`${từCủa(gói, 0, 3)} ${viếtChuỗi(dữLiệu.slice(mốc[k], mốc[k + 1]))}`);
+  if (bảng) dòng.push([từCủa(gói, 0, 15), ...bảng].join(" "));
   return [...dòng, ...sauDữLiệu].join("\n");
 }
 
@@ -555,6 +595,7 @@ function lỗiChạy(e) {
   if (/unrepresentable|integer overflow/i.test(m)) return "tràn số: số nhỏ nhất chia -1 vượt giới hạn (số nguyên: -2147483648, số dài: -9223372036854775808)";
   if (/call stack|too much recursion/i.test(m)) return "gọi hàm lồng nhau quá sâu (đệ quy không dừng?)";
   if (/unreachable/i.test(m)) return "chạy tới chỗ không được tới";
+  if (/indirect call|null function|signature mismatch|table index/i.test(m)) return "gọi hàm qua giá trị không đúng (không có hàm ở ô đó, hay hàm khác chữ ký)";
   if (/out of bounds/i.test(m)) return "đọc hay ghi ra ngoài bộ nhớ";
   return e instanceof WebAssembly.RuntimeError ? `lỗi lạ, máy báo: ${m}` : m;   // lời của hàm có sẵn đã là tiếng Việt
 }

@@ -159,7 +159,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 210 nghĩa, không trùng", () => bằng(khóaLõi.size, 210) && bằng(LÕI.length, 210));
+  thử("LÕI có đủ 213 nghĩa, không trùng", () => bằng(khóaLõi.size, 213) && bằng(LÕI.length, 213));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@47\n@11", {}), "không biết từ"));
@@ -3284,6 +3284,44 @@ in(diệnTíchHìnhTròn(2.0), " ", chuViHìnhTròn(1.0), " ", diệnTíchMặtC
     && phảiLỗi(() => b39("biến d = danh_sách(số_thực_32)"), "chưa có danh sách số thực 32 bit")
     && phảiLỗi(() => b39("cấu_trúc A { con: danh_sách(B) }\nin(1)"), 'gặp "B"; viết được cả tên một cấu trúc đã khai hay danh_sách(...)')
     && phảiLỗi(() => b39("hàm f(d: danh_sách(chuỗi)) { trả_về 1 }\nin(f(danh_sách()))"), "là danh sách chuỗi, còn giá trị là danh sách số nguyên"));
+}
+// Bước 40: hàm làm giá trị. Kiểu hàm(kiểu, ...): kiểu; tên hàm không gọi là giá trị (số ô trong bảng hàm); gọi bằng f(x),
+// p.f(x), ds[i](x). Tầng 3: bảng_hàm (@0:15) và gọi_gián_tiếp (@17, call_indirect) với chữ ký "kiểu,kiểu:kết_quả".
+{
+  const G = require("./ghep.js");
+  const b40 = mã => biênDịch(mã, vi).byte;
+  const ra40 = mã => { let chữ = ""; try { G.chạy(b40(mã), c => { chữ += c; })["_"](); return { chữ }; } catch (e) { return { lỗi: G.lỗiChạy(e) || e.message, chữ }; } };
+  thử("hàm làm giá trị: đưa hàm vào hàm, cất trong cấu trúc và danh sách, gán vào biến, nếu dùng như giá trị", () => bằng(ra40("c\u1ea5u_tr\u00fac Ph\u00e9pT\u00ednh { t\u00ean: chu\u1ed7i, l\u00e0m: h\u00e0m(s\u1ed1_th\u1ef1c, s\u1ed1_th\u1ef1c): s\u1ed1_th\u1ef1c }\nh\u00e0m c\u1ed9ng(a: s\u1ed1_th\u1ef1c, b: s\u1ed1_th\u1ef1c): s\u1ed1_th\u1ef1c { tr\u1ea3_v\u1ec1 a + b }\nh\u00e0m nh\u00e2nHai(a: s\u1ed1_th\u1ef1c, b: s\u1ed1_th\u1ef1c): s\u1ed1_th\u1ef1c { tr\u1ea3_v\u1ec1 a * b }\nh\u00e0m \u00e1pD\u1ee5ng(f: h\u00e0m(s\u1ed1_th\u1ef1c, s\u1ed1_th\u1ef1c): s\u1ed1_th\u1ef1c, x: s\u1ed1_th\u1ef1c, y: s\u1ed1_th\u1ef1c): s\u1ed1_th\u1ef1c { tr\u1ea3_v\u1ec1 f(x, y) }\nh\u00e0m b\u00ecnhPh\u01b0\u01a1ng(n) { tr\u1ea3_v\u1ec1 n * n }\nh\u00e0m l\u1eadpL\u1ea1i(f: h\u00e0m(s\u1ed1_nguy\u00ean), n) { tr\u1ea3_v\u1ec1 f(f(n)) }\nin(\u00e1pD\u1ee5ng(c\u1ed9ng, 2, 3), \" \", \u00e1pD\u1ee5ng(nh\u00e2nHai, 2, 3), \" \", l\u1eadpL\u1ea1i(b\u00ecnhPh\u01b0\u01a1ng, 3))\nbi\u1ebfn ds = danh_s\u00e1ch(Ph\u00e9pT\u00ednh)\nth\u00eam_v\u00e0o(ds, Ph\u00e9pT\u00ednh(\"c\u1ed9ng\", c\u1ed9ng)); th\u00eam_v\u00e0o(ds, Ph\u00e9pT\u00ednh(\"nh\u00e2n\", nh\u00e2nHai))\ncho i = 0 \u0111\u1ebfn \u0111\u1ed9_d\u00e0i(ds) - 1 { in(ds[i].t\u00ean, \": \", ds[i].l\u00e0m(6.0, 7.0)) }\nbi\u1ebfn g = b\u00ecnhPh\u01b0\u01a1ng\nin(g(9), \" \", n\u1ebfu (1 > 2) { c\u1ed9ng } kh\u00f4ng_th\u00ec { nh\u00e2nHai }(4.0, 5.0))\nbi\u1ebfn c\u00e1cH\u00e0m = danh_s\u00e1ch(h\u00e0m(): s\u1ed1_th\u1ef1c)\n").chữ, "5.0 6.0 81\ncộng: 13.0\nnhân: 42.0\n81 20.0\n"));
+  thử("hàm làm giá trị: byte có bảng hàm (đoạn 4, 9) và lệnh 0x11; đọc ngược ra bảng_hàm, gọi_gián_tiếp, ghép lại ra đúng byte; gói khác hiện @0:15, @17", () => {
+    const b = b40("c\u1ea5u_tr\u00fac Ph\u00e9pT\u00ednh { t\u00ean: chu\u1ed7i, l\u00e0m: h\u00e0m(s\u1ed1_th\u1ef1c, s\u1ed1_th\u1ef1c): s\u1ed1_th\u1ef1c }\nh\u00e0m c\u1ed9ng(a: s\u1ed1_th\u1ef1c, b: s\u1ed1_th\u1ef1c): s\u1ed1_th\u1ef1c { tr\u1ea3_v\u1ec1 a + b }\nh\u00e0m nh\u00e2nHai(a: s\u1ed1_th\u1ef1c, b: s\u1ed1_th\u1ef1c): s\u1ed1_th\u1ef1c { tr\u1ea3_v\u1ec1 a * b }\nh\u00e0m \u00e1pD\u1ee5ng(f: h\u00e0m(s\u1ed1_th\u1ef1c, s\u1ed1_th\u1ef1c): s\u1ed1_th\u1ef1c, x: s\u1ed1_th\u1ef1c, y: s\u1ed1_th\u1ef1c): s\u1ed1_th\u1ef1c { tr\u1ea3_v\u1ec1 f(x, y) }\nh\u00e0m b\u00ecnhPh\u01b0\u01a1ng(n) { tr\u1ea3_v\u1ec1 n * n }\nh\u00e0m l\u1eadpL\u1ea1i(f: h\u00e0m(s\u1ed1_nguy\u00ean), n) { tr\u1ea3_v\u1ec1 f(f(n)) }\nin(\u00e1pD\u1ee5ng(c\u1ed9ng, 2, 3), \" \", \u00e1pD\u1ee5ng(nh\u00e2nHai, 2, 3), \" \", l\u1eadpL\u1ea1i(b\u00ecnhPh\u01b0\u01a1ng, 3))\nbi\u1ebfn ds = danh_s\u00e1ch(Ph\u00e9pT\u00ednh)\nth\u00eam_v\u00e0o(ds, Ph\u00e9pT\u00ednh(\"c\u1ed9ng\", c\u1ed9ng)); th\u00eam_v\u00e0o(ds, Ph\u00e9pT\u00ednh(\"nh\u00e2n\", nh\u00e2nHai))\ncho i = 0 \u0111\u1ebfn \u0111\u1ed9_d\u00e0i(ds) - 1 { in(ds[i].t\u00ean, \": \", ds[i].l\u00e0m(6.0, 7.0)) }\nbi\u1ebfn g = b\u00ecnhPh\u01b0\u01a1ng\nin(g(9), \" \", n\u1ebfu (1 > 2) { c\u1ed9ng } kh\u00f4ng_th\u00ec { nh\u00e2nHai }(4.0, 5.0))\nbi\u1ebfn c\u00e1cH\u00e0m = danh_s\u00e1ch(h\u00e0m(): s\u1ed1_th\u1ef1c)\n"), t = G.đọcNgược(b, vi), en = G.đọcNgược(b, G.nạpGói("en"));
+    return bằng(t.includes("bảng_hàm cộng nhânHai bìnhPhương") && t.includes("gọi_gián_tiếp 124,124:124") && t.includes("gọi_gián_tiếp 127:127"), true)
+      && bằng(G.giống(G.ghép(t, vi), b), true) && bằng(G.giống(G.ghép(en, G.nạpGói("en")), b), true) && bằng(/@0:15 .*\n[\s\S]*@17 127:127/.test(en), true)
+      && bằng([...b].includes(0x11), true);
+  });
+  thử("hàm làm giá trị: 300 lần chọn ngẫu nhiên một trong 4 hàm từ danh sách rồi gọi, y như JavaScript", () => {
+    let hạt = 40; const ngẫu = n => { hạt = (hạt * 1103515245 + 12345) % 2147483648; return hạt % n; };
+    const F = [x => Math.imul(x, 3), x => x - 7, x => Math.imul(x, x) | 0, x => (x / 2) | 0];
+    const dòng = ["hàm a(x) { trả_về x * 3 }", "hàm b(x) { trả_về x - 7 }", "hàm c(x) { trả_về x * x }", "hàm d(x) { trả_về x / 2 }",
+      "biến ds = danh_sách(hàm(số_nguyên))", "thêm_vào(ds, a); thêm_vào(ds, b); thêm_vào(ds, c); thêm_vào(ds, d)"], mong = [];
+    for (let k = 0; k < 300; k++) { const i = ngẫu(4), x = ngẫu(20001) - 10000; dòng.push(`in(ds[${i}](${x}))`); mong.push(F[i](x) + "\n"); }
+    const r = ra40(dòng.join("\n")); return bằng(r.lỗi, undefined) && bằng(r.chữ, mong.join(""));
+  });
+  thử("tầng 3: gọi_gián_tiếp cần bảng_hàm, chữ ký đúng dạng; bảng_hàm ghi một lần, tên hàm phải có", () =>
+    phảiLỗi(() => G.ghép("hàm f 0\n  nạp 0\n  gọi_gián_tiếp :127\n  hết", vi), "chưa có bảng hàm")
+    && phảiLỗi(() => G.ghép("bảng_hàm f\nhàm f 0\n  nạp 0\n  gọi_gián_tiếp 127-127\n  hết", vi), "chữ ký gọi gián tiếp viết")
+    && phảiLỗi(() => G.ghép("bảng_hàm f\nhàm f 0\n  nạp 0\n  gọi_gián_tiếp 3:127\n  hết", vi), "kiểu máy chỉ có 127, 124, 126, 125")
+    && phảiLỗi(() => G.ghép("bảng_hàm f\nbảng_hàm f\nhàm f 0\n  nạp 0\n  hết", vi), "chỉ ghi một lần")
+    && phảiLỗi(() => G.ghép("bảng_hàm g\nhàm f 0\n  nạp 0\n  hết", vi), 'không có hàm "g"'));
+  thử("hàm làm giá trị, lỗi khi dịch: khác kiểu hàm, sai số đối, gọi thứ không phải hàm, hàm nhận mảng, tính toán với hàm, số_nguyên chỉ trong ngoặc", () =>
+    phảiLỗi(() => b40("hàm f(x) { trả_về x }\nbiến g = f\ng = 3"), "là hàm(số nguyên) trả số nguyên, còn giá trị là số nguyên")
+    && phảiLỗi(() => b40("hàm f(x) { trả_về x }\nhàm h(x: số_thực) { trả_về 1 }\nbiến g = f\ng = h"), "là hàm(số nguyên) trả số nguyên, còn giá trị là hàm(số thực) trả số nguyên")
+    && phảiLỗi(() => b40("hàm f(x) { trả_về x }\nbiến g = f\nin(g(1, 2))"), "cần 1 đối, đưa 2")
+    && phảiLỗi(() => b40("biến k = 3\nin(k(1))"), "chỉ gọi được hàm hay giá trị kiểu hàm, còn giá trị này là số nguyên")
+    && phảiLỗi(() => b40("hàm f(a[]) { trả_về 1 }\nbiến g = f"), 'hàm "f" nhận mảng nên chưa dùng làm giá trị được')
+    && phảiLỗi(() => b40("hàm f(x) { trả_về x }\nin(f + 1)"), "không dùng trong phép tính, so sánh hay điều kiện; gọi nó để lấy giá trị")
+    && phảiLỗi(() => b40("hàm f(x) { trả_về x }\nin(f)"), "chưa in được cả hàm(số nguyên) trả số nguyên")
+    && phảiLỗi(() => b40("hàm f(x: số_nguyên) { trả_về x }"), 'sau dấu ":" của tham số "x"')
+    && bằng(Object.keys(biênDịch("hàm f(g: hàm(số_nguyên)) { trả_về g(1) }\nhàm h(x) { trả_về x }", vi).chặnGọiNgoài), ["f"]));
 }
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);
 if (hỏng.length) { console.log("Hỏng:", hỏng.join(" | ")); process.exit(1); }

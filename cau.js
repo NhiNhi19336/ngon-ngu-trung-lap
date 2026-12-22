@@ -40,6 +40,10 @@
 //                                  cuối, cho ra giá trị; ds[i], ds[i] = x, ĐỘ_DÀI(ds); hậu tố lồng nhau ds[i].x, lưới[i][j]. Trong
 //                                  máy: phần đầu 12 byte [số phần tử, sức chứa, chỗ dữ liệu] trong vùng chuỗi, khối dữ liệu nới gấp
 //                                  đôi (hàm phụ _.nới, _.ô, _.bỏ); bài có danh sách thì vùng chuỗi lấy tới bộ nhớ tối đa 16 MiB.
+//   kiểu hàm  := HÀM ( kiểu, ... ) [ : kiểu ]   (trong ngoặc số nguyên ghi SỐ_NGUYÊN; kết quả không ghi là số nguyên)
+//              Tên hàm không kèm ngoặc là hàm làm giá trị; gọi f(x), p.f(x), ds[i](x). Trong máy: số ô trong bảng hàm (bảng_hàm,
+//              @0:15; ô cấp theo thứ tự hàm được dùng làm giá trị lần đầu), gọi bằng gọi_gián_tiếp (@17, call_indirect) với chữ
+//              ký máy "127,124:124". Hàm nhận mảng, số thực 32 bit, số lớn chưa dùng làm giá trị được.
 //   khai_hằng := HẰNG tên = [ - ] số     tên cho một số viết sẵn (số nguyên hay số thực), khai ở ngoài hàm, mọi hàm
 //                                  dùng chung, dùng được ở mọi chỗ viết số được, kể cả số phần tử mảng: mảng a[N].
 //                                  Không gán lại được. Trình dịch thay tên bằng số, nên mã máy y như viết số thẳng.
@@ -147,7 +151,7 @@ const VAI = { hàm: [0, 1], biến: [0, 2], nếu: [1, [4, 127]], không_thì: [
   nhỏ_hơn_bằng_không_dấu: [1, 77], lớn_hơn_bằng_không_dấu: [1, 79], số_dài_không_dấu: [2, 23], số_thực_32: [2, 24],
   số_lớn_128: [2, 25], số_lớn_256: [2, 26], nhập_lớn_128: [2, 27], nhập_lớn_256: [2, 28],
   mã_chữ: [2, 29], chữ_từ_mã: [2, 30], cắt_chuỗi: [2, 31], tìm_chuỗi: [2, 32], cấu_trúc: [2, 33],
-  danh_sách: [2, 34], thêm_vào: [2, 35], lấy_cuối: [2, 36] };
+  danh_sách: [2, 34], thêm_vào: [2, 35], lấy_cuối: [2, 36], số_nguyên: [2, 37] };
 // phép trên hai số nguyên, mỗi phép đúng một lệnh máy: phép bit, rồi phép không dấu (32 bit xem như số từ 0 đến 2^32 - 1)
 const PHÉP_BIT = { và_bit: 113, hoặc_bit: 114, hoặc_loại_trừ: 115, dịch_trái: 116, dịch_phải: 117,
   dịch_phải_không_dấu: 118, chia_không_dấu: 110, dư_không_dấu: 112, nhỏ_hơn_không_dấu: 73, lớn_hơn_không_dấu: 75, nhỏ_hơn_bằng_không_dấu: 77, lớn_hơn_bằng_không_dấu: 79 };
@@ -236,7 +240,11 @@ function phânTích(tk, gói = {}) {
   // Hậu tố .trường (cấu trúc): p.x, a.b.c, f(...).x
   const đơn = () => {
     let x = đơnGốc();
-    while (là(".") || (là("[") && !("số" in x))) {
+    while (là(".") || (là("[") && !("số" in x)) || (là("(") && ("trường" in x || "phầnTửDS" in x || "phầnTử" in x || "gọiGT" in x || "gọi" in x || "chọn" in x))) {
+      if (là("(")) {                                  // gọi hàm là giá trị: p.f(x), ds[i](x), f(1)(2)
+        const d = lấy().dòng, đối = []; while (!là(")")) { đối.push(biểuThức()); if (là(",")) lấy(); else break; }
+        cần(")"); x = { gọiGT: x, đối, dòng: d }; continue;
+      }
       if (là("[")) { const d = lấy().dòng, chỉSố = biểuThức(); cần("]"); x = { phầnTửDS: x, chỉSố, dòng: d }; continue; }   // p.ds[i], f()[i]
       const d = lấy().dòng, u = xem();
       if ("số" in x || !u || u.k !== "tên") throw new Error(`Dòng ${d}: ${"số" in x ? "số thực viết đủ chữ số hai bên dấu chấm, ví dụ 3.0 hay 0.5" : `sau dấu "." cần tên một trường của cấu trúc${u ? `, gặp "${u.v}"` : ""}`}`);
@@ -395,7 +403,9 @@ function phânTích(tk, gói = {}) {
       cần(")"); kq = { in: phần };
     }
     else if (t.k === "tên" && là("[", tk[i + 1])) {   // a[i] = x; ds[i].x = ..., lưới[i][j] = ... (chuỗi hậu tố)
-      const đích = đơn(); cần("=");
+      const đích = đơn();
+      if (!là("=") && "gọiGT" in đích) { kq = { gọiLệnh: đích, dòng: d }; if (là(";")) lấy(); return kq; }
+      cần("=");
       kq = "phầnTử" in đích ? { gánPhầnTử: đích.phầnTử, chỉSố: đích.chỉSố, giáTrị: biểuThức(), dòng: d }
         : "trường" in đích ? { gánTrường: đích, giáTrị: biểuThức(), dòng: d } : { gánPhầnTửDS: đích, giáTrị: biểuThức(), dòng: d };
     }
@@ -428,6 +438,7 @@ function phânTích(tk, gói = {}) {
     else if (t.k === "tên" && là("=", tk[i + 1])) { lấy(); lấy(); kq = { gán: t.v, giáTrị: biểuThức(), dòng: d }; }
     else if (t.k === "tên" && là(".", tk[i + 1])) {   // p.x = giá trị (gán trường của cấu trúc), p.ds[i] = giá trị
       const đích = đơn();
+      if (!là("=") && "gọiGT" in đích) { kq = { gọiLệnh: đích, dòng: d }; if (là(";")) lấy(); return kq; }
       if (!là("=") || !("trường" in đích || "phầnTửDS" in đích)) throw new Error(`Dòng ${d}: lệnh bắt đầu bằng "${t.v}." phải là gán trường, ví dụ ${t.v}.x = 1`);
       lấy(); kq = "trường" in đích ? { gánTrường: đích, giáTrị: biểuThức(), dòng: d } : { gánPhầnTửDS: đích, giáTrị: biểuThức(), dòng: d };
     }
@@ -447,12 +458,23 @@ function phânTích(tk, gói = {}) {
   const đọcDanhSách = của => {
     lấy(); if (!là("(")) return "ds:" + NGUYÊN;
     lấy(); if (là(")")) { lấy(); return "ds:" + NGUYÊN; }
-    const k = đọcKiểu(`phần tử của ${của}`); cần(")");
+    const k = đọcKiểu(`phần tử của ${của}`, true); cần(")");
     if (k === T32 || k === L128 || k === L256) throw new Error(`${chỗ()}: bản này chưa có danh sách ${k === T32 ? "số thực 32 bit" : "số lớn"}`);
     return "ds:" + k;
   };
-  const đọcKiểu = (của) => {
+  // hàm(kiểu, ...) [: kiểu] là kiểu của một hàm làm giá trị (kết quả không ghi là số nguyên)
+  const đọcKiểuHàm = của => {
+    const t = lấy(); cần("("); const tham = [];
+    while (!là(")")) { tham.push(đọcKiểu(`tham số của kiểu ${t.v}(...)`, true)); if (là(",")) lấy(); else break; }
+    cần(")"); const kq = là(":") ? (lấy(), đọcKiểu(`kết quả của kiểu ${t.v}(...)`, true)) : NGUYÊN;
+    for (const k of [...tham, kq]) if (k === T32 || k === L128 || k === L256) throw new Error(`${chỗ()}: hàm làm giá trị bản này chưa nhận, trả ${k === T32 ? "số thực 32 bit" : "số lớn"} (${của})`);
+    return "fn:" + JSON.stringify([tham, kq]);
+  };
+  // trongNgoặc: kiểu viết trong ngoặc của hàm(...) hay danh_sách(...), nơi số nguyên phải ghi rõ là số_nguyên
+  const đọcKiểu = (của, trongNgoặc = false) => {
+    if (trongNgoặc && làKhóa("số_nguyên")) { lấy(); return NGUYÊN; }
     if (làKhóa("danh_sách")) return đọcDanhSách(của);
+    if (làKhóa("hàm")) return đọcKiểuHàm(của);
     if (làKhóa("chuỗi")) { lấy(); return CHUỖI; }
     if (làKhóa("số_dài")) { lấy(); return DÀI; }
     if (làKhóa("số_thực_32")) { lấy(); return T32; }
@@ -534,7 +556,8 @@ const PHÉP_THỰC = { "+": 160, "-": 161, "*": 162, "/": 163, "==": 97, "!=": 9
 const SO_SÁNH = new Set(["==", "!=", "<", ">", "<=", ">="]);
 const làCT = k => typeof k === "string" && k.startsWith("ct:"), tênCT = k => k.slice(3);   // kiểu cấu trúc: "ct:" + tên
 const làDS = k => typeof k === "string" && k.startsWith("ds:"), phầnTửCủa = k => k.slice(3);   // danh sách: "ds:" + kiểu phần tử
-const làTC = k => làCT(k) || làDS(k);                  // kiểu tham chiếu (giá trị là chỗ trong bộ nhớ): cấu trúc, danh sách
+const làFN = k => typeof k === "string" && k.startsWith("fn:"), kiểuFN = k => JSON.parse(k.slice(3));   // hàm làm giá trị: "fn:" + [[tham...], kết quả]
+const làTC = k => làCT(k) || làDS(k) || làFN(k);                  // kiểu tham chiếu (giá trị là chỗ trong bộ nhớ): cấu trúc, danh sách
 const NGUYÊN = "nguyên", THỰC = "thực", CHUỖI = "chuỗi", DÀI = "dài", VÉC = "128", T32 = "thực32", L128 = "lớn128", L256 = "lớn256";   // thực32: số thực 32 bit (f32)
 const PHÉP_T32 = { "+": 146, "-": 147, "*": 148, "/": 149, "==": 91, "!=": 92, "<": 93, ">": 94, "<=": 95, ">=": 96 };   // 128: chỗ giữ 128 bit (lệnh song song), chỉ trình dịch dùng   // dài: số nguyên 64 bit (i64)   // chuỗi: trong máy là số nguyên chỉ chỗ [số chữ, số byte, byte UTF-8]
 const VÙNG_MẢNG_TRONG = 1 << 20, VÙNG_CHUỖI = 1 << 20;   // vùng chuỗi mới: ít nhất 1 MiB                     // vùng mảng khai trong hàm: ít nhất 1 MiB
@@ -815,7 +838,7 @@ function sinh(dsHàm, gói) {
     làmTrònLên: từ(1, 155), chépDấu: từ(1, 166), nếuThực: từ(1, [4, 124]), báoHếtChỗMảng: từ(3, 10),
     và: từ(...VAI.và), hoặc: từ(...VAI.hoặc), khôngCâu: từ(...VAI.không), độDài: từ(...VAI.độ_dài),
     đọcÔDài: từ(1, 41), dịchPhảiDài: từ(1, 135), nhậpSốLớn: từ(3, 18), báoKhôngCóMảngLớn: từ(3, 19), sốLớn128: từ(...VAI.số_lớn_128), sốLớn256: từ(...VAI.số_lớn_256),
-    báoNgoàiChuỗi: từ(3, 20), báoMãChữSai: từ(3, 21), báoChưaTrảVề: từ(3, 22),
+    báoNgoàiChuỗi: từ(3, 20), báoMãChữSai: từ(3, 21), báoChưaTrảVề: từ(3, 22), gọiGián: từ(1, 17), bảngHàm: từ(0, 15),
   };
   const kiểuTrả = new Map(dsHàm.map(h => [h.tên, h.trảThực ? THỰC : h.trảChuỗi ? CHUỖI : h.trảDài ? DÀI : h.trảT32 ? T32 : h.trảLớn === 128 ? L128 : h.trảLớn === 256 ? L256 : h.trảCt ?? NGUYÊN]));      // hàm trả số thực hay số nguyên
   const thamCủa = new Map(dsHàm.map(h => [h.tên, h.thamSố]));
@@ -871,8 +894,20 @@ function sinh(dsHàm, gói) {
     }
     cấuTrúc.set(c.tên, { trường, cỡ: Math.ceil(lệch / 4) * 4 });
   }
-  const tênKiểu = k => làCT(k) ? `cấu trúc ${tênCT(k)}` : làDS(k) ? `danh sách ${tênKiểu(phầnTửCủa(k))}` : k === CHUỖI ? "chuỗi" : k === THỰC ? "số thực" : k === DÀI ? "số dài" : k === T32 ? "số thực 32 bit" : làLớn(k) ? tênKiểuLớn(k) : "số nguyên";
-  const lờiTC = k => `${tênKiểu(k)} không dùng trong phép tính, so sánh hay điều kiện; dùng từng ${làCT(k) ? "trường, ví dụ p.x" : "phần tử, ví dụ ds[0]"}`;
+  const tênKiểu = k => làCT(k) ? `cấu trúc ${tênCT(k)}` : làDS(k) ? `danh sách ${tênKiểu(phầnTửCủa(k))}` : làFN(k) ? `hàm(${kiểuFN(k)[0].map(tênKiểu).join(", ")}) trả ${tênKiểu(kiểuFN(k)[1])}` : k === CHUỖI ? "chuỗi" : k === THỰC ? "số thực" : k === DÀI ? "số dài" : k === T32 ? "số thực 32 bit" : làLớn(k) ? tênKiểuLớn(k) : "số nguyên";
+  const lờiTC = k => `${tênKiểu(k)} không dùng trong phép tính, so sánh hay điều kiện${làFN(k) ? "; gọi nó để lấy giá trị, ví dụ f(x)" : `; dùng từng ${làCT(k) ? "trường, ví dụ p.x" : "phần tử, ví dụ ds[0]"}`}`;
+  // Hàm làm giá trị: giá trị là số ô trong bảng hàm (ô cấp theo thứ tự hàm được dùng làm giá trị lần đầu). Gọi bằng gọi gián
+  // tiếp với chữ ký máy của kiểu hàm; kiểu kiểm khi dịch nên không bao giờ gọi nhầm chữ ký
+  const bảngHàm = []; let cóGọiGián = false;
+  const kiểuHàmGT = (t, d) => {
+    const h = dsHàm.find(x => x.tên === t), ts = h.thamSố;
+    if (t === TÊN_CHẠY_THẲNG) throw new Error(`Dòng ${d}: phần chạy thẳng không dùng làm giá trị được`);
+    if (ts.some(x => x.mảng)) throw new Error(`Dòng ${d}: hàm "${t}" nhận mảng nên chưa dùng làm giá trị được (đưa danh_sách thay cho mảng)`);
+    if (ts.some(x => x.t32 || x.lớn) || h.trảT32 || h.trảLớn) throw new Error(`Dòng ${d}: hàm "${t}" nhận hay trả số thực 32 bit, số lớn nên chưa dùng làm giá trị được`);
+    return "fn:" + JSON.stringify([ts.map(x => x.ct ?? (x.thực ? THỰC : x.chuỗi ? CHUỖI : x.dài ? DÀI : NGUYÊN)), kiểuTrả.get(t)]);
+  };
+  const ôBảng = t => { let k = bảngHàm.indexOf(t); if (k < 0) { k = bảngHàm.length; bảngHàm.push(t); } return k; };
+  const máyCủa = k => k === THỰC ? 124 : k === DÀI ? 126 : 127, chữKý = k => { const [ts, kq] = kiểuFN(k); return `${ts.map(máyCủa).join(",")}:${máyCủa(kq)}`; };
   // kiểu cấu trúc trong danh sách (kể cả lồng nhau) phải là cấu trúc có khai (khai trước hay sau đều được: danh sách có thể rỗng)
   const kiểmKiểu = (k, d) => { if (làDS(k)) kiểmKiểu(phầnTửCủa(k), d); else if (làCT(k) && !cấuTrúc.has(tênCT(k))) throw new Error(`Dòng ${d}: chưa có cấu trúc "${tênCT(k)}"`); };
   for (const c of dsHàm.cấuTrúc ?? []) for (const f of c.trường) kiểmKiểu(f.k, f.dòng);
@@ -1120,8 +1155,10 @@ function sinh(dsHàm, gói) {
     };
     // Danh sách: ds[i], độ_dài(ds) viết bằng tên biến thì đổi sang dạng chung (đọc theo biểu thức), một lần cho mỗi nút
     const làBiếnDS = t => !(mảngTrong(t) || thamMảng.has(t) || mảng.has(t)) && phạmVi.some(p => p.has(t) && typeof p.get(t) !== "object") && làDS(kiểuChỗ[tìm(t)]);
+    const làBiến = t => phạmVi.some(p => p.has(t) && typeof p.get(t) !== "object");
     const chuẩnDS = n => {
-      if ("phầnTử" in n && làBiếnDS(n.phầnTử)) { n.phầnTửDS = { tên: n.phầnTử, dòng: n.dòng }; delete n.phầnTử; }
+      if ("gọi" in n && !sốThamSố.has(n.gọi) && !cấuTrúc.has(n.gọi) && làBiến(n.gọi)) { n.gọiGT = { tên: n.gọi, dòng: n.dòng }; delete n.gọi; }
+      else if ("phầnTử" in n && làBiếnDS(n.phầnTử)) { n.phầnTửDS = { tên: n.phầnTử, dòng: n.dòng }; delete n.phầnTử; }
       else if ("độDài" in n && làBiếnDS(n.độDài)) { n.độDàiDS = { tên: n.độDài, dòng: n.dòng }; delete n.độDài; }
       else if ("độDàiChuỗi" in n && làDS(kiểu(n.độDàiChuỗi))) { n.độDàiDS = n.độDàiChuỗi; delete n.độDàiChuỗi; }
     };
@@ -1141,6 +1178,7 @@ function sinh(dsHàm, gói) {
       if ("phầnTửDS" in n) return dsCủa(n.phầnTửDS, `Dòng ${n.dòng}: [ ] sau giá trị này cần một danh sách`);
       if ("lấyCuối" in n) return dsCủa(n.lấyCuối, `Dòng ${n.dòng}: "${n.từ}" nhận một danh sách`);
       if ("độDàiDS" in n) return NGUYÊN;
+      if ("gọiGT" in n) { const k = kiểu(n.gọiGT); if (!làFN(k)) throw new Error(`Dòng ${n.dòng}: chỉ gọi được hàm hay giá trị kiểu hàm, còn giá trị này là ${tênKiểu(k)}`); return kiểuFN(k)[1]; }
       if ("số" in n) return n.thực ? THỰC : loạiSốViết(n);
       if ("chuỗiGT" in n) return CHUỖI;
       {                                                // số lớn: những chỗ bản này chưa nhận số lớn thì báo rõ
@@ -1193,6 +1231,7 @@ function sinh(dsHàm, gói) {
         } }
       else if ("âm" in n) khôngChuỗi(n, n.âm); else if ("toán" in n) khôngChuỗi(n, ...n.đối);
       else if ("phầnNguyên" in n) khôngChuỗi(n, n.phầnNguyên); else if ("phủ" in n) khôngChuỗi(n, n.phủ); else if ("logic" in n) khôngChuỗi(n, n.trái, n.phải);
+      if ("tên" in n && !làBiến(n.tên) && sốThamSố.has(n.tên)) return kiểuHàmGT(n.tên, n.dòng);   // tên hàm không gọi: hàm làm giá trị
       if ("tên" in n) return kiểuChỗ[tìm(n.tên, n.dòng)];
       if ("âm" in n) return kiểu(n.âm);
       if ("op" in n) { if (SO_SÁNH.has(n.op)) { if (làLớn(kiểu(n.trái)) || làLớn(kiểu(n.phải))) loạiTính(n); return NGUYÊN; } return loạiTính(n); }
@@ -1315,6 +1354,14 @@ function sinh(dsHàm, gói) {
         else if (làLớn(kiểu(n))) btLớn(n, kiểu(n));
         else if (làSốDài(n)) viết(`${W.nạpDài} ${sốDàiViết(n)}`);
         else viết(`${W.nạp} ${sốNguyênViết(n)}`);
+      }
+      else if ("tên" in n && !làBiến(n.tên) && sốThamSố.has(n.tên)) { kiểuHàmGT(n.tên, n.dòng); viết(`${W.nạp} ${ôBảng(n.tên)}`); }
+      else if ("gọiGT" in n) {                         // gọi gián tiếp: đối theo kiểu tham số, rồi số ô của hàm, rồi lệnh gọi
+        const k = kiểu(n.gọiGT), [ts] = kiểuFN(k);
+        if (ts.length !== n.đối.length) throw new Error(`Dòng ${n.dòng}: ${tênKiểu(k)} cần ${ts.length} đối, đưa ${n.đối.length}`);
+        n.đối.forEach((x, j) => { const lời = `Dòng ${n.dòng}: đối ${j + 1} là ${tênKiểu(ts[j])}`;
+          if (ts[j] === THỰC) btThực(x); else if (ts[j] === DÀI) btDài(x); else if (ts[j] === NGUYÊN) { cầnNguyên(x, `${lời}, còn giá trị là số thực (dùng phần_nguyên(...))`); bt(x); } else { cầnKiểu(x, ts[j], lời); bt(x); } });
+        bt(n.gọiGT); viết(`${W.gọiGián} ${chữKý(k)}`); cóGọiGián = true;
       }
       else if ("tên" in n) { const v = tìm(n.tên, n.dòng); if (làLớn(kiểuChỗ[v])) lấyLớn(v, kiểuChỗ[v]); else viết(`${W.lấy} ${v}`); }
       else if ("đổiLớn" in n) btLớn(n.đổiLớn, kiểu(n), true);
@@ -1811,6 +1858,7 @@ function sinh(dsHàm, gói) {
   return [...((mảng.size || khungLớnNhất || dùngVùngChuỗi || cầnÔLớn()) && cầnTrang > tựTrang ? [`${W.bộNhớ} ${cầnTrang}`] : []),
     ...(cóBảng ? [`${W.dữLiệu} ${viếtChuỗi(xếp.flatMap(([, m]) => [m.nền, m.dài]).flatMap(x => [x & 255, (x >>> 8) & 255, (x >>> 16) & 255, x >>> 24]))}`] : []),
     ...dsChuỗi.map(b => `${W.dữLiệu} ${viếtChuỗi([...b])}`),
+    ...(bảngHàm.length || cóGọiGián ? [[W.bảngHàm, ...bảngHàm].join(" ")] : []),
     ...ra.map(x => typeof x === "function" ? x() : x)].join("\n");
 }
 

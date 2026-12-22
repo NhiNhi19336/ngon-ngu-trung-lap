@@ -656,6 +656,13 @@ Nhật ký
   danh sách thì vùng chuỗi lấy tới 16 MiB. Máy chủ báo_danh_sách_rỗng @3:23, báo_ngoài_danh_sách @3:24. Không thêm lệnh
   máy mới; @_x lệch 0. Vì sao chọn từ: "danh sách" là cách gọi list quen thuộc; "thêm vào", "lấy cuối" nói đúng việc làm
   (không chọn "đẩy", "rút" vì khó đoán nghĩa). 5 nghĩa mới, vi 210 từ. Bài học 15. Bài cũ giữ y byte.
+- Nhánh thuan-viet, bước 40 (22/12/2026): hàm làm giá trị. Kiểu hàm(kiểu, ...): kiểu (trong ngoặc số nguyên ghi số_nguyên
+  @2:37, cũng dùng được trong danh_sách(số_nguyên)); tên hàm không kèm ngoặc là giá trị; gọi f(x), p.f(x), ds[i](x); cất
+  trong biến, trường, danh sách; nếu dùng như giá trị. Tầng 3 thêm bảng_hàm @0:15 (hàm vào bảng 0 từ ô 0; bảng rỗng được) và
+  gọi_gián_tiếp @17 (lệnh máy đầu tiên thêm từ bước 31: call_indirect 0x11) với chữ ký viết liền "127,124:124"; trình ghép
+  dùng kiểu hàm đầu tiên trùng chữ ký, không có thì thêm; byte có đoạn bảng (4) và đoạn phần tử (9); đọc ngược ra đúng chữ,
+  ghép lại ra đúng byte. Đối chiếu @_x: 133/437 lệnh, lệch 0 (@17 khớp byte 0x11 và có toán hạng như @_x). Vì sao chọn từ:
+  "gọi gián tiếp" là tên sách dạy hợp ngữ dùng; "bảng hàm" nói đúng thứ nó là. 3 nghĩa mới, vi 213 từ. Bài học 16.
   Thêm thu-vien/README.md: mục lục mọi thư viện (tệp, cần kèm gì, ví dụ chạy thật, mọi hàm và lời giải thích), sinh bởi
   thu-vien/tao-muc-luc.js. Đổi tên tham số ngắn của mang.vi.cau, so-hoc.vi.cau (d, a, b, n, x...) sang tên dài vì tham số
   không được trùng tên mảng của bài: trước đây khai mảng a rồi gọi ướcChungLớnNhất sẽ báo lỗi. README có lệnh chạy cho

@@ -577,6 +577,18 @@ Nhật ký
   Vì sao chọn từ: người dùng gọi là "số lớn"; ghi thẳng số bit cho rõ cỡ (theo lối số_thực_32). Lệnh tầng 3 lấy tên
   lệnh số nguyên đã có rồi thêm đuôi _dài (dịch_trái -> dịch_trái_dài), một từ một nghĩa. Câu chưa dùng phép bit,
   phép không dấu cho số dài (chỉ trình dịch dùng ở tầng 3).
+- Nhánh thuan-viet, bước 32 (22/12/2026): làm nốt số lớn. Mảng số lớn: mảng a[n]: số_lớn_128 (ngoài hàm hay trong hàm,
+  mỗi phần tử 16 byte; 256 bit là 32 byte), tham số mảng d[]: số_lớn_256, độ_dài, đưa mảng trong hàm sang hàm khác; mỗi loại
+  đánh số riêng (sai thì báo không có mảng số lớn, máy chủ báo_không_có_mảng_lớn @3:19). Đổi kiểu: số_dài(x) giữ 64 bit thấp,
+  số_lớn_128(x) với x 256 bit giữ 128 bit thấp (phải viết rõ; gán ngầm 256 vào chỗ 128 thì báo), như máy quay vòng. Số lớn
+  đi với số thực thì đổi sang số thực gần nhất (đúng giữa thì chọn số chẵn, y như Number(BigInt)) rồi tính bằng số thực;
+  với số thực 32 bit thì báo. Nhập: nhập_lớn_128(), nhập_lớn_256() (@2:27 @2:28) lấy chung dòng dữ liệu với nhập();
+  máy chủ nhập_số_lớn @3:18 ghi từng mảnh vào ô số lớn. Hàm phụ mới _.~128, _.~256 (đổi ra số thực: lấy 64 bit từ bit 1
+  cao nhất, gộp phần còn lại vào bit 0, máy đổi ra số thực rồi nhân chia lũy thừa 2, đúng tuyệt đối). Tầng 3 thêm
+  đếm_0_đầu_dài @121 (i64.clz), đổi_thực_dài_không_dấu @186 (f64.convert_i64_u). 6 nghĩa mới, vi 197 từ.
+  Kiểm chéo ngoài kho: 2000 cặp số 128 bit (+ - * / % <, số_dài) khớp từng dòng với C (gcc, __int128) và Rust (i128);
+  bài thử trong kho vẫn chỉ cần Node (so BigInt). 655 bài thử, Node 22 và 18. Bài cũ giữ y byte.
+  Chưa: chuỗi_số cho số lớn, hàm toán, cộng_mảng/tổng_mảng cho mảng số lớn, số lớn với số thực 32 bit, gọi hàm số lớn từ chay.js.
 
 
 Bốn tầng
@@ -641,7 +653,7 @@ Câu (tầng 1)
   - biến a = số_lớn_128(1)   hàm f(x: số_lớn_256): số_lớn_256 { ... }
                       số lớn: số nguyên 128 bit (khoảng 39 chữ số) hay 256 bit (khoảng 77 chữ số). + - * / % và so sánh;
                       tràn thì quay vòng, chia cho 0 thì báo. Số viết sẵn quá số dài tự là số lớn. Chưa có mảng số lớn,
-                      chưa đổi về số dài, số thực. Bài mẫu: vi-du/so-lon.vi.cau
+                      mảng a[n]: số_lớn_128, nhập_lớn_128(); số_dài(x) giữ 64 bit thấp. Bài mẫu: vi-du/so-lon.vi.cau
   - cộng_mảng(đích, a, b)  nhân_mảng(đích, a, b)  tổng_mảng(a)
                       chạy song song: 4 số nguyên hay 2 số thực một lần (lệnh 128 bit của máy), phần dư từng phần tử.
                       Ba mảng cùng loại, cùng số phần tử (khác thì dừng và báo); đích trùng a hay b cũng được.
@@ -847,6 +859,11 @@ hoặc_loại_trừ_dài           @133                        i64.xor
 dịch_trái_dài               @134                        i64.shl
 dịch_phải_dài               @135                        i64.shr_s (giữ dấu)
 dịch_phải_không_dấu_dài     @136                        i64.shr_u
+nhập_lớn_128 nhập_lớn_256   @2:27 @2:28                 chỉ dùng trong câu: lấy số kế tiếp trong dữ liệu nhập, là số lớn
+nhập_số_lớn                 @3:18                       hàm có sẵn: nhập một số lớn, ghi từng mảnh 64 bit vào bộ nhớ (vị trí, số mảnh)
+báo_không_có_mảng_lớn       @3:19                       hàm có sẵn: báo số thứ tự mảng số lớn sai (số thứ tự, số mảng, số bit)
+đếm_0_đầu_dài               @121                        i64.clz (đếm bit 0 ở đầu)
+đổi_thực_dài_không_dấu      @186                        f64.convert_i64_u
 
 6 từ để viết câu, theo từng tiếng (hàm, biến, nếu, không_thì, trả_về, khi):
 

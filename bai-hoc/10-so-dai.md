@@ -67,5 +67,6 @@ Chia 3 dư 1
 - `số_lớn_128(x)`, `số_lớn_256(x)` đổi số nguyên, số dài sang số lớn. Phép tính có một vế số lớn thì kết quả là số lớn.
 - Số viết sẵn quá giới hạn số dài tự là số lớn.
 - Có đủ `+ - * / %` và so sánh. Tràn thì quay vòng như số nguyên thường, chia cho 0 thì dừng và báo lỗi.
-- Tham số và kết quả số lớn khai bằng `: số_lớn_128` hay `: số_lớn_256`. Bản này chưa có mảng số lớn, chưa đổi số lớn về số dài hay sang số thực.
+- Tham số và kết quả số lớn khai bằng `: số_lớn_128` hay `: số_lớn_256`; mảng số lớn khai bằng `mảng a[10]: số_lớn_128`.
+- `nhập_lớn_128()` đọc một số lớn từ dữ liệu nhập. `số_dài(x)` giữ 64 bit thấp; số lớn đi với số thực thì đổi sang số thực gần nhất.
 - Bài mẫu dài hơn: `vi-du/so-lon.vi.cau` (50!, số Fibonacci, tổng chữ số).

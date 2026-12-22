@@ -157,7 +157,7 @@ console.log("10. Tên trung lập (@số lệnh)");
   const khóaLõi = new Set(LÕI.map(m => JSON.stringify(m)));
   for (const g of góiCóSẵn())
     thử(`gói ${g}: mọi từ trỏ tới một nghĩa có trong LÕI`, () => Object.values(nạpGói(g)).every(m => khóaLõi.has(JSON.stringify(m))) || g);
-  thử("LÕI có đủ 191 nghĩa, không trùng", () => bằng(khóaLõi.size, 191) && bằng(LÕI.length, 191));
+  thử("LÕI có đủ 197 nghĩa, không trùng", () => bằng(khóaLõi.size, 197) && bằng(LÕI.length, 197));
   thử("gói rỗng: từCủa trả về @33, không báo lỗi", () => bằng(từCủa({}, 1, 33), "@33") && bằng(từCủa({}, 1, [4, 127]), "@4.127") && bằng(từCủa({}, 0, 1), "@0:1"));
   thử("tra @33 ra đúng nghĩa của gán", () => bằng(tra({}, "@33"), vi["gán"]));
   thử("@ lạ (không có trong LÕI) thì báo không biết từ", () => phảiLỗi(() => ghép("@0:1 f 0\n@47\n@11", {}), "không biết từ"));
@@ -1170,7 +1170,7 @@ console.log("19. Nhập số thực (nhập_thực = @3:8)");
       return bằng([ok.ok, ok.chữ.split("\n")[1]], [7.05, "Điểm trung bình: 7.05"])
         && bằng(w(byteM, "điểmTrungBình", [], "2 7,5 1").lỗi, lờiSốThựcNhậpSai("7,5")) && bằng(w(byteM, "điểmTrungBình", [], "2 1").lỗi, lờiHếtNhập)
         && Object.is(w(byte8("hàm f(): số_thực { trả_về nhập_thực() }"), "f", [], "-0").ok, -0); });
-    thử("trang chạy thử: hiện ô Dữ liệu nhập khi bài dùng nhập() hay nhập_thực()", () => html.includes('!n.includes(5) && !n.includes(8)'));
+    thử("trang chạy thử: hiện ô Dữ liệu nhập khi bài dùng nhập(), nhập_thực(), nhập_dài() hay nhập số lớn", () => html.includes('![5, 8, 12, 18].some(m => n.includes(m))'));
     thử("trang chạy thử: bài mẫu nhập số thực đổi qua 13 tiếng rồi về vi, chạy ra cùng chữ", () => {
       const { G: GT, C, đổiTiếng } = trangThử(html);
       const [, mẫuT] = html.match(/tên: "Nhập số thực: điểm trung bình"[^`]*?mã:\s*`([^`]*)`/);
@@ -2757,20 +2757,15 @@ thử("tro-choi: kiem-tra.js đạt hết; game.wasm, game.html khớp với gam
       && bằng(biênDịch("hàm f(a: số_lớn_128) { trả_về 1 }\nhàm g(): số_lớn_256 { trả_về 1 }", vi).chặnGọiNgoài, { f: 'Hàm "f" nhận hay trả số lớn; bản này chỉ gọi được hàm đó từ trong bài (gọi trong một hàm khác rồi in kết quả)', g: 'Hàm "g" nhận hay trả số lớn; bản này chỉ gọi được hàm đó từ trong bài (gọi trong một hàm khác rồi in kết quả)' })
       && html.includes('!h.tên.startsWith("_.")');
   });
-  thử("lỗi số lớn: trộn số thực, mảng số lớn, chỉ số, điều kiện, gán vào số nguyên, số dài; hàm toán, chuỗi_số, nếu giá trị, thu 256 về 128, đứng một mình, quá 256 bit, trả về sai kiểu", () =>
-    lỗi31("biến a = số_lớn_128(1) + 1.5", "số lớn chưa tính chung với số thực")
-    && lỗi31("mảng a[3]: số_lớn_128", 'bản này chưa có mảng số lớn (mảng "a")')
-    && lỗi31("hàm f(d[]: số_lớn_256) { trả_về 0 }", 'bản này chưa có mảng số lớn (tham số mảng "d")')
+  thử("lỗi số lớn: trộn số thực 32 bit, chỉ số, điều kiện, gán vào số nguyên, số dài; hàm toán, chuỗi_số, nếu giá trị, đứng một mình, quá 256 bit, trả về sai kiểu", () =>
+    lỗi31("biến a = số_lớn_128(1) + số_thực_32(1.5)", "số lớn chưa tính chung với số thực 32 bit")
     && lỗi31("mảng a[3]\nin(a[số_lớn_128(1)])", "chỗ này cần một số nguyên 32 bit, còn giá trị là số lớn 128 bit")
     && lỗi31("nếu (số_lớn_256(1)) { in(1) }", "còn giá trị là số lớn 256 bit")
     && lỗi31("biến n = 1\nn = số_lớn_128(2)", "còn giá trị là số lớn 128 bit")
     && lỗi31("biến n = số_dài(1)\nn = số_lớn_128(2)", "chỗ này cần một số dài (64 bit), còn giá trị là số lớn 128 bit")
-    && lỗi31("biến x = 0.5\nx = số_lớn_128(2)", "chỗ này cần một số thực, còn giá trị là số lớn 128 bit")
     && lỗi31("in(giá_trị_tuyệt_đối(số_lớn_128(-2)))", "giá_trị_tuyệt_đối bản này chưa dùng cho số lớn")
     && lỗi31("in(chuỗi_số(số_lớn_128(2)))", "bản này chưa đổi số lớn ra chuỗi")
-    && lỗi31("in(số_dài(số_lớn_128(2)))", "bản này chưa đổi số lớn về số dài")
     && lỗi31("in(nếu (1) { số_lớn_128(2) } không_thì { 3 })", "chưa cho ra số lớn")
-    && lỗi31("in(số_lớn_128(số_lớn_256(2)))", "không thu số lớn 256 bit về 128 bit")
     && lỗi31("hàm f(a: số_lớn_128) { trả_về 0 }\nf(số_lớn_256(1))", 'tham số "a") là số lớn 128 bit, còn giá trị đưa vào là số lớn 256 bit')
     && lỗi31("in(số_lớn_128(1.5))", "đổi một số nguyên sang số lớn; giá trị này là số thực")
     && lỗi31("số_lớn_128(1)", '"số_lớn_128" cho ra một số lớn, cần cất vào đâu đó')
@@ -2795,6 +2790,52 @@ thử("tro-choi: kiem-tra.js đạt hết; game.wasm, game.html khớp với gam
     const html = fs.readFileSync(path.join(thư, "choi-thu.html"), "utf8"), { G: GT, C } = trangThử(html), mẫu = fs.readFileSync(path.join(thư, "vi-du/so-lon.vi.cau"), "utf8");
     let ra = ""; GT.chạy(C.biênDịch(mẫu, vi).byte, s => { ra += s; }).chính();
     return bằng(node("chay.js", "vi-du/so-lon.vi.cau", "chính"), đúng + "chính() = 0\n") && bằng(ra, đúng);
+  });
+}
+// Bước 32: số lớn đổi về số dài, thu 256 về 128 bit (giữ bit thấp), sang số thực (gần nhất); nhập_lớn_128/256 (@2:27 @2:28,
+// máy chủ nhập_số_lớn @3:18); mảng số lớn (báo_không_có_mảng_lớn @3:19); tầng 3 thêm đếm_0_đầu_dài @121, đổi_thực_dài_không_dấu @186
+{
+  const G = require("./ghep.js");
+  const b32 = mã => biênDịch(mã, vi).byte;
+  const ra32 = (mã, tên = "_", vào = "", ...đ) => { let chữ = ""; try { return { kq: G.chạy(b32(mã), c => { chữ += c; }, vào)[tên](...đ), chữ }; } catch (e) { return { lỗi: G.lỗiChạy(e), chữ }; } };
+  for (const B of [128, 256]) {
+    const T = `số_lớn_${B}`, q = x => BigInt.asIntN(B, x);
+    let hạt = B + 7; const ngẫu = n => { hạt = (hạt * 1103515245 + 12345) % 2147483648; return hạt % n; };
+    const lấy = () => { let x = 0n; const bit = 1 + ngẫu(B); for (let k = 0; k < bit; k += 30) x = (x << 30n) | BigInt(ngẫu(1 << 30)); x &= (1n << BigInt(bit)) - 1n; return q(ngẫu(2) ? -x : x); };
+    const MÉP = [0n, 1n, -1n, q(1n << BigInt(B - 1)), q((1n << BigInt(B - 1)) - 1n), (1n << 53n) + 1n, (1n << 54n) + 3n, (1n << 64n) + (1n << 11n), (1n << 117n) + (1n << 64n) + 1n, -((1n << 66n) + (1n << 13n) + 1n)].map(q);
+    thử(`300 số ${B} bit (có số nhỏ nhất, lớn nhất, số đúng giữa hai số thực): số_dài(x) giữ 64 bit thấp, ${B === 256 ? "số_lớn_128(x) giữ 128 bit thấp, " : ""}x + 0.0 ra số thực gần nhất y như Number(BigInt), so với số thực`, () => {
+      const ds = [...MÉP, ...Array.from({ length: 290 }, lấy)];
+      const mã = `hàm f(x: ${T}) { in(số_dài(x), " ", ${B === 256 ? "số_lớn_128(x)" : "x"}, " ", x + 0.0, " ", x * 0.5, " ", x < 1.5) }\nhàm chính() {\n${ds.map(x => `f(${x})`).join("\n")}\n}`;
+      const mong = ds.map(x => `${BigInt.asIntN(64, x)} ${BigInt.asIntN(128, x)} ${G.viếtSốThực(Number(x))} ${G.viếtSốThực(Number(x) * 0.5)} ${Number(x) < 1.5 ? 1 : 0}\n`).join("");
+      return bằng(ra32(mã, "chính").chữ, mong);
+    });
+    thử(`mảng số lớn ${B} bit: ngoài hàm, trong hàm, tham số mảng, đưa mảng trong hàm sang hàm khác; 40 phần tử ngẫu nhiên, tổng và tích y như BigInt; chỉ số ngoài mảng, số thứ tự sai thì báo`, () => {
+      const ds = Array.from({ length: 40 }, lấy), tổng = q(ds.reduce((s, x) => s + x, 0n)), tích = q(ds.slice(33).reduce((s, x) => s * x, 1n));
+      const mã = `mảng g[40]: ${T}\nhàm tổng(d[]: ${T}): ${T} { biến s = ${T}(0)\ncho i = 0 đến độ_dài(d) - 1 { s = s + d[i] }\ntrả_về s }\n`
+        + `hàm tích(d[]: ${T}) { biến p = ${T}(1)\ncho i = 0 đến 6 { p = p * d[i] }\nin(p) }\nhàm chính() { mảng t[40]: ${T}\n${ds.map((x, i) => `g[${i}] = ${x}`).join("\n")}\ncho i = 0 đến 39 { t[39 - i] = g[i] }\nin(tổng(g), " ", tổng(t), " ", t[39])\ntích(t) }\nhàm đếm(d[]: ${T}) { trả_về độ_dài(d) }`;
+      const r = ra32(mã, "chính"), g = G.chạy(b32(mã)), lỗi = x => { try { x(); return ""; } catch (e) { return G.lỗiChạy(e); } };
+      return bằng(r.chữ, `${tổng} ${tổng} ${ds[0]}\n${tích}\n`) && bằng(g.đếm(0), 40) && bằng(lỗi(() => g.đếm(1)), `không có mảng số lớn ${B} bit số thứ tự 1 (bài có 1 mảng số lớn ${B} bit, số thứ tự từ 0 đến 0, theo thứ tự khai)`)
+        && bằng(ra32(`mảng a[2]: ${T}\nin(a[2])`).lỗi, "chỉ số 2 nằm ngoài mảng (mảng có 2 phần tử, chỉ số từ 0 đến 1)");
+    });
+  }
+  thử("nhập_lớn_128(), nhập_lớn_256() lấy chung dòng dữ liệu với nhập(); số sai hay quá giới hạn thì báo; chay.js đọc từ bàn phím; trang hiện ô nhập", () =>
+    bằng(ra32("biến a = nhập_lớn_128()\nbiến n = nhập()\nbiến b = nhập_lớn_256()\nin(a * n, \" \", b - 1)", "_", "-170141183460469231731687303715884105728 -1 57896044618658097711785492504343953926634992332820282019728792003956564819967").chữ,
+      "-170141183460469231731687303715884105728 57896044618658097711785492504343953926634992332820282019728792003956564819966\n")
+    && bằng(ra32("in(nhập_lớn_128())", "_", "170141183460469231731687303715884105728").lỗi, '"170141183460469231731687303715884105728" không phải số lớn 128 bit (nhập số nguyên từ -170141183460469231731687303715884105728 đến 170141183460469231731687303715884105727)')
+    && bằng(ra32("in(nhập_lớn_256())", "_", "1.5").lỗi, G.lờiSốLớnNhậpSai("1.5", 256))
+    && bằng(execFileSync(process.execPath, ["chay.js", "vi-du/so-lon.vi.cau", "đọcVào"], { cwd: thư, encoding: "utf8", input: "123456789012345678901234567890\n" }), "Gấp đôi: 246913578024691357802469135780\nđọcVào() = 0\n")
+    && G.tháoĐủ(b32("in(nhập_lớn_128())")).nhập.includes(18));
+  thử("lỗi: thu ngầm 256 về 128 bit, số lớn với số thực 32 bit, số_dài_không_dấu, tổng_mảng và cộng_mảng cho mảng số lớn, nhập_lớn đứng một mình hay có đối", () =>
+    phảiLỗi(() => b32("biến a = số_lớn_128(1)\na = số_lớn_256(2)"), "thu về 128 bit thì viết rõ: số_lớn_128(...), giữ 128 bit thấp")
+    && phảiLỗi(() => b32("in(số_lớn_128(1) * số_thực_32(2))"), "số lớn chưa tính chung với số thực 32 bit")
+    && phảiLỗi(() => b32("in(số_dài_không_dấu(số_lớn_128(1)))"), "đổi một số nguyên 32 bit; giá trị này là số lớn 128 bit")
+    && phảiLỗi(() => b32("mảng a[3]: số_lớn_128\nin(tổng_mảng(a))"), "tổng_mảng bản này chưa dùng cho mảng số lớn")
+    && phảiLỗi(() => b32("mảng a[3]: số_lớn_256\ncộng_mảng(a, a, a)"), '"cộng_mảng" bản này chưa dùng cho mảng số lớn')
+    && phảiLỗi(() => b32("nhập_lớn_128()"), '"nhập_lớn_128" cho ra một số lớn, cần cất vào đâu đó')
+    && phảiLỗi(() => b32("in(nhập_lớn_256(1))"), '"nhập_lớn_256" không nhận đối'));
+  thử("tầng 3: _.~256 trả số thực, số_dài(x) không cần hàm phụ; đọc ngược rồi ghép lại đúng byte", () => {
+    const bb = b32("mảng a[2]: số_lớn_256\na[1] = nhập_lớn_256()\nin(a[1] + 0.5, số_dài(a[1]))");
+    return bằng(G.tháo(bb).map(h => h.tên), ["_", "_.~256"]) && giống(ghép(đọcNgược(bb, vi), vi), bb) && bằng(G.tháoĐủ(bb).hàm[1].kiểuTrả, G.SỐ_THỰC);
   });
 }
 console.log(`\nKết quả: ${đạt} đạt, ${hỏng.length} hỏng`);

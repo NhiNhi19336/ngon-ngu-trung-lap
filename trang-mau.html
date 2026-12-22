@@ -933,7 +933,7 @@ function dịchLại(chọn) {
     $("hàm").innerHTML = dsHàm.map(h => `<option>${esc(h.tên)}</option>`).join("");
     const muốn = chọn?.[0] ?? (dsHàm.some(h => h.tên === cũ) ? cũ : dsHàm[0].tên);
     $("hàm").value = muốn; hiệnĐối(muốn, chọn?.[1] ?? giữĐối());
-    { const n = G.tháoĐủ(byte).nhập; $("khốinhập").hidden = !n.includes(5) && !n.includes(8); }
+    { const n = G.tháoĐủ(byte).nhập; $("khốinhập").hidden = ![5, 8, 12, 18].some(m => n.includes(m)); }
     $("trạngthái").className = "trạngthái đúng";
     $("trạngthái").textContent = `Hợp lệ: ${byte.length} byte, ${dsHàm.length} hàm.`;
     vẽTầng3(); vẽBăng(); chạy();

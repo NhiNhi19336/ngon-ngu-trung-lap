@@ -34,3 +34,9 @@ hàm chính() {
   in("2^100 = ", số_lớn_128(1024) * 1024 * 1024 * 1024 * 1024 * 1024 * 1024 * 1024 * 1024 * 1024)
   in("-7 / 2 = ", số_lớn_128(-7) / 2, ", -7 % 2 = ", số_lớn_128(-7) % 2, " (bỏ phần lẻ về phía 0, như số nguyên)")
 }
+
+// Đọc một số lớn từ dữ liệu nhập: node chay.js vi-du/so-lon.vi.cau đọcVào
+hàm đọcVào() {
+  biến x = nhập_lớn_128()
+  in("Gấp đôi: ", x * 2)
+}
